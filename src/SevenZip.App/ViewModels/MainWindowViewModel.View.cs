@@ -28,8 +28,8 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>Shows the open archive, the selected file or the current folder in the system's file manager.</summary>
     [RelayCommand]
-    private Task RevealAsync() => _archive is not null
-        ? _dialogs.RevealAsync(_archive.FilePath)
+    private Task RevealAsync() => OutermostPath is { } archive
+        ? _dialogs.RevealAsync(archive)
         : _dialogs.RevealAsync(Start.SelectedItems is [var item, ..] ? item.Path : Start.CurrentPath);
 
     /// <summary>Copies the paths of the selected items, one per line; without a selection, that of the archive or folder.</summary>
@@ -38,12 +38,12 @@ public sealed partial class MainWindowViewModel
     {
         IEnumerable<string> paths = _archive is null ? Start.SelectedItems.Select(i => i.Path) : SelectedItems.Select(n => n.FullPath);
         string text = string.Join(Environment.NewLine, paths);
-        return _dialogs.CopyTextAsync(text.Length > 0 ? text : _archive?.FilePath ?? Start.CurrentPath);
+        return _dialogs.CopyTextAsync(text.Length > 0 ? text : OutermostPath ?? Start.CurrentPath);
     }
 
     private void UpdateDetails() => Details = CreateDetails();
 
     private ItemDetails CreateDetails() => _archive is { } archive && CurrentFolder is not null
-        ? ItemDetails.Of(archive, Breadcrumbs[0], SelectedItems)
+        ? ItemDetails.Of(archive, CurrentFolder.PathFromRoot()[0], SelectedItems, IsNested ? OutermostPath : null)
         : ItemDetails.Of(Start.CurrentPath, Start.Items, Start.SelectedItems);
 }

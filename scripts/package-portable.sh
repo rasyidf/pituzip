@@ -1,0 +1,42 @@
+#!/bin/sh
+# Builds dist/PituZip-linux-<arch>.tar.gz on Linux and dist/PituZip-windows-x64.zip on Windows (Git Bash).
+# Needs the engine from scripts/build-engine.sh or scripts/build-engine.ps1.
+set -eu
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+
+case $(uname -s)-$(uname -m) in
+  Linux-x86_64) rid=linux-x64 platform=linux library=7z.so ;;
+  Linux-aarch64) rid=linux-arm64 platform=linux library=7z.so ;;
+  MINGW*-x86_64 | MSYS*-x86_64) rid=win-x64 platform=win32 library=7z.dll ;;
+  *) echo "error: unsupported system $(uname -s) $(uname -m)" >&2; exit 1 ;;
+esac
+[ -f "native/$rid/$library" ] || { echo "error: build the engine first" >&2; exit 1; }
+
+app=dist/PituZip
+rm -rf "$app"
+mkdir -p dist
+
+# The engine stays a separate file, so users can replace it (LGPL).
+dotnet publish src/SevenZip.App/SevenZip.App.csproj -c Release -r "$rid" --self-contained -o "$app" \
+  -p:PublishSingleFile=true -p:PublishReadyToRun=true -p:DebugType=embedded \
+  -p:PublishDocumentationFiles=false -p:PublishReferencesDocumentationFiles=false
+rm -f "$app"/*.pdb "$app"/*.xml # Debug and documentation files of the libraries.
+scripts/collect-licenses.sh "$app/licenses" "$platform"
+
+# No version in the names, so links to the latest release keep working.
+if [ "$platform" = win32 ]; then
+  mv "$app/SevenZip.App.exe" "$app/PituZip.exe"
+  output=dist/PituZip-windows-x64.zip
+  rm -f "$output"
+  powershell -NoProfile -Command "Compress-Archive -Path '$app' -DestinationPath '$output'"
+else
+  mv "$app/SevenZip.App" "$app/pituzip"
+  cp packaging/linux/pituzip.desktop packaging/linux/install.sh "$app/"
+  cp docs/images/icon.png "$app/pituzip.png"
+  chmod 755 "$app/pituzip" "$app/install.sh"
+  output=dist/PituZip-$rid.tar.gz
+  tar -czf "$output" -C dist --owner=0 --group=0 PituZip
+fi
+echo "built $output"

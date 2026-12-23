@@ -14,11 +14,11 @@ Before you open a pull request, run:
 ```sh
 dotnet test
 dotnet format --verify-no-changes
-shellcheck scripts/*.sh
+shellcheck scripts/*.sh packaging/linux/install.sh
 ```
 
 The test archives in `tests/SevenZip.Engine.Tests/Fixtures` were made with `7zz`. The password for the encrypted ones is in
-`ArchiveTestBase`.
+`ArchiveTestBase`. `RarBuilder` writes the small RAR files for the tests.
 
 ## Use the engine from code
 
@@ -42,7 +42,8 @@ defaults for added files, because an archive does not record how it was made. Ca
 ## Release
 
 1. Set the version in `Directory.Build.props` and update `.github/release-notes.md`.
-2. Push a tag such as `v0.1.0`. The release workflow tests, packages and publishes both disk images.
+2. Push a tag such as `v0.2.0`. The workflow builds, tests and packages the app on macOS, Linux and Windows, then publishes
+   all files.
 
 `packaging/macos/icon.swift` draws the app icon:
 
@@ -51,4 +52,5 @@ swift packaging/macos/icon.swift /tmp/AppIcon.iconset
 iconutil -c icns -o packaging/macos/AppIcon.icns /tmp/AppIcon.iconset
 ```
 
-The app has an ad-hoc signature. Removing the warning on first start needs an Apple Developer ID and notarization.
+The app has an ad-hoc signature. Removing the warning on first start needs an Apple Developer ID and notarization, and on
+Windows a code signing certificate.

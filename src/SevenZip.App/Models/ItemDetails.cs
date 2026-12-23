@@ -45,9 +45,13 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
     public bool IsSeveral => Icon == DetailIcon.Several;
 
     /// <summary>Describes the selected items of an open archive, or the archive itself if nothing is selected.</summary>
-    public static ItemDetails Of(SevenZipArchive archive, ArchiveNode root, IReadOnlyList<ArchiveNode> selection) => selection switch
+    /// <param name="archive">The open archive.</param>
+    /// <param name="root">Its root folder.</param>
+    /// <param name="selection">The selected items.</param>
+    /// <param name="container">The archive file it was unpacked from, if it was inside another one.</param>
+    public static ItemDetails Of(SevenZipArchive archive, ArchiveNode root, IReadOnlyList<ArchiveNode> selection, string? container = null) => selection switch
     {
-        [] => OfArchive(archive, root),
+        [] => OfArchive(archive, root, container),
         [var node] => OfNode(node, HasOwnPackedSizes(archive)),
         _ => new ItemDetails($"{selection.Count} items", "Selection", DetailIcon.Several, CreateRows(
             ("Contains", Contents(selection)),
@@ -78,7 +82,7 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
             : new ItemDetails($"{selection.Count} items", "Selection", DetailIcon.Several, rows);
     }
 
-    private static ItemDetails OfArchive(SevenZipArchive archive, ArchiveNode root)
+    private static ItemDetails OfArchive(SevenZipArchive archive, ArchiveNode root, string? container)
     {
         var file = new FileInfo(archive.FilePath);
         long? packed = file.Exists ? file.Length : null;
@@ -91,9 +95,10 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
             ("Ratio", Ratio(packed, root.Size)),
             ("Method", string.Join(", ", methods)),
             ("Encryption", archive.IsEncrypted ? "Encrypted" : "None"),
-            ("Modified", file.Exists ? Time(file.LastWriteTimeUtc) : null),
-            ("Editing", archive.CanEdit ? null : archive.HasErrors ? "Read-only, damaged" : "Read-only"),
-            ("Location", Path.GetDirectoryName(archive.FilePath))));
+            ("Modified", file.Exists && container is null ? Time(file.LastWriteTimeUtc) : null),
+            ("Editing", archive.CanEdit && container is null ? null : archive.HasErrors ? "Read-only, damaged" : "Read-only"),
+            ("Inside", container),
+            ("Location", container is null ? Path.GetDirectoryName(archive.FilePath) : null)));
     }
 
     private static ItemDetails OfNode(ArchiveNode node, bool showPacked)

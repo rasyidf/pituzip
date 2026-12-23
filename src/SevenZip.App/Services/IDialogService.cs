@@ -61,6 +61,9 @@ public interface IDialogService
     /// <summary>Opens a folder in the system's file manager.</summary>
     Task OpenFolderAsync(string path);
 
+    /// <summary>Opens a file with the app the system uses for it.</summary>
+    Task OpenFileAsync(string path);
+
     /// <summary>Puts text on the clipboard.</summary>
     Task CopyTextAsync(string text);
 

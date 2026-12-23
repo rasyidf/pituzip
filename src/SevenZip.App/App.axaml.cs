@@ -88,7 +88,7 @@ public sealed class App : Application
 
             Uses the 7-Zip library, copyright © Igor Pavlov, under the GNU LGPL with the unRAR restriction for RAR code. Source: www.7-zip.org. PituZip is not affiliated with 7-Zip.
 
-            Full licence texts are in the app's Contents/Resources/licenses folder.
+            Full licence texts are in the {(OperatingSystem.IsMacOS() ? "app's Contents/Resources/licenses" : "licenses")} folder.
             """);
     }
 

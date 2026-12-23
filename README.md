@@ -1,14 +1,16 @@
 # PituZip
 
-A free archive manager for macOS. Browse, extract, create and edit archives in one window, using the original 7-Zip engine.
+A free archive manager for macOS, Windows and Linux. Browse, extract, create and edit archives in one window, using the original 7-Zip engine.
 
 **[Download](https://github.com/rasyidf/pituzip/releases/latest)** · [Website](https://pituzip.rasyid.dev/) · [User guide](https://pituzip.rasyid.dev/guide.html)
 
 ![A 7z archive open in PituZip, with the file list and the details of the selected file](docs/images/archive-light.webp)
 
 - Opens 7z, zip, rar, tar, gz, xz, zst, iso, dmg, cab and [about 40 more formats](https://pituzip.rasyid.dev/guide.html#formats)
+- Opens rar archives in several parts, and archives inside other archives
 - Creates 7z, zip and tar archives, with AES-256 passwords for 7z and zip
 - Adds, renames and deletes files inside 7z, zip and tar archives
+- Searches names in all folders of an archive, and shows SHA-256 checksums
 - Lets you set the method, dictionary size, solid mode and number of threads
 - Makes no network connections
 
@@ -16,26 +18,29 @@ A free archive manager for macOS. Browse, extract, create and edit archives in o
 
 ## Install
 
-PituZip needs macOS 14 or later. Download the disk image for your Mac from the
-[latest release](https://github.com/rasyidf/pituzip/releases/latest) and drag PituZip to Applications:
-`arm64` is for Apple silicon, `x64` for Intel.
+| Computer | File in the [latest release](https://github.com/rasyidf/pituzip/releases/latest) |
+| --- | --- |
+| Mac, macOS 14 or later | `PituZip-macos-arm64.dmg` (Apple silicon) or `PituZip-macos-x64.dmg` (Intel) |
+| Windows 10 or 11, 64-bit | `PituZip-windows-x64.zip` |
+| Linux, glibc 2.35 or later | `PituZip-linux-x64.tar.gz` (Intel, AMD) or `PituZip-linux-arm64.tar.gz` |
 
-The app is not notarized by Apple, so macOS blocks it the first time. Open it once, then go to System Settings > Privacy &
-Security and choose **Open Anyway**.
+The app is not signed with a paid certificate, so macOS and Windows block or warn about the first start. The
+[guide](https://pituzip.rasyid.dev/guide.html#install) has the steps for each system.
 
 ## Build
 
-You need the .NET 10 SDK and the Xcode command line tools.
+You need the .NET 10 SDK and a C++ compiler: the Xcode command line tools on macOS, gcc and `libarchive-tools` on Linux, or
+Visual Studio with C++ and 7-Zip on Windows.
 
 ```sh
-scripts/build-engine.sh   # once: downloads the 7-Zip 26.06 source and builds native/<rid>/7z.so
+scripts/build-engine.sh        # once: builds the 7-Zip 26.06 library into native/<rid>/. On Windows: build-engine.ps1
 dotnet run --project src/SevenZip.App -- [archive]
 dotnet test
-scripts/package-macos.sh  # writes dist/PituZip.app and a disk image
+scripts/package-macos.sh       # writes dist/PituZip.app and a disk image
+scripts/package-portable.sh    # the same for Linux, and for Windows in Git Bash
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is organised. The interface is written with Avalonia, so it can run
-on Windows and Linux too, but there is no engine build or testing for them yet.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is organised.
 
 ## Licence
 
@@ -43,7 +48,7 @@ PituZip uses the same licence as 7-Zip: the [GNU LGPL](LICENSE), version 2.1 or 
 
 It includes the 7-Zip library, copyright © Igor Pavlov. Its RAR code has an extra restriction: it may not be used to develop a
 RAR (WinRAR) compatible archiver. Some parts of the library are under BSD licences. The app keeps the library in a separate
-file, so you can replace it, and each release includes the library's source code. All licence texts are in the app, in
-`Contents/Resources/licenses`.
+file, so you can replace it, and each release includes the library's source code. All licence texts are in the
+`licenses` folder (on macOS inside the app, in `Contents/Resources`).
 
 PituZip is not affiliated with 7-Zip.

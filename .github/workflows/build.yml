@@ -4,7 +4,12 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    paths-ignore: ["docs/**", "*.md"]
   pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 permissions:
   contents: read
@@ -12,26 +17,45 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - { runner: macos-15, arch: arm64 }
-          - { runner: macos-15-intel, arch: x64 }
+          - { runner: macos-15, name: macos-arm64 }
+          - { runner: macos-15-intel, name: macos-x64 }
+          # The oldest Ubuntu there is, so the engine also loads on older distributions.
+          - { runner: ubuntu-22.04, name: linux-x64 }
+          - { runner: ubuntu-22.04-arm, name: linux-arm64 }
+          - { runner: windows-2022, name: windows-x64 }
     runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - run: scripts/build-engine.sh
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools libfontconfig1
+      - if: runner.os != 'Windows'
+        run: scripts/build-engine.sh
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: scripts/build-engine.ps1
       - run: dotnet build
       - run: dotnet test --no-build
       - run: dotnet format --verify-no-changes --no-restore
-      - run: scripts/package-macos.sh
+      - if: runner.os == 'macOS'
+        run: scripts/package-macos.sh
+      - if: runner.os != 'macOS'
+        run: scripts/package-portable.sh
       - uses: actions/upload-artifact@v7
         with:
-          name: macos-${{ matrix.arch }}
+          name: ${{ matrix.name }}
           path: |
             dist/*.dmg
+            dist/*.tar.gz
+            dist/*.zip
             .cache/7z2606-src.7z
           include-hidden-files: true
           if-no-files-found: error
@@ -52,7 +76,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir release
-          find artifacts -name '*.dmg' -exec mv {} release/ \;
+          find artifacts -name 'PituZip-*' -type f -exec mv {} release/ \;
           # The LGPL asks for the library's source beside the app.
           find artifacts -name '7z2606-src.7z' -exec cp {} release/ \;
           cd release

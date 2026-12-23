@@ -28,6 +28,23 @@ internal static unsafe class NativeString
             : DecodeWide(new ReadOnlySpan<uint>((void*)bstr, byteLength / 4));
     }
 
+    /// <summary>Reads a zero-terminated wchar_t string.</summary>
+    public static string ReadTerminated(nint text)
+    {
+        if (CharSize == 2)
+        {
+            return new string((char*)text);
+        }
+
+        int length = 0;
+        while (((uint*)text)[length] != 0)
+        {
+            length++;
+        }
+
+        return DecodeWide(new ReadOnlySpan<uint>((void*)text, length));
+    }
+
     // Some handlers leave UTF-16 surrogate halves in separate 4-byte units, which a strict
     // UTF-32 decoder would replace. Passing units up to 0xFFFF through as-is rejoins the pairs.
     internal static string DecodeWide(ReadOnlySpan<uint> units)

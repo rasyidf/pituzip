@@ -6,6 +6,7 @@ namespace SevenZip.Engine.Interop;
 internal enum PropId : uint
 {
     Path = 3,
+    Name = 4,
     IsDir = 6,
     Size = 7,
     PackSize = 8,

@@ -59,6 +59,14 @@ public sealed class FakeDialogs : IDialogService
         return Task.CompletedTask;
     }
 
+    public List<string> OpenedFiles { get; } = [];
+
+    public Task OpenFileAsync(string path)
+    {
+        OpenedFiles.Add(path);
+        return Task.CompletedTask;
+    }
+
     public Task CopyTextAsync(string text)
     {
         Copied = text;

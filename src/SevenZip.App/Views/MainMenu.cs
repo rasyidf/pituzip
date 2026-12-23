@@ -108,6 +108,7 @@ internal sealed class MainMenu
             new("New Archive from Folders…", vm.NewFromFoldersCommand, Gesture: new KeyGesture(Key.N, commandShift)),
             Separator,
             new(FileManagerLabel, vm.RevealCommand, Gesture: new KeyGesture(Key.R, commandShift)),
+            new("SHA-256 Checksum…", vm.ChecksumCommand),
             new("Close Archive", vm.CloseCommand, Gesture: new KeyGesture(Key.W, command)),
         ];
         List<Item> archive =
@@ -119,9 +120,10 @@ internal sealed class MainMenu
             new("Add Folders…", vm.AddFoldersCommand),
         ];
 
-        // These have keys too, but only while a list has the focus: text boxes need the same keys.
+        // Most of these have keys too, but only while a list has the focus: text boxes need the same keys.
         List<Item> edit =
         [
+            new("Find…", new RelayCommand(_window.FocusSearch), Gesture: new KeyGesture(Key.F, command)),
             new("Select All", new RelayCommand(_window.SelectAll)),
             new("Copy Path", vm.CopyPathCommand),
             Separator,
