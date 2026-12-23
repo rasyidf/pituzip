@@ -2,11 +2,11 @@
 
 A free archive manager for macOS. Browse, extract, create and edit archives in one window, using the original 7-Zip engine.
 
-**[Download](https://github.com/rasyidf/pituzip/releases/latest)** · [Website](https://rasyid.dev/pituzip/) · [User guide](https://rasyid.dev/pituzip/guide.html)
+**[Download](https://github.com/rasyidf/pituzip/releases/latest)** · [Website](https://pituzip.rasyid.dev/) · [User guide](https://pituzip.rasyid.dev/guide.html)
 
 ![A 7z archive open in PituZip, with the file list and the details of the selected file](docs/images/archive-light.webp)
 
-- Opens 7z, zip, rar, tar, gz, xz, zst, iso, dmg, cab and [about 40 more formats](https://rasyid.dev/pituzip/guide.html#formats)
+- Opens 7z, zip, rar, tar, gz, xz, zst, iso, dmg, cab and [about 40 more formats](https://pituzip.rasyid.dev/guide.html#formats)
 - Creates 7z, zip and tar archives, with AES-256 passwords for 7z and zip
 - Adds, renames and deletes files inside 7z, zip and tar archives
 - Lets you set the method, dictionary size, solid mode and number of threads
