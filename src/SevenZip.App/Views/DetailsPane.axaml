@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:m="using:SevenZip.App.Models"
+             x:Class="SevenZip.App.Views.DetailsPane"
+             x:DataType="m:ItemDetails"
+             AutomationProperties.Name="Details">
+  <Border Classes="card">
+    <ScrollViewer>
+      <StackPanel Margin="16" Spacing="16">
+        <StackPanel Spacing="6">
+          <Panel HorizontalAlignment="Left">
+            <ui:FASymbolIcon Symbol="FolderFilled" FontSize="36" IsVisible="{Binding IsFolder}"
+                             Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <ui:FASymbolIcon Symbol="ZipFolderFilled" FontSize="36" IsVisible="{Binding IsArchive}"
+                             Foreground="{DynamicResource ArchiveIconBrush}" />
+            <ui:FASymbolIcon Symbol="Document" FontSize="36" IsVisible="{Binding IsFile}"
+                             Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <ui:FASymbolIcon Symbol="Copy" FontSize="36" IsVisible="{Binding IsSeveral}"
+                             Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+          </Panel>
+          <SelectableTextBlock x:Name="NameText" Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Classes="caption" Text="{Binding Kind}" />
+        </StackPanel>
+        <Border Height="1" Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
+        <ItemsControl x:Name="RowList" ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="12" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="m:DetailRow">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="caption" Text="{Binding Label}" />
+                <SelectableTextBlock Text="{Binding Value}" FontSize="13" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Border>
+</UserControl>

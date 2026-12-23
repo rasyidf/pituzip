@@ -1,0 +1,171 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:vm="using:SevenZip.App.ViewModels"
+             xmlns:m="using:SevenZip.App.Models"
+             x:Class="SevenZip.App.Views.StartPage"
+             x:DataType="vm:MainWindowViewModel">
+  <DockPanel Margin="12">
+
+    <!-- Name and main actions -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" Margin="4,2,0,12">
+      <Image Source="avares://SevenZip.App/Assets/logo.png" Width="44" Height="44" />
+      <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0" Spacing="1">
+        <TextBlock Classes="title" Text="PituZip" />
+        <TextBlock Classes="caption" Text="Open, create and extract archives" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+      <Button x:Name="OpenAction" Grid.Column="2" Classes="accent" Command="{Binding OpenCommand}">
+        <StackPanel Classes="label">
+          <ui:FASymbolIcon Symbol="OpenFolder" />
+          <TextBlock Text="Open archive…" />
+        </StackPanel>
+      </Button>
+      <DropDownButton x:Name="NewAction" Grid.Column="3">
+        <StackPanel Classes="label">
+          <ui:FASymbolIcon Symbol="ZipFolder" />
+          <TextBlock Text="New archive" />
+        </StackPanel>
+        <DropDownButton.Flyout>
+          <MenuFlyout>
+            <MenuItem Header="From files…" Command="{Binding NewFromFilesCommand}" />
+            <MenuItem Header="From folders…" Command="{Binding NewFromFoldersCommand}" />
+          </MenuFlyout>
+        </DropDownButton.Flyout>
+      </DropDownButton>
+    </Grid>
+
+    <Grid ColumnDefinitions="210,*" ColumnSpacing="12">
+
+      <!-- Places and recent archives -->
+      <Border Classes="card">
+        <DockPanel Margin="6,12,6,8">
+          <TextBlock DockPanel.Dock="Top" Classes="section" Text="Places" Margin="10,0,0,6" />
+          <ListBox x:Name="PlaceList" DockPanel.Dock="Top" Classes="compact" ItemsSource="{Binding Start.Places}"
+                   SelectedItem="{Binding Start.SelectedPlace}" Background="Transparent" AutomationProperties.Name="Places">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="m:FolderLink">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <ui:FASymbolIcon Symbol="Folder" FontSize="15" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <DockPanel DockPanel.Dock="Top" Margin="10,14,4,4">
+            <Button x:Name="ClearRecentButton" DockPanel.Dock="Right" Classes="flat" Content="Clear" FontSize="11" Padding="6,1"
+                    Command="{Binding Start.ClearRecentCommand}" IsVisible="{Binding Start.HasRecent}" ToolTip.Tip="Empty this list" />
+            <TextBlock Classes="section" Text="Recent" VerticalAlignment="Center" />
+          </DockPanel>
+          <Panel>
+            <TextBlock Classes="caption" Text="Archives you open appear here." Margin="10,2" TextWrapping="Wrap"
+                       VerticalAlignment="Top" IsVisible="{Binding !Start.HasRecent}" />
+            <ScrollViewer>
+              <ItemsControl x:Name="RecentList" ItemsSource="{Binding Start.Recent}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="m:RecentArchive">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <Button Classes="flat" Padding="10,5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                              Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}"
+                              CommandParameter="{Binding}" ToolTip.Tip="{Binding Path}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                          <ui:FASymbolIcon Symbol="ZipFolder" FontSize="16" Foreground="{DynamicResource ArchiveIconBrush}" />
+                          <StackPanel Grid.Column="1">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="caption" FontSize="11" Text="{Binding Folder}" TextTrimming="PathSegmentEllipsis" />
+                          </StackPanel>
+                        </Grid>
+                      </Button>
+                      <Button Grid.Column="1" Classes="flat icon small" CommandParameter="{Binding}"
+                              Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Start.RemoveRecentCommand}"
+                              ToolTip.Tip="Remove from this list" AutomationProperties.Name="Remove from this list">
+                        <ui:FASymbolIcon Symbol="Dismiss" FontSize="11" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Panel>
+        </DockPanel>
+      </Border>
+
+      <!-- File browser -->
+      <Border Grid.Column="1" Classes="card">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" Margin="8">
+            <Button Classes="flat icon" Command="{Binding Start.UpCommand}"
+                    ToolTip.Tip="Up one folder" AutomationProperties.Name="Up one folder">
+              <ui:FASymbolIcon Symbol="Up" FontSize="14" />
+            </Button>
+            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding Start.Breadcrumbs}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="m:FolderLink">
+                    <StackPanel Orientation="Horizontal">
+                      <ui:FASymbolIcon Symbol="ChevronRight" FontSize="10" Opacity="0.6" VerticalAlignment="Center"
+                                       IsVisible="{Binding !IsFirst}" />
+                      <Button Classes="flat crumb" Content="{Binding Name}" CommandParameter="{Binding Path}"
+                              Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Start.NavigateCommand}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <Button x:Name="OpenSelectedButton" Grid.Column="2" Content="Open" IsEnabled="{Binding Start.HasOneSelected}"
+                    Click="OnOpenSelected" />
+            <Button x:Name="CompressButton" Grid.Column="3" Content="{Binding Start.CompressLabel}"
+                    IsEnabled="{Binding Start.HasSelection}" Command="{Binding CompressSelectedCommand}"
+                    ToolTip.Tip="Put the selected items in a new archive" />
+          </Grid>
+          <Panel>
+            <DataGrid x:Name="DiskGrid" ItemsSource="{Binding Start.Items}" IsReadOnly="True" SelectionMode="Extended"
+                      CanUserResizeColumns="True" CanUserReorderColumns="False" GridLinesVisibility="None"
+                      HeadersVisibility="Column">
+              <DataGrid.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Open" Click="OnOpenSelected" IsEnabled="{Binding Start.HasOneSelected}" />
+                  <MenuItem x:Name="ExtractItem" Header="Extract…" Click="OnExtractSelected" IsEnabled="{Binding Start.HasOneFileSelected}" />
+                  <MenuItem Header="{Binding Start.CompressLabel}" Command="{Binding CompressSelectedCommand}"
+                            IsEnabled="{Binding Start.HasSelection}" />
+                  <Separator />
+                  <MenuItem x:Name="RevealItem" Command="{Binding RevealCommand}" />
+                  <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
+                </ContextMenu>
+              </DataGrid.ContextMenu>
+              <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Name" Width="*" SortMemberPath="Name" MinWidth="160">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="m:DiskItem">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="12,0">
+                        <Panel>
+                          <ui:FASymbolIcon Symbol="FolderFilled" FontSize="16" IsVisible="{Binding IsDirectory}"
+                                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                          <ui:FASymbolIcon Symbol="ZipFolderFilled" FontSize="16" IsVisible="{Binding IsArchive}"
+                                           Foreground="{DynamicResource ArchiveIconBrush}" />
+                          <ui:FASymbolIcon Symbol="Document" FontSize="16" IsVisible="{Binding IsPlainFile}"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </Panel>
+                        <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip.Tip="{Binding Name}"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      </Grid>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" SortMemberPath="Size" Width="90" />
+                <DataGridTextColumn Header="Modified" Binding="{Binding ModifiedText}" SortMemberPath="ModifiedUtc" Width="140" />
+              </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Classes="caption" Text="{Binding Start.Message}" IsVisible="{Binding Start.HasMessage}" MaxWidth="360"
+                       TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Panel>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

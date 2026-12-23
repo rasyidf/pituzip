@@ -1,0 +1,157 @@
+using System.IO.Compression;
+
+using SevenZip.App.Services;
+using SevenZip.App.ViewModels;
+using SevenZip.Engine;
+
+namespace SevenZip.App.Tests;
+
+/// <summary>Answers dialogs from the test and records what was shown.</summary>
+public sealed class FakeDialogs : IDialogService
+{
+    public string? ArchiveToPick { get; set; }
+
+    public ExtractRequest? Extract { get; set; }
+
+    public Queue<string?> Passwords { get; } = new();
+
+    public List<bool> PasswordPrompts { get; } = [];
+
+    public List<string> Messages { get; } = [];
+
+    public IReadOnlyList<string> LastDetails { get; private set; } = [];
+
+    public string? SuggestedDestination { get; private set; }
+
+    public Task<string?> PickArchiveAsync() => Task.FromResult(ArchiveToPick);
+
+    public string[] PathsToPick { get; set; } = [];
+
+    public CompressRequest? Compress { get; set; }
+
+    public string? SuggestedArchive { get; private set; }
+
+    public string? NewName { get; set; }
+
+    public bool Confirm { get; set; } = true;
+
+    public List<string> Confirmations { get; } = [];
+
+    public Task<IReadOnlyList<string>> PickFilesAsync() => Task.FromResult<IReadOnlyList<string>>(PathsToPick);
+
+    public Task<IReadOnlyList<string>> PickFoldersAsync() => Task.FromResult<IReadOnlyList<string>>(PathsToPick);
+
+    public Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText)
+    {
+        SuggestedArchive = suggestedPath;
+        return Task.FromResult(Compress);
+    }
+
+    public List<string> Revealed { get; } = [];
+
+    public string? Copied { get; private set; }
+
+    public Task RevealAsync(string path) => OpenFolderAsync(path);
+
+    public Task OpenFolderAsync(string path)
+    {
+        Revealed.Add(path);
+        return Task.CompletedTask;
+    }
+
+    public Task CopyTextAsync(string text)
+    {
+        Copied = text;
+        return Task.CompletedTask;
+    }
+
+    public Task<string?> AskNameAsync(string currentName) => Task.FromResult(NewName);
+
+    public Task<bool> ConfirmAsync(string title, string message, string action)
+    {
+        Confirmations.Add(message);
+        return Task.FromResult(Confirm);
+    }
+
+    public Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText)
+    {
+        SuggestedDestination = suggestedDestination;
+        return Task.FromResult(Extract);
+    }
+
+    public Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong)
+    {
+        PasswordPrompts.Add(previousWasWrong);
+        return Task.FromResult(Passwords.Dequeue());
+    }
+
+    public Task ShowMessageAsync(string title, string message, IReadOnlyList<string>? details = null)
+    {
+        Messages.Add(message);
+        LastDetails = details ?? [];
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>Gives each test a temporary folder and a view model with fake dialogs.</summary>
+public abstract class AppTestBase : IDisposable
+{
+    protected const string Password = "test-password";
+
+    private static readonly Lazy<SevenZipLibrary> Library = new(() => SevenZipLibrary.Load());
+
+    protected AppTestBase()
+    {
+        Home = Directory.CreateDirectory(Path.Combine(Root, "home")).FullName;
+        Settings = new AppSettings(SettingsPath);
+        Start = CreateStartPage();
+        ViewModel = new MainWindowViewModel(Dialogs, Library, Start, Settings);
+    }
+
+    protected string Home { get; }
+
+    protected StartPageViewModel Start { get; }
+
+    protected AppSettings Settings { get; }
+
+    protected string SettingsPath => Path.Combine(Root, "settings", "settings.json");
+
+    protected string RecentPath => Path.Combine(Root, "settings", "recent.json");
+
+    protected StartPageViewModel CreateStartPage() => new(new RecentFiles(RecentPath), Settings, Home);
+
+    protected string Root { get; } = Directory.CreateTempSubdirectory("sevenzip-app-tests-").FullName;
+
+    protected string Output => Path.Combine(Root, "out");
+
+    protected FakeDialogs Dialogs { get; } = new();
+
+    protected MainWindowViewModel ViewModel { get; }
+
+    protected static string Fixture(string name) => Path.Combine(AppContext.BaseDirectory, "Fixtures", name);
+
+    protected string CreateZip(string name, params (string Path, byte[] Content)[] items)
+    {
+        string path = Path.Combine(Root, name);
+        using ZipArchive zip = ZipFile.Open(path, ZipArchiveMode.Create);
+        foreach ((string itemPath, byte[] content) in items)
+        {
+            using Stream stream = zip.CreateEntry(itemPath, CompressionLevel.NoCompression).Open();
+            stream.Write(content);
+        }
+
+        return path;
+    }
+
+    protected string[] OutputFiles() => Directory.Exists(Output)
+        ? [.. Directory.EnumerateFiles(Output, "*", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(Output, f).Replace('\\', '/')).Order(StringComparer.Ordinal)]
+        : [];
+
+    public void Dispose()
+    {
+        ViewModel.Dispose();
+        Directory.Delete(Root, recursive: true);
+        GC.SuppressFinalize(this);
+    }
+}

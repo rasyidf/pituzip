@@ -1,0 +1,227 @@
+using System.Windows.Input;
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+
+using CommunityToolkit.Mvvm.Input;
+
+using SevenZip.App.Models;
+using SevenZip.App.Services;
+using SevenZip.App.ViewModels;
+
+namespace SevenZip.App.Views;
+
+/// <summary>
+/// The application menu, from one definition: the system menu bar on macOS, a menu in the window elsewhere.
+/// </summary>
+internal sealed class MainMenu
+{
+    private static readonly Item Separator = new("-");
+
+    private readonly MainWindow _window;
+    private readonly MainWindowViewModel _viewModel;
+    private readonly Menu _windowMenu;
+    private readonly NativeMenu _nativeMenu = [];
+    private IReadOnlyList<Item> _items = [];
+
+    private MainMenu(MainWindow window, MainWindowViewModel viewModel, Menu windowMenu)
+    {
+        _window = window;
+        _viewModel = viewModel;
+        _windowMenu = windowMenu;
+    }
+
+    /// <summary>Adds the menu to a window and keeps it up to date.</summary>
+    /// <param name="window">The main window.</param>
+    /// <param name="viewModel">Its view model.</param>
+    /// <param name="windowMenu">Filled and shown where there is no system menu bar.</param>
+    public static MainMenu Attach(MainWindow window, MainWindowViewModel viewModel, Menu windowMenu)
+    {
+        var menu = new MainMenu(window, viewModel, windowMenu);
+        menu.Rebuild();
+        if (OperatingSystem.IsMacOS())
+        {
+            NativeMenu.SetMenu(window, menu._nativeMenu);
+        }
+
+        viewModel.Settings.PropertyChanged += (_, _) => menu.Rebuild();
+        viewModel.Start.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(StartPageViewModel.Recent))
+            {
+                menu.Rebuild();
+            }
+        };
+        return menu;
+    }
+
+    /// <summary>Runs the menu item that belongs to a key press, unless the system menu bar takes care of that.</summary>
+    public bool HandleKey(KeyEventArgs e)
+    {
+        if (NativeMenu.GetIsNativeMenuExported(_window)
+            || _items.SelectMany(top => top.Children ?? []).FirstOrDefault(i => i.Gesture?.Matches(e) == true) is not { Command: { } command } item)
+        {
+            return false;
+        }
+
+        if (command.CanExecute(item.Parameter))
+        {
+            command.Execute(item.Parameter);
+        }
+
+        return true;
+    }
+
+    private void Rebuild()
+    {
+        _items = Build();
+        if (OperatingSystem.IsMacOS())
+        {
+            // The system keeps the first menu it was given, so refill that one.
+            _nativeMenu.Items.Clear();
+            FillNative(_nativeMenu, _items);
+        }
+        else
+        {
+            _windowMenu.ItemsSource = _items.Select(ToMenuItem).ToList();
+            _windowMenu.IsVisible = true;
+        }
+    }
+
+    private List<Item> Build()
+    {
+        MainWindowViewModel vm = _viewModel;
+        AppSettings settings = vm.Settings;
+        KeyModifiers command = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
+        KeyModifiers commandShift = command | KeyModifiers.Shift;
+
+        List<Item> recent = [.. vm.Start.Recent.Select(r => new Item(r.Name, vm.OpenRecentCommand, r))];
+        recent.AddRange(recent.Count == 0 ? [new Item("No Recent Archives")] : [Separator, new Item("Clear List", vm.Start.ClearRecentCommand)]);
+
+        List<Item> file =
+        [
+            new("Open…", vm.OpenCommand, Gesture: new KeyGesture(Key.O, command)),
+            new("Open Recent", Children: recent),
+            Separator,
+            new("New Archive from Files…", vm.NewFromFilesCommand, Gesture: new KeyGesture(Key.N, command)),
+            new("New Archive from Folders…", vm.NewFromFoldersCommand, Gesture: new KeyGesture(Key.N, commandShift)),
+            Separator,
+            new(FileManagerLabel, vm.RevealCommand, Gesture: new KeyGesture(Key.R, commandShift)),
+            new("Close Archive", vm.CloseCommand, Gesture: new KeyGesture(Key.W, command)),
+        ];
+        List<Item> archive =
+        [
+            new("Extract…", vm.ExtractCommand, Gesture: new KeyGesture(Key.E, command)),
+            new("Test", vm.TestCommand, Gesture: new KeyGesture(Key.T, command)),
+            Separator,
+            new("Add Files…", vm.AddFilesCommand, Gesture: new KeyGesture(Key.A, commandShift)),
+            new("Add Folders…", vm.AddFoldersCommand),
+        ];
+
+        // These have keys too, but only while a list has the focus: text boxes need the same keys.
+        List<Item> edit =
+        [
+            new("Select All", new RelayCommand(_window.SelectAll)),
+            new("Copy Path", vm.CopyPathCommand),
+            Separator,
+            new("Rename…", vm.RenameCommand),
+            new("Delete…", vm.DeleteCommand),
+        ];
+        List<Item> view =
+        [
+            new("Details Sidebar", vm.ToggleDetailsCommand, Gesture: new KeyGesture(Key.I, command), IsChecked: settings.ShowDetails),
+            new("Hidden Files", vm.ToggleHiddenCommand, Gesture: new KeyGesture(Key.OemPeriod, commandShift), IsChecked: settings.ShowHidden),
+            Separator,
+            new("Theme", Children: [.. Enum.GetValues<AppTheme>().Select(t =>
+                new Item(t == AppTheme.System ? "Same as System" : t.ToString(), vm.SetThemeCommand, t, IsChecked: settings.Theme == t))]),
+        ];
+
+        List<Item> items = [new("File", Children: file), new("Edit", Children: edit), new("Archive", Children: archive), new("View", Children: view)];
+        if (!OperatingSystem.IsMacOS())
+        {
+            // macOS has both in the application menu.
+            file.AddRange([Separator, new Item("Exit", new RelayCommand(_window.Close))]);
+            items.Add(new Item("Help", Children:
+                [new Item("About PituZip", new AsyncRelayCommand(() => ((App)Application.Current!).ShowAboutAsync()))]));
+        }
+
+        return items;
+    }
+
+    /// <summary>Name of the command that shows a file in the system's file manager.</summary>
+    public static string FileManagerLabel => OperatingSystem.IsMacOS() ? "Show in Finder"
+        : OperatingSystem.IsWindows() ? "Show in Explorer" : "Show in File Manager";
+
+    private void FillNative(NativeMenu menu, IEnumerable<Item> items)
+    {
+        foreach (Item item in items)
+        {
+            if (item == Separator)
+            {
+                menu.Add(new NativeMenuItemSeparator());
+                continue;
+            }
+
+            var native = new NativeMenuItem(item.Header)
+            {
+                Command = item.Command is null ? null : new DialogGuard(_window, item.Command),
+                CommandParameter = item.Parameter,
+                Gesture = item.Gesture,
+                IsEnabled = item.Command is not null || item.Children is not null,
+            };
+            if (item.IsChecked is { } isChecked)
+            {
+                native.ToggleType = MenuItemToggleType.CheckBox;
+                native.IsChecked = isChecked;
+            }
+
+            if (item.Children is not null)
+            {
+                native.Menu = [];
+                FillNative(native.Menu, item.Children);
+            }
+
+            menu.Add(native);
+        }
+    }
+
+    private static Control ToMenuItem(Item item) => item == Separator ? new Separator() : new MenuItem
+    {
+        Header = item.Header,
+        Command = item.Command,
+        CommandParameter = item.Parameter,
+        InputGesture = item.Gesture,
+        IsEnabled = item.Command is not null || item.Children is not null,
+        ToggleType = item.IsChecked is null ? MenuItemToggleType.None : MenuItemToggleType.CheckBox,
+        IsChecked = item.IsChecked ?? false,
+        ItemsSource = item.Children?.Select(ToMenuItem).ToList(),
+    };
+
+    private sealed record Item(string Header, ICommand? Command = null, object? Parameter = null, KeyGesture? Gesture = null,
+        bool? IsChecked = null, IReadOnlyList<Item>? Children = null);
+
+    /// <summary>The system menu bar stays active while a dialog is open. This brings the dialog forward instead.</summary>
+    private sealed class DialogGuard(Window window, ICommand command) : ICommand
+    {
+        public event EventHandler? CanExecuteChanged
+        {
+            add => command.CanExecuteChanged += value;
+            remove => command.CanExecuteChanged -= value;
+        }
+
+        public bool CanExecute(object? parameter) => command.CanExecute(parameter);
+
+        public void Execute(object? parameter)
+        {
+            if (window.OwnedWindows is [.., var dialog])
+            {
+                dialog.Activate();
+            }
+            else
+            {
+                command.Execute(parameter);
+            }
+        }
+    }
+}

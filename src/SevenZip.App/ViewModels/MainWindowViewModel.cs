@@ -1,0 +1,442 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+using SevenZip.App.Models;
+using SevenZip.App.Services;
+using SevenZip.Engine;
+
+namespace SevenZip.App.ViewModels;
+
+/// <summary>Opens an archive, browses its folders and extracts or tests its items.</summary>
+public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
+{
+    private const string AppName = "PituZip";
+    private static readonly TimeSpan ProgressInterval = TimeSpan.FromMilliseconds(100);
+
+    private readonly IDialogService _dialogs;
+    private readonly Lazy<SevenZipLibrary> _library;
+    private SevenZipArchive? _archive;
+    private CancellationTokenSource? _cancellation;
+    private bool _disposed;
+
+    /// <summary>Creates the view model. The engine is loaded when it is first needed.</summary>
+    public MainWindowViewModel(IDialogService dialogs, Lazy<SevenZipLibrary> library, StartPageViewModel start, AppSettings settings)
+    {
+        _dialogs = dialogs;
+        _library = library;
+        Start = start;
+        Settings = settings;
+        Details = CreateDetails();
+        start.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(StartPageViewModel.SelectedItems) or nameof(StartPageViewModel.Items) or nameof(StartPageViewModel.CurrentPath))
+            {
+                UpdateDetails();
+            }
+        };
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasArchive), nameof(Items), nameof(Breadcrumbs), nameof(IsFolderEmpty),
+        nameof(DropActionText), nameof(EditTip), nameof(CanEdit), nameof(IsStatusVisible))]
+    [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(UpCommand), nameof(ExtractCommand), nameof(TestCommand), nameof(AddFilesCommand),
+        nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand))]
+    public partial ArchiveNode? CurrentFolder { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ExtractLabel))]
+    [NotifyCanExecuteChangedFor(nameof(RenameCommand), nameof(DeleteCommand))]
+    public partial IReadOnlyList<ArchiveNode> SelectedItems { get; set; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanEdit), nameof(IsStatusVisible))]
+    [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(OpenRecentCommand), nameof(OpenDiskItemCommand),
+        nameof(CompressSelectedCommand), nameof(ExtractDiskItemCommand), nameof(OpenCommand), nameof(UpCommand), nameof(NavigateCommand), nameof(ExtractCommand),
+        nameof(TestCommand), nameof(CancelCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
+        nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand))]
+    public partial bool IsBusy { get; private set; }
+
+    [ObservableProperty]
+    public partial string Title { get; private set; } = AppName;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsStatusVisible))]
+    public partial string Status { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial double ProgressPercent { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsProgressUnknown { get; private set; } = true;
+
+    /// <summary>The page shown while no archive is open.</summary>
+    public StartPageViewModel Start { get; }
+
+    /// <summary>Remembered choices.</summary>
+    public AppSettings Settings { get; }
+
+    /// <summary>The start page only needs a status bar when there is something to say.</summary>
+    public bool IsStatusVisible => HasArchive || IsBusy || Status.Length > 0;
+
+    /// <summary>True while an archive is open.</summary>
+    public bool HasArchive => CurrentFolder is not null;
+
+    /// <summary>True when no operation is running.</summary>
+    public bool IsIdle => !IsBusy;
+
+    /// <summary>Content of the current folder.</summary>
+    public IReadOnlyList<ArchiveNode> Items => CurrentFolder?.Children ?? [];
+
+    /// <summary>True if the open folder has nothing in it.</summary>
+    public bool IsFolderEmpty => CurrentFolder is { Children.Count: 0 };
+
+    /// <summary>Folders from the archive root down to the current one.</summary>
+    public IReadOnlyList<ArchiveNode> Breadcrumbs
+    {
+        get
+        {
+            var path = new List<ArchiveNode>();
+            for (ArchiveNode? node = CurrentFolder; node is not null; node = node.Parent)
+            {
+                path.Insert(0, node);
+            }
+
+            return path;
+        }
+    }
+
+    /// <summary>Label of the extract button; it shows whether the selection or everything is extracted.</summary>
+    public string ExtractLabel => SelectedItems.Count == 0 ? "Extract all" : $"Extract selected ({SelectedItems.Count})";
+
+    private bool CanWorkOnArchive => IsIdle && HasArchive;
+
+    private bool CanGoUp => IsIdle && CurrentFolder?.Parent is not null;
+
+    /// <summary>Opens an archive and shows its root folder. On failure the current archive stays open.</summary>
+    public Task OpenPathAsync(string path) => OpenPathAsync(path, password: null, folder: string.Empty);
+
+    private async Task OpenPathAsync(string path, string? password, string folder)
+    {
+        if (IsBusy || _disposed)
+        {
+            return;
+        }
+
+        string name = Path.GetFileName(path);
+        string previousStatus = Status;
+        while (true)
+        {
+            SevenZipArchive? opened = null;
+            ArchiveNode? root = null;
+            bool? passwordWasWrong = null;
+            bool completed = await RunAsync($"Opening {name}…", (_, token) =>
+            {
+                try
+                {
+                    opened = _library.Value.Open(path, password, token);
+                    root = ArchiveNode.Build(name, opened.Entries);
+                }
+                catch (ArchivePasswordException e)
+                {
+                    passwordWasWrong = e.WasProvided;
+                }
+            });
+
+            if (completed && opened is not null && !_disposed)
+            {
+                Show(opened, root!, folder);
+                return;
+            }
+
+            opened?.Dispose();
+            if (passwordWasWrong is not { } wrong || _disposed
+                || (password = await _dialogs.AskPasswordAsync(name, wrong)) is null)
+            {
+                Status = previousStatus;
+                return;
+            }
+        }
+    }
+
+    /// <summary>Opens a folder in the list. Files are ignored.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private void Navigate(ArchiveNode? node)
+    {
+        if (node is { IsDirectory: true })
+        {
+            SelectedItems = [];
+            CurrentFolder = node;
+            ShowFolderStatus();
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoUp))]
+    private void Up() => Navigate(CurrentFolder?.Parent);
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task OpenAsync()
+    {
+        if (await _dialogs.PickArchiveAsync() is { } path)
+        {
+            await OpenPathAsync(path);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanWorkOnArchive))]
+    private async Task ExtractAsync()
+    {
+        SevenZipArchive archive = _archive!;
+        ArchiveEntry[] entries = SelectedEntries(archive);
+        string items = SelectedItems.Count == 0 ? "everything" : Count(SelectedItems.Count, "selected item");
+        if (await _dialogs.AskExtractAsync(SuggestDestination(archive.FilePath), items) is not { } request)
+        {
+            return;
+        }
+
+        bool finished = await ProcessAsync(archive, entries, "Extracting", "Extracted", $" to {request.Destination}",
+            (batch, progress, token) => archive.Extract(request.Destination, batch, request.Overwrite, progress, token));
+        if (finished && request.OpenFolder)
+        {
+            await _dialogs.OpenFolderAsync(request.Destination);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanWorkOnArchive))]
+    private Task TestAsync()
+    {
+        SevenZipArchive archive = _archive!;
+        return ProcessAsync(archive, SelectedEntries(archive), "Testing", "Tested", ", no problems found", archive.Test);
+    }
+
+    [RelayCommand(CanExecute = nameof(IsBusy))]
+    private void Cancel()
+    {
+        Status = "Cancelling…";
+        _cancellation?.Cancel();
+    }
+
+    /// <summary>Cancels any running operation, waits for it to clean up, and closes the archive.</summary>
+    public void Dispose()
+    {
+        _disposed = true;
+        _cancellation?.Cancel();
+        _archive?.Dispose();
+        _archive = null;
+    }
+
+    /// <summary>
+    /// Runs extract or test, asking for a password when needed. After a wrong password only the
+    /// items that failed because of it are tried again. Returns false if it was stopped before the end.
+    /// </summary>
+    private async Task<bool> ProcessAsync(SevenZipArchive archive, ArchiveEntry[] entries, string verb, string pastVerb,
+        string successSuffix, Func<IEnumerable<ArchiveEntry>, IProgress<OperationProgress>, CancellationToken, OperationSummary> operation)
+    {
+        string name = Path.GetFileName(archive.FilePath);
+        var issues = new List<EntryIssue>();
+        int succeeded = 0;
+
+        // Ask up front: starting without a password would stop partway, after some files were written.
+        bool needsPassword = archive.Password is null && entries.Any(e => e.IsEncrypted);
+        bool wasWrong = false;
+        while (true)
+        {
+            if (needsPassword)
+            {
+                if (await _dialogs.AskPasswordAsync(name, wasWrong) is not { } password)
+                {
+                    if (!wasWrong)
+                    {
+                        return false;
+                    }
+
+                    break;
+                }
+
+                archive.Password = password;
+            }
+
+            OperationSummary? summary = null;
+            ArchiveEntry[] batch = entries;
+            bool completed = await RunAsync($"{verb} {name}…", (progress, token) =>
+            {
+                try
+                {
+                    summary = operation(batch, progress, token);
+                }
+                catch (ArchivePasswordException)
+                {
+                    // The format did not mark its items as encrypted.
+                }
+            });
+            if (!completed || _disposed)
+            {
+                return false;
+            }
+
+            needsPassword = true;
+            if (summary is null)
+            {
+                continue;
+            }
+
+            succeeded += summary.SucceededCount;
+            issues.RemoveAll(i => i.Status == EntryStatus.WrongPassword);
+            issues.AddRange(summary.Issues);
+            entries = [.. summary.Issues.Where(i => i.Status == EntryStatus.WrongPassword).Select(i => i.Entry!)];
+            if (entries.Length == 0)
+            {
+                break;
+            }
+
+            archive.Password = null;
+            wasWrong = true;
+        }
+
+        await ShowResultAsync(pastVerb, succeeded, issues, successSuffix);
+        return true;
+    }
+
+    private async Task ShowResultAsync(string pastVerb, int succeeded, IReadOnlyList<EntryIssue> issues, string successSuffix)
+    {
+        if (issues.Count == 0)
+        {
+            Status = $"{pastVerb} {Count(succeeded, "item")}{successSuffix}";
+            return;
+        }
+
+        Status = $"{pastVerb} {Count(succeeded, "item")}, {Count(issues.Count, "problem")}";
+        await _dialogs.ShowMessageAsync(
+            $"{pastVerb} with problems",
+            $"{Count(succeeded, "item")} succeeded. {Count(issues.Count, "item")} did not:",
+            [.. issues.Select(Describe)]);
+    }
+
+    /// <summary>Runs work off the UI thread with progress and cancel. Returns false if it failed or was cancelled.</summary>
+    private async Task<bool> RunAsync(string status, Action<IProgress<OperationProgress>, CancellationToken> work)
+    {
+        using var cancellation = new CancellationTokenSource();
+        var progress = new LatestProgress();
+        _cancellation = cancellation;
+        Status = status;
+        ProgressPercent = 0;
+        IsProgressUnknown = true;
+        IsBusy = true;
+        string error;
+        try
+        {
+            Task task = Task.Run(() => work(progress, cancellation.Token), CancellationToken.None);
+
+            // The engine reports far more often than the screen needs, so sample instead of forwarding.
+            while (await Task.WhenAny(task, Task.Delay(ProgressInterval)) != task)
+            {
+                if (progress.Value is { Total: > 0 } value && !cancellation.IsCancellationRequested)
+                {
+                    IsProgressUnknown = false;
+                    ProgressPercent = Math.Min(100, 100.0 * value.Completed / value.Total);
+                    Status = value.CurrentPath is null ? status : $"{status} {value.CurrentPath}";
+                }
+            }
+
+            await task;
+            return true;
+        }
+        catch (OperationCanceledException)
+        {
+            Status = "Cancelled";
+            return false;
+        }
+        catch (Exception) when (_disposed)
+        {
+            return false;
+        }
+        catch (Exception e) when (e is SevenZipException or IOException or UnauthorizedAccessException)
+        {
+            Status = "Failed";
+            error = e.Message;
+        }
+        finally
+        {
+            _cancellation = null;
+            IsBusy = false;
+        }
+
+        await _dialogs.ShowMessageAsync("Something went wrong", error);
+        return false;
+    }
+
+    private void Show(SevenZipArchive archive, ArchiveNode root, string folder)
+    {
+        _archive?.Dispose();
+        _archive = archive;
+        SelectedItems = [];
+        CurrentFolder = root.FindFolder(folder);
+        Title = $"{root.Name} – {AppName}";
+        ShowFolderStatus();
+        Start.AddRecent(archive.FilePath);
+        if (archive.HasErrors)
+        {
+            Status += ". This archive is damaged; some items may be missing.";
+        }
+    }
+
+    private void ShowFolderStatus()
+    {
+        ArchiveNode folder = CurrentFolder!;
+        Status = $"{Count(folder.Children.Count, "item")}, {ArchiveNode.FormatSize(folder.Size ?? 0)}";
+    }
+
+    private ArchiveEntry[] SelectedEntries(SevenZipArchive archive) => SelectedItems.Count == 0
+        ? [.. archive.Entries]
+        : [.. SelectedItems.SelectMany(n => n.CollectEntries())];
+
+    private static string SuggestDestination(string archivePath)
+    {
+        string name = Path.GetFileNameWithoutExtension(archivePath);
+        if (name.EndsWith(".tar", StringComparison.OrdinalIgnoreCase))
+        {
+            name = name[..^4];
+        }
+
+        // Without an extension the folder would have the archive's own name.
+        string path = Path.Combine(Path.GetDirectoryName(archivePath)!, name);
+        return path == archivePath ? path + " extracted" : path;
+    }
+
+    private static string Count(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
+
+    private static string Describe(EntryIssue issue)
+    {
+        string reason = issue.Status switch
+        {
+            EntryStatus.UnsupportedMethod => "unsupported compression or encryption method",
+            EntryStatus.DataError or EntryStatus.CrcError or EntryStatus.HeadersError => "damaged data",
+            EntryStatus.UnexpectedEnd => "the archive ends too early",
+            EntryStatus.Unavailable => "data not available",
+            EntryStatus.WrongPassword => "wrong password or damaged data",
+            EntryStatus.UnsafePath => "unsafe path, skipped",
+            EntryStatus.LinkSkipped => "link, skipped",
+            EntryStatus.SpecialItemSkipped => "special item, skipped",
+            EntryStatus.AlreadyExists => "already exists, kept the existing one",
+            EntryStatus.WriteError => "could not be written",
+            EntryStatus.ReadError => "could not be read",
+            _ => "unknown problem",
+        };
+        return $"{issue.Path}: {reason}{(issue.Message is null ? "" : $" ({issue.Message})")}";
+    }
+
+    private sealed class LatestProgress : IProgress<OperationProgress>
+    {
+        private readonly Lock _lock = new();
+        private OperationProgress _value;
+
+        public OperationProgress Value
+        {
+            get { lock (_lock) { return _value; } }
+        }
+
+        public void Report(OperationProgress value)
+        {
+            lock (_lock) { _value = value; }
+        }
+    }
+}

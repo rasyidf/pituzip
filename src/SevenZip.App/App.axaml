@@ -1,0 +1,21 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sty="using:FluentAvalonia.Styling"
+             x:Class="SevenZip.App.App"
+             Name="PituZip"
+             RequestedThemeVariant="Default">
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="About PituZip" Click="OnAboutClick" />
+    </NativeMenu>
+  </NativeMenu.Menu>
+  <Application.Styles>
+    <!-- The accent matches the app icon. FluentAvalonia includes the DataGrid styles. -->
+    <sty:FluentAvaloniaTheme PreferSystemTheme="{OnPlatform Default=True, Linux=False}"
+                             PreferUserAccentColor="False" CustomAccentColor="#2F7FE0" />
+    <StyleInclude Source="avares://SevenZip.App/Styles/AppStyles.axaml" />
+  </Application.Styles>
+  <Application.Resources>
+    <SolidColorBrush x:Key="ArchiveIconBrush" Color="#E0902A" />
+  </Application.Resources>
+</Application>

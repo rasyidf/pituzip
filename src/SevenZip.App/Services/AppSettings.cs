@@ -1,0 +1,110 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
+using SevenZip.Engine;
+
+namespace SevenZip.App.Services;
+
+/// <summary>Colours of the app.</summary>
+public enum AppTheme
+{
+    /// <summary>Same as the system.</summary>
+    System,
+
+    /// <summary>Always light.</summary>
+    Light,
+
+    /// <summary>Always dark.</summary>
+    Dark,
+}
+
+/// <summary>Choices that are remembered. Every change is stored at once. Passwords are never part of this.</summary>
+public sealed partial class AppSettings : ObservableObject
+{
+    private readonly string _filePath;
+
+    /// <summary>Loads the settings, or uses the defaults if there are none.</summary>
+    /// <param name="filePath">Where they are kept.</param>
+    public AppSettings(string filePath)
+    {
+        Values values = JsonFile.Load<Values>(filePath) ?? new Values();
+        ShowDetails = values.ShowDetails;
+        ShowHidden = values.ShowHidden;
+        Theme = Enum.IsDefined(values.Theme) ? values.Theme : AppTheme.System;
+        Format = values.Format is "zip" or "tar" ? values.Format : "7z";
+        Strength = Enum.IsDefined(values.Strength) ? values.Strength : CompressionStrength.Normal;
+        SkipSystemFiles = values.SkipSystemFiles;
+        TestAfterCreate = values.TestAfterCreate;
+        OpenAfterExtract = values.OpenAfterExtract;
+
+        // Set last, so that loading does not write the file again.
+        _filePath = filePath;
+        PropertyChanged += (_, _) => Save();
+    }
+
+    /// <summary>The usual location in the user's application data folder.</summary>
+    public static string DefaultPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PituZip", "settings.json");
+
+    /// <summary>Show the details sidebar.</summary>
+    [ObservableProperty]
+    public partial bool ShowDetails { get; set; }
+
+    /// <summary>Show hidden files in the file browser.</summary>
+    [ObservableProperty]
+    public partial bool ShowHidden { get; set; }
+
+    [ObservableProperty]
+    public partial AppTheme Theme { get; set; }
+
+    /// <summary>Last used format for new archives.</summary>
+    [ObservableProperty]
+    public partial string Format { get; set; }
+
+    /// <summary>Last used compression strength.</summary>
+    [ObservableProperty]
+    public partial CompressionStrength Strength { get; set; }
+
+    /// <summary>Leave .DS_Store and similar files out of new archives.</summary>
+    [ObservableProperty]
+    public partial bool SkipSystemFiles { get; set; }
+
+    /// <summary>Test new archives after writing them.</summary>
+    [ObservableProperty]
+    public partial bool TestAfterCreate { get; set; }
+
+    /// <summary>Show the folder after extracting.</summary>
+    [ObservableProperty]
+    public partial bool OpenAfterExtract { get; set; }
+
+    private void Save() => JsonFile.Save(_filePath, new Values
+    {
+        ShowDetails = ShowDetails,
+        ShowHidden = ShowHidden,
+        Theme = Theme,
+        Format = Format,
+        Strength = Strength,
+        SkipSystemFiles = SkipSystemFiles,
+        TestAfterCreate = TestAfterCreate,
+        OpenAfterExtract = OpenAfterExtract,
+    });
+
+    // The stored form, with the defaults.
+    private sealed record Values
+    {
+        public bool ShowDetails { get; init; } = true;
+
+        public bool ShowHidden { get; init; }
+
+        public AppTheme Theme { get; init; }
+
+        public string? Format { get; init; }
+
+        public CompressionStrength Strength { get; init; } = CompressionStrength.Normal;
+
+        public bool SkipSystemFiles { get; init; }
+
+        public bool TestAfterCreate { get; init; }
+
+        public bool OpenAfterExtract { get; init; }
+    }
+}

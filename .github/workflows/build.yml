@@ -1,0 +1,60 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64 }
+          - { runner: macos-15-intel, arch: x64 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: scripts/build-engine.sh
+      - run: dotnet build
+      - run: dotnet test --no-build
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: scripts/package-macos.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-${{ matrix.arch }}
+          path: |
+            dist/*.dmg
+            .cache/7z2606-src.7z
+          include-hidden-files: true
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir release
+          find artifacts -name '*.dmg' -exec mv {} release/ \;
+          # The LGPL asks for the library's source beside the app.
+          find artifacts -name '7z2606-src.7z' -exec cp {} release/ \;
+          cd release
+          sha256sum -- * > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --title "PituZip ${GITHUB_REF_NAME#v}" --notes-file ../.github/release-notes.md -- *

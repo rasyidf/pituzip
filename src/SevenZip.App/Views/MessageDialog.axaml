@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SevenZip.App.Views.MessageDialog"
+        Width="520" MaxHeight="480"
+        Classes="dialog" WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="footer">
+      <StackPanel>
+        <Button Content="OK" Classes="accent" IsDefault="True" IsCancel="True" Click="OnClose" />
+      </StackPanel>
+    </Border>
+    <DockPanel Margin="20">
+      <SelectableTextBlock x:Name="MessageText" DockPanel.Dock="Top" TextWrapping="Wrap" />
+      <ListBox x:Name="DetailList" Margin="0,12,0,0" MaxHeight="280" AutomationProperties.Name="Details">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </DockPanel>
+</Window>

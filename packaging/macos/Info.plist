@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>dev.rasyid.pituzip</string>
+  <key>CFBundleName</key><string>PituZip</string>
+  <key>CFBundleDisplayName</key><string>PituZip</string>
+  <key>CFBundleExecutable</key><string>SevenZip.App</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <!-- Both versions are filled in by scripts/package-macos.sh. -->
+  <key>CFBundleShortVersionString</key><string>0</string>
+  <key>CFBundleVersion</key><string>0</string>
+  <key>NSHumanReadableCopyright</key><string>© 2026 Muhammad Fahmi Rasyid. GNU LGPL 2.1 or later.</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>Archive</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <!-- Offer the app in "Open with" without replacing an existing default app. -->
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>org.7-zip.7-zip-archive</string>
+        <string>public.zip-archive</string>
+        <string>public.tar-archive</string>
+        <string>org.gnu.gnu-zip-archive</string>
+        <string>org.gnu.gnu-zip-tar-archive</string>
+        <string>public.bzip2-archive</string>
+        <string>org.tukaani.xz-archive</string>
+        <string>com.rarlab.rar-archive</string>
+        <string>public.iso-image</string>
+        <string>com.microsoft.cab</string>
+      </array>
+    </dict>
+  </array>
+  <key>UTImportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key><string>org.7-zip.7-zip-archive</string>
+      <key>UTTypeDescription</key><string>7z archive</string>
+      <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.archive</string></array>
+      <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>7z</string></array></dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key><string>org.gnu.gnu-zip-archive</string>
+      <key>UTTypeDescription</key><string>Gzip archive</string>
+      <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.archive</string></array>
+      <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>gz</string></array></dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key><string>org.gnu.gnu-zip-tar-archive</string>
+      <key>UTTypeDescription</key><string>Gzip TAR archive</string>
+      <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.archive</string></array>
+      <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>tgz</string></array></dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key><string>org.tukaani.xz-archive</string>
+      <key>UTTypeDescription</key><string>XZ archive</string>
+      <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.archive</string></array>
+      <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>xz</string></array></dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key><string>com.rarlab.rar-archive</string>
+      <key>UTTypeDescription</key><string>RAR archive</string>
+      <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.archive</string></array>
+      <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>rar</string></array></dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key><string>com.microsoft.cab</string>
+      <key>UTTypeDescription</key><string>Cabinet archive</string>
+      <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.archive</string></array>
+      <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>cab</string></array></dict>
+    </dict>
+  </array>
+</dict>
+</plist>

@@ -1,0 +1,219 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+using SevenZip.App.Models;
+using SevenZip.App.Services;
+
+namespace SevenZip.App.ViewModels;
+
+/// <summary>The page shown while no archive is open: recent archives and a file browser.</summary>
+public sealed partial class StartPageViewModel : ObservableObject
+{
+    private readonly RecentFiles _recentFiles;
+    private readonly AppSettings _settings;
+    private readonly string _home;
+    private int _request;
+
+    /// <summary>Creates the page. It is empty until <see cref="RefreshAsync"/> runs.</summary>
+    /// <param name="recentFiles">The stored list of recent archives.</param>
+    /// <param name="settings">Tells whether to show hidden files.</param>
+    /// <param name="homeFolder">Folder to start in; the user's home folder by default.</param>
+    public StartPageViewModel(RecentFiles recentFiles, AppSettings settings, string? homeFolder = null)
+    {
+        _recentFiles = recentFiles;
+        _settings = settings;
+        _home = homeFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        CurrentPath = _home;
+        Places = FindPlaces(_home);
+        SelectedPlace = Places[0];
+        ShowRecent();
+        settings.PropertyChanged += async (_, e) =>
+        {
+            if (e.PropertyName == nameof(AppSettings.ShowHidden))
+            {
+                await RefreshAsync();
+            }
+        };
+    }
+
+    /// <summary>Common folders for the sidebar.</summary>
+    public IReadOnlyList<FolderLink> Places { get; }
+
+    /// <summary>Recently opened archives, newest first.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRecent))]
+    public partial IReadOnlyList<RecentArchive> Recent { get; private set; } = [];
+
+    /// <summary>The folder shown in the list.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Breadcrumbs))]
+    [NotifyCanExecuteChangedFor(nameof(UpCommand))]
+    public partial string CurrentPath { get; private set; }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<DiskItem> Items { get; private set; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(HasOneSelected), nameof(HasOneFileSelected), nameof(CompressLabel))]
+    public partial IReadOnlyList<DiskItem> SelectedItems { get; set; } = [];
+
+    /// <summary>The sidebar folder that is shown, or null while browsing elsewhere.</summary>
+    [ObservableProperty]
+    public partial FolderLink? SelectedPlace { get; set; }
+
+    /// <summary>Shown instead of the list when it is empty or cannot be read.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMessage))]
+    public partial string Message { get; private set; } = string.Empty;
+
+    /// <summary>True if there is a message in place of the list.</summary>
+    public bool HasMessage => Message.Length > 0;
+
+    /// <summary>True if any archive was opened before.</summary>
+    public bool HasRecent => Recent.Count > 0;
+
+    /// <summary>True if something is selected.</summary>
+    public bool HasSelection => SelectedItems.Count > 0;
+
+    /// <summary>True if exactly one item is selected.</summary>
+    public bool HasOneSelected => SelectedItems.Count == 1;
+
+    /// <summary>True if exactly one file is selected.</summary>
+    public bool HasOneFileSelected => SelectedItems is [{ IsDirectory: false }];
+
+    /// <summary>Label of the compress button.</summary>
+    public string CompressLabel => SelectedItems.Count > 1 ? $"Compress ({SelectedItems.Count})…" : "Compress…";
+
+    /// <summary>Folders down to the current one, starting at the home folder where possible.</summary>
+    public IReadOnlyList<FolderLink> Breadcrumbs
+    {
+        get
+        {
+            var links = new List<FolderLink>();
+            for (string? path = CurrentPath; path is not null; path = Path.GetDirectoryName(path))
+            {
+                bool isHome = path == _home;
+                string name = isHome ? Places[0].Name : Path.GetFileName(path) is { Length: > 0 } last ? last : "Computer";
+                bool isFirst = isHome || Path.GetDirectoryName(path) is null;
+                links.Insert(0, new FolderLink(name, path, isFirst));
+                if (isHome)
+                {
+                    break;
+                }
+            }
+
+            return links;
+        }
+    }
+
+    private bool CanGoUp => Path.GetDirectoryName(CurrentPath) is not null;
+
+    /// <summary>Shows a folder. If it cannot be read, a message takes the place of the list.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    public async Task NavigateAsync(string path)
+    {
+        CurrentPath = path;
+        SelectedPlace = Places.FirstOrDefault(p => p.Path == path);
+        SelectedItems = [];
+        Items = [];
+        Message = string.Empty;
+        await LoadAsync();
+    }
+
+    /// <summary>Reads the current folder again. The selection stays if nothing changed.</summary>
+    public Task RefreshAsync() => LoadAsync();
+
+    /// <summary>Puts an archive at the top of the recent list.</summary>
+    public void AddRecent(string path)
+    {
+        _recentFiles.Add(path);
+        ShowRecent();
+    }
+
+    /// <summary>Takes an archive off the recent list. The file is not touched.</summary>
+    [RelayCommand]
+    public void RemoveRecent(RecentArchive item)
+    {
+        _recentFiles.Remove(item.Path);
+        ShowRecent();
+    }
+
+    [RelayCommand]
+    private void ClearRecent()
+    {
+        _recentFiles.Clear();
+        ShowRecent();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoUp))]
+    private Task UpAsync() => NavigateAsync(Path.GetDirectoryName(CurrentPath)!);
+
+    partial void OnSelectedPlaceChanged(FolderLink? value)
+    {
+        if (value is not null && value.Path != CurrentPath)
+        {
+            NavigateCommand.Execute(value.Path);
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        // Off the UI thread: folders can be slow, and macOS blocks the call while it asks for access.
+        int request = ++_request;
+        string path = CurrentPath;
+        bool showHidden = _settings.ShowHidden;
+        IReadOnlyList<DiskItem> items = [];
+        string message;
+        try
+        {
+            items = await Task.Run(() => DiskItem.List(path, showHidden));
+            message = items.Count == 0 ? "This folder is empty" : string.Empty;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            message = OperatingSystem.IsMacOS()
+                ? "macOS does not allow access to this folder. You can change that in System Settings, Privacy & Security, Files and Folders."
+                : "You do not have access to this folder.";
+        }
+        catch (IOException)
+        {
+            message = "This folder cannot be read. It may have been moved or disconnected.";
+        }
+
+        // Skip the result if another folder was chosen in the meantime.
+        if (request != _request)
+        {
+            return;
+        }
+
+        if (!Items.SequenceEqual(items))
+        {
+            SelectedItems = [];
+            Items = items;
+        }
+
+        Message = message;
+    }
+
+    private void ShowRecent() => Recent = [.. _recentFiles.Paths.Select(p => new RecentArchive(p, Shorten(Path.GetDirectoryName(p)!)))];
+
+    private string Shorten(string folder) =>
+        folder == _home || folder.StartsWith(_home + Path.DirectorySeparatorChar, StringComparison.Ordinal) ? "~" + folder[_home.Length..] : folder;
+
+    private static IReadOnlyList<FolderLink> FindPlaces(string home)
+    {
+        var places = new List<FolderLink> { new("Home", home) };
+        places.AddRange(new[] { "Desktop", "Documents", "Downloads" }
+            .Select(n => new FolderLink(n, Path.Combine(home, n))).Where(p => Directory.Exists(p.Path)));
+        if (OperatingSystem.IsMacOS())
+        {
+            places.Add(new FolderLink("Disks", "/Volumes"));
+        }
+        else if (OperatingSystem.IsWindows())
+        {
+            places.AddRange(DriveInfo.GetDrives().Select(d => new FolderLink(d.Name, d.Name)));
+        }
+
+        return places;
+    }
+}

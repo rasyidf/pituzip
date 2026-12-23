@@ -1,0 +1,83 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SevenZip.App.Views.CompressDialog"
+        Title="New archive" Width="520"
+        Classes="dialog" WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="footer">
+      <StackPanel>
+        <Button Content="Cancel" IsCancel="True" Click="OnCancel" />
+        <Button x:Name="CreateButton" Content="Create" Classes="accent" IsDefault="True" Click="OnCreate" />
+      </StackPanel>
+    </Border>
+    <StackPanel Margin="20" Spacing="12">
+      <TextBlock x:Name="Prompt" TextWrapping="Wrap" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox x:Name="PathBox" AutomationProperties.Name="Archive file" />
+        <Button Grid.Column="1" Content="Browse…" Click="OnBrowse" ToolTip.Tip="Choose the folder" />
+      </Grid>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Format" />
+          <ComboBox x:Name="FormatBox" SelectedIndex="0" HorizontalAlignment="Stretch" AutomationProperties.Name="Format">
+            <ComboBoxItem Content="7z (smallest)" />
+            <ComboBoxItem Content="zip (opens everywhere)" />
+            <ComboBoxItem Content="tar (no compression)" />
+          </ComboBox>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="4">
+          <TextBlock Text="Compression" />
+          <ComboBox x:Name="StrengthBox" SelectedIndex="3" HorizontalAlignment="Stretch" AutomationProperties.Name="Compression">
+            <ComboBoxItem Content="None" />
+            <ComboBoxItem Content="Fastest" />
+            <ComboBoxItem Content="Fast" />
+            <ComboBoxItem Content="Normal" />
+            <ComboBoxItem Content="Maximum" />
+            <ComboBoxItem Content="Ultra (slow, much memory)" />
+          </ComboBox>
+        </StackPanel>
+      </Grid>
+      <StackPanel x:Name="PasswordPanel" Spacing="8">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Password (optional)" />
+            <TextBox x:Name="PasswordBox" PasswordChar="•" AutomationProperties.Name="Password" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="4">
+            <TextBlock Text="Repeat password" />
+            <TextBox x:Name="RepeatBox" PasswordChar="•" RevealPassword="{Binding #PasswordBox.RevealPassword}"
+                     AutomationProperties.Name="Repeat password" />
+          </StackPanel>
+        </Grid>
+        <CheckBox Content="Show password" IsChecked="{Binding #PasswordBox.RevealPassword}" />
+        <CheckBox x:Name="EncryptNamesBox" Content="Hide file names too" />
+      </StackPanel>
+      <Expander x:Name="MoreOptions" Header="More options" HorizontalAlignment="Stretch">
+        <StackPanel Spacing="12">
+          <Grid x:Name="MethodPanel" ColumnDefinitions="*,*,*" ColumnSpacing="12">
+            <StackPanel Classes="field">
+              <TextBlock Text="Method" />
+              <ComboBox x:Name="MethodBox" AutomationProperties.Name="Method" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Classes="field">
+              <TextBlock Text="Dictionary" />
+              <ComboBox x:Name="DictionaryBox" AutomationProperties.Name="Dictionary"
+                        ToolTip.Tip="Larger makes archives smaller, but needs more memory to create and extract them" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Classes="field">
+              <TextBlock Text="CPU threads" />
+              <ComboBox x:Name="ThreadsBox" AutomationProperties.Name="CPU threads" />
+            </StackPanel>
+          </Grid>
+          <StackPanel>
+            <CheckBox x:Name="SolidBox" Content="Compress files together" IsChecked="True"
+                      ToolTip.Tip="Smaller, but slower to extract or change single files" />
+            <CheckBox x:Name="SkipSystemFilesBox" Content="Leave out .DS_Store, Thumbs.db and similar files" />
+            <CheckBox x:Name="TestBox" Content="Test the archive when done" />
+          </StackPanel>
+        </StackPanel>
+      </Expander>
+      <TextBlock x:Name="Problem" Classes="error" IsVisible="False" />
+    </StackPanel>
+  </DockPanel>
+</Window>

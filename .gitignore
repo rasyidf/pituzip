@@ -1,0 +1,16 @@
+bin/
+obj/
+TestResults/
+
+# 7-Zip engine: downloaded source and built library
+/.cache/
+/native/
+
+# Packaged apps
+/dist/
+
+.DS_Store
+.idea/
+.vs/
+.vscode/
+*.user

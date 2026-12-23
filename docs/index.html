@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PituZip: free 7-Zip archive manager for Mac</title>
+<meta name="description" content="Open 7z, zip, rar, tar, iso and dozens of other formats on your Mac. Create and edit archives in one window. Free, open source and built on the 7-Zip engine.">
+<link rel="canonical" href="https://rasyid.dev/pituzip/">
+<link rel="icon" href="images/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#123f82">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PituZip">
+<meta property="og:title" content="PituZip: free 7-Zip archive manager for Mac">
+<meta property="og:description" content="Browse, extract, create and edit archives in one window, with the 7-Zip engine.">
+<meta property="og:url" content="https://rasyid.dev/pituzip/">
+<meta property="og:image" content="https://rasyid.dev/pituzip/images/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PituZip showing the content of a 7z archive">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "PituZip",
+  "description": "Free archive manager for macOS that uses the 7-Zip engine.",
+  "url": "https://rasyid.dev/pituzip/",
+  "image": "https://rasyid.dev/pituzip/images/icon.png",
+  "screenshot": "https://rasyid.dev/pituzip/images/archive-light.webp",
+  "downloadUrl": "https://github.com/rasyidf/pituzip/releases/latest",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "macOS 14 or later",
+  "softwareVersion": "0.1.0",
+  "license": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Muhammad Fahmi Rasyid", "url": "https://rasyid.dev/" }
+}
+</script>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="./"><img src="images/icon.png" width="36" height="36" alt="">PituZip</a>
+      <nav aria-label="Main"><a href="guide.html">Guide</a><a href="https://github.com/rasyidf/pituzip">Source code</a></nav>
+    </div>
+    <div class="pitch">
+      <h1>Open almost any archive on your Mac</h1>
+      <p>PituZip lets you look inside 7z, zip, rar and dozens of other archives, take out what you need, and change the rest. It runs on the original 7-Zip engine.</p>
+      <div class="get">
+        <a class="button" href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-macos-arm64.dmg">Download for Apple silicon</a>
+        <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-macos-x64.dmg">Download for Intel</a>
+      </div>
+      <p class="note">Free and open source. Needs macOS 14 or later. macOS asks you to <a href="guide.html#install" style="color:inherit">allow the app</a> the first time.</p>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="shot"><div class="wrap">
+    <picture>
+      <source srcset="images/archive-dark.webp" media="(prefers-color-scheme: dark)">
+      <img src="images/archive-light.webp" width="2000" height="1200" alt="A 7z archive open in PituZip: the file list on the left, and the size, method and checksum of the selected file on the right">
+    </picture>
+  </div></div>
+
+  <div class="wrap">
+    <section class="split flip">
+      <picture>
+        <source srcset="images/start-dark.webp" media="(prefers-color-scheme: dark)">
+        <img src="images/start-light.webp" width="2000" height="1200" loading="lazy" alt="The start page: a file browser with the Downloads folder, common places and recent archives">
+      </picture>
+      <div>
+        <h2>Start from your files</h2>
+        <p>PituZip opens on a file browser, with archives marked so you can spot them. Open one to browse it like a folder, or select a few files and compress them.</p>
+        <p>You can also drop files on the window, or use “Open with” in Finder.</p>
+      </div>
+    </section>
+
+    <section class="split">
+      <div>
+        <h2>Choose how it’s packed</h2>
+        <p>Pick 7z, zip or tar and a strength, and you’re done. If you know your way around 7-Zip, the method, dictionary size, solid mode and thread count are under “More options”.</p>
+        <p>Passwords use AES-256. In a 7z archive you can hide the file names as well.</p>
+      </div>
+      <picture class="narrow">
+        <source srcset="images/compress-dark.webp" media="(prefers-color-scheme: dark)">
+        <img src="images/compress-light.webp" width="1040" height="1224" loading="lazy" alt="The New archive dialog, with format, strength, password and the extra options">
+      </picture>
+    </section>
+
+    <section>
+      <h2>Edit without unpacking</h2>
+      <p>Add, rename or delete files inside 7z, zip and tar archives. PituZip writes the changed archive to a new file and checks it before it replaces the old one, so a failed edit leaves your original as it was.</p>
+    </section>
+
+    <section id="formats">
+      <h2>What it opens</h2>
+      <div class="scroll"><table>
+        <tr><th scope="row">Open, create and edit</th><td>7z, zip, tar</td></tr>
+        <tr><th scope="row">Open and extract</th><td>rar, gz, bz2, xz, zst, iso, dmg, pkg, cab, wim, deb, rpm, vhd, vmdk and <a href="guide.html#formats">many more</a></td></tr>
+      </table></div>
+    </section>
+
+    <section>
+      <h2>Before you download</h2>
+      <ul>
+        <li>This is an early version. Keep a copy of archives you can’t replace before you edit them.</li>
+        <li>The app isn’t notarized by Apple, so you have to allow it once in System Settings.</li>
+        <li>It can’t create rar files or split an archive into parts, and it skips symbolic links.</li>
+        <li>It makes no network connections, so it doesn’t check for updates either.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap">
+  <p>“Pitu” is Javanese for seven. PituZip is made by <a href="https://rasyid.dev/">Muhammad Fahmi Rasyid</a> and has the same licence as 7-Zip, the <a href="https://github.com/rasyidf/pituzip/blob/main/LICENSE">GNU LGPL</a>. The 7-Zip library is copyright © Igor Pavlov. PituZip is not affiliated with 7-Zip.</p>
+  <p><a href="guide.html">User guide</a> · <a href="https://github.com/rasyidf/pituzip/releases">All releases</a> · <a href="https://github.com/rasyidf/pituzip/issues">Report a problem</a></p>
+</div></footer>
+</body>
+</html>

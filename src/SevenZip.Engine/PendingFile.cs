@@ -1,0 +1,70 @@
+namespace SevenZip.Engine;
+
+/// <summary>
+/// A file being extracted. Data goes to a temporary file beside the target and is moved into place
+/// on success, so a failed or cancelled run never leaves a partial file or damages an existing one.
+/// </summary>
+internal sealed class PendingFile : IDisposable
+{
+    private readonly string _target;
+    private readonly string _temporary;
+    private readonly OverwriteMode _overwrite;
+
+    private PendingFile(string target, string temporary, OverwriteMode overwrite, FileStream stream)
+    {
+        _target = target;
+        _temporary = temporary;
+        _overwrite = overwrite;
+        Stream = stream;
+    }
+
+    public FileStream Stream { get; }
+
+    public static PendingFile Create(string target, OverwriteMode overwrite)
+    {
+        string folder = Path.GetDirectoryName(target)!;
+        Directory.CreateDirectory(folder);
+        string temporary = Path.Combine(folder, $".{Guid.NewGuid():N}.7zpart");
+        return new PendingFile(target, temporary, overwrite, new FileStream(temporary, FileMode.CreateNew, FileAccess.Write));
+    }
+
+    /// <summary>Applies the item's time and permissions and moves the file to its final name.</summary>
+    public void Commit(ArchiveEntry entry)
+    {
+        Stream.Dispose();
+        if (entry.ModifiedUtc is { } modified)
+        {
+            File.SetLastWriteTimeUtc(_temporary, modified);
+        }
+
+        if (!OperatingSystem.IsWindows() && entry.UnixMode is { } mode)
+        {
+            // Never take setuid, setgid, sticky or group/other write from an untrusted archive.
+            const UnixFileMode allowed = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+                | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute;
+            File.SetUnixFileMode(_temporary, (mode & allowed) | UnixFileMode.UserRead);
+        }
+
+        if (_overwrite != OverwriteMode.Rename)
+        {
+            File.Move(_temporary, _target, _overwrite == OverwriteMode.Overwrite);
+            return;
+        }
+
+        string candidate = _target;
+        for (int i = 1; Path.Exists(candidate); i++)
+        {
+            string name = $"{Path.GetFileNameWithoutExtension(_target)} ({i}){Path.GetExtension(_target)}";
+            candidate = Path.Combine(Path.GetDirectoryName(_target)!, name);
+        }
+
+        File.Move(_temporary, candidate, overwrite: false);
+    }
+
+    /// <summary>Closes the file and deletes the temporary copy if it was not moved into place.</summary>
+    public void Dispose()
+    {
+        Stream.Dispose();
+        File.Delete(_temporary);
+    }
+}

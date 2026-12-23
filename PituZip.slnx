@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SevenZip.App/SevenZip.App.csproj" />
+    <Project Path="src/SevenZip.Engine/SevenZip.Engine.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SevenZip.App.Tests/SevenZip.App.Tests.csproj" />
+    <Project Path="tests/SevenZip.Engine.Tests/SevenZip.Engine.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PituZip user guide: open, extract and create archives on Mac</title>
+<meta name="description" content="How to install PituZip and open, extract, create and edit 7z, zip, rar and other archives on a Mac. Includes keyboard shortcuts and all supported formats.">
+<link rel="canonical" href="https://rasyid.dev/pituzip/guide.html">
+<link rel="icon" href="images/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#123f82">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PituZip">
+<meta property="og:title" content="PituZip user guide">
+<meta property="og:description" content="Install PituZip and open, extract, create and edit archives on a Mac.">
+<meta property="og:url" content="https://rasyid.dev/pituzip/guide.html">
+<meta property="og:image" content="https://rasyid.dev/pituzip/images/social.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="hero"><div class="wrap"><div class="bar">
+  <a class="brand" href="./"><img src="images/icon.png" width="36" height="36" alt="">PituZip</a>
+  <nav aria-label="Main"><a href="guide.html" aria-current="page">Guide</a><a href="https://github.com/rasyidf/pituzip">Source code</a></nav>
+</div></div></header>
+<div class="wrap guide">
+  <nav class="toc" aria-label="On this page"><ul>
+    <li><a href="#install">Install</a></li>
+    <li><a href="#open">Open and extract</a></li>
+    <li><a href="#create">Create</a></li>
+    <li><a href="#edit">Edit</a></li>
+    <li><a href="#passwords">Passwords</a></li>
+    <li><a href="#shortcuts">Shortcuts</a></li>
+    <li><a href="#formats">Formats</a></li>
+    <li><a href="#data">Your data</a></li>
+    <li><a href="#problems">Problems</a></li>
+  </ul></nav>
+  <main>
+    <h1>User guide</h1>
+
+    <section id="install" style="padding-top:16px">
+      <h2>Install</h2>
+      <p>You need macOS 14 or later. To see which download you need, choose Apple menu &gt; About This Mac. If it says “Chip”, take the Apple silicon version. If it says “Processor”, take the Intel version.</p>
+      <ol>
+        <li>Download PituZip for <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-macos-arm64.dmg">Apple silicon</a> or <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-macos-x64.dmg">Intel</a>.</li>
+        <li>Open the disk image and drag PituZip to Applications.</li>
+        <li>Open PituZip. macOS says it can’t check the app and doesn’t start it.</li>
+        <li>Open System Settings &gt; Privacy &amp; Security, scroll down to the message about PituZip and choose Open Anyway.</li>
+      </ol>
+      <p>You only do steps 3 and 4 once. They are needed because the app is not notarized, a check by Apple that requires a paid developer account. Each release has a <code>SHA256SUMS</code> file to compare your download with.</p>
+      <p>To remove PituZip, drag it to the Trash and delete the folder under <a href="#data">Your data</a>.</p>
+    </section>
+
+    <section id="open">
+      <h2>Open and extract</h2>
+      <p>Double-click an archive in the file browser, drop it on the window, or right-click it in Finder and choose Open With &gt; PituZip.</p>
+      <p>Select the files and folders you want and choose Extract, or select nothing to extract everything. You choose the folder, and what happens to files that are already there: keep the existing file, replace it, or keep both.</p>
+      <p>Test checks that an archive is undamaged without writing any files.</p>
+      <h3>.tar.gz, .tar.xz and similar</h3>
+      <p>These are a tar archive inside a second archive. PituZip shows the <code>.tar</code> file first. Extract it, then open it to get to the files.</p>
+    </section>
+
+    <section id="create">
+      <h2>Create</h2>
+      <p>Select files in the file browser and choose Compress, use New archive, or drop files on the window.</p>
+      <div class="scroll"><table>
+        <tr><th scope="row">7z</th><td>Usually the smallest. The other person needs an app that opens 7z.</td></tr>
+        <tr><th scope="row">zip</th><td>Opens on nearly every computer without extra software.</td></tr>
+        <tr><th scope="row">tar</th><td>Bundles files without compressing them.</td></tr>
+      </table></div>
+      <h3>More options</h3>
+      <div class="scroll"><table>
+        <tr><th scope="row">Method</th><td>LZMA2, LZMA, PPMd or BZip2 for 7z. Deflate, Deflate64, BZip2 or LZMA for zip. PPMd is good at plain text.</td></tr>
+        <tr><th scope="row">Dictionary</th><td>Larger can make the archive smaller, but needs more memory to create and extract.</td></tr>
+        <tr><th scope="row">CPU threads</th><td>Fewer threads leave more of the processor for other apps.</td></tr>
+        <tr><th scope="row">Compress files together</th><td>7z only. Smaller, but slower when you extract or change single files.</td></tr>
+        <tr><th scope="row">Leave out system files</th><td>Skips <code>.DS_Store</code>, <code>Thumbs.db</code> and similar files.</td></tr>
+      </table></div>
+    </section>
+
+    <section id="edit">
+      <h2>Edit</h2>
+      <p>Open a 7z, zip or tar archive, then use Add, Rename or Delete. Files you add go into the folder you are looking at. Other formats, damaged archives and self-extracting archives are read-only.</p>
+      <p>Every edit writes the archive again, so large archives take a while and need free disk space for a second copy. The original is only replaced once the new file has been checked. Deleting from an archive can’t be undone.</p>
+    </section>
+
+    <section id="passwords">
+      <h2>Passwords</h2>
+      <p>7z and zip archives can have a password, with AES-256 encryption. File names stay visible unless you choose “Hide file names too”, which works for 7z only. Some older programs, including the unzip tool in macOS, can’t open zip files with AES-256.</p>
+      <p>PituZip never stores passwords and can’t recover one you have lost.</p>
+    </section>
+
+    <section id="shortcuts">
+      <h2>Shortcuts</h2>
+      <div class="scroll"><table>
+        <tr><th scope="row"><kbd>⌘O</kbd></th><td>Open an archive</td></tr>
+        <tr><th scope="row"><kbd>⌘N</kbd></th><td>New archive from files</td></tr>
+        <tr><th scope="row"><kbd>⇧⌘N</kbd></th><td>New archive from folders</td></tr>
+        <tr><th scope="row"><kbd>⌘E</kbd></th><td>Extract</td></tr>
+        <tr><th scope="row"><kbd>⌘T</kbd></th><td>Test</td></tr>
+        <tr><th scope="row"><kbd>⇧⌘A</kbd></th><td>Add files</td></tr>
+        <tr><th scope="row"><kbd>F2</kbd></th><td>Rename</td></tr>
+        <tr><th scope="row"><kbd>⌘⌫</kbd></th><td>Delete from the archive</td></tr>
+        <tr><th scope="row"><kbd>⌘↑</kbd></th><td>Up one folder</td></tr>
+        <tr><th scope="row"><kbd>⇧⌘R</kbd></th><td>Show in Finder</td></tr>
+        <tr><th scope="row"><kbd>⌘I</kbd></th><td>Show or hide details</td></tr>
+        <tr><th scope="row"><kbd>⇧⌘.</kbd></th><td>Show or hide hidden files</td></tr>
+        <tr><th scope="row"><kbd>⌘W</kbd></th><td>Close the archive</td></tr>
+      </table></div>
+    </section>
+
+    <section id="formats">
+      <h2>Formats</h2>
+      <p>PituZip opens what the 7-Zip 26.06 engine opens. It creates and edits 7z, zip and tar.</p>
+      <div class="scroll"><table>
+        <tr><th scope="row">Archives</th><td>7z, ar, arj, cab, cpio, lzh, rar, tar, wim, xar, zip</td></tr>
+        <tr><th scope="row">Compressed files</th><td>bz2, gz, lzma, xz, Z, zst</td></tr>
+        <tr><th scope="row">Installers and packages</th><td>apk, deb, ipa, jar, msi, NSIS installers, pkg, rpm, xpi</td></tr>
+        <tr><th scope="row">Disk images</th><td>dmg, img, iso, qcow2, udf, vdi, vhd, vhdx, vmdk</td></tr>
+        <tr><th scope="row">File systems</th><td>APFS, CramFS, ext2 to ext4, FAT, HFS, NTFS, SquashFS</td></tr>
+        <tr><th scope="row">Documents</th><td>chm, docx, epub, odt, xlsx and other files that are zip archives inside</td></tr>
+      </table></div>
+    </section>
+
+    <section id="data">
+      <h2>Your data</h2>
+      <p>PituZip makes no network connections. It keeps two small files in <code>~/Library/Application Support/PituZip</code>: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and compression choices. Clear on the start page empties the recent list.</p>
+    </section>
+
+    <section id="problems">
+      <h2>Problems</h2>
+      <h3>“PituZip” can’t be opened</h3>
+      <p>Allow it in System Settings, as described under <a href="#install">Install</a>.</p>
+      <h3>The right password doesn’t work, or an archive seems damaged</h3>
+      <p>For some 7z archives a wrong password looks the same as damaged data. Try the password again, and check the keyboard layout.</p>
+      <h3>Some files weren’t extracted</h3>
+      <p>PituZip skips symbolic and hard links, and files whose path would put them outside the folder you chose. It lists what it skipped.</p>
+      <h3>Something else</h3>
+      <p><a href="https://github.com/rasyidf/pituzip/issues">Report it on GitHub</a>. Say which version of macOS you use and which format the archive has. Issues are public, so don’t attach private files.</p>
+    </section>
+  </main>
+</div>
+<footer><div class="wrap">
+  <p>PituZip has the same licence as 7-Zip, the <a href="https://github.com/rasyidf/pituzip/blob/main/LICENSE">GNU LGPL</a>. The 7-Zip library is copyright © Igor Pavlov. Its RAR code may not be used to develop a RAR (WinRAR) compatible archiver. PituZip is not affiliated with 7-Zip.</p>
+</div></footer>
+</body>
+</html>

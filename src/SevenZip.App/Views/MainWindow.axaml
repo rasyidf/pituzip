@@ -1,0 +1,208 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:FluentAvalonia.UI.Controls"
+        xmlns:vm="using:SevenZip.App.ViewModels"
+        xmlns:m="using:SevenZip.App.Models"
+        xmlns:views="using:SevenZip.App.Views"
+        x:Class="SevenZip.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Icon="avares://SevenZip.App/Assets/logo.png"
+        Width="1060" Height="640" MinWidth="820" MinHeight="440"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+        DragDrop.AllowDrop="True">
+  <DockPanel>
+    <!-- Window buttons, title and layout switch. Shown on macOS; elsewhere the system draws the title bar. -->
+    <Border x:Name="TitleBar" DockPanel.Dock="Top" Height="28" IsVisible="False"
+            BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+      <Panel>
+        <TextBlock x:Name="TitleText" Classes="caption" Text="{Binding Title}" Margin="80,0" TextTrimming="CharacterEllipsis"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+        <Button x:Name="DetailsButton" Classes="flat icon small" HorizontalAlignment="Right" Margin="0,0,8,0"
+                Command="{Binding ToggleDetailsCommand}" ToolTip.Tip="Show or hide the details sidebar"
+                AutomationProperties.Name="Details sidebar">
+          <ui:FASymbolIcon Symbol="DockRight" FontSize="14" />
+        </Button>
+      </Panel>
+    </Border>
+    <Menu x:Name="WindowMenu" DockPanel.Dock="Top" IsVisible="False" />
+
+    <Border DockPanel.Dock="Top" Padding="12,8,12,4" IsVisible="{Binding HasArchive}">
+      <StackPanel x:Name="Toolbar" Orientation="Horizontal" Spacing="4">
+        <Button x:Name="HomeButton" Classes="flat icon" Command="{Binding CloseCommand}"
+                ToolTip.Tip="Close the archive and go to the start page" AutomationProperties.Name="Start page">
+          <ui:FASymbolIcon Symbol="Home" FontSize="15" />
+        </Button>
+        <Button x:Name="OpenButton" Classes="flat" Command="{Binding OpenCommand}">
+          <StackPanel Classes="label">
+            <ui:FASymbolIcon Symbol="OpenFolder" />
+            <TextBlock Text="Open…" />
+          </StackPanel>
+        </Button>
+        <DropDownButton x:Name="NewButton" Classes="flat" IsEnabled="{Binding IsIdle}" ToolTip.Tip="Create an archive">
+          <StackPanel Classes="label">
+            <ui:FASymbolIcon Symbol="ZipFolder" />
+            <TextBlock Text="New" />
+          </StackPanel>
+          <DropDownButton.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="From files…" Command="{Binding NewFromFilesCommand}" />
+              <MenuItem Header="From folders…" Command="{Binding NewFromFoldersCommand}" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <Border Width="1" Margin="6,5" Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
+        <Button x:Name="ExtractButton" Classes="accent" Command="{Binding ExtractCommand}">
+          <StackPanel Classes="label">
+            <ui:FASymbolIcon Symbol="Import" />
+            <TextBlock x:Name="ExtractText" Text="{Binding ExtractLabel}" />
+          </StackPanel>
+        </Button>
+        <Button x:Name="TestButton" Classes="flat" Command="{Binding TestCommand}"
+                ToolTip.Tip="Check that the data is intact without extracting it">
+          <StackPanel Classes="label">
+            <ui:FASymbolIcon Symbol="Checkmark" />
+            <TextBlock Text="Test" />
+          </StackPanel>
+        </Button>
+        <Border Width="1" Margin="6,5" Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
+        <DropDownButton x:Name="AddButton" Classes="flat" IsEnabled="{Binding CanEdit}"
+                        ToolTip.Tip="{Binding EditTip}" ToolTip.ShowOnDisabled="True">
+          <StackPanel Classes="label">
+            <ui:FASymbolIcon Symbol="Add" />
+            <TextBlock Text="Add" />
+          </StackPanel>
+          <DropDownButton.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="Files…" Command="{Binding AddFilesCommand}" />
+              <MenuItem Header="Folders…" Command="{Binding AddFoldersCommand}" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <Button x:Name="RenameButton" Classes="flat" Command="{Binding RenameCommand}">
+          <StackPanel Classes="label">
+            <ui:FASymbolIcon Symbol="Rename" />
+            <TextBlock Text="Rename…" />
+          </StackPanel>
+        </Button>
+        <Button x:Name="DeleteButton" Classes="flat" Command="{Binding DeleteCommand}">
+          <StackPanel Classes="label">
+            <ui:FASymbolIcon Symbol="Delete" />
+            <TextBlock Text="Delete…" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Padding="16,4" IsVisible="{Binding IsStatusVisible}"
+            BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" MinHeight="22">
+        <TextBlock x:Name="StatusText" Classes="caption" Text="{Binding Status}" ToolTip.Tip="{Binding Status}"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <ProgressBar Grid.Column="1" Width="180" VerticalAlignment="Center" IsVisible="{Binding IsBusy}"
+                     Value="{Binding ProgressPercent}" IsIndeterminate="{Binding IsProgressUnknown}"
+                     AutomationProperties.Name="Progress" />
+        <Button x:Name="CancelButton" Grid.Column="2" Content="Cancel" Classes="slim" IsVisible="{Binding IsBusy}"
+                Command="{Binding CancelCommand}" />
+      </Grid>
+    </Border>
+
+    <DockPanel DockPanel.Dock="Top" Margin="12,0,12,8" IsVisible="{Binding HasArchive}">
+      <Button DockPanel.Dock="Left" Classes="flat icon" Command="{Binding UpCommand}" Margin="0,0,4,0"
+              ToolTip.Tip="Up one folder" AutomationProperties.Name="Up one folder">
+        <ui:FASymbolIcon Symbol="Up" FontSize="14" />
+      </Button>
+      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="BreadcrumbList" ItemsSource="{Binding Breadcrumbs}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="m:ArchiveNode">
+              <StackPanel Orientation="Horizontal">
+                <ui:FASymbolIcon Symbol="ChevronRight" FontSize="10" Opacity="0.6" VerticalAlignment="Center"
+                                 IsVisible="{Binding Parent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <Button Classes="flat crumb" CommandParameter="{Binding}" Content="{Binding Name}"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NavigateCommand}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+
+    <views:DetailsPane x:Name="DetailsView" DockPanel.Dock="Right" Width="250"
+                       Classes.inArchive="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasArchive}"
+                       DataContext="{Binding Details}"
+                       IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ShowDetails}" />
+
+    <Panel>
+      <Border Classes="card" Margin="12,0,12,12" IsVisible="{Binding HasArchive}">
+        <Panel>
+          <DataGrid x:Name="ItemsGrid" ItemsSource="{Binding Items}" IsVisible="{Binding HasArchive}"
+                    IsEnabled="{Binding IsIdle}" IsReadOnly="True" SelectionMode="Extended"
+                    CanUserResizeColumns="True" CanUserReorderColumns="False" GridLinesVisibility="None"
+                    HeadersVisibility="Column">
+            <DataGrid.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Extract…" Command="{Binding ExtractCommand}" />
+                <MenuItem Header="Test" Command="{Binding TestCommand}" />
+                <Separator />
+                <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
+                <Separator />
+                <MenuItem Header="Rename…" Command="{Binding RenameCommand}" />
+                <MenuItem Header="Delete…" Command="{Binding DeleteCommand}" />
+              </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="Name" Width="*" SortMemberPath="Name" MinWidth="160">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="m:ArchiveNode">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="12,0">
+                      <Panel>
+                        <ui:FASymbolIcon Symbol="FolderFilled" FontSize="16" IsVisible="{Binding IsDirectory}"
+                                         Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        <ui:FASymbolIcon Symbol="Document" FontSize="16" IsVisible="{Binding !IsDirectory}"
+                                         Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                      </Panel>
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip.Tip="{Binding Name}"
+                                 TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </Grid>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" SortMemberPath="Size" Width="90" />
+              <DataGridTextColumn Header="Modified" Binding="{Binding ModifiedText}" SortMemberPath="ModifiedUtc" Width="150" />
+              <DataGridTextColumn Header="Kind" Binding="{Binding KindText}" SortMemberPath="KindText" Width="100" />
+            </DataGrid.Columns>
+          </DataGrid>
+
+          <StackPanel IsVisible="{Binding IsFolderEmpty}" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <ui:FASymbolIcon Symbol="OpenFolder" FontSize="36" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+            <TextBlock Classes="caption" Text="This folder is empty" />
+          </StackPanel>
+        </Panel>
+      </Border>
+
+      <views:StartPage x:Name="StartView" IsVisible="{Binding !HasArchive}" IsEnabled="{Binding IsIdle}" />
+
+      <Grid x:Name="DropHint" ColumnDefinitions="*,*" ColumnSpacing="8" Margin="12,0,12,12" IsVisible="False" IsHitTestVisible="False">
+        <Border x:Name="DropOpen" Classes="drop">
+          <StackPanel>
+            <ui:FASymbolIcon Symbol="OpenFolder" />
+            <TextBlock Text="Open" />
+          </StackPanel>
+        </Border>
+        <Border x:Name="DropAdd" Grid.Column="1" Classes="drop">
+          <StackPanel>
+            <ui:FASymbolIcon Symbol="Add" />
+            <TextBlock Text="{Binding DropActionText}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Panel>
+  </DockPanel>
+</Window>

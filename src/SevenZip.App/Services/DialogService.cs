@@ -1,0 +1,88 @@
+using System.ComponentModel;
+using System.Diagnostics;
+
+using Avalonia.Controls;
+using Avalonia.Input.Platform;
+using Avalonia.Platform.Storage;
+
+using SevenZip.App.Views;
+
+namespace SevenZip.App.Services;
+
+/// <summary>Shows dialogs on top of the main window.</summary>
+public sealed class DialogService(Window owner, AppSettings settings) : IDialogService
+{
+    /// <inheritdoc />
+    public async Task<string?> PickArchiveAsync()
+    {
+        IReadOnlyList<IStorageFile> files = await owner.StorageProvider.OpenFilePickerAsync(
+            new FilePickerOpenOptions { Title = "Open archive", AllowMultiple = false });
+        return files.Count == 0 ? null : files[0].TryGetLocalPath();
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> PickFilesAsync() => LocalPaths(await owner.StorageProvider.OpenFilePickerAsync(
+        new FilePickerOpenOptions { Title = "Choose files", AllowMultiple = true }));
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> PickFoldersAsync() => LocalPaths(await owner.StorageProvider.OpenFolderPickerAsync(
+        new FolderPickerOpenOptions { Title = "Choose folders", AllowMultiple = true }));
+
+    /// <inheritdoc />
+    public Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText) =>
+        new CompressDialog(suggestedPath, itemsText, settings).ShowDialog<CompressRequest?>(owner);
+
+    /// <inheritdoc />
+    public Task<string?> AskNameAsync(string currentName) => new RenameDialog(currentName).ShowDialog<string?>(owner);
+
+    /// <inheritdoc />
+    public Task<bool> ConfirmAsync(string title, string message, string action) =>
+        new ConfirmDialog(title, message, action).ShowDialog<bool>(owner);
+
+    /// <inheritdoc />
+    public Task RevealAsync(string path)
+    {
+        // Avalonia can only open folders, not select a file in one.
+        if (OperatingSystem.IsMacOS())
+        {
+            return RunAsync("/usr/bin/open", "-R", path);
+        }
+
+        return OperatingSystem.IsWindows()
+            ? RunAsync("explorer.exe", $"/select,{path}")
+            : OpenFolderAsync(Directory.Exists(path) ? path : Path.GetDirectoryName(path)!);
+    }
+
+    /// <inheritdoc />
+    public Task OpenFolderAsync(string path) => owner.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path));
+
+    /// <inheritdoc />
+    public Task CopyTextAsync(string text) => owner.Clipboard?.SetTextAsync(text) ?? Task.CompletedTask;
+
+    private async Task RunAsync(string program, params string[] arguments)
+    {
+        try
+        {
+            using Process? process = Process.Start(program, arguments);
+        }
+        catch (Win32Exception e)
+        {
+            await ShowMessageAsync("Something went wrong", e.Message);
+        }
+    }
+
+    private static IReadOnlyList<string> LocalPaths(IEnumerable<IStorageItem> items) =>
+        [.. items.Select(i => i.TryGetLocalPath()).OfType<string>()];
+
+    /// <inheritdoc />
+    public Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText) =>
+        new ExtractDialog(suggestedDestination, itemsText, settings).ShowDialog<ExtractRequest?>(owner);
+
+    /// <inheritdoc />
+    public Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong) =>
+        new PasswordDialog(archiveName, previousWasWrong).ShowDialog<string?>(owner);
+
+    /// <inheritdoc />
+    public Task ShowMessageAsync(string title, string message, IReadOnlyList<string>? details = null) =>
+        new MessageDialog(title, message, details ?? []).ShowDialog(owner);
+}

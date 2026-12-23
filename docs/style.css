@@ -1,0 +1,75 @@
+:root {
+  color-scheme: light dark;
+  --page: #f4f7fb; --panel: #fff; --text: #14233c; --soft: #4a5b76; --line: #ccd7e6;
+  --blue: #123f82; --link: #1a5ab8; --pull: #f2a33a; --on-pull: #2a1a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --page: #11161f; --panel: #1a212d; --text: #e8edf5; --soft: #a5b2c6; --line: #2e3a4d; --blue: #0f3266; --link: #8bb8f5; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--text); font: 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+a { color: var(--link); text-underline-offset: 3px; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--pull); outline-offset: 3px; border-radius: 3px; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 30px; margin: 0 0 12px; }
+h3 { font-size: 19px; letter-spacing: -.01em; margin: 32px 0 6px; }
+p { margin: 0 0 14px; max-width: 64ch; }
+img { display: block; max-width: 100%; height: auto; }
+code, kbd { font: .88em ui-monospace, Menlo, monospace; }
+kbd { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 2px 7px; white-space: nowrap; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+.hero { background: var(--blue); color: #fff; }
+.bar { display: flex; align-items: center; gap: 28px; padding: 18px 0; }
+.bar a { color: #fff; text-decoration: none; }
+.bar nav { display: flex; gap: 24px; margin-left: auto; }
+.bar nav a:hover, .bar nav [aria-current] { text-decoration: underline; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+.hero a:focus-visible { outline-color: #fff; }
+.pitch { padding: 56px 0 48px; }
+.pitch h1 { font-size: clamp(36px, 6vw, 64px); margin: 0 0 18px; max-width: 15ch; letter-spacing: -.035em; line-height: 1.04; }
+.pitch p { font-size: 20px; color: #d6e2f3; max-width: 52ch; }
+.get { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 28px; }
+.button { background: var(--pull); color: var(--on-pull); font-weight: 700; padding: 13px 22px; border-radius: 9px; text-decoration: none; }
+.button:hover { background: #ffb95a; }
+.get a:not(.button) { color: #fff; }
+.pitch .note { font-size: 15px; margin: 18px 0 0; }
+
+/* The window sits across the edge of the header, which has the zipper teeth from the app icon. */
+.shot { position: relative; margin-top: -1px; background: linear-gradient(var(--blue) 45%, transparent 45%); }
+.shot::before { content: ""; position: absolute; inset: 45% 0 auto; height: 14px; background: repeating-linear-gradient(90deg, var(--blue) 0 16px, transparent 16px 32px); }
+.shot img { position: relative; width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px rgb(0 0 0 / .12), 0 24px 60px rgb(8 24 54 / .28); }
+
+section { padding: 72px 0 0; }
+.split { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
+.split.flip { grid-template-columns: 7fr 5fr; }
+.split img { border-radius: 10px; box-shadow: 0 0 0 1px rgb(0 0 0 / .1), 0 14px 36px rgb(8 24 54 / .16); }
+.narrow img { max-height: 520px; width: auto; margin: 0 auto; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 18px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 16px 11px 0; border-bottom: 1px solid var(--line); }
+th { font-weight: 700; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+ol, ul { padding-left: 22px; margin: 0 0 16px; max-width: 64ch; }
+li { margin-bottom: 7px; }
+footer { margin-top: 88px; border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--soft); font-size: 15px; }
+footer p { max-width: 80ch; }
+
+.guide { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 56px; padding-top: 48px; }
+.guide h1 { font-size: 42px; margin: 0 0 16px; }
+.guide section { padding: 44px 0 0; scroll-margin-top: 0; }
+.guide h2 { font-size: 26px; }
+.toc { position: sticky; top: 24px; align-self: start; font-size: 16px; }
+.toc ul { list-style: none; padding: 0; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+
+@media (max-width: 800px) {
+  .split, .split.flip, .guide { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .split.flip > :first-child { order: 2; }
+  .pitch { padding: 32px 0 36px; }
+  section { padding-top: 56px; }
+  .toc { position: static; }
+  .toc ul { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
