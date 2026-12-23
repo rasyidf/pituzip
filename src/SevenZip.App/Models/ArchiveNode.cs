@@ -99,6 +99,22 @@ public sealed class ArchiveNode
         return root;
     }
 
+    /// <summary>The folder this item is in, as a path from the archive root.</summary>
+    public string FolderText => Parent?.FullPath ?? string.Empty;
+
+    /// <summary>The nodes from the archive root down to this one.</summary>
+    public IReadOnlyList<ArchiveNode> PathFromRoot()
+    {
+        var path = new List<ArchiveNode>();
+        for (ArchiveNode? node = this; node is not null; node = node.Parent)
+        {
+            path.Add(node);
+        }
+
+        path.Reverse();
+        return path;
+    }
+
     /// <summary>Path from the archive root, with '/' separators. Empty for the root.</summary>
     public string FullPath
     {
@@ -181,7 +197,8 @@ public sealed class ArchiveNode
         return folder;
     }
 
-    private static int Compare(ArchiveNode a, ArchiveNode b) => a.IsDirectory != b.IsDirectory
+    /// <summary>Order of a list: folders first, then by name.</summary>
+    internal static int Compare(ArchiveNode a, ArchiveNode b) => a.IsDirectory != b.IsDirectory
         ? (a.IsDirectory ? -1 : 1)
         : string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase);
 }

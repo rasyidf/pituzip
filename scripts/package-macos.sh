@@ -40,21 +40,7 @@ plutil -replace CFBundleShortVersionString -string "$version" "$plist"
 plutil -replace CFBundleVersion -string "$version" "$plist"
 cp packaging/macos/AppIcon.icns "$app/Contents/Resources/"
 
-# Licence texts of everything that ships in the bundle.
-licenses="$app/Contents/Resources/licenses"
-packages=$(dotnet msbuild "$project" -getProperty:NuGetPackageRoot)
-cp LICENSE "$licenses/PituZip.txt"
-cp packaging/licenses/*.txt "$licenses/"
-dotnet_root=$(dotnet msbuild "$project" -getProperty:NetCoreRoot)
-cp "$dotnet_root/LICENSE.txt" "$licenses/dotnet-LICENSE.txt"
-cp "$dotnet_root/ThirdPartyNotices.txt" "$licenses/dotnet-ThirdPartyNotices.txt"
-for id in skiasharp.nativeassets.macos harfbuzzsharp.nativeassets.macos communitytoolkit.mvvm; do
-  package_version=$(dotnet list "$project" package --include-transitive |
-    awk -v id="$id" 'tolower($2) == id { print $NF }')
-  for file in "$packages$id/$package_version"/*[Ll][Ii][Cc][Ee][Nn][SsCc][Ee]* "$packages$id/$package_version"/*[Nn]otices* "$packages$id/$package_version"/*NOTICES*; do
-    [ ! -f "$file" ] || cp "$file" "$licenses/$id-$(basename "$file")"
-  done
-done
+scripts/collect-licenses.sh "$app/Contents/Resources/licenses" macos
 
 # Ad-hoc signature: enough to run on this Mac. Sharing the app needs a Developer ID and notarization.
 find "$app/Contents/MacOS" -type f ! -name SevenZip.App -exec codesign --force --sign - {} +

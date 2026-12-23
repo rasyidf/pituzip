@@ -44,6 +44,16 @@ public sealed partial class MainWindow : Window
         grid.SelectAll();
     }
 
+    /// <summary>Moves the cursor to the search box.</summary>
+    internal void FocusSearch()
+    {
+        if (ViewModel?.HasArchive == true)
+        {
+            SearchBox.Focus();
+            SearchBox.SelectAll();
+        }
+    }
+
     /// <inheritdoc />
     protected override void OnDataContextChanged(EventArgs e)
     {
@@ -51,6 +61,15 @@ public sealed partial class MainWindow : Window
         if (ViewModel is { } viewModel && _menu is null)
         {
             _menu = MainMenu.Attach(this, viewModel, WindowMenu);
+
+            // Search results come from several folders. Columns cannot be bound, as they are not part of the window's tree.
+            viewModel.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(MainWindowViewModel.IsSearching))
+                {
+                    ItemsGrid.Columns[^1].IsVisible = viewModel.IsSearching;
+                }
+            };
         }
     }
 
@@ -90,7 +109,7 @@ public sealed partial class MainWindow : Window
         // Ignore double clicks on headers and scroll bars.
         if ((e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true)?.DataContext is ArchiveNode node)
         {
-            Navigate(node);
+            Open(node);
         }
     }
 
@@ -110,11 +129,17 @@ public sealed partial class MainWindow : Window
         {
             Execute(viewModel.CancelCommand, null, e);
         }
+        else if (e.Key == Key.Escape && SearchBox.IsKeyboardFocusWithin)
+        {
+            viewModel.SearchText = string.Empty;
+            ItemsGrid.Focus();
+            e.Handled = true;
+        }
         else if (ItemsGrid.IsKeyboardFocusWithin)
         {
             if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && ItemsGrid.SelectedItem is ArchiveNode node)
             {
-                Navigate(node);
+                Open(node);
                 e.Handled = true;
             }
             else if (e.Key == Key.Delete || (e.Key == Key.Back && e.KeyModifiers == command))
@@ -132,12 +157,20 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void Navigate(ArchiveNode node)
+    private void Open(ArchiveNode node)
     {
-        if (ViewModel is { } viewModel && viewModel.NavigateCommand.CanExecute(node))
+        if (ViewModel is { } viewModel && viewModel.OpenItemCommand.CanExecute(node))
         {
-            viewModel.NavigateCommand.Execute(node);
+            viewModel.OpenItemCommand.Execute(node);
             ItemsGrid.Focus();
+        }
+    }
+
+    private void OnOpenSelected(object? sender, RoutedEventArgs e)
+    {
+        if (ItemsGrid.SelectedItem is ArchiveNode node)
+        {
+            Open(node);
         }
     }
 

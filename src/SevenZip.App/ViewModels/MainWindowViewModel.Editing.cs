@@ -10,14 +10,17 @@ namespace SevenZip.App.ViewModels;
 public sealed partial class MainWindowViewModel
 {
     /// <summary>True if the open archive can be changed now.</summary>
-    public bool CanEdit => IsIdle && _archive is { CanEdit: true };
+    public bool CanEdit => IsIdle && IsEditable;
 
     /// <summary>Explains the Add button, or why it is off.</summary>
     public string EditTip => !HasArchive ? "Open or create an archive first"
-        : _archive is { CanEdit: true } ? "Add to the current folder" : "This archive can only be read";
+        : IsNested ? "Extract this archive from the other one first to change it"
+        : IsEditable ? "Add to the current folder" : "This archive can only be read";
 
     /// <summary>What dropping files on the right half of the window does.</summary>
-    public string DropActionText => _archive is { CanEdit: true } ? $"Add to {CurrentFolder?.Name}" : "Create a new archive";
+    public string DropActionText => IsEditable ? $"Add to {CurrentFolder?.Name}" : "Create a new archive";
+
+    private bool IsEditable => _archive is { CanEdit: true } && !IsNested;
 
     private bool CanRename => CanEdit && SelectedItems.Count == 1;
 
@@ -92,7 +95,7 @@ public sealed partial class MainWindowViewModel
             return;
         }
 
-        var existing = Breadcrumbs[0].SelfAndDescendants().Where(n => !n.IsDirectory).Select(n => n.FullPath).ToHashSet(StringComparer.Ordinal);
+        var existing = folder.PathFromRoot()[0].SelfAndDescendants().Where(n => !n.IsDirectory).Select(n => n.FullPath).ToHashSet(StringComparer.Ordinal);
         int replaced = scan.Items.Count(i => !i.IsDirectory && existing.Contains(i.ArchivePath));
         if (replaced > 0 && !await _dialogs.ConfirmAsync("Replace files",
             $"{Count(replaced, "file")} in the archive will be replaced. This cannot be undone.", "Replace"))
@@ -240,9 +243,9 @@ public sealed partial class MainWindowViewModel
 
     private void CloseArchive()
     {
-        _archive?.Dispose();
-        _archive = null;
+        CloseCurrent();
         SelectedItems = [];
+        SearchText = string.Empty;
         CurrentFolder = null;
         Title = AppName;
     }

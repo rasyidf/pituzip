@@ -49,7 +49,7 @@ public sealed partial class MainWindowViewModel
         }
 
         await OpenPathAsync(item.Path);
-        if (_archive?.FilePath == item.Path && ExtractCommand.CanExecute(null))
+        if (OutermostPath == item.Path && ExtractCommand.CanExecute(null))
         {
             await ExtractCommand.ExecuteAsync(null);
         }

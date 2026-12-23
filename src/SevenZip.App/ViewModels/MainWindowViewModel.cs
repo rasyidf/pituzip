@@ -38,7 +38,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasArchive), nameof(Items), nameof(Breadcrumbs), nameof(IsFolderEmpty),
-        nameof(DropActionText), nameof(EditTip), nameof(CanEdit), nameof(IsStatusVisible))]
+        nameof(IsSearching), nameof(EmptyText), nameof(IsNested), nameof(DropActionText), nameof(EditTip), nameof(CanEdit),
+        nameof(IsStatusVisible))]
     [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(UpCommand), nameof(ExtractCommand), nameof(TestCommand), nameof(AddFilesCommand),
         nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand))]
     public partial ArchiveNode? CurrentFolder { get; private set; }
@@ -51,7 +52,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanEdit), nameof(IsStatusVisible))]
     [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(OpenRecentCommand), nameof(OpenDiskItemCommand),
-        nameof(CompressSelectedCommand), nameof(ExtractDiskItemCommand), nameof(OpenCommand), nameof(UpCommand), nameof(NavigateCommand), nameof(ExtractCommand),
+        nameof(CompressSelectedCommand), nameof(ExtractDiskItemCommand), nameof(OpenCommand), nameof(UpCommand), nameof(NavigateCommand), nameof(OpenItemCommand),
+        nameof(ChecksumCommand), nameof(ExtractCommand),
         nameof(TestCommand), nameof(CancelCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
         nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand))]
     public partial bool IsBusy { get; private set; }
@@ -84,38 +86,32 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>True when no operation is running.</summary>
     public bool IsIdle => !IsBusy;
 
-    /// <summary>Content of the current folder.</summary>
-    public IReadOnlyList<ArchiveNode> Items => CurrentFolder?.Children ?? [];
+    /// <summary>Content of the current folder, or what the search found.</summary>
+    public IReadOnlyList<ArchiveNode> Items => _found ?? CurrentFolder?.Children ?? [];
 
-    /// <summary>True if the open folder has nothing in it.</summary>
-    public bool IsFolderEmpty => CurrentFolder is { Children.Count: 0 };
+    /// <summary>True if there is nothing to list in the open archive.</summary>
+    public bool IsFolderEmpty => HasArchive && Items.Count == 0;
 
-    /// <summary>Folders from the archive root down to the current one.</summary>
-    public IReadOnlyList<ArchiveNode> Breadcrumbs
-    {
-        get
-        {
-            var path = new List<ArchiveNode>();
-            for (ArchiveNode? node = CurrentFolder; node is not null; node = node.Parent)
-            {
-                path.Insert(0, node);
-            }
-
-            return path;
-        }
-    }
+    /// <summary>Folders from the root of the outermost archive down to the current one.</summary>
+    public IReadOnlyList<Crumb> Breadcrumbs => CurrentFolder is null
+        ? []
+        : [.. _outer.Select(o => o.Folder).Append(CurrentFolder).SelectMany(f => f.PathFromRoot()).Select((n, i) => new Crumb(n, i == 0))];
 
     /// <summary>Label of the extract button; it shows whether the selection or everything is extracted.</summary>
     public string ExtractLabel => SelectedItems.Count == 0 ? "Extract all" : $"Extract selected ({SelectedItems.Count})";
 
     private bool CanWorkOnArchive => IsIdle && HasArchive;
 
-    private bool CanGoUp => IsIdle && CurrentFolder?.Parent is not null;
+    private bool CanGoUp => IsIdle && (CurrentFolder?.Parent is not null || IsNested);
 
     /// <summary>Opens an archive and shows its root folder. On failure the current archive stays open.</summary>
     public Task OpenPathAsync(string path) => OpenPathAsync(path, password: null, folder: string.Empty);
 
-    private async Task OpenPathAsync(string path, string? password, string folder)
+    /// <param name="path">The archive.</param>
+    /// <param name="password">Password, if known.</param>
+    /// <param name="folder">The folder in the archive to show.</param>
+    /// <param name="nested">The file comes from the open archive, which stays open around it.</param>
+    private async Task OpenPathAsync(string path, string? password, string folder, bool nested = false)
     {
         if (IsBusy || _disposed)
         {
@@ -144,7 +140,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
             if (completed && opened is not null && !_disposed)
             {
-                Show(opened, root!, folder);
+                Show(opened, root!, folder, nested);
+                await OpenOnlyTarAsync();
                 return;
             }
 
@@ -158,20 +155,24 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Opens a folder in the list. Files are ignored.</summary>
+    /// <summary>Shows a folder of the open archive, or of one of the archives around it. Files are ignored.</summary>
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private void Navigate(ArchiveNode? node)
     {
         if (node is { IsDirectory: true })
         {
-            SelectedItems = [];
-            CurrentFolder = node;
-            ShowFolderStatus();
+            while (IsNested && CurrentFolder!.PathFromRoot()[0] != node.PathFromRoot()[0])
+            {
+                LeaveNested();
+            }
+
+            ShowFolder(node);
         }
     }
 
+    /// <summary>Goes to the folder above; from the root of an archive inside another one, back to that one.</summary>
     [RelayCommand(CanExecute = nameof(CanGoUp))]
-    private void Up() => Navigate(CurrentFolder?.Parent);
+    private void Up() => Navigate(CurrentFolder!.Parent ?? _outer[^1].Folder);
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task OpenAsync()
@@ -188,7 +189,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         SevenZipArchive archive = _archive!;
         ArchiveEntry[] entries = SelectedEntries(archive);
         string items = SelectedItems.Count == 0 ? "everything" : Count(SelectedItems.Count, "selected item");
-        if (await _dialogs.AskExtractAsync(SuggestDestination(archive.FilePath), items) is not { } request)
+        if (await _dialogs.AskExtractAsync(SuggestDestination(), items) is not { } request)
         {
             return;
         }
@@ -222,6 +223,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         _cancellation?.Cancel();
         _archive?.Dispose();
         _archive = null;
+        CloseOuter();
+        if (_temporaryFolder is not null)
+        {
+            DeleteQuietly(_temporaryFolder);
+        }
     }
 
     /// <summary>
@@ -364,19 +370,46 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         return false;
     }
 
-    private void Show(SevenZipArchive archive, ArchiveNode root, string folder)
+    private void Show(SevenZipArchive archive, ArchiveNode root, string folder, bool nested)
     {
-        _archive?.Dispose();
+        if (nested)
+        {
+            _outer.Add((_archive!, CurrentFolder!));
+        }
+        else
+        {
+            CloseCurrent();
+            Start.AddRecent(archive.FilePath);
+        }
+
         _archive = archive;
-        SelectedItems = [];
-        CurrentFolder = root.FindFolder(folder);
-        Title = $"{root.Name} – {AppName}";
-        ShowFolderStatus();
-        Start.AddRecent(archive.FilePath);
+        ShowFolder(root.FindFolder(folder));
         if (archive.HasErrors)
         {
             Status += ". This archive is damaged; some items may be missing.";
         }
+    }
+
+    private void ShowFolder(ArchiveNode folder)
+    {
+        SelectedItems = [];
+        SearchText = string.Empty;
+        CurrentFolder = folder;
+        Title = $"{folder.PathFromRoot()[0].Name} – {AppName}";
+        ShowFolderStatus();
+    }
+
+    /// <summary>Closes the open archive and those around it.</summary>
+    private void CloseCurrent()
+    {
+        if (IsNested)
+        {
+            CloseNested(_archive!);
+            CloseOuter();
+        }
+
+        _archive?.Dispose();
+        _archive = null;
     }
 
     private void ShowFolderStatus()
@@ -389,8 +422,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         ? [.. archive.Entries]
         : [.. SelectedItems.SelectMany(n => n.CollectEntries())];
 
-    private static string SuggestDestination(string archivePath)
+    private string SuggestDestination()
     {
+        // The copy of a nested archive is in a temporary folder, so go by where the outermost one is.
+        string archivePath = Path.Combine(Path.GetDirectoryName(OutermostPath)!, Path.GetFileName(_archive!.FilePath));
         string name = Path.GetFileNameWithoutExtension(archivePath);
         if (name.EndsWith(".tar", StringComparison.OrdinalIgnoreCase))
         {

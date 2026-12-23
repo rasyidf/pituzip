@@ -50,6 +50,9 @@ internal sealed class OperationContext(SevenZipLibrary library, string? password
         return *result == 0 ? HResult.Fail : HResult.Ok;
     }
 
+    /// <summary>Allocates a string for the engine, which frees it.</summary>
+    public nint AllocateString(string value) => library.AllocateString(value);
+
     /// <summary>Rethrows whatever stopped the operation, most specific cause first.</summary>
     public void ThrowIfStopped()
     {
@@ -150,11 +153,29 @@ internal sealed unsafe partial class SeekableOutStreamAdapter(OperationContext c
 }
 
 [GeneratedComClass]
-internal sealed unsafe partial class OpenCallback(OperationContext context) : IArchiveOpenCallback, ICryptoGetTextPassword
+internal sealed unsafe partial class OpenCallback(OperationContext context, Volumes volumes)
+    : IArchiveOpenCallback, IArchiveOpenVolumeCallback, ICryptoGetTextPassword
 {
     public int SetTotal(ulong* files, ulong* bytes) => SetCompleted(files, bytes);
 
     public int SetCompleted(ulong* files, ulong* bytes) => context.IsCancelled ? HResult.Abort : HResult.Ok;
+
+    /// <summary>Tells the engine the name of the first part, from which it derives the others.</summary>
+    public int GetProperty(PropId propId, PropVariant* value) => context.Run(() =>
+    {
+        if (propId == PropId.Name)
+        {
+            PropVariant.SetString(value, context.AllocateString(Path.GetFileName(volumes.First.Name)));
+        }
+    });
+
+    public int GetStream(nint name, out IInStream? inStream)
+    {
+        IInStream? result = null;
+        int hr = context.Run(() => result = volumes.Open(NativeString.ReadTerminated(name)));
+        inStream = result;
+        return hr == HResult.Ok && result is null ? HResult.False : hr;
+    }
 
     public int CryptoGetTextPassword(nint* password) => context.GetPassword(password);
 }

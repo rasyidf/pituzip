@@ -41,7 +41,7 @@ public sealed unsafe class SevenZipLibrary
         path ??= Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "7z.dll" : "7z.so");
         if (!File.Exists(path))
         {
-            throw new SevenZipException($"7-Zip engine not found at '{path}'. Run scripts/build-engine.sh, then rebuild.");
+            throw new SevenZipException($"7-Zip engine not found at '{path}'. Run scripts/build-engine.sh (build-engine.ps1 on Windows), then rebuild.");
         }
 
         try
@@ -55,6 +55,7 @@ public sealed unsafe class SevenZipLibrary
     }
 
     /// <summary>Opens an archive for reading. The format is detected from its content, then its extension.</summary>
+    /// <remarks>Any part of a split archive can be given; the others are found beside it.</remarks>
     /// <exception cref="UnsupportedArchiveException">No format accepts the file.</exception>
     /// <exception cref="ArchivePasswordException">The file list is encrypted and the password is missing or wrong.</exception>
     public SevenZipArchive Open(string path, string? password = null, CancellationToken cancellationToken = default) =>

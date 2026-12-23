@@ -1,0 +1,110 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+using SevenZip.Engine.Interop;
+
+namespace SevenZip.Engine;
+
+/// <summary>The files of an open archive: one, or several for an archive that was split into parts.</summary>
+internal sealed partial class Volumes : IDisposable
+{
+    private readonly string _folder;
+    private readonly List<(FileStream Stream, InStreamAdapter Adapter)> _files = [];
+
+    public Volumes(string path)
+    {
+        _folder = Path.GetDirectoryName(path)!;
+        First = Add(path);
+    }
+
+    /// <summary>The file the archive was opened with.</summary>
+    public FileStream First { get; }
+
+    /// <summary>What the engine reads that file through.</summary>
+    public InStreamAdapter FirstAdapter => _files[0].Adapter;
+
+    /// <summary>True if the engine asked for more parts and got them.</summary>
+    public bool AreSeveral => _files.Count > 1;
+
+    /// <summary>Set for the duration of an operation, so its cancellation and errors are seen by all files.</summary>
+    public OperationContext? Context
+    {
+        get => FirstAdapter.Context;
+        set => _files.ForEach(f => f.Adapter.Context = value);
+    }
+
+    /// <summary>Opens another part. Returns null if it does not exist.</summary>
+    public InStreamAdapter? Open(string name)
+    {
+        // The engine derives the names from the first part's, so a path can only mean trouble.
+        if (name.Length == 0 || Path.GetFileName(name) != name)
+        {
+            return null;
+        }
+
+        string path = Path.Combine(_folder, name);
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+
+        Add(path);
+        _files[^1].Adapter.Context = Context;
+        return _files[^1].Adapter;
+    }
+
+    /// <summary>Closes the parts that were opened after the first one.</summary>
+    public void CloseOthers()
+    {
+        foreach ((FileStream stream, _) in _files.Skip(1))
+        {
+            stream.Dispose();
+        }
+
+        _files.RemoveRange(1, _files.Count - 1);
+    }
+
+    public void Dispose() => _files.ForEach(f => f.Stream.Dispose());
+
+    /// <summary>
+    /// For a later part of a split archive, returns the first part if it is there. Any other path is returned as it is.
+    /// </summary>
+    public static string FindFirst(string path)
+    {
+        string name = Path.GetFileName(path);
+        string first = name;
+        if (PartRar().Match(name) is { Success: true } part)
+        {
+            // Keeps the number of digits: part03 belongs to part01.
+            string digits = part.Groups[2].Value;
+            first = part.Groups[1].Value + 1.ToString(CultureInfo.InvariantCulture).PadLeft(digits.Length, '0') + part.Groups[3].Value;
+        }
+        else if (OldRar().Match(name) is { Success: true } old)
+        {
+            first = old.Groups[1].Value + "rar";
+        }
+        else if (Numbered().Match(name) is { Success: true } numbered)
+        {
+            first = numbered.Groups[1].Value + "001";
+        }
+
+        string candidate = Path.Combine(Path.GetDirectoryName(path)!, first);
+        return File.Exists(candidate) ? candidate : path;
+    }
+
+    private FileStream Add(string path)
+    {
+        var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        _files.Add((stream, new InStreamAdapter(stream)));
+        return stream;
+    }
+
+    [GeneratedRegex(@"^(.+\.part)(\d+)(\.rar)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PartRar();
+
+    [GeneratedRegex(@"^(.+\.)r\d\d$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OldRar();
+
+    [GeneratedRegex(@"^(.+\.)\d{3}$", RegexOptions.CultureInvariant)]
+    private static partial Regex Numbered();
+}

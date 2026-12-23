@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PituZip user guide: open, extract and create archives on Mac</title>
-<meta name="description" content="How to install PituZip and open, extract, create and edit 7z, zip, rar and other archives on a Mac. Includes keyboard shortcuts and all supported formats.">
+<title>PituZip user guide: open, extract and create archives</title>
+<meta name="description" content="How to install PituZip and open, extract, create and edit 7z, zip, rar and other archives on Mac, Windows and Linux. Includes keyboard shortcuts and all supported formats.">
 <link rel="canonical" href="https://pituzip.rasyid.dev/guide.html">
 <link rel="icon" href="images/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="PituZip">
 <meta property="og:title" content="PituZip user guide">
-<meta property="og:description" content="Install PituZip and open, extract, create and edit archives on a Mac.">
+<meta property="og:description" content="Install PituZip and open, extract, create and edit archives on Mac, Windows and Linux.">
 <meta property="og:url" content="https://pituzip.rasyid.dev/guide.html">
 <meta property="og:image" content="https://pituzip.rasyid.dev/images/social.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -40,6 +40,7 @@
 
     <section id="install" style="padding-top:16px">
       <h2>Install</h2>
+      <h3>Mac</h3>
       <p>You need macOS 14 or later. To see which download you need, choose Apple menu &gt; About This Mac. If it says “Chip”, take the Apple silicon version. If it says “Processor”, take the Intel version.</p>
       <ol>
         <li>Download PituZip for <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-macos-arm64.dmg">Apple silicon</a> or <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-macos-x64.dmg">Intel</a>.</li>
@@ -47,17 +48,34 @@
         <li>Open PituZip. macOS says it can’t check the app and doesn’t start it.</li>
         <li>Open System Settings &gt; Privacy &amp; Security, scroll down to the message about PituZip and choose Open Anyway.</li>
       </ol>
-      <p>You only do steps 3 and 4 once. They are needed because the app is not notarized, a check by Apple that requires a paid developer account. Each release has a <code>SHA256SUMS</code> file to compare your download with.</p>
-      <p>To remove PituZip, drag it to the Trash and delete the folder under <a href="#data">Your data</a>.</p>
+      <p>You only do steps 3 and 4 once. They are needed because the app is not notarized, a check by Apple that requires a paid developer account.</p>
+      <h3>Windows</h3>
+      <p>You need 64-bit Windows 10 or 11.</p>
+      <ol>
+        <li>Download <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-windows-x64.zip">PituZip for Windows</a>, right-click the file and choose Extract All.</li>
+        <li>Move the PituZip folder to a place where it can stay, and open PituZip.exe in it.</li>
+        <li>If Windows shows “Windows protected your PC”, choose More info &gt; Run anyway. The app has no paid certificate, so Windows doesn’t know it.</li>
+      </ol>
+      <h3>Linux</h3>
+      <p>You need a 64-bit desktop with glibc 2.35 or later, such as Ubuntu 22.04, Debian 12 or Fedora 36. Download PituZip for <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-linux-x64.tar.gz">Intel and AMD</a> or <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-linux-arm64.tar.gz">ARM</a>, unpack it and run <code>./install.sh</code> in the PituZip folder. It installs the app for you only and adds it to the app menu. You can also run <code>./pituzip</code> without installing.</p>
+      <h3>Check and remove</h3>
+      <p>Each release has a <code>SHA256SUMS</code> file to compare your download with. Select the download in PituZip and choose File &gt; SHA-256 Checksum.</p>
+      <p>To remove PituZip, delete the app, or run <code>./install.sh --remove</code> on Linux. Then delete the folder under <a href="#data">Your data</a>.</p>
     </section>
 
     <section id="open">
       <h2>Open and extract</h2>
-      <p>Double-click an archive in the file browser, drop it on the window, or right-click it in Finder and choose Open With &gt; PituZip.</p>
+      <p>Double-click an archive in the file browser, drop it on the window, or choose Open With &gt; PituZip in your file manager.</p>
       <p>Select the files and folders you want and choose Extract, or select nothing to extract everything. You choose the folder, and what happens to files that are already there: keep the existing file, replace it, or keep both.</p>
       <p>Test checks that an archive is undamaged without writing any files.</p>
-      <h3>.tar.gz, .tar.xz and similar</h3>
-      <p>These are a tar archive inside a second archive. PituZip shows the <code>.tar</code> file first. Extract it, then open it to get to the files.</p>
+      <h3>Files in an archive</h3>
+      <p>Double-click a file to open it with its usual app. PituZip unpacks a copy to a temporary folder and removes it when you quit, so save changes somewhere else. It asks first if the file looks like a program.</p>
+      <h3>Archives in an archive</h3>
+      <p>Double-click one to look inside. The path above the list takes you back. You can’t change an inner archive; extract it first. Files such as <code>.tar.gz</code> are a tar archive inside a second archive, and PituZip opens both at once.</p>
+      <h3>Archives in several parts</h3>
+      <p>Put all parts in one folder and open any of them. This works for rar (<code>.part1.rar</code>, <code>.r00</code>) and for files cut into numbered parts (<code>.001</code>).</p>
+      <h3>Search</h3>
+      <p>Type part of a name to find it in the current folder and all folders below. Use <code>*</code> and <code>?</code> for patterns, such as <code>*.jpg</code>.</p>
     </section>
 
     <section id="create">
@@ -92,17 +110,19 @@
 
     <section id="shortcuts">
       <h2>Shortcuts</h2>
+      <p>On Windows and Linux, use Ctrl in place of ⌘.</p>
       <div class="scroll"><table>
         <tr><th scope="row"><kbd>⌘O</kbd></th><td>Open an archive</td></tr>
         <tr><th scope="row"><kbd>⌘N</kbd></th><td>New archive from files</td></tr>
         <tr><th scope="row"><kbd>⇧⌘N</kbd></th><td>New archive from folders</td></tr>
+        <tr><th scope="row"><kbd>⌘F</kbd></th><td>Search</td></tr>
         <tr><th scope="row"><kbd>⌘E</kbd></th><td>Extract</td></tr>
         <tr><th scope="row"><kbd>⌘T</kbd></th><td>Test</td></tr>
         <tr><th scope="row"><kbd>⇧⌘A</kbd></th><td>Add files</td></tr>
         <tr><th scope="row"><kbd>F2</kbd></th><td>Rename</td></tr>
         <tr><th scope="row"><kbd>⌘⌫</kbd></th><td>Delete from the archive</td></tr>
         <tr><th scope="row"><kbd>⌘↑</kbd></th><td>Up one folder</td></tr>
-        <tr><th scope="row"><kbd>⇧⌘R</kbd></th><td>Show in Finder</td></tr>
+        <tr><th scope="row"><kbd>⇧⌘R</kbd></th><td>Show in Finder, or your file manager</td></tr>
         <tr><th scope="row"><kbd>⌘I</kbd></th><td>Show or hide details</td></tr>
         <tr><th scope="row"><kbd>⇧⌘.</kbd></th><td>Show or hide hidden files</td></tr>
         <tr><th scope="row"><kbd>⌘W</kbd></th><td>Close the archive</td></tr>
@@ -114,7 +134,7 @@
       <p>PituZip opens what the 7-Zip 26.06 engine opens. It creates and edits 7z, zip and tar.</p>
       <div class="scroll"><table>
         <tr><th scope="row">Archives</th><td>7z, ar, arj, cab, cpio, lzh, rar, tar, wim, xar, zip</td></tr>
-        <tr><th scope="row">Compressed files</th><td>bz2, gz, lzma, xz, Z, zst</td></tr>
+        <tr><th scope="row">Compressed files</th><td>bz2, gz, lzma, xz, Z, zst, also with a tar archive inside (tar.gz, tgz, tar.xz and so on)</td></tr>
         <tr><th scope="row">Installers and packages</th><td>apk, deb, ipa, jar, msi, NSIS installers, pkg, rpm, xpi</td></tr>
         <tr><th scope="row">Disk images</th><td>dmg, img, iso, qcow2, udf, vdi, vhd, vhdx, vmdk</td></tr>
         <tr><th scope="row">File systems</th><td>APFS, CramFS, ext2 to ext4, FAT, HFS, NTFS, SquashFS</td></tr>
@@ -124,19 +144,19 @@
 
     <section id="data">
       <h2>Your data</h2>
-      <p>PituZip makes no network connections. It keeps two small files in <code>~/Library/Application Support/PituZip</code>: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and compression choices. Clear on the start page empties the recent list.</p>
+      <p>PituZip makes no network connections. It keeps two small files in <code>~/Library/Application Support/PituZip</code> on a Mac, <code>%APPDATA%\PituZip</code> on Windows and <code>~/.config/PituZip</code> on Linux: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and compression choices. Clear on the start page empties the recent list.</p>
     </section>
 
     <section id="problems">
       <h2>Problems</h2>
-      <h3>“PituZip” can’t be opened</h3>
-      <p>Allow it in System Settings, as described under <a href="#install">Install</a>.</p>
+      <h3>macOS or Windows blocks the app</h3>
+      <p>Allow it as described under <a href="#install">Install</a>.</p>
       <h3>The right password doesn’t work, or an archive seems damaged</h3>
       <p>For some 7z archives a wrong password looks the same as damaged data. Try the password again, and check the keyboard layout.</p>
       <h3>Some files weren’t extracted</h3>
       <p>PituZip skips symbolic and hard links, and files whose path would put them outside the folder you chose. It lists what it skipped.</p>
       <h3>Something else</h3>
-      <p><a href="https://github.com/rasyidf/pituzip/issues">Report it on GitHub</a>. Say which version of macOS you use and which format the archive has. Issues are public, so don’t attach private files.</p>
+      <p><a href="https://github.com/rasyidf/pituzip/issues">Report it on GitHub</a>. Say which system and version you use and which format the archive has. Issues are public, so don’t attach private files.</p>
     </section>
   </main>
 </div>

@@ -135,6 +135,7 @@
                             IsEnabled="{Binding Start.HasSelection}" />
                   <Separator />
                   <MenuItem x:Name="RevealItem" Command="{Binding RevealCommand}" />
+                  <MenuItem Header="SHA-256 checksum…" Command="{Binding ChecksumCommand}" IsEnabled="{Binding Start.HasOneFileSelected}" />
                   <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
                 </ContextMenu>
               </DataGrid.ContextMenu>

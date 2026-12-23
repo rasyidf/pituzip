@@ -9,7 +9,7 @@
     <InternalsVisibleTo Include="SevenZip.Engine.Tests" />
   </ItemGroup>
 
-  <!-- Built by scripts/build-engine.sh. Kept as a separate, replaceable library (LGPL). -->
+  <!-- Built by scripts/build-engine.sh or build-engine.ps1. Kept as a separate, replaceable library (LGPL). -->
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)../../native/$(NETCoreSdkPortableRuntimeIdentifier)/**"
           CopyToOutputDirectory="PreserveNewest" LinkBase="." Visible="false" />

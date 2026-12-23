@@ -65,6 +65,13 @@ internal unsafe partial interface IArchiveOpenCallback
     [PreserveSig] int SetCompleted(ulong* files, ulong* bytes);
 }
 
+[GeneratedComInterface, Guid("23170F69-40C1-278A-0000-000600300000")]
+internal unsafe partial interface IArchiveOpenVolumeCallback
+{
+    [PreserveSig] int GetProperty(PropId propId, PropVariant* value);
+    [PreserveSig] int GetStream(nint name, out IInStream? inStream);
+}
+
 [GeneratedComInterface, Guid("23170F69-40C1-278A-0000-000600200000")]
 internal unsafe partial interface IArchiveExtractCallback : INativeProgress
 {

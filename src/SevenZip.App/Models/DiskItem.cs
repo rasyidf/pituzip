@@ -20,7 +20,7 @@ public sealed record DiskItem(string Path, bool IsDirectory, long? Size, DateTim
     public string Name => System.IO.Path.GetFileName(Path);
 
     /// <summary>True if the extension is that of a common archive format.</summary>
-    public bool IsArchive => !IsDirectory && ArchiveExtensions.Contains(System.IO.Path.GetExtension(Path));
+    public bool IsArchive => !IsDirectory && HasArchiveExtension(Path);
 
     /// <summary>True for files that do not look like archives.</summary>
     public bool IsPlainFile => !IsDirectory && !IsArchive;
@@ -30,6 +30,9 @@ public sealed record DiskItem(string Path, bool IsDirectory, long? Size, DateTim
 
     /// <summary>Local modified time for display.</summary>
     public string ModifiedText => ModifiedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+
+    /// <summary>True if a file name ends like that of a common archive format.</summary>
+    public static bool HasArchiveExtension(string name) => ArchiveExtensions.Contains(System.IO.Path.GetExtension(name));
 
     /// <summary>Lists a folder: folders first, then files, each by name.</summary>
     /// <param name="folder">Full path of the folder.</param>

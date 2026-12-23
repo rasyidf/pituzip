@@ -19,19 +19,17 @@ public sealed unsafe class SevenZipArchive : IDisposable
 
     private readonly Lock _lock = new();
     private readonly SevenZipLibrary _library;
-    private readonly FileStream _stream;
-    private readonly InStreamAdapter _adapter;
+    private readonly Volumes _volumes;
     private readonly IInArchive _archive;
     private readonly bool _namesEncrypted;
     private readonly (long Length, DateTime Modified) _fileState;
     private bool _disposed;
 
-    private SevenZipArchive(SevenZipLibrary library, string path, ArchiveFormat format, FileStream stream,
-        InStreamAdapter adapter, IInArchive archive, string? password, bool namesEncrypted)
+    private SevenZipArchive(SevenZipLibrary library, string path, ArchiveFormat format, Volumes volumes,
+        IInArchive archive, string? password, bool namesEncrypted)
     {
         _library = library;
-        _stream = stream;
-        _adapter = adapter;
+        _volumes = volumes;
         _archive = archive;
         FilePath = path;
         Format = format;
@@ -40,13 +38,13 @@ public sealed unsafe class SevenZipArchive : IDisposable
         _fileState = ReadFileState(path);
         Entries = ReadEntries();
         HasErrors = (ReadArchiveProperty(PropId.ErrorFlags, v => v.AsUInt64()) ?? 0) != 0;
-        CanEdit = format.CanEdit && !HasErrors
+        CanEdit = format.CanEdit && !HasErrors && !volumes.AreSeveral
             && ReadArchiveProperty(PropId.ReadOnly, v => v.AsBool()) != true
             && (ReadArchiveProperty(PropId.Offset, v => v.AsUInt64()) ?? 0) == 0
             && !HasForeignTail(ReadArchiveProperty(PropId.PhySize, v => v.AsUInt64()));
     }
 
-    /// <summary>Full path of the archive file.</summary>
+    /// <summary>Full path of the archive file; for a split archive, of its first part.</summary>
     public string FilePath { get; }
 
     /// <summary>The detected format.</summary>
@@ -153,21 +151,21 @@ public sealed unsafe class SevenZipArchive : IDisposable
             _disposed = true;
             _archive.Close();
             SevenZipLibrary.Release(_archive);
-            _stream.Dispose();
+            _volumes.Dispose();
         }
     }
 
     internal static SevenZipArchive Open(SevenZipLibrary library, string path, string? password,
         CancellationToken cancellationToken)
     {
-        path = Path.GetFullPath(path);
-        var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        path = Volumes.FindFirst(Path.GetFullPath(path));
+        var volumes = new Volumes(path);
         try
         {
-            foreach (ArchiveFormat format in FindCandidates(library, path, stream))
+            foreach (ArchiveFormat format in FindCandidates(library, path, volumes.First))
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (TryOpen(library, path, format, stream, password, cancellationToken) is { } archive)
+                if (TryOpen(library, path, format, volumes, password, cancellationToken) is { } archive)
                 {
                     return archive;
                 }
@@ -177,7 +175,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
         }
         catch
         {
-            stream.Dispose();
+            volumes.Dispose();
             throw;
         }
     }
@@ -192,26 +190,25 @@ public sealed unsafe class SevenZipArchive : IDisposable
             .ToList();
 
     private static SevenZipArchive? TryOpen(SevenZipLibrary library, string path, ArchiveFormat format,
-        FileStream stream, string? password, CancellationToken cancellationToken)
+        Volumes volumes, string? password, CancellationToken cancellationToken)
     {
         var context = new OperationContext(library, password, cancellationToken);
-        var adapter = new InStreamAdapter(stream) { Context = context };
+        volumes.Context = context;
         IInArchive native = library.CreateHandler<IInArchive>(format);
         bool opened = false;
         try
         {
-            stream.Position = 0;
+            volumes.First.Position = 0;
             ulong maxStart = MaxStartScan;
-            int hr = native.Open(adapter, &maxStart, new OpenCallback(context));
+            int hr = native.Open(volumes.FirstAdapter, &maxStart, new OpenCallback(context, volumes));
             if (hr != HResult.Ok)
             {
                 context.ThrowIfStopped();
                 return context.PasswordRequested ? throw new ArchivePasswordException(wasProvided: true) : null;
             }
 
-            var archive = new SevenZipArchive(library, path, format, stream, adapter, native, password,
-                context.PasswordRequested);
-            adapter.Context = null;
+            var archive = new SevenZipArchive(library, path, format, volumes, native, password, context.PasswordRequested);
+            volumes.Context = null;
             opened = true;
             return archive;
         }
@@ -221,6 +218,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
             {
                 native.Close();
                 SevenZipLibrary.Release(native);
+                volumes.CloseOthers();
             }
         }
     }
@@ -246,7 +244,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
 
             var context = new OperationContext(_library, Password, cancellationToken);
             using var callback = new ExtractCallback(context, Entries, destination, overwrite, progress);
-            _adapter.Context = context;
+            _volumes.Context = context;
             try
             {
                 int hr;
@@ -261,12 +259,12 @@ public sealed unsafe class SevenZipArchive : IDisposable
             }
             finally
             {
-                _adapter.Context = null;
+                _volumes.Context = null;
             }
         }
     }
 
-    private void SetReadContext(OperationContext? context) => _adapter.Context = context;
+    private void SetReadContext(OperationContext? context) => _volumes.Context = context;
 
     /// <summary>Checks the password on the smallest item, so new items are never encrypted with a mistyped one.</summary>
     private void VerifyPassword(CancellationToken cancellationToken)
@@ -298,20 +296,20 @@ public sealed unsafe class SevenZipArchive : IDisposable
     private bool HasForeignTail(ulong? archiveSize)
     {
         const long maxPadding = 1 << 20;
-        if (archiveSize is not { } size || size >= (ulong)_stream.Length)
+        if (archiveSize is not { } size || size >= (ulong)_volumes.First.Length)
         {
             return false;
         }
 
-        long tail = _stream.Length - (long)size;
+        long tail = _volumes.First.Length - (long)size;
         if (tail > maxPadding)
         {
             return true;
         }
 
         var buffer = new byte[tail];
-        _stream.Position = (long)size;
-        _stream.ReadExactly(buffer);
+        _volumes.First.Position = (long)size;
+        _volumes.First.ReadExactly(buffer);
         return buffer.AsSpan().ContainsAnyExcept((byte)0);
     }
 

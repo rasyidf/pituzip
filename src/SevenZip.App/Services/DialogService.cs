@@ -45,11 +45,11 @@ public sealed class DialogService(Window owner, AppSettings settings) : IDialogS
         // Avalonia can only open folders, not select a file in one.
         if (OperatingSystem.IsMacOS())
         {
-            return RunAsync("/usr/bin/open", "-R", path);
+            return RunAsync(new ProcessStartInfo("/usr/bin/open", ["-R", path]));
         }
 
         return OperatingSystem.IsWindows()
-            ? RunAsync("explorer.exe", $"/select,{path}")
+            ? RunAsync(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"")) // Explorer wants only the path in quotes.
             : OpenFolderAsync(Directory.Exists(path) ? path : Path.GetDirectoryName(path)!);
     }
 
@@ -57,13 +57,22 @@ public sealed class DialogService(Window owner, AppSettings settings) : IDialogS
     public Task OpenFolderAsync(string path) => owner.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path));
 
     /// <inheritdoc />
+    public async Task OpenFileAsync(string path)
+    {
+        if (!await owner.Launcher.LaunchFileInfoAsync(new FileInfo(path)))
+        {
+            await ShowMessageAsync("Something went wrong", $"No app on this computer opens {Path.GetFileName(path)}.");
+        }
+    }
+
+    /// <inheritdoc />
     public Task CopyTextAsync(string text) => owner.Clipboard?.SetTextAsync(text) ?? Task.CompletedTask;
 
-    private async Task RunAsync(string program, params string[] arguments)
+    private async Task RunAsync(ProcessStartInfo start)
     {
         try
         {
-            using Process? process = Process.Start(program, arguments);
+            using Process? process = Process.Start(start);
         }
         catch (Win32Exception e)
         {

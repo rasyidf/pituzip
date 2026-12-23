@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.icns binary
+*.7z binary
+*.zip binary
