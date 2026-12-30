@@ -17,7 +17,8 @@ Shows more before you extract, and works with the clipboard and other apps.
   PituZip tries those that fit before it asks. The Keychain (macOS), Windows data protection or the keyring (Linux) keeps them
 - A button on the View tab, a menu item and a setting to hide the status bar
 - More settings: what a double-click does with a file, the folder to extract to, what happens to files that already exist, and
-  whether PituZip keeps a list of recent archives. A new page, About, has the version, the settings folder and a reset
+  whether PituZip keeps a list of recent archives. Two new pages: Appearance has the theme,
+  and About the version, the settings folder and a reset
 - Preview of text, pictures, the list of files in an archive, and the bytes of everything else. Double-click a file that is
   not an archive, or press Space. Open in default app is in the preview and in the right-click menu
 - Analyze, for a folder, an archive or a selection: which types of files take the space, the largest files, and how well they

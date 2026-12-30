@@ -342,6 +342,12 @@ public sealed class ExplorerTests : AppTestBase
         Assert.True(Find<Control>("CreatePage").IsVisible);
         Assert.False(Find<Control>("GeneralPage").IsVisible);
 
+        // The list, the pages and the names in the code have to stay in the same order.
+        Assert.Equal(Enum.GetValues<SettingsPage>().Length, Find<ListBox>("PageList").ItemCount);
+        Assert.Equal(Enum.GetValues<SettingsPage>().Length, Find<Panel>("Pages").Children.Count);
+        Find<ListBox>("PageList").SelectedIndex = (int)SettingsPage.Appearance;
+        Assert.True(Find<Control>("AppearancePage").IsVisible);
+
         Find<ComboBox>("ThemeBox").SelectedIndex = 2;
         Find<ComboBox>("StrengthBox").SelectedIndex = 5;
         Find<ComboBox>("FormatBox").SelectedIndex = 1;

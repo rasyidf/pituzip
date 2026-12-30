@@ -24,6 +24,12 @@
       </ListBoxItem>
       <ListBoxItem>
         <StackPanel Orientation="Horizontal" Spacing="10">
+          <ui:FASymbolIcon Symbol="ColorBackground" FontSize="15" VerticalAlignment="Center" />
+          <TextBlock Text="Appearance" VerticalAlignment="Center" />
+        </StackPanel>
+      </ListBoxItem>
+      <ListBoxItem>
+        <StackPanel Orientation="Horizontal" Spacing="10">
           <ui:FASymbolIcon Symbol="Folder" FontSize="15" VerticalAlignment="Center" />
           <TextBlock Text="Explorer" VerticalAlignment="Center" />
         </StackPanel>
@@ -70,13 +76,6 @@
               <ComboBoxItem Content="Explorer" />
             </ComboBox>
           </views:SettingRow>
-          <views:SettingRow Header="Theme">
-            <ComboBox x:Name="ThemeBox">
-              <ComboBoxItem Content="Same as system" />
-              <ComboBoxItem Content="Light" />
-              <ComboBoxItem Content="Dark" />
-            </ComboBox>
-          </views:SettingRow>
           <views:SettingRow Header="Controls in dialogs" Description="How much you can choose when you create and extract archives.">
             <views:LevelPicker x:Name="LevelBox" />
           </views:SettingRow>
@@ -85,6 +84,24 @@
           </views:SettingRow>
           <views:SettingRow Header="Recent archives" Description="Keep a list of the archives you opened last. Turning this off empties the list.">
             <ToggleSwitch x:Name="RecentSwitch" IsChecked="{Binding RememberRecent}" />
+          </views:SettingRow>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="AppearancePage">
+        <StackPanel Classes="page">
+          <TextBlock Classes="title" Text="Appearance" Margin="0,0,0,6" />
+          <views:SettingRow Header="Theme" Description="The button beside the gear also changes between light and dark.">
+            <ComboBox x:Name="ThemeBox">
+              <ComboBoxItem Content="Same as system" />
+              <ComboBoxItem Content="Light" />
+              <ComboBoxItem Content="Dark" />
+            </ComboBox>
+          </views:SettingRow>
+          <!-- Nothing to store until there is a second language. -->
+          <views:SettingRow Header="Language" Description="PituZip is only in English so far.">
+            <ComboBox x:Name="LanguageBox" SelectedIndex="0">
+              <ComboBoxItem Content="English" />
+            </ComboBox>
           </views:SettingRow>
         </StackPanel>
       </ScrollViewer>

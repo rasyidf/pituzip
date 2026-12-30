@@ -68,8 +68,11 @@ public sealed record CompressRequest : CompressionSettings
 /// <summary>The pages of the settings.</summary>
 public enum SettingsPage
 {
-    /// <summary>Start, theme and dialogs.</summary>
+    /// <summary>Start, dialogs and progress.</summary>
     General,
+
+    /// <summary>Theme and language.</summary>
+    Appearance,
 
     /// <summary>What the explorer shows.</summary>
     Explorer,
