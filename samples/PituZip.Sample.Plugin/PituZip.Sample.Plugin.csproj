@@ -8,8 +8,8 @@
 
   <!-- PituZip supplies these when it runs, so that both sides use the same types. Do not copy them. -->
   <ItemGroup>
-    <ProjectReference Include="../../src/SevenZip.Plugins/SevenZip.Plugins.csproj" Private="false" ExcludeAssets="runtime" />
-    <ProjectReference Include="../../src/SevenZip.Engine/SevenZip.Engine.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="../../src/PituZip.Plugins/PituZip.Plugins.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="../../src/PituZip.Engine/PituZip.Engine.csproj" Private="false" ExcludeAssets="runtime" />
   </ItemGroup>
 
   <ItemGroup>

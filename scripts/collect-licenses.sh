@@ -6,7 +6,7 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 target=$1
 platform=$2
-project=$root/src/SevenZip.App/SevenZip.App.csproj
+project=$root/src/PituZip.App/PituZip.App.csproj
 
 mkdir -p "$target"
 packages=$(dotnet msbuild "$project" -getProperty:NuGetPackageRoot | tr -d '\r' | tr '\134' '/')

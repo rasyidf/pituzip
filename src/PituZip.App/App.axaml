@@ -1,0 +1,61 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rasyidf.Localization"
+             xmlns:sty="using:FluentAvalonia.Styling"
+             x:Class="PituZip.App.App"
+             Name="PituZip"
+             RequestedThemeVariant="Default">
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="{l:Tr menu.app.about}" Click="OnAboutClick" />
+      <NativeMenuItemSeparator />
+      <NativeMenuItem Header="{l:Tr menu.app.settings}" Gesture="Cmd+OemComma" Click="OnSettingsClick" />
+    </NativeMenu>
+  </NativeMenu.Menu>
+  <Application.Styles>
+    <!-- The accent matches the app icon. FluentAvalonia includes the DataGrid styles. -->
+    <sty:FluentAvaloniaTheme PreferSystemTheme="{OnPlatform Default=True, Linux=False}"
+                             PreferUserAccentColor="False" CustomAccentColor="#2F7FE0" />
+    <StyleInclude Source="avares://PituZip.App/Styles/AppStyles.axaml" />
+  </Application.Styles>
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <!-- Colors of charts. Neighbors can be told apart with every kind of color vision, so keep the order. -->
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="ChartBrush1" Color="#257DE0" />
+          <SolidColorBrush x:Key="ChartBrush2" Color="#F47230" />
+          <SolidColorBrush x:Key="ChartBrush3" Color="#00B894" />
+          <SolidColorBrush x:Key="ChartBrush4" Color="#F2A600" />
+          <SolidColorBrush x:Key="ChartBrush5" Color="#EE7FAC" />
+          <SolidColorBrush x:Key="ChartBrush6" Color="#008A17" />
+          <SolidColorBrush x:Key="ChartOtherBrush" Color="#9A9A9A" />
+          <SolidColorBrush x:Key="ChartTrackBrush" Color="#DCE3EC" />
+          <SolidColorBrush x:Key="ImageIconBrush" Color="#007A66" />
+          <SolidColorBrush x:Key="AudioIconBrush" Color="#C13B76" />
+          <SolidColorBrush x:Key="VideoIconBrush" Color="#6A4CE2" />
+          <SolidColorBrush x:Key="DocumentIconBrush" Color="#C8402F" />
+          <SolidColorBrush x:Key="CodeIconBrush" Color="#2370CD" />
+          <SolidColorBrush x:Key="ProgramIconBrush" Color="#5F6B7A" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="ChartBrush1" Color="#338CED" />
+          <SolidColorBrush x:Key="ChartBrush2" Color="#E76624" />
+          <SolidColorBrush x:Key="ChartBrush3" Color="#00A888" />
+          <SolidColorBrush x:Key="ChartBrush4" Color="#D28E05" />
+          <SolidColorBrush x:Key="ChartBrush5" Color="#E24D8B" />
+          <SolidColorBrush x:Key="ChartBrush6" Color="#0AAC23" />
+          <SolidColorBrush x:Key="ChartOtherBrush" Color="#8A8A8A" />
+          <SolidColorBrush x:Key="ChartTrackBrush" Color="#454B54" />
+          <SolidColorBrush x:Key="ImageIconBrush" Color="#2FC4A6" />
+          <SolidColorBrush x:Key="AudioIconBrush" Color="#F07FAE" />
+          <SolidColorBrush x:Key="VideoIconBrush" Color="#A798F5" />
+          <SolidColorBrush x:Key="DocumentIconBrush" Color="#F0806F" />
+          <SolidColorBrush x:Key="CodeIconBrush" Color="#6AABF1" />
+          <SolidColorBrush x:Key="ProgramIconBrush" Color="#A7B2C0" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <SolidColorBrush x:Key="ArchiveIconBrush" Color="#E0902A" />
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

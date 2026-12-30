@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Rasyidf.Localization"
+        xmlns:vm="using:PituZip.App.ViewModels"
+        x:Class="PituZip.App.Views.ProgressWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{l:Tr progress.title}" Width="500"
+        Classes="dialog" WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="footer">
+      <StackPanel>
+        <Button x:Name="BackgroundButton" Content="{l:Tr progress.buttons.background}" Click="OnBackground"
+                ToolTip.Tip="{l:Tr progress.tips.background}" />
+        <Button x:Name="PauseButton" Content="{Binding Progress.PauseLabel}" Command="{Binding TogglePauseCommand}"
+                ToolTip.Tip="{l:Tr progress.tips.pause}" />
+        <Button x:Name="CancelButton" Content="{l:Tr common.actions.cancel}" IsCancel="True" Command="{Binding CancelCommand}" />
+      </StackPanel>
+    </Border>
+    <StackPanel Margin="20" Spacing="16">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <TextBlock x:Name="Heading" FontSize="15" FontWeight="SemiBold" Text="{Binding Progress.Heading}" ToolTip.Tip="{Binding Progress.Heading}"
+                   TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="StateText" Grid.Column="1" Classes="caption" Text="{Binding Progress.StateText}" VerticalAlignment="Center" />
+      </Grid>
+      <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <!-- A space keeps the line as high as with a name. -->
+          <TextBlock x:Name="FileName" Classes="caption" Text="{Binding Progress.FileName, TargetNullValue=' '}" ToolTip.Tip="{Binding Progress.FileName}"
+                     MinHeight="16" TextTrimming="PathSegmentEllipsis" />
+          <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Progress.FileText}" />
+        </Grid>
+        <ProgressBar x:Name="FileBar" Value="{Binding Progress.FilePercent}" IsIndeterminate="{Binding Progress.IsFileUnknown}"
+                     AutomationProperties.Name="{l:Tr progress.labels.currentFile}" />
+      </StackPanel>
+      <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+          <TextBlock Classes="caption" Text="{l:Tr progress.labels.total}" />
+          <TextBlock x:Name="SizeText" Grid.Column="1" Classes="caption" Text="{Binding Progress.SizeText}" />
+          <TextBlock Grid.Column="2" Classes="caption" Text="{Binding Progress.TotalText}" />
+        </Grid>
+        <ProgressBar x:Name="TotalBar" Value="{Binding Progress.TotalPercent}" IsIndeterminate="{Binding Progress.IsTotalUnknown}"
+                     AutomationProperties.Name="{l:Tr progress.labels.total}" />
+      </StackPanel>
+      <Grid ColumnDefinitions="*,*,*">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="caption" Text="{l:Tr progress.labels.elapsed}" />
+          <TextBlock Text="{Binding Progress.ElapsedText}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock Classes="caption" Text="{l:Tr progress.labels.remaining}" />
+          <TextBlock x:Name="Remaining" Text="{Binding Progress.RemainingText}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="2">
+          <TextBlock Classes="caption" Text="{l:Tr progress.labels.speed}" />
+          <TextBlock Text="{Binding Progress.SpeedText}" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </DockPanel>
+</Window>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Rasyidf.Localization" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Rasyidf.Localization/Rasyidf.Localization.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PituZip.Engine.Tests" />
+  </ItemGroup>
+
+  <!-- Built by scripts/build-engine.sh or build-engine.ps1. Kept as a separate, replaceable library (LGPL). -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)../../native/$(NETCoreSdkPortableRuntimeIdentifier)/**"
+          CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" LinkBase="." Visible="false" />
+  </ItemGroup>
+
+</Project>

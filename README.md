@@ -45,7 +45,7 @@ Visual Studio with C++ and 7-Zip on Windows. The package scripts compile ahead o
 
 ```sh
 scripts/build-engine.sh        # once: builds the 7-Zip 26.06 library into native/<rid>/. On Windows: build-engine.ps1
-dotnet run --project src/SevenZip.App -- [archive]
+dotnet run --project src/PituZip.App -- [archive]
 dotnet test
 scripts/package-macos.sh       # writes dist/PituZip.app and a disk image
 scripts/package-portable.sh    # the same for Linux, and for Windows in Git Bash
@@ -67,6 +67,6 @@ file, so you can replace it, and each release includes the library's source code
 
 Since 0.4, PituZip does not load plugins of others. Plugins made by others are not part of PituZip. The project does not own, check or endorse them, has no rights to them, and
 accepts no liability for them, as far as the law allows. Their authors are
-[responsible](src/SevenZip.Plugins/README.md#your-responsibility) for what they do and for the rights and licences they need.
+[responsible](src/PituZip.Plugins/README.md#your-responsibility) for what they do and for the rights and licences they need.
 
 PituZip is not affiliated with 7-Zip or WinRAR.

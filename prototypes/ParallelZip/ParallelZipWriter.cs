@@ -3,7 +3,7 @@ using System.Buffers.Binary;
 using System.IO.Compression;
 using System.IO.Hashing;
 
-using SevenZip.Engine;
+using PituZip.Engine;
 
 namespace PituZip.Prototypes.ParallelZip;
 

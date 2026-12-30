@@ -2,8 +2,8 @@ using System.Security.Cryptography;
 
 using Avalonia.Controls;
 
-using SevenZip.Engine;
-using SevenZip.Plugins;
+using PituZip.Engine;
+using PituZip.Plugins;
 
 namespace PituZip.Sample.Plugin;
 

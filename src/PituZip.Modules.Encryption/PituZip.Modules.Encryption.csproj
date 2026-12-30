@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Using Include="Rasyidf.Localization" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../PituZip.Plugins/PituZip.Plugins.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A release candidate: pinned, and only used by AgeLibrary.cs. -->
+    <PackageReference Include="AgeSharp" Version="[1.0.0-rc.2]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PituZip.App.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -367,8 +367,8 @@ when the end of the file is missing, and it needs a second footer too. Recovery 
 
 | Part | Work |
 | --- | --- |
-| New library `SevenZip.Pzip` | Reader, writer and their tests. No user interface |
-| Creating | An `IOutputFormat` in `SevenZip.Modules.Formats` |
+| New library `PituZip.Pzip` | Reader, writer and their tests. No user interface |
+| Creating | An `IOutputFormat` in `PituZip.Modules.Formats` |
 | Opening | The app reads archives through the 7-Zip engine. It needs a way to use another reader. This is the largest change |
 | LZMA2 and filters | The macOS build of the engine exports `CreateEncoder` and `CreateDecoder` and contains LZMA2 and both filters. The app only uses `CreateObject` today. To check: calling them for single streams, and the Windows and Linux builds |
 | Zstandard | 7-Zip 26.06 only decompresses it, so writing needs another library. Only the Fast level needs it |

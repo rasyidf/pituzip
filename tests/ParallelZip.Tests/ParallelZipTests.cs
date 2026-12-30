@@ -1,8 +1,7 @@
 using System.IO.Compression;
 
+using PituZip.Engine;
 using PituZip.Prototypes.ParallelZip;
-
-using SevenZip.Engine;
 
 namespace ParallelZip.Tests;
 

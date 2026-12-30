@@ -1,0 +1,170 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Rasyidf.Localization"
+        xmlns:ui="using:FluentAvalonia.UI.Controls"
+        xmlns:vm="using:PituZip.App.ViewModels"
+        xmlns:m="using:PituZip.App.Models"
+        xmlns:views="using:PituZip.App.Views"
+        x:Class="PituZip.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Icon="avares://PituZip.App/Assets/logo.png"
+        Width="1060" Height="640" MinWidth="820" MinHeight="440"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+        DragDrop.AllowDrop="True">
+  <DockPanel>
+    <views:Ribbon x:Name="RibbonView" DockPanel.Dock="Top" />
+
+    <Border DockPanel.Dock="Bottom" Padding="16,4" IsVisible="{Binding IsStatusVisible}"
+            BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" MinHeight="22">
+        <TextBlock x:Name="StatusText" Classes="caption" Text="{Binding StatusText}" ToolTip.Tip="{Binding StatusText}"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <ProgressBar Grid.Column="1" Width="180" VerticalAlignment="Center" IsVisible="{Binding IsBusy}"
+                     Value="{Binding ProgressPercent}" IsIndeterminate="{Binding IsProgressUnknown}"
+                     AutomationProperties.Name="{l:Tr progress.title}" />
+        <Button x:Name="ProgressButton" Grid.Column="2" Content="{l:Tr details.title}" Classes="slim" IsVisible="{Binding Progress.CanOpenWindow}"
+                Command="{Binding ShowProgressCommand}" ToolTip.Tip="{l:Tr pages.explorer.tips.openProgress}" />
+        <Button x:Name="PauseButton" Grid.Column="3" Content="{Binding Progress.PauseLabel}" Classes="slim" IsVisible="{Binding Progress.IsLong}"
+                Command="{Binding TogglePauseCommand}" />
+        <Button x:Name="CancelButton" Grid.Column="4" Content="{l:Tr common.actions.cancel}" Classes="slim" IsVisible="{Binding IsBusy}"
+                Command="{Binding CancelCommand}" />
+        <ItemsControl x:Name="StatusFacts" Grid.Column="5" ItemsSource="{Binding StatusFacts}" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Border BorderThickness="1,0,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Padding="10,0">
+                <TextBlock Classes="caption" Text="{Binding}" />
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Grid>
+    </Border>
+
+    <!-- One path for folders on disk and in archives -->
+    <DockPanel DockPanel.Dock="Top" Margin="12,8" IsVisible="{Binding IsExplorer}">
+      <Button x:Name="UpButton" DockPanel.Dock="Left" Classes="flat icon" Command="{Binding GoUpCommand}" Margin="0,0,4,0"
+              ToolTip.Tip="{l:Tr pages.explorer.tips.up}" AutomationProperties.Name="{l:Tr pages.explorer.tips.up}">
+        <ui:FASymbolIcon Symbol="Up" FontSize="14" />
+      </Button>
+      <TextBox x:Name="SearchBox" DockPanel.Dock="Right" Width="200" Margin="8,0,0,0" Text="{Binding SearchText}"
+               PlaceholderText="{l:Tr pages.explorer.search.placeholder}" IsEnabled="{Binding IsIdle}" IsVisible="{Binding IsArchiveShown}"
+               AutomationProperties.Name="{l:Tr pages.explorer.search.placeholder}"
+               ToolTip.Tip="{l:Tr pages.explorer.search.tip}" />
+      <Border Classes="address">
+        <ScrollViewer x:Name="AddressScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+          <ItemsControl x:Name="AddressList" ItemsSource="{Binding Address}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="m:AddressPart">
+                <StackPanel Orientation="Horizontal">
+                  <ui:FASymbolIcon Symbol="ChevronRight" FontSize="10" Opacity="0.6" VerticalAlignment="Center"
+                                   IsVisible="{Binding !IsFirst}" />
+                  <Button Classes="flat crumb" CommandParameter="{Binding}" Content="{Binding Name}"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).GoToCommand}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Border>
+    </DockPanel>
+
+    <Panel DockPanel.Dock="Left" IsVisible="{Binding IsExplorer}">
+      <views:PlacesPane x:Name="PlacesView" Width="210" Margin="12,0,0,12" IsVisible="{Binding Settings.ShowPlaces}"
+                        IsEnabled="{Binding IsIdle}" />
+    </Panel>
+
+    <Panel DockPanel.Dock="Right" IsVisible="{Binding IsExplorer}">
+      <Grid RowDefinitions="*,Auto" IsVisible="{Binding Settings.ShowDetails}">
+        <views:DetailsPane x:Name="DetailsView" Width="250" Margin="0,0,12,12" DataContext="{Binding Details}" />
+        <StackPanel x:Name="PanelList" Grid.Row="1" Width="250" Margin="0,0,12,0" IsVisible="{Binding IsArchiveShown}" />
+      </Grid>
+    </Panel>
+
+    <Panel>
+      <Border Classes="card" Margin="12,0,12,12" IsVisible="{Binding IsExplorer}">
+        <Panel>
+          <views:DiskList x:Name="DiskView" IsVisible="{Binding IsDiskShown}" IsEnabled="{Binding IsIdle}" />
+          <DataGrid x:Name="ItemsGrid" ItemsSource="{Binding Items}" IsVisible="{Binding IsArchiveShown}"
+                    IsEnabled="{Binding IsIdle}" IsReadOnly="True" SelectionMode="Extended"
+                    CanUserResizeColumns="True" CanUserReorderColumns="False" GridLinesVisibility="None"
+                    HeadersVisibility="Column">
+            <DataGrid.ContextFlyout>
+              <!-- A flyout, as macOS shows an empty window for a ContextMenu. Only what fits the selection. Without one, the items are for the archive. -->
+              <MenuFlyout>
+                <MenuItem Header="{l:Tr common.actions.open}" Click="OnOpenSelected" IsVisible="{Binding CanOpenSelected}" />
+                <MenuItem Header="{l:Tr common.actions.preview}" InputGesture="Space" Command="{Binding PreviewCommand}" IsVisible="{Binding CanPreview}" />
+                <MenuItem Header="{l:Tr common.actions.openInDefaultApp}" Command="{Binding OpenInDefaultAppCommand}" IsVisible="{Binding CanOpenInDefaultApp}" />
+                <Separator IsVisible="{Binding HasOneItemSelected}" />
+                <MenuItem Header="{Binding ExtractItemsLabel}" Command="{Binding ExtractCommand}" />
+                <MenuItem Header="{Binding TestItemsLabel}" Command="{Binding TestCommand}" />
+                <Separator />
+                <MenuItem Header="{l:Tr pages.explorer.menu.addFiles}" Command="{Binding AddFilesCommand}" IsVisible="{Binding !HasItemsSelected}" />
+                <MenuItem Header="{l:Tr pages.explorer.menu.addFolders}" Command="{Binding AddFoldersCommand}" IsVisible="{Binding !HasItemsSelected}" />
+                <MenuItem Header="{l:Tr common.actions.renameAsk}" Command="{Binding RenameCommand}" IsVisible="{Binding HasOneItemSelected}" />
+                <MenuItem Header="{l:Tr common.actions.deleteAsk}" Command="{Binding DeleteCommand}" IsVisible="{Binding HasItemsSelected}" />
+                <Separator />
+                <MenuItem Header="{l:Tr common.actions.copy}" Command="{Binding CopyCommand}" IsVisible="{Binding HasItemsSelected}" />
+                <MenuItem Header="{l:Tr common.actions.paste}" Command="{Binding PasteCommand}" IsVisible="{Binding !HasItemsSelected}" />
+                <MenuItem Header="{l:Tr common.actions.analyze}" Command="{Binding AnalyzeCommand}" />
+                <MenuItem x:Name="RevealItem" Command="{Binding RevealCommand}" IsVisible="{Binding !HasItemsSelected}" />
+                <MenuItem Header="{l:Tr common.actions.copyPath}" Command="{Binding CopyPathCommand}" />
+                <Separator />
+                <MenuItem Header="{l:Tr common.actions.properties}" InputGesture="Alt+Enter" Command="{Binding ShowPropertiesCommand}" />
+                <Separator IsVisible="{Binding !HasItemsSelected}" />
+                <MenuItem Header="{l:Tr common.actions.closeArchive}" Command="{Binding CloseCommand}" IsVisible="{Binding !HasItemsSelected}" />
+              </MenuFlyout>
+            </DataGrid.ContextFlyout>
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="{l:Tr common.labels.name}" Width="*" SortMemberPath="Name" MinWidth="160">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="m:ArchiveNode">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="12,0">
+                      <views:ItemIcon Kind="{Binding Kind}" />
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip.Tip="{Binding Name}"
+                                 TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </Grid>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <!-- The other columns come from the modules and plugins. -->
+            </DataGrid.Columns>
+          </DataGrid>
+
+          <StackPanel IsVisible="{Binding IsFolderEmpty}" IsHitTestVisible="False" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <ui:FASymbolIcon Symbol="OpenFolder" FontSize="36" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+            <TextBlock Classes="caption" Text="{Binding EmptyText}" />
+          </StackPanel>
+        </Panel>
+      </Border>
+
+      <views:StartPage x:Name="StartView" IsVisible="{Binding !IsExplorer}" IsEnabled="{Binding IsIdle}" />
+
+      <Grid x:Name="DropHint" ColumnDefinitions="*,*" ColumnSpacing="8" Margin="12,0,12,12" IsVisible="False" IsHitTestVisible="False">
+        <Border x:Name="DropOpen" Classes="drop">
+          <StackPanel>
+            <ui:FASymbolIcon Symbol="OpenFolder" />
+            <TextBlock x:Name="DropOpenText" Text="{l:Tr common.actions.open}" />
+          </StackPanel>
+        </Border>
+        <Border x:Name="DropAdd" Grid.Column="1" Classes="drop">
+          <StackPanel>
+            <ui:FASymbolIcon Symbol="Add" />
+            <TextBlock Text="{Binding DropActionText}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Panel>
+  </DockPanel>
+</Window>

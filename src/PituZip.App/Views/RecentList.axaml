@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rasyidf.Localization"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:vm="using:PituZip.App.ViewModels"
+             xmlns:m="using:PituZip.App.Models"
+             xmlns:views="using:PituZip.App.Views"
+             x:Class="PituZip.App.Views.RecentList"
+             x:DataType="vm:MainWindowViewModel">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="10,0,4,4" MinHeight="24">
+      <Button x:Name="ClearRecentButton" DockPanel.Dock="Right" Classes="flat" Content="{l:Tr recent.buttons.clear}" FontSize="11" Padding="6,1"
+              Command="{Binding Start.ClearRecentCommand}" IsVisible="{Binding Start.HasRecent}" ToolTip.Tip="{l:Tr recent.tips.clear}" />
+      <TextBlock Classes="section" Text="{l:Tr recent.title}" VerticalAlignment="Center" />
+    </DockPanel>
+    <Panel>
+      <TextBlock Classes="caption" Text="{l:Tr recent.empty}" Margin="10,2" TextWrapping="Wrap"
+                 VerticalAlignment="Top" IsVisible="{Binding !Start.HasRecent}" />
+      <ScrollViewer>
+        <ItemsControl x:Name="List" ItemsSource="{Binding Start.Recent}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="m:RecentArchive">
+              <Grid ColumnDefinitions="*,Auto">
+                <Button Classes="flat" Padding="10,5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                        Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}"
+                        CommandParameter="{Binding}" ToolTip.Tip="{Binding Path}">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <ui:FASymbolIcon Symbol="ZipFolder" FontSize="16" Foreground="{DynamicResource ArchiveIconBrush}" />
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="caption" FontSize="11" Text="{Binding Folder}" TextTrimming="PathSegmentEllipsis" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+                <Button Grid.Column="1" Classes="flat icon small" CommandParameter="{Binding}"
+                        Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Start.RemoveRecentCommand}"
+                        ToolTip.Tip="{l:Tr recent.tips.remove}" AutomationProperties.Name="{l:Tr recent.tips.remove}">
+                  <ui:FASymbolIcon Symbol="Dismiss" FontSize="11" />
+                </Button>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

@@ -16,7 +16,7 @@
   <key>CFBundleIdentifier</key><string>dev.rasyid.pituzip</string>
   <key>CFBundleName</key><string>PituZip</string>
   <key>CFBundleDisplayName</key><string>PituZip</string>
-  <key>CFBundleExecutable</key><string>SevenZip.App</string>
+  <key>CFBundleExecutable</key><string>PituZip</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>

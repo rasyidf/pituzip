@@ -20,7 +20,7 @@ mkdir -p dist
 
 # The app is compiled to machine code, which needs clang or the C++ tools of Visual Studio.
 # The engine stays a separate file, so users can replace it (LGPL).
-dotnet publish src/SevenZip.App/SevenZip.App.csproj -c Release -r "$rid" -o "$app" \
+dotnet publish src/PituZip.App/PituZip.App.csproj -c Release -r "$rid" -o "$app" \
   -p:PublishDocumentationFiles=false -p:PublishReferencesDocumentationFiles=false
 # Without it the app starts, but cannot open anything.
 [ -f "$app/$library" ] || { echo "error: $library is missing from the package" >&2; exit 1; }
@@ -29,12 +29,12 @@ scripts/collect-licenses.sh "$app/licenses" "$platform"
 
 # No version in the names, so links to the latest release keep working.
 if [ "$platform" = win32 ]; then
-  mv "$app/SevenZip.App.exe" "$app/PituZip.exe"
+  mv "$app/PituZip.App.exe" "$app/PituZip.exe"
   output=dist/PituZip-windows-x64.zip
   rm -f "$output"
   powershell -NoProfile -Command "Compress-Archive -Path '$app' -DestinationPath '$output'"
 else
-  mv "$app/SevenZip.App" "$app/pituzip"
+  mv "$app/PituZip.App" "$app/pituzip"
   cp packaging/linux/pituzip.desktop packaging/linux/install.sh "$app/"
   cp docs/images/icon.png "$app/pituzip.png"
   chmod 755 "$app/pituzip" "$app/install.sh"
