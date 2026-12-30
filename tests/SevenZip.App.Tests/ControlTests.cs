@@ -88,6 +88,34 @@ public sealed class ControlTests : AppTestBase
     }
 
     [Fact]
+    public async Task The_open_archive_comes_back_if_it_cannot_be_replaced()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Needs a folder that cannot be written to.");
+            return;
+        }
+
+        string folder = Directory.CreateDirectory(Path.Combine(Root, "fixed")).FullName;
+        string path = Path.Combine(folder, "a.zip");
+        File.Move(CreateZip("a.zip", ("docs/one.txt", [1])), path);
+        await ViewModel.OpenPathAsync(path);
+        ViewModel.NavigateCommand.Execute(ViewModel.Items[0]);
+        File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        try
+        {
+            await Create(Request(path, "zip"), Write("b.txt"));
+        }
+        finally
+        {
+            File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        Assert.Single(Dialogs.Messages);
+        Assert.Equal("one.txt", Assert.Single(ViewModel.Items).Name);
+    }
+
+    [Fact]
     public async Task Extract_options_choose_folders_and_names()
     {
         string path = CreateZip("a.zip", ("top/docs/one.txt", [1]), ("top/docs/two.tmp", [2]), ("top/three.txt", [3]));

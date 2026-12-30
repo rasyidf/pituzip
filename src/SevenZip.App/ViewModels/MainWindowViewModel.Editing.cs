@@ -169,6 +169,7 @@ public sealed partial class MainWindowViewModel
         IReadOnlyList<SourceItem> sources = [.. scan.Items.Where(i => !(request.SkipSystemFiles && IsSystemFile(i))
             && !(request.VolumeBytes is not null && SplitFile.IsPartOf(i.DiskPath, whole)))];
         OperationSummary? summary = null;
+        Func<Task>? reopen = CloseToReplace(target);
         bool completed = await RunAsync($"Creating {name}…", (progress, token) =>
         {
             Directory.CreateDirectory(Path.GetDirectoryName(whole)!);
@@ -177,6 +178,13 @@ public sealed partial class MainWindowViewModel
         });
         if (!completed || _disposed)
         {
+            if (reopen is not null && !_disposed)
+            {
+                string status = Status;
+                await reopen();
+                Status = status;
+            }
+
             return;
         }
 
@@ -194,6 +202,26 @@ public sealed partial class MainWindowViewModel
         {
             await TestAsync();
         }
+    }
+
+    /// <summary>
+    /// Closes the open archive if a new one will take its place, as Windows does not replace a file that is in use.
+    /// </summary>
+    /// <param name="target">Full path of the new archive, or of its first part.</param>
+    /// <returns>Opens the old archive again, for when it was not replaced. Null if it was not closed.</returns>
+    private Func<Task>? CloseToReplace(string target)
+    {
+        if (!string.Equals(OutermostPath, target, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        // The folder and the password belong to the shown archive, which may be inside the one on disk.
+        string path = OutermostPath!;
+        string? password = IsNested ? null : _archive!.Password;
+        string folder = IsNested ? string.Empty : CurrentFolder!.FullPath;
+        CloseArchive();
+        return () => OpenPathAsync(path, password, folder);
     }
 
     /// <summary>
