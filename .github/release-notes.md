@@ -1,6 +1,10 @@
-PituZip now runs on Windows and Linux too, and opens more kinds of archives.
+PituZip now runs on Windows and Linux too, has a new window, and opens more kinds of archives.
 
 - New: versions for Windows and Linux
+- New: one window with two views. Start has large buttons and your recent archives. Explorer lists folders and archives in one place, and an archive opens like a folder
+- New: a compact ribbon with the tabs Home, Archive and View
+- New: a settings window, for the theme, the explorer, new archives, extracting and plugins
+- New: right-click menus that fit what you click, with Extract here, Extract to a folder with the archive's name, Open in default app and Compress this folder
 - New: opens RAR archives in several parts (`.part1.rar`, `.r00`), and files cut into numbered parts (`.001`), from any of the parts
 - New: opens archives inside archives. A `.tar.gz` or similar file goes straight to its content
 - New: double-click a file in an archive to open it with its usual app
@@ -15,6 +19,9 @@ PituZip now runs on Windows and Linux too, and opens more kinds of archives.
 - New: extracts or tests several archives at once, each to its own folder
 - New: saves the choices of the create dialog as named presets
 - New: plugins can add formats, columns, views, panels, checksums and encryption. They only run after you trust them
+- Faster: extracts and tests zip files on up to 8 processor cores
+- New: sorts files by type in 7z archives, which can make them smaller
+- Changed: closing an archive shows the folder it is in
 - Fixed: files from a downloaded archive keep the mark that they came from the internet, so macOS and Windows check programs before they run
 
 **Which file?**
