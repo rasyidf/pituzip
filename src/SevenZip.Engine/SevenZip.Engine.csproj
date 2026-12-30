@@ -12,7 +12,7 @@
   <!-- Built by scripts/build-engine.sh or build-engine.ps1. Kept as a separate, replaceable library (LGPL). -->
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)../../native/$(NETCoreSdkPortableRuntimeIdentifier)/**"
-          CopyToOutputDirectory="PreserveNewest" LinkBase="." Visible="false" />
+          CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" LinkBase="." Visible="false" />
   </ItemGroup>
 
 </Project>

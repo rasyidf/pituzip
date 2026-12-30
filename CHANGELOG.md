@@ -46,12 +46,14 @@ Shows more before you extract, and works with the clipboard and other apps.
 
 ### Fixed
 
+- The Windows version includes the 7-Zip library. In 0.2.0 it was missing, so that version could not open or create archives
 - On Windows, a temporary copy of an encrypted archive could stay until the next start if PituZip was closed while opening it
 - After a wrong password, PituZip does not ask about the same existing file again
 - Zip comments with accents or other scripts are read correctly
 
 ### For developers
 
+- `global.json` sets the .NET SDK to version 10. A newer one on the Windows machine left the 7-Zip library out of the package
 - `OperationProgress` also tells how far the current item is. Output formats of plugins can fill in `CurrentCompleted` and
   `CurrentTotal`; without them, the first bar only shows that something happens
 - The workflow runs one Linux job for a pull request, and builds for all systems only for a release or by hand

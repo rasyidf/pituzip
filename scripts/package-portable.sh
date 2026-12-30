@@ -22,6 +22,8 @@ mkdir -p dist
 dotnet publish src/SevenZip.App/SevenZip.App.csproj -c Release -r "$rid" --self-contained -o "$app" \
   -p:PublishSingleFile=true -p:PublishReadyToRun=true -p:DebugType=embedded \
   -p:PublishDocumentationFiles=false -p:PublishReferencesDocumentationFiles=false
+# Without it the app starts, but cannot open anything.
+[ -f "$app/$library" ] || { echo "error: $library is missing from the package" >&2; exit 1; }
 rm -f "$app"/*.pdb "$app"/*.xml # Debug and documentation files of the libraries.
 scripts/collect-licenses.sh "$app/licenses" "$platform"
 

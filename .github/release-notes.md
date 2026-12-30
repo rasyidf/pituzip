@@ -16,6 +16,7 @@ PituZip now shows more before you extract, remembers passwords if you want, and 
 - Changed: Start is the first tab of the ribbon. PituZip goes to the Archive tab when you open an archive
 - Changed: PituZip says clearly that plugins are made by others, and that their authors are responsible for them
 - Fixed: zip comments with accents or other scripts are read correctly
+- Fixed: the Windows version can open and create archives. In 0.2.0 the 7-Zip library was missing
 - Fixed: on Windows, a temporary copy of an encrypted archive could stay until the next start if PituZip was closed while opening it
 - Fixed: after a wrong password, PituZip does not ask about the same existing file again
 
