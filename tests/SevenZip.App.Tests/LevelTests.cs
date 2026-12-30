@@ -34,19 +34,41 @@ public sealed class LevelTests : AppTestBase
 
     [AvaloniaTheory]
     [InlineData(ControlLevel.Simple, new string[0])]
-    [InlineData(ControlLevel.Advanced, new[] { "MethodField", "DictionaryField", "ThreadsField", "VolumeField", "SolidBox" })]
+    [InlineData(ControlLevel.Advanced, new[] { "MethodField", "DictionaryField", "ThreadsField", "VolumeField", "SolidBox", "SortBox" })]
     [InlineData(ControlLevel.Professional, new[]
     {
-        "MethodField", "DictionaryField", "ThreadsField", "VolumeField", "SolidBox", "WordField", "BlockField", "ParametersField", "MemoryText",
+        "MethodField", "DictionaryField", "ThreadsField", "VolumeField", "SolidBox", "SortBox", "WordField", "BlockField", "ParametersField", "MemoryText",
     })]
     public void Each_level_shows_its_controls(ControlLevel level, string[] visible)
     {
         Settings.Level = level;
         var dialog = new CompressDialog(Path.Combine(Root, "x"), "x", Settings);
         dialog.Show();
-        string[] all = ["MethodField", "DictionaryField", "ThreadsField", "VolumeField", "SolidBox", "WordField", "BlockField", "ParametersField", "MemoryText"];
+        string[] all = ["MethodField", "DictionaryField", "ThreadsField", "VolumeField", "SolidBox", "SortBox", "WordField", "BlockField", "ParametersField", "MemoryText"];
         Assert.Equal(visible, all.Where(n => Find<Control>(dialog, n).IsVisible));
         Assert.True(Find<Control>(dialog, "PasswordPanel").IsVisible);
+        dialog.Close();
+    }
+
+    [AvaloniaFact]
+    public void Sorting_needs_files_that_are_compressed_together()
+    {
+        Settings.Level = ControlLevel.Advanced;
+        var dialog = new CompressDialog(Path.Combine(Root, "x"), "x", Settings);
+        dialog.Show();
+        CheckBox sort = Find<CheckBox>(dialog, "SortBox");
+        Assert.False(dialog.CreatePreset("x").SortByType);
+        sort.IsChecked = true;
+        Assert.True(dialog.CreatePreset("x").SortByType);
+
+        Find<CheckBox>(dialog, "SolidBox").IsChecked = false;
+        Assert.False(sort.IsEnabled);
+        Assert.False(dialog.CreatePreset("x").SortByType);
+
+        Find<CheckBox>(dialog, "SolidBox").IsChecked = true;
+        Find<ComboBox>(dialog, "FormatBox").SelectedIndex = 1;
+        Assert.False(sort.IsVisible);
+        Assert.False(dialog.CreatePreset("x").SortByType);
         dialog.Close();
     }
 
@@ -63,6 +85,7 @@ public sealed class LevelTests : AppTestBase
             Find<ComboBox>(dialog, "WordBox").SelectedIndex = 1;
             Find<ComboBox>(dialog, "BlockBox").SelectedIndex = 2;
             Find<ComboBox>(dialog, "ThreadsBox").SelectedIndex = 1;
+            Find<CheckBox>(dialog, "SortBox").IsChecked = true;
             Find<TextBox>(dialog, "VolumeBox").Text = "2 MB";
             Find<TextBox>(dialog, "ParametersBox").Text = " mc=100 ";
         }
@@ -72,6 +95,7 @@ public sealed class LevelTests : AppTestBase
             (request.DictionaryMegabytes, request.SolidBlockMegabytes, request.Threads, request.VolumeBytes, request.Parameters));
         Assert.NotEqual(CompressionMethod.Automatic, request.Method);
         Assert.NotNull(request.WordSize);
+        Assert.True(request.SortByType);
 
         dialog = new CompressDialog(path, "x", Settings);
         request = (await Accept<CompressRequest>(dialog, "CreateButton", () =>

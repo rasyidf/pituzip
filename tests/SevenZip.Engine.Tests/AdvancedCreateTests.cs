@@ -193,6 +193,31 @@ public sealed class AdvancedCreateTests : WriteTestBase
     }
 
     [Fact]
+    public void Sorting_by_type_puts_similar_files_together()
+    {
+        WriteSource("a.txt", "alpha");
+        WriteSource("b.html", "beta");
+        WriteSource("c.txt", "gamma");
+        string[] Order(string name, CreateOptions options)
+        {
+            string path = Path.Combine(Root, name);
+            Create(path, options);
+            using SevenZipArchive archive = Library.Open(path);
+            Assert.True(archive.Test().IsSuccess);
+            return [.. archive.Entries.Where(e => !e.IsDirectory).Select(e => Path.GetExtension(e.Path))];
+        }
+
+        var options = new CreateOptions(Format("7z"));
+        Assert.Equal([".txt", ".html", ".txt"], Order("plain.7z", options));
+        string[] sorted = Order("sorted.7z", options with { SortByType = true });
+        Assert.Equal(1, Math.Abs(Array.IndexOf(sorted, ".txt") - Array.LastIndexOf(sorted, ".txt")));
+
+        // Not solid, or a format that never is: the choice has no effect.
+        Assert.Equal([".txt", ".html", ".txt"], Order("single.7z", options with { SortByType = true, Solid = false }));
+        Assert.Equal([".txt", ".html", ".txt"], Order("x.zip", new CreateOptions(Format("zip")) { SortByType = true }));
+    }
+
+    [Fact]
     public void Zip_can_use_the_old_encryption()
     {
         WriteSource("a.txt", "alpha");

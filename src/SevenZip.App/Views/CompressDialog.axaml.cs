@@ -291,6 +291,7 @@ public sealed partial class CompressDialog : Window
             WordSize = request.WordSize,
             Solid = request.Solid,
             SolidBlockMegabytes = request.SolidBlockMegabytes,
+            SortByType = request.SortByType,
             Threads = request.Threads,
             Volumes = request.VolumeBytes is null ? string.Empty : VolumeBox.Text ?? string.Empty,
             Encryption = request.Encryption,
@@ -324,6 +325,7 @@ public sealed partial class CompressDialog : Window
             Choose(BlockBox, BlockSizes, preset.SolidBlockMegabytes);
             Choose(ThreadsBox, ThreadCounts, preset.Threads);
             SolidBox.IsChecked = preset.Solid;
+            SortBox.IsChecked = preset.SortByType;
             VolumeBox.Text = preset.Volumes;
             ParametersBox.Text = preset.Parameters;
             EncryptNamesBox.IsChecked = preset.EncryptNames;
@@ -357,6 +359,8 @@ public sealed partial class CompressDialog : Window
         // Those who see few controls have few choices to save, but may want to use what they saved before.
         PresetButton.IsVisible = _settings is not null && (advanced || _settings.Presets.Count > 0);
         SolidBox.IsVisible = advanced && Has(FormatOptions.Solid);
+        SortBox.IsVisible = SolidBox.IsVisible;
+        SortBox.IsEnabled = SolidBox.IsChecked == true;
         BlockField.IsVisible = professional && Has(FormatOptions.Solid);
         BlockBox.IsEnabled = SolidBox.IsChecked == true;
         ThreadsField.IsVisible = advanced && Has(FormatOptions.Threads);
@@ -453,6 +457,7 @@ public sealed partial class CompressDialog : Window
             WordSize = Chosen(WordField, WordBox, _wordSizes),
             Solid = !SolidBox.IsVisible || SolidBox.IsChecked == true,
             SolidBlockMegabytes = Chosen(BlockField, BlockBox, BlockSizes),
+            SortByType = SortBox.IsVisible && SortBox.IsEnabled && SortBox.IsChecked == true,
             Threads = Chosen(ThreadsField, ThreadsBox, ThreadCounts),
             VolumeBytes = volume,
             Encryption = EncryptionField.IsVisible && EncryptionBox.SelectedIndex > 0 ? SelectedEncryption?.Own?.Id : null,

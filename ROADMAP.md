@@ -77,7 +77,7 @@ Everything here is in 0.2.0 and not released yet.
 | Versions for Windows and Linux | |
 | Three dialog levels | |
 | More formats: tar.gz, tar.xz, tar.bz2, gz, xz, bz2, wim | 7-Zip |
-| Method, dictionary, word size, solid blocks, threads, parts, parameters | 7-Zip |
+| Method, dictionary, word size, solid blocks, sorting by type, threads, parts, parameters | 7-Zip |
 | Password for every format, with age | |
 | Archives in parts, and archives inside archives | 7-Zip, WinRAR |
 | Search, columns, one list of all files, checksums | 7-Zip |
@@ -87,6 +87,7 @@ Everything here is in 0.2.0 and not released yet.
 | `.sha256` files | 7-Zip |
 | Several archives at once | 7-Zip, WinRAR |
 | Named presets | WinRAR |
+| Zip files are extracted on several cores. See [Speed](#speed) | |
 | Everything is unpacked when you open a program | NanaZip |
 
 ### Before the release
@@ -101,6 +102,8 @@ In the suggested order: the most use for the least work first. None of these is 
 | Feature | Seen in | Size | Notes |
 | --- | --- | --- | --- |
 | Ask before using a lot of memory to extract | 7-Zip, WinRAR | Small | The create dialog has an estimate already |
+| Create zip files on several cores, also from one large file | | Medium | Works in the prototype. Still needs passwords, parts, progress and skipped files. See [Speed](#speed) |
+| Assembler code in the Linux x64 library | 7-Zip | Small | The build leaves it out, because it needs an extra tool. The gain is not measured |
 | Date in the archive name | WinRAR | Small | Fits into presets |
 | Show archive comments | WinRAR | Small | Reading only at first |
 | Drag files out of the window | 7-Zip | Medium | Files have to be unpacked before the drop |
@@ -108,12 +111,10 @@ In the suggested order: the most use for the least work first. None of these is 
 | Right-click menu in Finder and Explorer | all three | Large | Separate work for each system |
 | Create tar.zst | NanaZip (Zstandard) | Medium | The 7-Zip library only unpacks Zstandard, so this needs another library |
 | Translations | all three | Large | All texts have to move out of the code first |
-| Recovery data | WinRAR | Large | WinRAR's kind only works in rar files. See PZip below |
+| Recovery data | WinRAR | Large | WinRAR's kind only works in rar files |
 
 ### To decide
 
-- **PZip**, a format of our own. The [draft](specs/pzip-format.md) stores repeated content once and leaves recovery data for
-  a later version. It needs a prototype first, and other programs could not open the files.
 - **Delete the originals after packing.** 7-Zip and WinRAR have it. If PituZip gets it, only after a successful test, and
   into the trash.
 - **Search in the content of files**, as in WinRAR.
@@ -122,10 +123,57 @@ In the suggested order: the most use for the least work first. None of these is 
 
 | Feature | Reason |
 | --- | --- |
+| PZip, a format of our own | Shelved after a [prototype](specs/pzip-format.md): 7z that sorts by type and has a larger dictionary is as small or smaller, and other programs can open it |
 | Creating rar | The licence of the RAR code in 7-Zip does not allow it |
 | Extra compression and encryption inside 7z | Other programs could not open the files. NanaZip stopped offering these in 7.0 |
 | Saved passwords | PituZip never stores passwords |
+| Compressing on the graphics card (GPU) or NPU | LZMA2 decodes one bit after another, which does not fit a GPU. Deflate could, but needs separate code for each brand. An NPU only does the maths of neural networks. More processor cores bring more for less work |
 | Self-extracting files, benchmark, dozens of checksums | Little use for most people |
+
+## Speed
+
+Measured on 30 December 2026 with the [parallel zip prototype](prototypes/ParallelZip/README.md), on an Apple M5 Pro with 15
+cores, on battery. Each time is the median of 3 runs with the files already in memory. The size is a share of the original.
+
+- **Folder:** the .NET SDK, 4906 files, 675 MB
+- **Large file:** the same folder as one tar file, 690 MB
+
+### Create
+
+| | Folder: time | Cores used | Size | Large file: time | Cores used | Size |
+| --- | --- | --- | --- | --- | --- | --- |
+| zip, 7-Zip level 1 | 0.80 s | 9.0 | 36.3 % | 5.54 s | 1.0 | 34.0 % |
+| zip, 7-Zip level 5 (what the app does now) | 3.17 s | 10.5 | 34.7 % | 31.07 s | 1.0 | 32.4 % |
+| zip, prototype level 6 | 0.52 s | 11.5 | 36.3 % | 0.41 s | 14.1 | 34.1 % |
+| zip, prototype level 9 | 1.13 s | 13.3 | 35.5 % | 1.10 s | 14.4 | 33.2 % |
+| 7z, level 1 | 1.66 s | 9.1 | 27.3 % | 1.12 s | 13.6 | 27.1 % |
+| 7z, level 5 (what the app does now) | 18.87 s | 5.2 | 19.9 % | 15.21 s | 6.9 | 20.3 % |
+
+### Extract
+
+| | Folder: time | Cores used | Large file: time | Cores used |
+| --- | --- | --- | --- | --- |
+| zip, one thread, as before | 2.38 s | 1.0 | 1.62 s | 1.0 |
+| zip, up to 8 threads (what the app does now) | 0.57 s | 7.0 | 1.60 s | 1.0 |
+| 7z, 7-Zip | 1.76 s | 2.3 | 0.87 s | 4.0 |
+
+### What this means
+
+- **7-Zip uses one core for one large file in a zip.** That is where the prototype gains most: 13 times as fast as 7-Zip
+  level 1 at the same size, and 28 times as fast as level 5 with a file that is 2.5 % larger (level 9).
+- **7-Zip already uses many cores for a folder.** At the same size, the prototype is only 1.5 times as fast as level 1.
+- **Not all of it comes from more cores.** On the large file, 7-Zip level 5 needs about 31 seconds of processor time and the
+  prototype at level 6 about 6. The faster compressor, zlib, finds less.
+- **The 7-Zip library extracts zip files on one core.** PituZip opens the archive up to 8 times, and each copy takes some of
+  the files. A folder takes a quarter of the time, 20,000 tiny files less than half, and one large file as long as before.
+  It stays with one core for parts, for names that clash, for questions about existing files, and for methods that may need
+  a lot of memory, such as LZMA.
+- **Cutting into pieces costs little.** Pieces of 1 MiB make the file 0.2 % larger than pieces of 16 MiB.
+- **7z at level 5 leaves about half of the cores unused.** Using them may need more memory. This is not tested.
+
+The archives passed `unzip`, `7zz`, Python and macOS `ditto` for the folder. The first three also read one with 70,000 files
+and one with 4.8 GB of data. Archives that are themselves over 4 GB, Windows, Linux, slow disks and computers with fewer
+cores are not tested.
 
 ## Keeping this up to date
 

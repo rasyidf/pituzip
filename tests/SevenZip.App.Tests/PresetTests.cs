@@ -21,6 +21,7 @@ public sealed class PresetTests : AppTestBase
         DictionaryMegabytes = 64,
         WordSize = 128,
         SolidBlockMegabytes = 256,
+        SortByType = true,
         Threads = 1,
         Volumes = "100 MB",
         EncryptNames = true,

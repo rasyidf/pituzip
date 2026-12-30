@@ -87,6 +87,12 @@ public record CompressionSettings
     /// <summary>How much data to compress together, in megabytes, or null for the engine's choice. Only for solid 7z archives.</summary>
     public int? SolidBlockMegabytes { get; init; }
 
+    /// <summary>
+    /// Put files of the same type next to each other. Often smaller if there are several versions of the same files, but
+    /// sometimes larger. Only for solid 7z archives.
+    /// </summary>
+    public bool SortByType { get; init; }
+
     /// <summary>Number of processor threads, or null for the engine's choice.</summary>
     public int? Threads { get; init; }
 

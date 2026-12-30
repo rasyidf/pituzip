@@ -60,6 +60,12 @@ public sealed record ExtractOptions
     /// "photos" does not end up in "photos/photos". Only for <see cref="PathMode.Full"/>.
     /// </summary>
     public bool AvoidDuplicateRoot { get; init; }
+
+    /// <summary>
+    /// How many files of a zip archive to extract at the same time, or null for the engine's choice. Fewer are used if the
+    /// result would depend on the order, or if the compression method may need a lot of memory. Other formats ignore it.
+    /// </summary>
+    public int? Threads { get; init; }
 }
 
 /// <summary>Why an item was not extracted, or did not pass the test.</summary>

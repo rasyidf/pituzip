@@ -7,10 +7,14 @@
     <Project Path="src/SevenZip.Modules.Views/SevenZip.Modules.Views.csproj" />
     <Project Path="src/SevenZip.Plugins/SevenZip.Plugins.csproj" />
   </Folder>
+  <Folder Name="/prototypes/">
+    <Project Path="prototypes/ParallelZip/ParallelZip.csproj" />
+  </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/PituZip.Sample.Plugin/PituZip.Sample.Plugin.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ParallelZip.Tests/ParallelZip.Tests.csproj" />
     <Project Path="tests/SevenZip.App.Tests/SevenZip.App.Tests.csproj" />
     <Project Path="tests/SevenZip.Engine.Tests/SevenZip.Engine.Tests.csproj" />
   </Folder>

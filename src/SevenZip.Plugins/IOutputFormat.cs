@@ -25,7 +25,7 @@ public enum FormatOptions
     /// <summary>Hide file names too. Only with a password; see <see cref="IOutputFormat.Encryptions"/>.</summary>
     EncryptNames = 1,
 
-    /// <summary>Compress files together, and in blocks of a certain size.</summary>
+    /// <summary>Compress files together, in blocks of a certain size, and sorted by type.</summary>
     Solid = 2,
 
     /// <summary>Number of processor threads.</summary>

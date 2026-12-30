@@ -223,9 +223,17 @@ internal static unsafe class ArchiveWriter
         {
             properties.Add(("s", false));
         }
-        else if (profile.SupportsSolid && options.SolidBlockMegabytes is { } block)
+        else if (profile.SupportsSolid)
         {
-            properties.Add(("s", $"{block}m"));
+            if (options.SolidBlockMegabytes is { } block)
+            {
+                properties.Add(("s", $"{block}m"));
+            }
+
+            if (options.SortByType)
+            {
+                properties.Add(("qs", true));
+            }
         }
 
         // Naming a method would turn compression back on.

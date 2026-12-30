@@ -105,12 +105,14 @@
 
         <StackPanel x:Name="ParametersField" Classes="field">
           <TextBlock Text="7-Zip parameters" />
-          <TextBox x:Name="ParametersBox" PlaceholderText="Such as mc=1000 qs=on" AutomationProperties.Name="7-Zip parameters"
+          <TextBox x:Name="ParametersBox" PlaceholderText="Such as mc=1000" AutomationProperties.Name="7-Zip parameters"
                    ToolTip.Tip="The same as in 7-Zip's Parameters box or after its -m switch. They replace the choices above" />
         </StackPanel>
         <StackPanel>
           <CheckBox x:Name="SolidBox" Content="Compress files together" IsChecked="True"
                     ToolTip.Tip="Smaller, but slower to extract or change single files" />
+          <CheckBox x:Name="SortBox" Content="Sort files by type"
+                    ToolTip.Tip="Often smaller for several versions of the same files, but sometimes larger" />
           <CheckBox x:Name="SkipSystemFilesBox" Content="Leave out .DS_Store, Thumbs.db and similar files" />
           <CheckBox x:Name="TestBox" Content="Test the archive when done" />
         </StackPanel>

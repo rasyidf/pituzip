@@ -29,6 +29,9 @@ public sealed record CompressPreset(string Name, string Format)
     /// <summary>Size of solid blocks, or null for automatic.</summary>
     public int? SolidBlockMegabytes { get; init; }
 
+    /// <summary>Put files of the same type next to each other.</summary>
+    public bool SortByType { get; init; }
+
     /// <summary>Number of threads, or null for automatic.</summary>
     public int? Threads { get; init; }
 

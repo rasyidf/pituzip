@@ -1,6 +1,35 @@
 # PZip archive format, version 1.0
 
-**Status:** draft. Nothing is implemented. The format can change freely until a release writes `.pzip` files.
+> **Shelved on 30 December 2026.** Do not implement this. A prototype showed that 7z does as well or better once it sorts
+> files by type and uses a larger dictionary, and other programs can open 7z. The app got the option **Sort files by
+> type** instead. The document is kept for its results and its safety rules.
+
+**Status:** shelved. No release writes or reads `.pzip` files.
+
+## Prototype results
+
+A throwaway prototype wrote real `.pzip` files with the LZMA2 encoder and ARM64 filter of 7-Zip 26.06, at level 5. All
+archives read back correctly. Sizes are in MB. *Sorted* is `qs=on`, and *Ultra* is level 9, with a dictionary of 256 MB.
+
+| Several versions of the same files | Input | 7z default | PZip 4 MiB | PZip 16 MiB | PZip 64 MiB | 7z sorted | 7z sorted, Ultra |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 8 snapshots of source code | 269 | 55.6 | 11.8 | 11.3 | 11.1 | 11.0 | 10.6 |
+| 2 builds of a JDK | 616 | 191.2 | 185.6 | 178.8 | 148.8 | 182.6 | 104.0 |
+| 3 versions of Node | 978 | 158.4 | 160.1 | 152.4 | 144.9 | 153.8 | not measured |
+| 3 versions of Python | 202 | 27.2 | 39.2 | 37.2 | 29.0 | 30.6 | 24.9 |
+
+- **The first target** (section 1) was met for three of the four folders. For the source code, sorting alone gave the same
+  gain in 7z.
+- **Single files:** about 0.1 seconds with 16 MiB blocks, and up to 0.5 seconds with 64 MiB. Default 7z took 0.1 to 1
+  second. Against 7z with solid blocks of 16 MiB, PZip was 14 to 20 % smaller for three folders and 1 % for Node.
+- **One version of a folder**, 16 MiB blocks against default 7z: source code 3 % larger, JDK 7 %, Python 23 %.
+- **Data that does not compress** grew by 0.06 %.
+
+If this is ever taken up again: use blocks of 64 MiB, and lower the factor of the work limit (section 7) from 16 to about 2.
+Real folders needed at most 0.41, and 16 still allows a small archive to cause 1.5 TB of work. Not measured: the x86 filter,
+and folders with many more versions.
+
+The rest is the draft as it was before the prototype.
 
 The words *must*, *should* and *may* mark what is required, recommended and optional.
 

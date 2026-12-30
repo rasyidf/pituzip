@@ -109,13 +109,14 @@
         <tr><th scope="row">CPU threads</th><td>Fewer threads leave more of the processor for other apps.</td></tr>
         <tr><th scope="row">Split into parts of</th><td>Cuts the archive into files of this size, such as <code>100 MB</code>, with names that end in <code>.001</code>, <code>.002</code> and so on. The other person needs all parts. You can’t edit a split archive.</td></tr>
         <tr><th scope="row">Compress files together</th><td>7z only. Smaller, but slower when you extract or change single files.</td></tr>
+        <tr><th scope="row">Sort files by type</th><td>7z only. Puts files of the same type next to each other. Try it for folders with several versions of the same files, where it can save a lot. For other folders it can make the archive a little larger.</td></tr>
       </table></div>
       <h3>Professional</h3>
       <div class="scroll"><table>
         <tr><th scope="row">Word size</th><td>Larger can make the archive a little smaller, but takes longer.</td></tr>
         <tr><th scope="row">Solid block size</th><td>7z only. How much is compressed together. Small blocks make it faster to extract single files.</td></tr>
         <tr><th scope="row">Encryption</th><td>For zip, ZipCrypto opens in old programs, but is easy to break. For every format, age encrypts <a href="#passwords">the whole file</a>.</td></tr>
-        <tr><th scope="row">7-Zip parameters</th><td>What you would write after <code>-m</code> on the 7-Zip command line, such as <code>mc=1000 qs=on</code>. They replace the choices above them.</td></tr>
+        <tr><th scope="row">7-Zip parameters</th><td>What you would write after <code>-m</code> on the 7-Zip command line, such as <code>mc=1000</code>. They replace the choices above them.</td></tr>
       </table></div>
       <p>At this level the dialog also shows how much memory it takes to create and extract the archive.</p>
     </section>

@@ -12,6 +12,7 @@ planned, and how PituZip compares with 7-Zip, NanaZip and WinRAR.
 - `src/SevenZip.Modules.Formats`, `src/SevenZip.Modules.Views` and `src/SevenZip.Modules.Encryption` are the built-in formats,
   views and encryption. They use the same interfaces as plugins, so add new ones there and not in the app
 - `samples/PituZip.Sample.Plugin` is a small plugin. The app tests load it
+- `prototypes` has experiments with their benchmarks. The app does not use them
 - `src/SevenZip.App` is the Avalonia app. `Plugins` finds, checks and loads plugins. `Views/MainMenu.cs` defines the menu once, for the macOS menu bar and for a menu in
   the window on other systems
 - `docs` is the website, served by GitHub Pages as it is
@@ -43,8 +44,9 @@ library.Create("new.7z", SourceScan.Run(["photos"]).Items, new CreateOptions(for
 archive.Update(new ArchiveEdit { Delete = [archive.Entries[0]] }); // closes the archive; open it again
 ```
 
-`CreateOptions` also sets the strength, method, dictionary and word size, solid blocks, number of threads, size of the parts
-and free-text parameters. `ExtractOptions` sets which folders to create and what to do with existing files. Edits use the engine's
+`CreateOptions` also sets the strength, method, dictionary and word size, solid blocks, sorting by type, number of threads,
+size of the parts and free-text parameters. `ExtractOptions` sets which folders to create, what to do
+with existing files, and how many files of a zip archive to extract at the same time. Edits use the engine's
 defaults for added files, because an archive does not record how it was made. Calls block, so run them off the UI thread.
 
 If the archive is marked as downloaded, `Extract` marks the files too: `com.apple.quarantine` on macOS, `Zone.Identifier` on
