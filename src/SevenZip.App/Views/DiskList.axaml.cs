@@ -20,6 +20,7 @@ public sealed partial class DiskList : UserControl
         RevealItem.Header = MainMenu.FileManagerLabel;
         DiskGrid.SelectionChanged += (_, _) => UpdateSelection();
         DiskGrid.DoubleTapped += OnGridDoubleTapped;
+        ListMenu.Attach(DiskGrid);
 
         // Tunnel, because the grid itself uses Enter to move to the next row.
         DiskGrid.AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);

@@ -10,23 +10,34 @@
     <DataGrid x:Name="DiskGrid" ItemsSource="{Binding Start.Items}" IsReadOnly="True" SelectionMode="Extended"
               CanUserResizeColumns="True" CanUserReorderColumns="False" GridLinesVisibility="None"
               HeadersVisibility="Column">
-      <DataGrid.ContextMenu>
-        <ContextMenu>
-          <MenuItem Header="Open" Click="OnOpenSelected" IsEnabled="{Binding Start.HasOneSelected}" />
-          <MenuItem x:Name="ExtractItem" Header="{Binding Start.ExtractLabel}" Command="{Binding ExtractSelectedCommand}"
-                    IsEnabled="{Binding Start.HasOnlyFilesSelected}" />
-          <MenuItem x:Name="TestItem" Header="{Binding Start.TestLabel}" Command="{Binding TestSelectedCommand}"
-                    IsEnabled="{Binding Start.HasOnlyFilesSelected}" />
+      <DataGrid.ContextFlyout>
+        <!-- A flyout, as macOS shows an empty window for a ContextMenu. Only what fits the selection. Without one, the items are for the folder. -->
+        <MenuFlyout>
+          <MenuItem Header="{Binding Start.OpenLabel}" Click="OnOpenSelected" IsVisible="{Binding Start.HasOneSelected}" />
+          <MenuItem Header="Open in default app" Command="{Binding OpenInDefaultAppCommand}" IsVisible="{Binding Start.HasOnePlainFileSelected}" />
+          <Separator IsVisible="{Binding Start.HasOneSelected}" />
+          <MenuItem Header="{Binding Start.ExtractLabel}" Command="{Binding ExtractSelectedCommand}"
+                    IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
+          <MenuItem Header="Extract here" Command="{Binding ExtractBesideCommand}" IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
+          <MenuItem Header="{Binding ExtractToFolderLabel}" Command="{Binding ExtractToFolderCommand}"
+                    IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
+          <MenuItem Header="{Binding Start.TestLabel}" Command="{Binding TestSelectedCommand}"
+                    IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
           <MenuItem Header="{Binding Start.CompressLabel}" Command="{Binding CompressSelectedCommand}"
-                    IsEnabled="{Binding Start.HasSelection}" />
+                    IsVisible="{Binding Start.HasSelection}" />
+          <MenuItem Header="Compress this folder…" Command="{Binding CompressFolderCommand}" IsVisible="{Binding !Start.HasSelection}" />
+          <Separator IsVisible="{Binding Start.HasOnlyFilesSelected}" />
+          <MenuItem Header="Checksums…" Command="{Binding AllChecksumsCommand}" IsVisible="{Binding Start.HasOneFileSelected}" />
+          <MenuItem Header="Create SHA-256 file" Command="{Binding CreateChecksumFileCommand}"
+                    IsVisible="{Binding Start.HasOnlyFilesSelected}" />
           <Separator />
           <MenuItem x:Name="RevealItem" Command="{Binding RevealCommand}" />
-          <MenuItem Header="Checksums…" Command="{Binding AllChecksumsCommand}" IsEnabled="{Binding Start.HasOneFileSelected}" />
-          <MenuItem x:Name="ChecksumFileItem" Header="Create SHA-256 file" Command="{Binding CreateChecksumFileCommand}"
-                    IsEnabled="{Binding Start.HasOnlyFilesSelected}" />
           <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
-        </ContextMenu>
-      </DataGrid.ContextMenu>
+          <Separator IsVisible="{Binding !Start.HasSelection}" />
+          <MenuItem Header="Show hidden files" ToggleType="CheckBox" IsChecked="{Binding Settings.ShowHidden, Mode=OneWay}"
+                    Command="{Binding ToggleHiddenCommand}" IsVisible="{Binding !Start.HasSelection}" />
+        </MenuFlyout>
+      </DataGrid.ContextFlyout>
       <DataGrid.Columns>
         <DataGridTemplateColumn Header="Name" Width="*" SortMemberPath="Name" MinWidth="160">
           <DataGridTemplateColumn.CellTemplate>
@@ -50,7 +61,7 @@
         <DataGridTextColumn Header="Modified" Binding="{Binding ModifiedText}" SortMemberPath="ModifiedUtc" Width="140" />
       </DataGrid.Columns>
     </DataGrid>
-    <TextBlock Classes="caption" Text="{Binding Start.Message}" IsVisible="{Binding Start.HasMessage}" MaxWidth="360"
+    <TextBlock Classes="caption" Text="{Binding Start.Message}" IsVisible="{Binding Start.HasMessage}" MaxWidth="360" IsHitTestVisible="False"
                TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" />
   </Panel>
 </UserControl>

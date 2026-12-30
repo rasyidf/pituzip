@@ -81,18 +81,25 @@
                     IsEnabled="{Binding IsIdle}" IsReadOnly="True" SelectionMode="Extended"
                     CanUserResizeColumns="True" CanUserReorderColumns="False" GridLinesVisibility="None"
                     HeadersVisibility="Column">
-            <DataGrid.ContextMenu>
-              <ContextMenu>
-                <MenuItem x:Name="OpenItem" Header="Open" Click="OnOpenSelected" />
-                <MenuItem Header="Extract…" Command="{Binding ExtractCommand}" />
-                <MenuItem Header="Test" Command="{Binding TestCommand}" />
+            <DataGrid.ContextFlyout>
+              <!-- A flyout, as macOS shows an empty window for a ContextMenu. Only what fits the selection. Without one, the items are for the archive. -->
+              <MenuFlyout>
+                <MenuItem Header="Open" Click="OnOpenSelected" IsVisible="{Binding HasOneItemSelected}" />
+                <Separator IsVisible="{Binding HasOneItemSelected}" />
+                <MenuItem Header="{Binding ExtractItemsLabel}" Command="{Binding ExtractCommand}" />
+                <MenuItem Header="{Binding TestItemsLabel}" Command="{Binding TestCommand}" />
                 <Separator />
+                <MenuItem Header="Add files…" Command="{Binding AddFilesCommand}" IsVisible="{Binding !HasItemsSelected}" />
+                <MenuItem Header="Add folders…" Command="{Binding AddFoldersCommand}" IsVisible="{Binding !HasItemsSelected}" />
+                <MenuItem Header="Rename…" Command="{Binding RenameCommand}" IsVisible="{Binding HasOneItemSelected}" />
+                <MenuItem Header="Delete…" Command="{Binding DeleteCommand}" IsVisible="{Binding HasItemsSelected}" />
+                <Separator />
+                <MenuItem x:Name="RevealItem" Command="{Binding RevealCommand}" IsVisible="{Binding !HasItemsSelected}" />
                 <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
-                <Separator />
-                <MenuItem Header="Rename…" Command="{Binding RenameCommand}" />
-                <MenuItem Header="Delete…" Command="{Binding DeleteCommand}" />
-              </ContextMenu>
-            </DataGrid.ContextMenu>
+                <Separator IsVisible="{Binding !HasItemsSelected}" />
+                <MenuItem Header="Close archive" Command="{Binding CloseCommand}" IsVisible="{Binding !HasItemsSelected}" />
+              </MenuFlyout>
+            </DataGrid.ContextFlyout>
             <DataGrid.Columns>
               <DataGridTemplateColumn Header="Name" Width="*" SortMemberPath="Name" MinWidth="160">
                 <DataGridTemplateColumn.CellTemplate>
@@ -114,7 +121,7 @@
             </DataGrid.Columns>
           </DataGrid>
 
-          <StackPanel IsVisible="{Binding IsFolderEmpty}" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <StackPanel IsVisible="{Binding IsFolderEmpty}" IsHitTestVisible="False" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
             <ui:FASymbolIcon Symbol="OpenFolder" FontSize="36" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
             <TextBlock Classes="caption" Text="{Binding EmptyText}" />
           </StackPanel>

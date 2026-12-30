@@ -66,7 +66,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ExtractLabel), nameof(ExtractHereLabel))]
     [NotifyCanExecuteChangedFor(nameof(RenameCommand), nameof(DeleteCommand))]
+    [NotifyPropertyChangedFor(nameof(HasItemsSelected), nameof(HasOneItemSelected), nameof(ExtractItemsLabel), nameof(TestItemsLabel))]
     public partial IReadOnlyList<ArchiveNode> SelectedItems { get; set; } = [];
+
+    /// <summary>True if something in the archive is selected.</summary>
+    public bool HasItemsSelected => SelectedItems.Count > 0;
+
+    /// <summary>True if exactly one item in the archive is selected.</summary>
+    public bool HasOneItemSelected => SelectedItems.Count == 1;
+
+    /// <summary>Says how much of the open archive the extract command takes.</summary>
+    public string ExtractItemsLabel => SelectedItems.Count switch { 0 => "Extract all…", 1 => "Extract…", int n => $"Extract ({n})…" };
+
+    /// <summary>Says how much of the open archive the test command takes.</summary>
+    public string TestItemsLabel => SelectedItems.Count switch { 0 => "Test all", 1 => "Test", int n => $"Test ({n})" };
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanEdit), nameof(IsStatusVisible))]
@@ -566,20 +579,22 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         // The copy of a nested or decrypted archive is in a temporary folder, so go by where the outermost one is.
         string outermost = OutermostPath!;
         string archivePath = Path.Combine(Path.GetDirectoryName(outermost)!, Path.GetFileName(_archive!.FilePath));
-        string name = Path.GetFileNameWithoutExtension(archivePath);
-        if (SplitFile.WholePath(archivePath) is not null && DiskItem.HasArchiveExtension(name))
+
+        // Without an extension the folder would have the archive's own name.
+        string path = Path.Combine(Path.GetDirectoryName(archivePath)!, WithoutExtensions(archivePath));
+        return path == (IsDecrypted ? outermost : archivePath) ? path + " extracted" : path;
+    }
+
+    /// <summary>File name of an archive without its extensions: "a" for a.7z, a.7z.001 and a.tar.gz.</summary>
+    private static string WithoutExtensions(string archive)
+    {
+        string name = Path.GetFileNameWithoutExtension(archive);
+        if (SplitFile.WholePath(archive) is not null && DiskItem.HasArchiveExtension(name))
         {
             name = Path.GetFileNameWithoutExtension(name);
         }
 
-        if (name.EndsWith(".tar", StringComparison.OrdinalIgnoreCase))
-        {
-            name = name[..^4];
-        }
-
-        // Without an extension the folder would have the archive's own name.
-        string path = Path.Combine(Path.GetDirectoryName(archivePath)!, name);
-        return path == (IsDecrypted ? outermost : archivePath) ? path + " extracted" : path;
+        return name.EndsWith(".tar", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name;
     }
 
     private static string Count(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";

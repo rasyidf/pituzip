@@ -46,4 +46,12 @@ public sealed partial class MainWindowViewModel
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private Task CompressSelectedAsync() => CompressAsync([.. Start.SelectedItems.Select(i => i.Path)]);
+
+    /// <summary>Puts the folder that is shown in a new archive.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task CompressFolderAsync() => CompressAsync([Start.CurrentPath]);
+
+    /// <summary>Opens the selected file with the app the system uses for it.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task OpenInDefaultAppAsync() => Start.SelectedItems is [{ IsDirectory: false } item] ? _dialogs.OpenFileAsync(item.Path) : Task.CompletedTask;
 }

@@ -73,6 +73,71 @@ public sealed partial class MainWindowViewModel
         }
     }
 
+    /// <summary>Says where <see cref="ExtractToFolderCommand"/> puts the files.</summary>
+    public string ExtractToFolderLabel => SelectedArchives() switch
+    {
+        // An underscore would mark the next letter as a shortcut key.
+        [var path] => $"Extract to “{FolderNameFor(path).Replace("_", "__")}”",
+        _ => "Extract to separate folders",
+    };
+
+    /// <summary>Extracts the selected archives straight into the folder they are in. Asks before it replaces a file.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task ExtractBesideAsync() => ExtractWithoutDialogAsync(ownFolder: false);
+
+    /// <summary>Extracts each selected archive to a folder with its name, next to it. Asks before it replaces a file.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task ExtractToFolderAsync() => ExtractWithoutDialogAsync(ownFolder: true);
+
+    private async Task ExtractWithoutDialogAsync(bool ownFolder)
+    {
+        IReadOnlyList<string> paths = SelectedArchives();
+        if (paths.Count == 0)
+        {
+            return;
+        }
+
+        var questions = new OverwriteQuestions(_dialogs);
+        var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        string target = string.Empty;
+        string suffix = !ownFolder ? " here" : paths is [var only] ? $" to {FolderNameFor(only)}" : " to separate folders";
+        bool completed = await RunBatchAsync(paths, password: null, "Extracted", suffix, () =>
+        {
+            string archive = OutermostPath!;
+            string folder = Path.GetDirectoryName(archive)!;
+            target = ownFolder ? Unused(Path.Combine(folder, FolderNameFor(archive)), folders) : folder;
+            var request = new ExtractRequest(target, OverwriteMode.Ask) { AvoidDuplicateRoot = ownFolder && Settings.AvoidDuplicateRoot };
+            return ExtractToAsync([.. _archive!.Entries], request, questions);
+        });
+        if (completed && ownFolder && paths.Count == 1 && Directory.Exists(target))
+        {
+            await Start.ShowFileAsync(target);
+        }
+    }
+
+    /// <summary>Name of the folder for the content of an archive on disk.</summary>
+    private string FolderNameFor(string path)
+    {
+        string file = Path.GetFileName(path);
+        string? encryption = _encryptionExtensions.FirstOrDefault(e => file.EndsWith("." + e, StringComparison.OrdinalIgnoreCase));
+        string name = WithoutExtensions(encryption is null ? file : file[..^(encryption.Length + 1)]);
+
+        // Without an extension the folder would have the archive's own name.
+        return name == file ? name + " extracted" : name;
+    }
+
+    /// <summary>Returns the path, or one with a number if it was used before: a.zip and a.7z would otherwise be mixed.</summary>
+    private static string Unused(string path, HashSet<string> used)
+    {
+        string result = path;
+        for (int i = 2; !used.Add(result); i++)
+        {
+            result = $"{path} ({i})";
+        }
+
+        return result;
+    }
+
     private async Task ExtractManyAsync(IReadOnlyList<string> paths)
     {
         if (paths.Count == 0 || await _dialogs.AskExtractAsync(Path.GetDirectoryName(paths[0])!,
@@ -85,15 +150,8 @@ public sealed partial class MainWindowViewModel
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         bool completed = await RunBatchAsync(paths, request.Password, "Extracted", $" to {request.Destination}", () =>
         {
-            // a.zip and a.7z would otherwise be mixed.
-            string name = Path.GetFileName(SuggestDestination());
-            string folder = name;
-            for (int i = 2; !folders.Add(folder); i++)
-            {
-                folder = $"{name} ({i})";
-            }
-
-            return ExtractToAsync([.. _archive!.Entries], request with { Destination = Path.Combine(request.Destination, folder) }, questions);
+            string folder = Unused(Path.Combine(request.Destination, Path.GetFileName(SuggestDestination())), folders);
+            return ExtractToAsync([.. _archive!.Entries], request with { Destination = folder }, questions);
         });
         if (completed && request.OpenFolder)
         {

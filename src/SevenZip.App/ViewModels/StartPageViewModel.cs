@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 
 using SevenZip.App.Models;
 using SevenZip.App.Services;
+using SevenZip.Engine;
 
 namespace SevenZip.App.ViewModels;
 
@@ -58,6 +59,7 @@ public sealed partial class StartPageViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection), nameof(HasOneSelected), nameof(HasOneFileSelected), nameof(HasOnlyFilesSelected),
+        nameof(HasOnePlainFileSelected), nameof(HasOnlyArchivesSelected), nameof(OpenLabel),
         nameof(CompressLabel), nameof(ExtractLabel), nameof(TestLabel))]
     public partial IReadOnlyList<DiskItem> SelectedItems { get; set; } = [];
 
@@ -87,6 +89,16 @@ public sealed partial class StartPageViewModel : ObservableObject
 
     /// <summary>True if one or more files are selected, and no folder.</summary>
     public bool HasOnlyFilesSelected => HasSelection && !SelectedItems.Any(i => i.IsDirectory);
+
+    /// <summary>True if exactly one file is selected that does not look like an archive.</summary>
+    public bool HasOnePlainFileSelected => HasOneFileSelected && !HasOnlyArchivesSelected;
+
+    /// <summary>True if one or more archives are selected, or parts of them, and nothing else.</summary>
+    public bool HasOnlyArchivesSelected => HasOnlyFilesSelected && SelectedItems.All(i => i.IsArchive || IsArchivePart(i.Path));
+
+    /// <summary>Says what opening the selected item does.</summary>
+    public string OpenLabel => SelectedItems is [var item] && ChecksumFile.HasUsualName(item.Path) && !item.IsDirectory ? "Check files"
+        : HasOnePlainFileSelected ? "Open as archive" : "Open";
 
     /// <summary>Label of the extract command.</summary>
     public string ExtractLabel => SelectedItems.Count > 1 ? $"Extract ({SelectedItems.Count})…" : "Extract…";
@@ -123,6 +135,10 @@ public sealed partial class StartPageViewModel : ObservableObject
 
         return links;
     }
+
+    /// <summary>True for a.7z.002 and the like. The first part has the extension of an archive itself.</summary>
+    private static bool IsArchivePart(string path) =>
+        Path.ChangeExtension(path, null) is var whole && DiskItem.HasArchiveExtension(whole) && SplitFile.IsPartOf(path, whole);
 
     private bool CanGoUp => Path.GetDirectoryName(CurrentPath) is not null;
 

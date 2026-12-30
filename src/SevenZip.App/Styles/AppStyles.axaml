@@ -137,6 +137,8 @@
   <Style Selector="DataGrid">
     <Setter Property="RowHeight" Value="28" />
     <Setter Property="ColumnHeaderHeight" Value="28" />
+    <!-- Without a background, clicks below the last row go through the list. -->
+    <Setter Property="Background" Value="Transparent" />
   </Style>
   <Style Selector="DataGridCell">
     <Setter Property="FontSize" Value="13" />

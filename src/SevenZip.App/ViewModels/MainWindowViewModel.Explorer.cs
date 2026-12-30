@@ -106,6 +106,7 @@ public sealed partial class MainWindowViewModel
             case nameof(StartPageViewModel.SelectedItems):
                 OnPropertyChanged(nameof(ExtractHereLabel));
                 OnPropertyChanged(nameof(TestHereLabel));
+                OnPropertyChanged(nameof(ExtractToFolderLabel));
                 ExtractHereCommand.NotifyCanExecuteChanged();
                 TestHereCommand.NotifyCanExecuteChanged();
                 break;

@@ -37,6 +37,8 @@ public sealed partial class MainWindow : Window
         DragDrop.AddDropHandler(this, OnDrop);
         ItemsGrid.SelectionChanged += (_, _) => UpdateSelection();
         ItemsGrid.DoubleTapped += OnGridDoubleTapped;
+        ListMenu.Attach(ItemsGrid);
+        RevealItem.Header = MainMenu.FileManagerLabel;
 
         // Tunnel, because the grid itself uses Enter to move to the next row.
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
