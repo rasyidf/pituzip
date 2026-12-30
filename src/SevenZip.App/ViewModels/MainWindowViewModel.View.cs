@@ -54,21 +54,19 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>Shows or hides a column.</summary>
     [RelayCommand]
-    private void ToggleColumn(ListColumn column)
-    {
-        bool show = !IsColumnShown(column);
-        Settings.Columns = [.. Extensions.Columns.Where(c => c == column ? show : IsColumnShown(c)).Select(c => c.Id)];
-    }
+    private void ToggleColumn(ListColumn column) => Settings.ShowColumn(Extensions.Columns, column, !IsColumnShown(column));
 
     /// <summary>True if the user wants to see a column.</summary>
-    public bool IsColumnShown(ListColumn column) => Settings.Columns?.Contains(column.Id) ?? column.IsDefault;
+    public bool IsColumnShown(ListColumn column) => Settings.IsColumnShown(column);
 
     /// <summary>Sets how many controls the dialogs show.</summary>
     [RelayCommand]
     private void SetLevel(ControlLevel level) => Settings.Level = level;
 
+    /// <summary>Opens the settings.</summary>
+    /// <param name="page">The page to start on, or null for the first one.</param>
     [RelayCommand]
-    private Task ShowPluginsAsync() => _dialogs.ShowPluginsAsync();
+    private Task ShowSettingsAsync(SettingsPage? page) => _dialogs.ShowSettingsAsync(page ?? SettingsPage.General);
 
     private ItemsView FindView(string id) => Extensions.Views.FirstOrDefault(v => v.Id == id) ?? Extensions.Views[0];
 
@@ -93,6 +91,9 @@ public sealed partial class MainWindowViewModel
 
     [RelayCommand]
     private void ToggleDetails() => Settings.ShowDetails = !Settings.ShowDetails;
+
+    [RelayCommand]
+    private void TogglePlaces() => Settings.ShowPlaces = !Settings.ShowPlaces;
 
     [RelayCommand]
     private void ToggleHidden() => Settings.ShowHidden = !Settings.ShowHidden;

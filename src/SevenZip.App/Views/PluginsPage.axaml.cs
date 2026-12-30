@@ -7,7 +7,7 @@ using SevenZip.Plugins;
 
 namespace SevenZip.App.Views;
 
-/// <summary>A line of the plugins dialog.</summary>
+/// <summary>A line of the plugins page.</summary>
 /// <param name="Plugin">The plugin.</param>
 /// <param name="Status">Its state for display.</param>
 /// <param name="Action">Label of its button, or null for none.</param>
@@ -20,17 +20,19 @@ public sealed record PluginRow(PluginInfo Plugin, string Status, string? Action)
     public string? Description => Plugin.Manifest?.Description;
 }
 
-/// <summary>Lists the installed plugins, and lets the user trust them or switch them off.</summary>
-public sealed partial class PluginsDialog : Window
+/// <summary>The settings page that lists the installed plugins, and lets the user trust them or switch them off.</summary>
+public sealed partial class PluginsPage : UserControl
 {
-    private readonly PluginHost? _host;
-    private readonly IDialogService? _dialogs;
+    private PluginHost? _host;
+    private IDialogService? _dialogs;
 
-    /// <summary>Creates an empty dialog for the previewer.</summary>
-    public PluginsDialog() => InitializeComponent();
+    /// <summary>Creates an empty page. <see cref="Show"/> fills it.</summary>
+    public PluginsPage() => InitializeComponent();
 
-    /// <summary>Creates the dialog.</summary>
-    public PluginsDialog(PluginHost host, IDialogService dialogs) : this()
+    /// <summary>Lists the plugins.</summary>
+    /// <param name="host">Knows the plugins.</param>
+    /// <param name="dialogs">Opens the folder and reports problems.</param>
+    internal void Show(PluginHost host, IDialogService dialogs)
     {
         _host = host;
         _dialogs = dialogs;
@@ -84,7 +86,7 @@ public sealed partial class PluginsDialog : Window
         if (row.Action == "Trust…")
         {
             var question = new ConfirmDialog("Trust plugin", TrustQuestion(manifest), "Trust");
-            if (!await question.ShowDialog<bool>(this))
+            if (TopLevel.GetTopLevel(this) is not Window window || !await question.ShowDialog<bool>(window))
             {
                 return;
             }
@@ -112,6 +114,4 @@ public sealed partial class PluginsDialog : Window
             await _dialogs!.ShowMessageAsync("Something went wrong", error.Message);
         }
     }
-
-    private void OnClose(object? sender, RoutedEventArgs e) => Close();
 }

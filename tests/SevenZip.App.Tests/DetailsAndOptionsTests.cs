@@ -42,7 +42,7 @@ public sealed class DetailsAndOptionsTests : AppTestBase
         Assert.Equal("2 items", ViewModel.Details.Name);
 
         ViewModel.CloseCommand.Execute(null);
-        Assert.Equal("home", ViewModel.Details.Name);
+        Assert.Equal(Path.GetFileName(Root), ViewModel.Details.Name);
     }
 
     [Fact]
@@ -172,12 +172,12 @@ public sealed class DetailsAndOptionsTests : AppTestBase
         await ViewModel.OpenPathAsync(Fixture("plain.7z"));
         Dispatcher.UIThread.RunJobs();
         Control details = window.FindControl<Control>("DetailsView")!;
-        Assert.True(details.IsVisible);
+        Assert.True(details.IsEffectivelyVisible);
 
         RawInputModifiers command = OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control;
         window.KeyPressQwerty(PhysicalKey.I, command);
         Dispatcher.UIThread.RunJobs();
-        Assert.False(details.IsVisible);
+        Assert.False(details.IsEffectivelyVisible);
 
         window.SelectAll();
         Dispatcher.UIThread.RunJobs();

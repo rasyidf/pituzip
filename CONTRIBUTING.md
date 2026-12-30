@@ -13,8 +13,8 @@ planned, and how PituZip compares with 7-Zip, NanaZip and WinRAR.
   views and encryption. They use the same interfaces as plugins, so add new ones there and not in the app
 - `samples/PituZip.Sample.Plugin` is a small plugin. The app tests load it
 - `prototypes` has experiments with their benchmarks. The app does not use them
-- `src/SevenZip.App` is the Avalonia app. `Plugins` finds, checks and loads plugins. `Views/MainMenu.cs` defines the menu once, for the macOS menu bar and for a menu in
-  the window on other systems
+- `src/SevenZip.App` is the Avalonia app. `Plugins` finds, checks and loads plugins. `Views/MainMenu.cs` defines the menu once, for the macOS menu bar and for a menu
+  button in the window on other systems. `Views/Ribbon.axaml` has the tabs and commands, `Views/SettingsDialog.axaml` the settings
 - `docs` is the website, served by GitHub Pages as it is
 
 Before you open a pull request, run:

@@ -18,6 +18,19 @@ public enum AppTheme
     Dark,
 }
 
+/// <summary>What the window shows when the app starts without a file.</summary>
+public enum StartupView
+{
+    /// <summary>The one the user switched to last.</summary>
+    LastUsed,
+
+    /// <summary>The start page.</summary>
+    Start,
+
+    /// <summary>The file explorer.</summary>
+    Explorer,
+}
+
 /// <summary>Choices that are remembered. Every change is stored at once. Passwords are never part of this.</summary>
 public sealed partial class AppSettings : ObservableObject
 {
@@ -29,7 +42,10 @@ public sealed partial class AppSettings : ObservableObject
     {
         Values values = JsonFile.Load<Values>(filePath) ?? new Values();
         ShowDetails = values.ShowDetails;
+        ShowPlaces = values.ShowPlaces;
         ShowHidden = values.ShowHidden;
+        Startup = Enum.IsDefined(values.Startup) ? values.Startup : StartupView.LastUsed;
+        UsedExplorer = values.UsedExplorer;
         Theme = Enum.IsDefined(values.Theme) ? values.Theme : AppTheme.System;
         Format = values.Format ?? "7z";
         Strength = Enum.IsDefined(values.Strength) ? values.Strength : CompressionStrength.Normal;
@@ -56,6 +72,18 @@ public sealed partial class AppSettings : ObservableObject
     /// <summary>Show the details sidebar.</summary>
     [ObservableProperty]
     public partial bool ShowDetails { get; set; }
+
+    /// <summary>Show the sidebar with places and recent archives in the explorer.</summary>
+    [ObservableProperty]
+    public partial bool ShowPlaces { get; set; }
+
+    /// <summary>What to show when the app starts.</summary>
+    [ObservableProperty]
+    public partial StartupView Startup { get; set; }
+
+    /// <summary>True if the user switched to the explorer last, false for the start page.</summary>
+    [ObservableProperty]
+    public partial bool UsedExplorer { get; set; }
 
     /// <summary>Show hidden files in the file browser.</summary>
     [ObservableProperty]
@@ -108,10 +136,23 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<CompressPreset> Presets { get; set; }
 
+    /// <summary>True if the user wants to see a column.</summary>
+    public bool IsColumnShown(ListColumn column) => Columns?.Contains(column.Id) ?? column.IsDefault;
+
+    /// <summary>Shows or hides a column.</summary>
+    /// <param name="all">All columns there are.</param>
+    /// <param name="column">The one to change.</param>
+    /// <param name="show">Whether to show it.</param>
+    public void ShowColumn(IEnumerable<ListColumn> all, ListColumn column, bool show) =>
+        Columns = [.. all.Where(c => c == column ? show : IsColumnShown(c)).Select(c => c.Id)];
+
     private void Save() => JsonFile.Save(_filePath, new Values
     {
         ShowDetails = ShowDetails,
+        ShowPlaces = ShowPlaces,
         ShowHidden = ShowHidden,
+        Startup = Startup,
+        UsedExplorer = UsedExplorer,
         Theme = Theme,
         Format = Format,
         Strength = Strength,
@@ -131,7 +172,13 @@ public sealed partial class AppSettings : ObservableObject
     {
         public bool ShowDetails { get; init; } = true;
 
+        public bool ShowPlaces { get; init; } = true;
+
         public bool ShowHidden { get; init; }
+
+        public StartupView Startup { get; init; }
+
+        public bool UsedExplorer { get; init; }
 
         public AppTheme Theme { get; init; }
 

@@ -7,6 +7,8 @@
   <NativeMenu.Menu>
     <NativeMenu>
       <NativeMenuItem Header="About PituZip" Click="OnAboutClick" />
+      <NativeMenuItemSeparator />
+      <NativeMenuItem Header="Settings…" Gesture="Cmd+OemComma" Click="OnSettingsClick" />
     </NativeMenu>
   </NativeMenu.Menu>
   <Application.Styles>

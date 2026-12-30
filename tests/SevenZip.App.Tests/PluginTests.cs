@@ -141,8 +141,8 @@ public sealed class PluginTests : AppTestBase
         Assert.Equal(count, registry.Encryptions.Count);
 
         var manifest = new PluginManifest { Name = "Acme", Capabilities = [PluginCapabilities.Encryption] };
-        Assert.Contains("passwords you enter for its encryption", PluginsDialog.TrustQuestion(manifest));
-        Assert.DoesNotContain("password", PluginsDialog.TrustQuestion(manifest with { Capabilities = [PluginCapabilities.Views] }));
+        Assert.Contains("passwords you enter for its encryption", PluginsPage.TrustQuestion(manifest));
+        Assert.DoesNotContain("password", PluginsPage.TrustQuestion(manifest with { Capabilities = [PluginCapabilities.Views] }));
     }
 
     [AvaloniaFact]
@@ -178,12 +178,12 @@ public sealed class PluginTests : AppTestBase
     }
 
     [AvaloniaFact]
-    public void Plugins_dialog_lists_them()
+    public void Plugins_page_lists_them()
     {
         Install();
-        var dialog = new PluginsDialog(PluginHost.Load(Data), Dialogs);
+        var dialog = new SettingsDialog(Settings, PluginHost.Load(Data), Dialogs, SettingsPage.Plugins);
         dialog.Show();
-        PluginRow row = Assert.Single(dialog.FindControl<ItemsControl>("PluginList")!.ItemsSource!.Cast<PluginRow>());
+        PluginRow row = Assert.Single(dialog.FindControl<PluginsPage>("PluginView")!.FindControl<ItemsControl>("PluginList")!.ItemsSource!.Cast<PluginRow>());
         Assert.Equal(("Sample plugin 1.0.0", "Trust…"), (row.Name, row.Action));
         dialog.Close();
     }

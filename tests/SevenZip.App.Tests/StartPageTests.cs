@@ -187,14 +187,16 @@ public sealed class StartPageTests : AppTestBase
         var window = new MainWindow { DataContext = ViewModel };
         window.Show();
         await WaitAsync(() => Start.Items.Count == 2);
-        StartPage page = window.FindControl<StartPage>("StartView")!;
+        ViewModel.ShowExplorerCommand.Execute(null);
+        window.UpdateLayout();
+        DiskList page = window.FindControl<DiskList>("DiskView")!;
         DataGrid grid = page.FindControl<DataGrid>("DiskGrid")!;
-        Button open = page.FindControl<Button>("OpenSelectedButton")!;
-        Assert.False(open.IsEnabled);
+        Button compress = window.FindControl<Ribbon>("RibbonView")!.FindControl<Button>("CompressButton")!;
+        Assert.False(compress.IsEffectivelyEnabled);
 
         grid.Focus();
         grid.SelectedItem = Item("sub");
-        Assert.True(open.IsEnabled);
+        Assert.True(compress.IsEffectivelyEnabled);
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         await WaitAsync(() => Start.Items is [{ Name: "inner.txt" }]);
         grid.Focus();
@@ -206,6 +208,12 @@ public sealed class StartPageTests : AppTestBase
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         await WaitAsync(() => ViewModel is { HasArchive: true, IsBusy: false });
         Assert.False(page.IsVisible);
+
+        // And back out of the archive, to where it is.
+        window.FindControl<DataGrid>("ItemsGrid")!.Focus();
+        window.KeyPressQwerty(PhysicalKey.Backspace, RawInputModifiers.None);
+        await WaitAsync(() => grid.SelectedItem is DiskItem { Name: "photos.7z" });
+        Assert.True(grid.IsKeyboardFocusWithin);
         window.Close();
     }
 

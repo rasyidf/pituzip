@@ -6,7 +6,7 @@ using SevenZip.App.Services;
 
 namespace SevenZip.App.ViewModels;
 
-/// <summary>The page shown while no archive is open: recent archives and a file browser.</summary>
+/// <summary>Folders and files on disk, common places and recent archives, for the start page and the explorer.</summary>
 public sealed partial class StartPageViewModel : ObservableObject
 {
     private readonly RecentFiles _recentFiles;
@@ -98,25 +98,30 @@ public sealed partial class StartPageViewModel : ObservableObject
     public string CompressLabel => SelectedItems.Count > 1 ? $"Compress ({SelectedItems.Count})…" : "Compress…";
 
     /// <summary>Folders down to the current one, starting at the home folder where possible.</summary>
-    public IReadOnlyList<FolderLink> Breadcrumbs
-    {
-        get
-        {
-            var links = new List<FolderLink>();
-            for (string? path = CurrentPath; path is not null; path = Path.GetDirectoryName(path))
-            {
-                bool isHome = path == _home;
-                string name = isHome ? Places[0].Name : Path.GetFileName(path) is { Length: > 0 } last ? last : "Computer";
-                bool isFirst = isHome || Path.GetDirectoryName(path) is null;
-                links.Insert(0, new FolderLink(name, path, isFirst));
-                if (isHome)
-                {
-                    break;
-                }
-            }
+    public IReadOnlyList<FolderLink> Breadcrumbs => LinksTo(CurrentPath);
 
-            return links;
+    /// <summary>The item the list should select and scroll to, or null.</summary>
+    [ObservableProperty]
+    public partial DiskItem? ItemToShow { get; private set; }
+
+    /// <summary>Folders down to any folder, starting at the home folder where possible.</summary>
+    /// <param name="folder">Full path.</param>
+    internal IReadOnlyList<FolderLink> LinksTo(string folder)
+    {
+        var links = new List<FolderLink>();
+        for (string? path = folder; path is not null; path = Path.GetDirectoryName(path))
+        {
+            bool isHome = path == _home;
+            string name = isHome ? Places[0].Name : Path.GetFileName(path) is { Length: > 0 } last ? last : "Computer";
+            bool isFirst = isHome || Path.GetDirectoryName(path) is null;
+            links.Insert(0, new FolderLink(name, path, isFirst));
+            if (isHome)
+            {
+                break;
+            }
         }
+
+        return links;
     }
 
     private bool CanGoUp => Path.GetDirectoryName(CurrentPath) is not null;
@@ -131,6 +136,15 @@ public sealed partial class StartPageViewModel : ObservableObject
         Items = [];
         Message = string.Empty;
         await LoadAsync();
+    }
+
+    /// <summary>Shows the folder of a file, with the file selected.</summary>
+    /// <param name="file">Full path of the file.</param>
+    public async Task ShowFileAsync(string file)
+    {
+        ItemToShow = null;
+        await NavigateAsync(Path.GetDirectoryName(file)!);
+        ItemToShow = Items.FirstOrDefault(i => i.Path == file);
     }
 
     /// <summary>Reads the current folder again. The selection stays if nothing changed.</summary>

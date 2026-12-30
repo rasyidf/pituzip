@@ -106,5 +106,23 @@ public sealed class App : Application
         }
     }
 
+    private void OnSettingsClick(object? sender, EventArgs e)
+    {
+        // The menu stays active while a dialog is open.
+        if (!_isWindowOpen || (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow is not { } window)
+        {
+            return;
+        }
+
+        if (window.OwnedWindows is [.., var dialog])
+        {
+            dialog.Activate();
+        }
+        else
+        {
+            _viewModel?.ShowSettingsCommand.Execute(null);
+        }
+    }
+
     private async void OnAboutClick(object? sender, EventArgs e) => await ShowAboutAsync();
 }

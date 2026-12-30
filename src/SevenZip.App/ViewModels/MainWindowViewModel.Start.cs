@@ -5,16 +5,19 @@ using SevenZip.App.Services;
 
 namespace SevenZip.App.ViewModels;
 
-// Actions of the start page, and going back to it.
+// Actions of the start page and for files on disk.
 public sealed partial class MainWindowViewModel
 {
-    /// <summary>Closes the archive and shows the start page.</summary>
-    [RelayCommand(CanExecute = nameof(CanWorkOnArchive))]
+    private bool CanClose => IsIdle && HasArchive;
+
+    /// <summary>Closes the archive and shows the folder it is in.</summary>
+    [RelayCommand(CanExecute = nameof(CanClose))]
     private async Task CloseAsync()
     {
+        string file = OutermostPath!;
         CloseArchive();
         Status = string.Empty;
-        await Start.RefreshAsync();
+        await Start.ShowFileAsync(file);
     }
 
     [RelayCommand(CanExecute = nameof(IsIdle))]

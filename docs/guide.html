@@ -30,6 +30,7 @@
     <li><a href="#create">Create</a></li>
     <li><a href="#edit">Edit</a></li>
     <li><a href="#passwords">Passwords</a></li>
+    <li><a href="#settings">Settings</a></li>
     <li><a href="#shortcuts">Shortcuts</a></li>
     <li><a href="#formats">Formats</a></li>
     <li><a href="#plugins">Plugins</a></li>
@@ -66,12 +67,13 @@
 
     <section id="open">
       <h2>Open and extract</h2>
-      <p>Double-click an archive in the file browser, drop it on the window, or choose Open With &gt; PituZip in your file manager.</p>
+      <p>The switch at the top right changes between two views. Start has large buttons to open and create archives, and the archives you opened last. Explorer lists folders and archives in one place: an archive opens like a folder, and the path above the list leads back to the disk. PituZip shows the explorer by itself when you open an archive. If you go back to Start, the archive stays open.</p>
+      <p>Double-click an archive in the explorer, drop it on the window, or choose Open With &gt; PituZip in your file manager.</p>
       <p>Select the files and folders you want and choose Extract, or select nothing to extract everything. You choose the folder, and what happens to files that are already there: keep the existing file, replace it, keep both, or decide for each file.</p>
       <p>The switch at the top of the dialog shows more choices. Advanced lets you leave out folders, avoid a folder inside a folder of the same name, and enter the password at once. Professional adds name patterns, such as <code>*.jpg; *.png</code>, for what to extract and what to leave out. A pattern also fits the name of a folder.</p>
       <p>Test checks that an archive is undamaged without writing any files.</p>
       <h3>Several archives at once</h3>
-      <p>Select them in the file browser, right-click and choose Extract or Test. You can also drop them on the left half of the window. Each archive gets its own folder in the one you choose. If one is damaged or needs a password you don’t have, PituZip goes on with the others and lists the problems at the end.</p>
+      <p>Select them in the explorer and choose Extract or Test. You can also drop them on the left half of the window. Each archive gets its own folder in the one you choose. If one is damaged or needs a password you don’t have, PituZip goes on with the others and lists the problems at the end.</p>
       <h3>Downloaded archives</h3>
       <p>macOS and Windows mark files from the internet and check marked programs before they run. PituZip puts the mark of an archive on the files that come out of it.</p>
       <h3>Files in an archive</h3>
@@ -85,12 +87,12 @@
       <h3>Checksums</h3>
       <p>File &gt; Checksum shows the checksum of the open archive or the selected file. Create SHA-256 File writes the checksums of all selected files to a <code>.sha256</code> file next to them. To check files later, double-click that file. Lists from <code>sha256sum</code>, <code>shasum</code> and <code>md5sum</code> work too.</p>
       <h3>Columns and views</h3>
-      <p>View &gt; Columns adds the packed size, CRC-32, method, permissions and more to the list. View &gt; Show Items As lists the files of all folders together.</p>
+      <p>On the View tab, Columns adds the packed size, CRC-32, method, permissions and more to the list. Show items as lists the files of all folders together.</p>
     </section>
 
     <section id="create">
       <h2>Create</h2>
-      <p>Select files in the file browser and choose Compress, use New archive, or drop files on the window.</p>
+      <p>Select files in the explorer and choose Compress, use New archive, or drop files on the window.</p>
       <p>The switch at the top of the dialog sets how much you can choose: Simple, Advanced or Professional. PituZip remembers it for this dialog and for Extract. A choice that you can’t see has no effect.</p>
       <p>From Advanced on, Presets &gt; Save these choices keeps the format and all other choices under a name, except the password and the file name.</p>
       <div class="scroll"><table>
@@ -138,6 +140,11 @@
       <p>PituZip never stores passwords and can’t recover one you have lost.</p>
     </section>
 
+    <section id="settings">
+      <h2>Settings</h2>
+      <p>Choose the gear at the top right, or press <kbd>⌘,</kbd>. You can set which view PituZip starts with, the theme, the sidebars and columns, and what the dialogs for new archives and for extracting start with. You can also remove presets and manage plugins there. Changes apply at once.</p>
+    </section>
+
     <section id="shortcuts">
       <h2>Shortcuts</h2>
       <p>On Windows and Linux, use Ctrl in place of ⌘.</p>
@@ -156,6 +163,8 @@
         <tr><th scope="row"><kbd>⌘B</kbd></th><td>List folders, or all files together</td></tr>
         <tr><th scope="row"><kbd>⌘I</kbd></th><td>Show or hide details</td></tr>
         <tr><th scope="row"><kbd>⇧⌘.</kbd></th><td>Show or hide hidden files</td></tr>
+        <tr><th scope="row"><kbd>⌘1</kbd>, <kbd>⌘2</kbd></th><td>Start page, explorer</td></tr>
+        <tr><th scope="row"><kbd>⌘,</kbd></th><td>Settings</td></tr>
         <tr><th scope="row"><kbd>⌘W</kbd></th><td>Close the archive</td></tr>
       </table></div>
     </section>
@@ -178,8 +187,8 @@
       <h2>Plugins</h2>
       <p>Plugins add formats to create, columns, views, panels in the sidebar, checksums and encryption. To install one:</p>
       <ol>
-        <li>Choose View &gt; Plugins, then Open plugins folder, and put the plugin’s folder in it.</li>
-        <li>Start PituZip again, go back to View &gt; Plugins and choose Trust.</li>
+        <li>Choose Settings &gt; Plugins, then Open plugins folder, and put the plugin’s folder in it.</li>
+        <li>Start PituZip again, go back to Settings &gt; Plugins and choose Trust.</li>
         <li>Start PituZip once more.</li>
       </ol>
       <p>A plugin can do everything you can do on your computer, including use the network, so only trust one if you know where it comes from. One that adds encryption also gets the passwords you enter for it. PituZip asks again if any file of a plugin changes. The <a href="https://github.com/rasyidf/pituzip/blob/main/src/SevenZip.Plugins/README.md">plugin guide</a> explains how to write one.</p>
@@ -187,7 +196,7 @@
 
     <section id="data">
       <h2>Your data</h2>
-      <p>PituZip makes no network connections. It keeps its files in <code>~/Library/Application Support/PituZip</code> on a Mac, <code>%APPDATA%\PituZip</code> on Windows and <code>~/.config/PituZip</code> on Linux: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and dialog choices and your presets. If you use plugins, they are in the <code>plugins</code> folder there, and <code>plugin-policy.json</code> says which ones you trust. Clear on the start page empties the recent list.</p>
+      <p>PituZip makes no network connections. It keeps its files in <code>~/Library/Application Support/PituZip</code> on a Mac, <code>%APPDATA%\PituZip</code> on Windows and <code>~/.config/PituZip</code> on Linux: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and dialog choices and your presets. If you use plugins, they are in the <code>plugins</code> folder there, and <code>plugin-policy.json</code> says which ones you trust. Clear above the recent archives empties the recent list.</p>
     </section>
 
     <section id="problems">

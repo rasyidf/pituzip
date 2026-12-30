@@ -64,6 +64,25 @@ public sealed record CompressRequest : CompressionSettings
     public bool TestAfterCreate { get; init; }
 }
 
+/// <summary>The pages of the settings.</summary>
+public enum SettingsPage
+{
+    /// <summary>Start, theme and dialogs.</summary>
+    General,
+
+    /// <summary>What the explorer shows.</summary>
+    Explorer,
+
+    /// <summary>Choices for new archives, and presets.</summary>
+    Create,
+
+    /// <summary>Choices for extracting.</summary>
+    Extract,
+
+    /// <summary>The installed plugins.</summary>
+    Plugins,
+}
+
 /// <summary>The answer to a question about an existing file.</summary>
 /// <param name="Mode">What to do.</param>
 /// <param name="ForAll">Do the same with all other files.</param>
@@ -114,8 +133,9 @@ public interface IDialogService
     /// <summary>Asks what to do with a file that already exists. Null stops extracting.</summary>
     Task<OverwriteAnswer?> AskOverwriteAsync(OverwriteQuestion question);
 
-    /// <summary>Shows the installed plugins.</summary>
-    Task ShowPluginsAsync();
+    /// <summary>Shows the settings.</summary>
+    /// <param name="page">The page to start on.</param>
+    Task ShowSettingsAsync(SettingsPage page);
 
     /// <summary>Asks for the archive password.</summary>
     Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong);

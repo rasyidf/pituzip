@@ -94,7 +94,13 @@ public sealed class FakeDialogs : IDialogService
 
     public Task<OverwriteAnswer?> AskOverwriteAsync(OverwriteQuestion question) => Task.FromResult(OverwriteAnswers.Dequeue());
 
-    public Task ShowPluginsAsync() => Task.CompletedTask;
+    public SettingsPage? ShownSettings { get; private set; }
+
+    public Task ShowSettingsAsync(SettingsPage page)
+    {
+        ShownSettings = page;
+        return Task.CompletedTask;
+    }
 
     public Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong)
     {

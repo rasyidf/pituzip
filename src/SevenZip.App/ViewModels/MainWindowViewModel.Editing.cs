@@ -14,7 +14,7 @@ public sealed partial class MainWindowViewModel
     public bool CanEdit => IsIdle && IsEditable;
 
     /// <summary>Explains the Add button, or why it is off.</summary>
-    public string EditTip => !HasArchive ? "Open or create an archive first"
+    public string EditTip => !IsArchiveShown ? "Open or create an archive first"
         : IsDecrypted && !HasOuter ? "This archive is encrypted. Extract it first to change it"
         : IsNested ? "Extract this archive from the other one first to change it"
         : IsEditable ? "Add to the current folder" : "This archive can only be read";
@@ -22,7 +22,7 @@ public sealed partial class MainWindowViewModel
     /// <summary>What dropping files on the right half of the window does.</summary>
     public string DropActionText => IsEditable ? $"Add to {CurrentFolder?.Name}" : "Create a new archive";
 
-    private bool IsEditable => _archive is { CanEdit: true } && !IsNested;
+    private bool IsEditable => IsExplorer && _archive is { CanEdit: true } && !IsNested;
 
     private bool CanRename => CanEdit && SelectedItems.Count == 1;
 

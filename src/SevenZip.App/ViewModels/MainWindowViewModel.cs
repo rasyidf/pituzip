@@ -33,6 +33,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         _encryptionExtensions = [.. Extensions.Encryptions.Select(e => TryRead(() => e.Extension)).OfType<string>().Where(e => e.Length > 0)];
         start.EncryptionExtensions = _encryptionExtensions;
         CurrentView = FindView(settings.View);
+        IsExplorer = settings.Startup == StartupView.LastUsed ? settings.UsedExplorer : settings.Startup == StartupView.Explorer;
         Details = CreateDetails();
         start.PropertyChanged += (_, e) =>
         {
@@ -40,25 +41,37 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 UpdateDetails();
             }
+
+            OnStartChanged(e.PropertyName);
+        };
+        settings.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AppSettings.View) && FindView(settings.View) is { } view && view != CurrentView)
+            {
+                SetView(view);
+            }
         };
     }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasArchive), nameof(Items), nameof(Breadcrumbs), nameof(IsFolderEmpty),
         nameof(IsSearching), nameof(EmptyText), nameof(IsNested), nameof(DropActionText), nameof(EditTip), nameof(CanEdit),
-        nameof(IsStatusVisible))]
-    [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(UpCommand), nameof(ExtractCommand), nameof(TestCommand), nameof(AddFilesCommand),
+        nameof(IsStatusVisible), nameof(IsArchiveShown), nameof(IsDiskShown), nameof(Address), nameof(OpenArchiveText),
+        nameof(ExtractHereLabel), nameof(TestHereLabel))]
+    [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(UpCommand), nameof(GoUpCommand), nameof(ExtractHereCommand),
+        nameof(TestHereCommand), nameof(ExtractCommand), nameof(TestCommand), nameof(AddFilesCommand),
         nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand))]
     public partial ArchiveNode? CurrentFolder { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ExtractLabel))]
+    [NotifyPropertyChangedFor(nameof(ExtractLabel), nameof(ExtractHereLabel))]
     [NotifyCanExecuteChangedFor(nameof(RenameCommand), nameof(DeleteCommand))]
     public partial IReadOnlyList<ArchiveNode> SelectedItems { get; set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanEdit), nameof(IsStatusVisible))]
-    [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(OpenRecentCommand), nameof(OpenDiskItemCommand),
+    [NotifyCanExecuteChangedFor(nameof(ShowStartCommand), nameof(ShowExplorerCommand), nameof(GoUpCommand), nameof(GoToCommand),
+        nameof(ExtractHereCommand), nameof(TestHereCommand), nameof(CloseCommand), nameof(OpenRecentCommand), nameof(OpenDiskItemCommand),
         nameof(CompressSelectedCommand), nameof(ExtractSelectedCommand), nameof(TestSelectedCommand), nameof(OpenCommand), nameof(UpCommand), nameof(NavigateCommand), nameof(OpenItemCommand),
         nameof(ChecksumCommand), nameof(AllChecksumsCommand), nameof(CreateChecksumFileCommand), nameof(CheckChecksumFileCommand), nameof(SetViewCommand), nameof(ToggleFlatCommand), nameof(ExtractCommand),
         nameof(TestCommand), nameof(CancelCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
@@ -78,7 +91,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool IsProgressUnknown { get; private set; } = true;
 
-    /// <summary>The page shown while no archive is open.</summary>
+    /// <summary>Folders and files on disk, places and recent archives.</summary>
     public StartPageViewModel Start { get; }
 
     /// <summary>Remembered choices.</summary>
@@ -110,7 +123,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>Label of the extract button; it shows whether the selection or everything is extracted.</summary>
     public string ExtractLabel => SelectedItems.Count == 0 ? "Extract all" : $"Extract selected ({SelectedItems.Count})";
 
-    private bool CanWorkOnArchive => IsIdle && HasArchive;
+    private bool CanWorkOnArchive => IsIdle && IsArchiveShown;
 
     private bool CanGoUp => IsIdle && (CurrentFolder?.Parent is not null || HasOuter);
 
@@ -497,6 +510,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             if (_batch is null)
             {
                 Start.AddRecent(source?.Path ?? archive.FilePath);
+                Start.SelectedPlace = null;
+                IsExplorer = true;
             }
         }
 

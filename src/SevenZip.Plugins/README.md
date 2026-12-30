@@ -70,10 +70,10 @@ an `IArchiveEncryption` there.
 ## Install
 
 Put `plugin.json`, your .dll and the libraries it needs in a folder of their own in the plugins folder, which
-View > Plugins opens. Start PituZip, trust the plugin in the same dialog and start PituZip again.
+Settings > Plugins opens. Start PituZip, trust the plugin on the same page and start PituZip again.
 
 Each plugin has its own load context, so two plugins can use different versions of a library. That is not a sandbox: a
 plugin has all rights of the user. Trust is tied to a SHA-256 of all files in the folder, so each change needs trust again,
 also while you develop. Don't write files into your plugin's folder.
 
-If a plugin fails at startup, nothing of it is used and View > Plugins shows the reason.
+If a plugin fails at startup, nothing of it is used and Settings > Plugins shows the reason.

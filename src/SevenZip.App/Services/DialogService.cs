@@ -94,7 +94,7 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
         new OverwriteDialog(question).ShowDialog<OverwriteAnswer?>(owner);
 
     /// <inheritdoc />
-    public Task ShowPluginsAsync() => new PluginsDialog(plugins, this).ShowDialog(owner);
+    public Task ShowSettingsAsync(SettingsPage page) => new SettingsDialog(settings, plugins, this, page).ShowDialog(owner);
 
     /// <inheritdoc />
     public Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong) =>

@@ -5,6 +5,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 using SevenZip.App.Models;
@@ -13,11 +14,12 @@ using SevenZip.Plugins;
 
 namespace SevenZip.App.Views;
 
-/// <summary>The archive browser window.</summary>
+/// <summary>The main window: the start page, or the explorer for folders and archives.</summary>
 public sealed partial class MainWindow : Window
 {
     private readonly List<(ListColumn Column, DataGridColumn Control)> _columns = [];
     private MainMenu? _menu;
+    private bool _wasArchiveShown;
 
     /// <summary>Creates the window. Set the data context to a <see cref="MainWindowViewModel"/>.</summary>
     public MainWindow()
@@ -28,8 +30,8 @@ public sealed partial class MainWindow : Window
             UseOwnTitleBar();
         }
 
-        Opened += async (_, _) => await RefreshStartPageAsync();
-        Activated += async (_, _) => await RefreshStartPageAsync();
+        Opened += async (_, _) => await RefreshFilesAsync();
+        Activated += async (_, _) => await RefreshFilesAsync();
         DragDrop.AddDragOverHandler(this, OnDragOver);
         DragDrop.AddDragLeaveHandler(this, (_, _) => DropHint.IsVisible = false);
         DragDrop.AddDropHandler(this, OnDrop);
@@ -43,7 +45,12 @@ public sealed partial class MainWindow : Window
     /// <summary>Selects everything in the visible list.</summary>
     internal void SelectAll()
     {
-        DataGrid grid = ViewModel?.HasArchive == true ? ItemsGrid : StartView.Grid;
+        if (ViewModel is not { IsExplorer: true } viewModel)
+        {
+            return;
+        }
+
+        DataGrid grid = viewModel.IsArchiveShown ? ItemsGrid : DiskView.Grid;
         grid.Focus();
         grid.SelectAll();
     }
@@ -51,7 +58,7 @@ public sealed partial class MainWindow : Window
     /// <summary>Moves the cursor to the search box.</summary>
     internal void FocusSearch()
     {
-        if (ViewModel?.HasArchive == true)
+        if (ViewModel?.IsArchiveShown == true)
         {
             SearchBox.Focus();
             SearchBox.SelectAll();
@@ -64,9 +71,32 @@ public sealed partial class MainWindow : Window
         base.OnDataContextChanged(e);
         if (ViewModel is { } viewModel && _menu is null)
         {
-            _menu = MainMenu.Attach(this, viewModel, WindowMenu);
+            _menu = MainMenu.Attach(this, viewModel, RibbonView.Menu);
             AddColumns(viewModel);
             AddPanels(viewModel);
+            viewModel.PropertyChanged += (_, change) => OnViewModelChanged(change.PropertyName);
+        }
+    }
+
+    private void OnViewModelChanged(string? property)
+    {
+        if (property == nameof(MainWindowViewModel.Address))
+        {
+            // The end of a long path says where the user is.
+            Dispatcher.UIThread.Post(AddressScroll.ScrollToEnd, DispatcherPriority.Background);
+        }
+        else if (property == nameof(MainWindowViewModel.IsArchiveShown) && _wasArchiveShown != ViewModel!.IsArchiveShown)
+        {
+            // The list that had the focus is hidden now, so the keyboard continues in the other one.
+            _wasArchiveShown = !_wasArchiveShown;
+            Dispatcher.UIThread.Post(() =>
+            {
+                // It may not be visible yet when the change is announced.
+                if (ViewModel is { IsExplorer: true } viewModel && !SearchBox.IsKeyboardFocusWithin)
+                {
+                    (viewModel.IsArchiveShown ? ItemsGrid : DiskView.Grid).Focus();
+                }
+            }, DispatcherPriority.Loaded);
         }
     }
 
@@ -138,25 +168,25 @@ public sealed partial class MainWindow : Window
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
 
     /// <summary>
-    /// Draws the title bar as part of the window, so it has the same colour as the rest. macOS still
+    /// Puts the tabs of the ribbon in the title bar, which saves a row. macOS still
     /// provides the window buttons and moves the window when the bar is dragged.
     /// </summary>
     private void UseOwnTitleBar()
     {
         ExtendClientAreaToDecorationsHint = true;
-        ExtendClientAreaTitleBarHeightHint = TitleBar.Height;
-        TitleBar.IsVisible = true;
+        ExtendClientAreaTitleBarHeightHint = Ribbon.TitleBarHeight;
+        RibbonView.UseAsTitleBar(hasWindowButtons: true);
         PropertyChanged += (_, e) =>
         {
             if (e.Property == WindowStateProperty)
             {
-                TitleBar.IsVisible = WindowState != WindowState.FullScreen;
+                RibbonView.UseAsTitleBar(hasWindowButtons: WindowState != WindowState.FullScreen);
             }
         };
     }
 
     /// <summary>Picks up files that changed while another app was in use.</summary>
-    private Task RefreshStartPageAsync() => ViewModel is { HasArchive: false } viewModel ? viewModel.Start.RefreshAsync() : Task.CompletedTask;
+    private Task RefreshFilesAsync() => ViewModel is { HasArchive: false } viewModel ? viewModel.Start.RefreshAsync() : Task.CompletedTask;
 
     private void UpdateSelection()
     {
@@ -214,7 +244,7 @@ public sealed partial class MainWindow : Window
             }
             else if (e.Key == Key.Back || (e.Key == Key.Up && e.KeyModifiers == command))
             {
-                Execute(viewModel.UpCommand, null, e);
+                Execute(viewModel.GoUpCommand, null, e);
             }
         }
     }
