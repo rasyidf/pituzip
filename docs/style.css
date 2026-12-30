@@ -3,9 +3,12 @@
   --page: #f4f7fb; --panel: #fff; --text: #14233c; --soft: #4a5b76; --line: #ccd7e6;
   --blue: #123f82; --link: #1a5ab8; --pull: #f2a33a; --on-pull: #2a1a00;
 }
+/* The button sets data-theme. Keep both sets of dark colors the same. */
 @media (prefers-color-scheme: dark) {
-  :root { --page: #11161f; --panel: #1a212d; --text: #e8edf5; --soft: #a5b2c6; --line: #2e3a4d; --blue: #0f3266; --link: #8bb8f5; }
+  :root:not([data-theme="light"]) { --page: #11161f; --panel: #1a212d; --text: #e8edf5; --soft: #a5b2c6; --line: #2e3a4d; --blue: #0f3266; --link: #8bb8f5; }
 }
+:root[data-theme="dark"] { color-scheme: dark; --page: #11161f; --panel: #1a212d; --text: #e8edf5; --soft: #a5b2c6; --line: #2e3a4d; --blue: #0f3266; --link: #8bb8f5; }
+:root[data-theme="light"] { color-scheme: light; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--page); color: var(--text); font: 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; }
@@ -25,6 +28,10 @@ kbd { background: var(--panel); border: 1px solid var(--line); border-radius: 5p
 .bar a { color: #fff; text-decoration: none; }
 .bar nav { display: flex; gap: 24px; margin-left: auto; }
 .bar nav a:hover, .bar nav [aria-current] { text-decoration: underline; }
+.theme { display: grid; place-items: center; width: 40px; height: 40px; margin: -4px -10px -4px -12px; padding: 0; border: 0; border-radius: 9px; background: none; color: #fff; cursor: pointer; }
+.theme[hidden], .theme[aria-pressed="true"] .moon, .theme:not([aria-pressed="true"]) .sun { display: none; }
+.theme:hover { background: rgb(255 255 255 / .14); }
+.theme:focus-visible { outline: 3px solid #fff; outline-offset: 0; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
 .hero a:focus-visible { outline-color: #fff; }
 .pitch { padding: 56px 0 48px; }
@@ -71,5 +78,10 @@ footer p { max-width: 80ch; }
   section { padding-top: 56px; }
   .toc { position: static; }
   .toc ul { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+}
+@media (max-width: 480px) {
+  .bar { gap: 10px; }
+  .bar nav { gap: 14px; font-size: 15px; white-space: nowrap; }
+  .theme { margin-left: -6px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
