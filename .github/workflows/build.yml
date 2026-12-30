@@ -1,11 +1,12 @@
 name: Build
 
+# Uses as little time on GitHub as it can: one Linux job for a pull request, and all systems only for a tag or by hand.
 on:
   push:
-    branches: [main]
     tags: ["v*"]
-    paths-ignore: ["docs/**", "*.md"]
   pull_request:
+    paths-ignore: ["docs/**", "*.md"]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -15,29 +16,35 @@ permissions:
   contents: read
 
 jobs:
-  # First and only once: it takes a minute, needs no engine, and gives the same result on every system.
-  format:
-    runs-on: ubuntu-latest
+  test:
+    strategy:
+      matrix:
+        # Apple silicon is tested and packaged with scripts/release-macos.sh: GitHub often has no such machine free.
+        # Ubuntu 22.04 is the oldest there is, so the engine also loads on older distributions.
+        runner: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-22.04"]' || '["ubuntu-22.04", "ubuntu-22.04-arm", "windows-2022", "macos-15-intel"]') }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - run: dotnet format --verify-no-changes
+      # In the same job, because starting another one costs time too. It is first, because it fails the fastest.
+      - if: github.event_name == 'pull_request'
+        run: dotnet format --verify-no-changes
+      - uses: ./.github/actions/engine
+      - run: dotnet build
+      - run: dotnet test --no-build
 
-  build:
-    needs: format
+  # Waits for the tests, so a failure costs no time for packages.
+  package:
+    if: github.event_name != 'pull_request'
+    needs: test
     strategy:
-      fail-fast: false
       matrix:
-        include:
-          # Apple silicon is built with scripts/release-macos.sh: GitHub often has no such machine free.
-          - { runner: macos-15-intel, name: macos-x64 }
-          # The oldest Ubuntu there is, so the engine also loads on older distributions.
-          - { runner: ubuntu-22.04, name: linux-x64 }
-          - { runner: ubuntu-22.04-arm, name: linux-arm64 }
-          - { runner: windows-2022, name: windows-x64 }
+        runner: [ubuntu-22.04, ubuntu-22.04-arm, windows-2022, macos-15-intel]
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
@@ -46,22 +53,14 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools libfontconfig1
-      - if: runner.os != 'Windows'
-        run: scripts/build-engine.sh
-      - if: runner.os == 'Windows'
-        shell: pwsh
-        run: scripts/build-engine.ps1
-      - run: dotnet build
-      - run: dotnet test --no-build
+      - uses: ./.github/actions/engine
       - if: runner.os == 'macOS'
         run: scripts/package-macos.sh
       - if: runner.os != 'macOS'
         run: scripts/package-portable.sh
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.name }}
+          name: ${{ matrix.runner }}
           path: |
             dist/*.dmg
             dist/*.tar.gz
@@ -69,10 +68,11 @@ jobs:
             .cache/7z2606-src.7z
           include-hidden-files: true
           if-no-files-found: error
+          retention-days: 3
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: package
     runs-on: ubuntu-latest
     permissions:
       contents: write

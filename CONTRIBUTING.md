@@ -67,6 +67,13 @@ The built-in one is [age](https://age-encryption.org) with a password. It uses
 [AgeSharp](https://github.com/pscheid92/AgeSharp), a release candidate that has had no security audit. Only
 `AgeLibrary.cs` uses it, so it can be replaced. Never write your own cryptography or file format.
 
+## Checks on GitHub
+
+The workflow uses as little time as it can. A pull request gets one Linux job, with the format check and all tests; changes to
+only the documentation get none. So run `dotnet format --verify-no-changes` and `dotnet test` on your computer first. For
+changes that depend on the system, start the workflow by hand on your branch: `gh workflow run build.yml --ref <branch>`
+tests and packages on Windows, Linux and Macs with Intel.
+
 ## Release
 
 1. Set the version in `Directory.Build.props`. Put the date in [CHANGELOG.md](CHANGELOG.md), and write its main points into

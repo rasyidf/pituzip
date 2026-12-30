@@ -1,0 +1,14 @@
+name: Engine
+description: Builds the 7-Zip library for this system. Check out the code first.
+runs:
+  using: composite
+  steps:
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools libfontconfig1
+    - if: runner.os != 'Windows'
+      shell: bash
+      run: scripts/build-engine.sh
+    - if: runner.os == 'Windows'
+      shell: pwsh
+      run: scripts/build-engine.ps1

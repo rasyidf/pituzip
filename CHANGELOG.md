@@ -51,7 +51,7 @@ Shows more before you extract, and works with the clipboard and other apps.
 
 - `OperationProgress` also tells how far the current item is. Output formats of plugins can fill in `CurrentCompleted` and
   `CurrentTotal`; without them, the first bar only shows that something happens
-- The workflow checks the format of the code once, before the long builds
+- The workflow runs one Linux job for a pull request, and builds for all systems only for a release or by hand
 - The app for Macs with Apple silicon is built with `scripts/release-macos.sh`, and not by the workflow
 - `dotnet run` shows the icon of the app in the Dock
 
