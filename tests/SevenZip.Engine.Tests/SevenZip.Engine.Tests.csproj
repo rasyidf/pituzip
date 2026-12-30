@@ -20,4 +20,8 @@
     <ProjectReference Include="../../src/SevenZip.Engine/SevenZip.Engine.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="../../src/SevenZip.App/Locales/Strings.en-US.json" LogicalName="Strings.en-US.json" WithCulture="false" />
+  </ItemGroup>
+
 </Project>

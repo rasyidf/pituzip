@@ -13,7 +13,7 @@ internal sealed class SecretServiceStore(string application) : ISecretStore
     private const int SchemaSize = 16 + 32 * 16 + 8 + 7 * 8;
     private const int FirstAttribute = 16;
 
-    public string Name => "Keyring";
+    public string Name => Tr.Get("passwords.stores.keyring");
 
     public string? Read() => Run((schema, attributes) =>
     {
@@ -66,7 +66,7 @@ internal sealed class SecretServiceStore(string application) : ISecretStore
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException)
         {
-            throw new SecretStoreException("Saving passwords needs libsecret and a keyring, such as GNOME Keyring or KWallet.", e);
+            throw new SecretStoreException(Tr.Get("passwords.errors.keyringMissing"), e);
         }
         finally
         {
@@ -89,7 +89,7 @@ internal sealed class SecretServiceStore(string application) : ISecretStore
             // GError: two numbers of 4 bytes, then the message.
             string? message = Marshal.PtrToStringUTF8(Marshal.ReadIntPtr(error, 8));
             g_error_free(error);
-            throw new SecretStoreException($"The keyring cannot be used: {message}");
+            throw new SecretStoreException(Tr.Get("passwords.errors.keyring", message));
         }
     }
 

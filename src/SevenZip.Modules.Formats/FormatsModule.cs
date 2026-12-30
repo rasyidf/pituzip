@@ -11,17 +11,17 @@ public sealed class FormatsModule : IPituZipPlugin
     /// <inheritdoc />
     public void Initialize(IPluginContext context)
     {
-        context.AddFormat(new EngineFormat("7z", "7z", "7z (smallest)")
+        context.AddFormat(new EngineFormat("7z", "7z", Tr.Get("formats.sevenZip"))
         {
             Options = Common | FormatOptions.EncryptNames | FormatOptions.Solid | FormatOptions.Threads,
         });
-        context.AddFormat(new EngineFormat("zip", "zip", "zip (opens everywhere)")
+        context.AddFormat(new EngineFormat("zip", "zip", Tr.Get("formats.zip"))
         {
             Options = Common | FormatOptions.Threads,
         });
-        context.AddFormat(new EngineFormat("tar", "tar", "tar (no compression)") { Options = Common });
-        context.AddFormat(new CompressedTarFormat(new EngineFormat("gzip", "gz", "tar.gz (common on Linux)") { Options = Common }));
-        context.AddFormat(new CompressedTarFormat(new EngineFormat("xz", "xz", "tar.xz (small, for Linux)")
+        context.AddFormat(new EngineFormat("tar", "tar", Tr.Get("formats.tar")) { Options = Common });
+        context.AddFormat(new CompressedTarFormat(new EngineFormat("gzip", "gz", Tr.Get("formats.tarGz")) { Options = Common }));
+        context.AddFormat(new CompressedTarFormat(new EngineFormat("xz", "xz", Tr.Get("formats.tarXz"))
         {
             Options = Common | FormatOptions.Threads,
             Level = ControlLevel.Advanced,
@@ -31,9 +31,9 @@ public sealed class FormatsModule : IPituZipPlugin
             Options = Common | FormatOptions.Threads,
             Level = ControlLevel.Advanced,
         }));
-        context.AddFormat(new EngineFormat("gzip", "gz", "gz (one file)") { Options = Common, Level = ControlLevel.Advanced });
-        context.AddFormat(new EngineFormat("xz", "xz", "xz (one file)") { Options = Common | FormatOptions.Threads, Level = ControlLevel.Advanced });
-        context.AddFormat(new EngineFormat("bzip2", "bz2", "bz2 (one file)") { Options = Common | FormatOptions.Threads, Level = ControlLevel.Advanced });
-        context.AddFormat(new EngineFormat("wim", "wim", "wim (Windows images)") { Options = Common, Level = ControlLevel.Professional });
+        context.AddFormat(new EngineFormat("gzip", "gz", Tr.Get("formats.gz")) { Options = Common, Level = ControlLevel.Advanced });
+        context.AddFormat(new EngineFormat("xz", "xz", Tr.Get("formats.xz")) { Options = Common | FormatOptions.Threads, Level = ControlLevel.Advanced });
+        context.AddFormat(new EngineFormat("bzip2", "bz2", Tr.Get("formats.bz2")) { Options = Common | FormatOptions.Threads, Level = ControlLevel.Advanced });
+        context.AddFormat(new EngineFormat("wim", "wim", Tr.Get("formats.wim")) { Options = Common, Level = ControlLevel.Professional });
     }
 }

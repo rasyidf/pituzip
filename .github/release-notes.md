@@ -1,24 +1,15 @@
-PituZip now shows more before you extract, remembers passwords if you want, and works with the clipboard and other apps.
+PituZip now speaks five languages, is about a third of the size to download, and is easier to use from other apps.
 
-- New: preview of text, pictures and the list of files in an archive. Double-click a file or press Space
-- New: Analyze shows which types of files take the space in a folder or archive, and how well they compress
-- New: a progress window with one bar for the current file and one for everything, with speed and time left
-- New: Run in background hides PituZip and shows the progress in the menu bar (macOS) or notification area (Windows). On Linux the window is minimized
-- New: saved passwords, if you turn them on. PituZip tries those that fit the name of an archive, such as `backup-*.7z`, before it asks. Your system's password store keeps them
-- New: drag files out of an archive, copy them, and paste files into archives and folders
-- New: shows the comments of archives and files
-- New: icons in colors for the types of files
-- New: a button for dark mode, and one to hide the status bar
-- New: more settings, such as what a double-click does and where to extract to, with pages for the appearance and about PituZip
-- Changed: PituZip is now free for noncommercial use only, under the PolyForm Noncommercial License. Commercial use needs a licence from the author. Versions up to 0.2.0 stay under the GNU LGPL
-- Changed: a double-click on a file shows the preview. In 0.2.0 it opened the usual app. The settings can change it back
-- Changed: the dialogs for new archives and for extracting are sorted into groups. More and Less take the place of the three tabs
-- Changed: Start is the first tab of the ribbon. PituZip goes to the Archive tab when you open an archive
-- Changed: PituZip says clearly that plugins are made by others, and that their authors are responsible for them
-- Fixed: zip comments with accents or other scripts are read correctly
-- Fixed: the Windows version can open and create archives. In 0.2.0 the 7-Zip library was missing
-- Fixed: on Windows, a temporary copy of an encrypted archive could stay until the next start if PituZip was closed while opening it
-- Fixed: after a wrong password, PituZip does not ask about the same existing file again
+- New: German, Indonesian, Japanese and Simplified Chinese. PituZip follows your system, or choose a language in the settings
+- New: Pause and Continue for long work
+- New: go to the previous and next file in the preview, and zoom pictures
+- New: open a file in its default app, or choose another app from the arrow beside it
+- New: Properties in the right-click menu, and commands that compress at once, also with a preset
+- New: a table to create, edit and remove presets
+- New: settings for the types of archives that open in PituZip, the icon in the menu bar or notification area, and the right-click menu of File Explorer on Windows
+- Changed: the app is compiled for each system, so it is much smaller
+- Changed: plugins made by others can no longer be installed or loaded. The settings list what is built in
+- Fixed: the buttons on the View tab work, and show whether they are on
 
 The Windows and Linux versions have been tested less than the Mac version. Keep a copy of archives you can't replace before you edit them.
 

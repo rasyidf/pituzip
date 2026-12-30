@@ -26,13 +26,12 @@ public sealed partial class AboutPage : UserControl
 
     /// <summary>What the licences ask to say.</summary>
     internal static string Text { get; } =
-        $"""
-        Free for noncommercial use, under the PolyForm Noncommercial License 1.0.0. Commercial use needs a licence: rasyid.dev. Source: github.com/rasyidf/pituzip
-
-        Uses the 7-Zip library, copyright © Igor Pavlov, under the GNU LGPL with the unRAR restriction for RAR code. Source: www.7-zip.org. PituZip is not affiliated with 7-Zip.
-
-        Full licence texts are in the {(OperatingSystem.IsMacOS() ? "app's Contents/Resources/licenses" : "licenses")} folder.
-        """;
+        string.Join("\n\n",
+            Tr.Get("settings.about.licence",
+                "rasyid.dev", "github.com/rasyidf/pituzip"),
+            Tr.Get("settings.about.sevenZip",
+                "www.7-zip.org"),
+            Tr.Get("settings.about.licenceTexts", OperatingSystem.IsMacOS() ? "Contents/Resources/licenses" : "licenses"));
 
     /// <summary>Sets what the buttons work on.</summary>
     /// <param name="settings">The settings to reset.</param>
@@ -63,8 +62,8 @@ public sealed partial class AboutPage : UserControl
 
     private async void OnReset(object? sender, RoutedEventArgs e)
     {
-        if (_dialogs is not null && await _dialogs.ConfirmAsync("Reset settings",
-            "All settings go back to their defaults. Presets, plugins and saved passwords stay. This cannot be undone.", "Reset"))
+        if (_dialogs is not null && await _dialogs.ConfirmAsync(Tr.Get("dialogs.resetSettings.title"),
+            Tr.Get("dialogs.resetSettings.message"), Tr.Get("dialogs.resetSettings.button")))
         {
             _settings!.Reset();
         }

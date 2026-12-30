@@ -1,4 +1,6 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
 
 using SevenZip.App.Services;
@@ -20,6 +22,9 @@ public enum PluginStatus
 
     /// <summary>It cannot be used.</summary>
     Failed,
+
+    /// <summary>This version of the app cannot load plugins.</summary>
+    NotSupported,
 }
 
 /// <summary>A plugin that was found.</summary>
@@ -42,6 +47,13 @@ public sealed class PluginHost
         Policy = policy;
         Extensions = extensions;
     }
+
+    /// <summary>
+    /// True if plugins can be loaded. The packaged app is compiled ahead of time, which makes it much smaller, but it cannot run
+    /// code that is added later. Only a build with the .NET runtime can, such as "dotnet run -p:PublishAot=false".
+    /// </summary>
+    [FeatureGuard(typeof(RequiresDynamicCodeAttribute))]
+    internal static bool CanLoadPlugins => RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Where plugins are installed.</summary>
     public string Folder { get; }
@@ -85,6 +97,7 @@ public sealed class PluginHost
         }
     }
 
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Where code is left out, plugins are not loaded.")]
     private static PluginInfo LoadOne(string folder, PluginPolicy policy, ExtensionRegistry extensions, List<PluginInfo> others)
     {
         PluginManifest? manifest = null;
@@ -93,6 +106,11 @@ public sealed class PluginHost
         {
             manifest = PluginManifest.Parse(File.ReadAllText(Path.Combine(folder, PluginManifest.FileName)));
             string id = manifest.Id;
+            if (!CanLoadPlugins)
+            {
+                return new PluginInfo(folder, PluginStatus.NotSupported, null, manifest);
+            }
+
             if (others.FirstOrDefault(p => p.Manifest?.Id == id) is { } other)
             {
                 throw new PluginException($"The plugin in the folder '{Path.GetFileName(other.Folder)}' has the same id.");
@@ -122,6 +140,8 @@ public sealed class PluginHost
         }
     }
 
+    [RequiresUnreferencedCode("Plugins need the whole .NET library.")]
+    [RequiresDynamicCode("Plugins are compiled while the app runs.")]
     private static IPituZipPlugin CreatePlugin(string folder, PluginManifest manifest)
     {
         string path = Path.Combine(folder, manifest.EntryAssembly);
@@ -141,6 +161,7 @@ public sealed class PluginHost
     /// Keeps a plugin's own libraries apart from those of the app and other plugins. What the app has itself always comes from
     /// the app, so that both sides mean the same types.
     /// </summary>
+    [RequiresUnreferencedCode("Plugins need the whole .NET library.")]
     private sealed class LoadContext(string id, string folder) : AssemblyLoadContext("plugin:" + id)
     {
         protected override Assembly? Load(AssemblyName assemblyName)

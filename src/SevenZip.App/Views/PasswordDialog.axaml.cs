@@ -18,7 +18,7 @@ public sealed partial class PasswordDialog : Window
     public PasswordDialog(string archiveName, bool previousWasWrong, bool canRemember = false)
     {
         InitializeComponent();
-        Prompt.Text = $"Enter the password for {archiveName}.";
+        Prompt.Text = Tr.Get("dialogs.password.heading", archiveName);
         WrongPassword.IsVisible = previousWasWrong;
         OkButton.IsEnabled = false;
         RememberPanel.IsVisible = canRemember;

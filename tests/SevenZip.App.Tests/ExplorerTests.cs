@@ -219,6 +219,9 @@ public sealed class ExplorerTests : AppTestBase
         var window = new MainWindow { DataContext = ViewModel };
         window.Show();
         await ViewModel.OpenPathAsync(CopyToHome());
+
+        // Letters are wider here than in a real font.
+        window.Width = 1800;
         Ribbon ribbon = window.FindControl<Ribbon>("RibbonView")!;
         bool HasLabel(string name)
         {
@@ -231,7 +234,7 @@ public sealed class ExplorerTests : AppTestBase
         window.Width = window.MinWidth;
         Assert.False(HasLabel("RenameButton"));
         Assert.True(HasLabel("ArchiveExtractButton"));
-        window.Width = 1060;
+        window.Width = 1800;
         Assert.True(HasLabel("RenameButton"));
         window.Close();
     }
@@ -257,7 +260,6 @@ public sealed class ExplorerTests : AppTestBase
     [AvaloniaTheory]
     [InlineData("HomeTab", "NewButton", "From files…")]
     [InlineData("ArchiveTab", "ChecksumButton", "All…")]
-    [InlineData("ViewTab", "ListButton", "Folders")]
     [InlineData("ViewTab", "ColumnsButton", "CRC-32")]
     public void Dropdown_buttons_open_a_filled_menu_every_time(string tab, string name, string expected)
     {
@@ -266,6 +268,7 @@ public sealed class ExplorerTests : AppTestBase
         window.Show();
         Ribbon ribbon = window.FindControl<Ribbon>("RibbonView")!;
         ribbon.FindControl<RadioButton>(tab)!.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         DropDownButton button = ribbon.FindControl<DropDownButton>(name)!;
         Point center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
@@ -308,7 +311,7 @@ public sealed class ExplorerTests : AppTestBase
         Dispatcher.UIThread.RunJobs();
 
         Assert.True(ViewModel.IsColumnShown(crc));
-        Assert.False(flyout.IsOpen);
+        Assert.True(flyout.IsOpen);
         window.Close();
     }
 
@@ -321,13 +324,10 @@ public sealed class ExplorerTests : AppTestBase
         bool IsChecked(string button, object parameter) => ((MenuFlyout)ribbon.FindControl<DropDownButton>(button)!.Flyout!)
             .ItemsSource!.OfType<MenuItem>().Single(m => m.CommandParameter == parameter).IsChecked;
         ListColumn crc = ViewModel.Extensions.Columns.Single(c => c.Id == "crc");
-        ItemsView flat = ViewModel.Extensions.Views.Single(v => v.Id == "flat");
-        Assert.Equal((false, false), (IsChecked("ColumnsButton", crc), IsChecked("ListButton", flat)));
-
+        Assert.False(IsChecked("ColumnsButton", crc));
         ViewModel.ToggleColumnCommand.Execute(crc);
-        ViewModel.ToggleFlatCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal((true, true), (IsChecked("ColumnsButton", crc), IsChecked("ListButton", flat)));
+        Assert.True(IsChecked("ColumnsButton", crc));
         window.Close();
     }
 

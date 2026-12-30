@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 
 using SevenZip.App.Plugins;
 using SevenZip.App.Services;
+using SevenZip.App.Services.Integration;
 using SevenZip.Engine;
 using SevenZip.Plugins;
 
@@ -13,7 +14,6 @@ namespace SevenZip.App.Views;
 /// <summary>All remembered choices, in pages. Every change applies and is stored at once.</summary>
 public sealed partial class SettingsDialog : Window
 {
-    private readonly AppSettings? _settings;
     private readonly List<Action> _refresh = [];
 
     /// <summary>Creates an empty dialog for the previewer.</summary>
@@ -30,9 +30,10 @@ public sealed partial class SettingsDialog : Window
     /// <param name="dialogs">Used by the plugins page.</param>
     /// <param name="page">The page to start on.</param>
     /// <param name="passwords">The saved passwords, if the app can save them.</param>
-    public SettingsDialog(AppSettings settings, PluginHost plugins, IDialogService dialogs, SettingsPage page, PasswordBook? passwords = null) : this()
+    /// <param name="integration">Talks to the system; null for the usual one.</param>
+    public SettingsDialog(AppSettings settings, PluginHost plugins, IDialogService dialogs, SettingsPage page, PasswordBook? passwords = null,
+        ISystemIntegration? integration = null) : this()
     {
-        _settings = settings;
         DataContext = settings;
         ExtensionRegistry extensions = plugins.Extensions;
 
@@ -42,6 +43,9 @@ public sealed partial class SettingsDialog : Window
 
         Connect(StartupBox, Enum.GetValues<StartupView>(), () => settings.Startup, v => settings.Startup = v);
         Connect(ThemeBox, Enum.GetValues<AppTheme>(), () => settings.Theme, v => settings.Theme = v);
+        IReadOnlyList<LocalizationDictionary> languages = LocalizationService.Current.RegisteredPacks;
+        LanguageBox.ItemsSource = languages.Select(l => l.NativeName).Prepend(Tr.Get("settings.appearance.sameAsSystem")).ToList();
+        Connect(LanguageBox, [string.Empty, .. languages.Select(l => l.Culture.Name)], () => settings.Language, v => settings.Language = v);
         Connect(OpenFilesBox, Enum.GetValues<FileAction>(), () => settings.OpenFilesWith, v => settings.OpenFilesWith = v);
         Connect(ViewBox, [.. extensions.Views.Select(v => v.Id)], () => settings.View, v => settings.View = v);
         Connect(FormatBox, [.. extensions.Formats.Select(f => f.Id)], () => settings.Format, v => settings.Format = v);
@@ -50,6 +54,7 @@ public sealed partial class SettingsDialog : Window
         Connect(OverwriteBox, [OverwriteMode.Skip, OverwriteMode.Overwrite, OverwriteMode.Rename, OverwriteMode.RenameExisting, OverwriteMode.Ask],
             () => settings.Overwrite, v => settings.Overwrite = v);
         Connect(PathsBox, [PathMode.Full, PathMode.Relative, PathMode.None], () => settings.ExtractPaths, v => settings.ExtractPaths = v);
+        Connect(IntegrationView.MenuBarBox, Enum.GetValues<MenuBarIcon>(), () => settings.MenuBarIcon, v => settings.MenuBarIcon = v);
         _refresh.Add(() => LevelBox.Level = settings.Level);
         LevelBox.LevelChanged += (_, _) => settings.Level = LevelBox.Level;
         foreach (ListColumn column in extensions.Columns)
@@ -72,8 +77,9 @@ public sealed partial class SettingsDialog : Window
         settings.PropertyChanged += OnChanged;
         Closed += (_, _) => settings.PropertyChanged -= OnChanged;
 
+        IntegrationView.Show(settings, integration ?? SystemIntegration.Create());
         AboutView.Show(settings, dialogs);
-        NoPresetsText.IsVisible = settings.Presets.Count == 0;
+        PresetList.Show(settings, extensions);
         PluginView.Show(plugins, dialogs);
         if (passwords is not null)
         {
@@ -111,14 +117,10 @@ public sealed partial class SettingsDialog : Window
         {
             PasswordView.Load();
         }
-    }
 
-    private void OnRemovePreset(object? sender, RoutedEventArgs e)
-    {
-        if (_settings is not null && (sender as Control)?.DataContext is CompressPreset preset)
+        if (IntegrationScroll.IsVisible)
         {
-            _settings.Presets = [.. _settings.Presets.Where(p => p != preset)];
-            NoPresetsText.IsVisible = _settings.Presets.Count == 0;
+            _ = IntegrationView.LoadAsync();
         }
     }
 

@@ -22,9 +22,11 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
 
     private int _step;
     private long _started;
+    private long _paused;
     private long _sampled;
     private ulong _sampledBytes;
     private double _bytesPerSecond;
+    private ulong _lastBytes;
 
     /// <summary>What is being done, such as "Creating photos.7z…".</summary>
     [ObservableProperty]
@@ -87,6 +89,17 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
     /// <summary>True if there is a window to open that is not open.</summary>
     public bool CanOpenWindow => IsLong && !IsWindowOpen;
 
+    /// <summary>True while the user holds the work.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Summary), nameof(PauseLabel), nameof(StateText))]
+    public partial bool IsPaused { get; private set; }
+
+    /// <summary>Label of the button that holds the work or goes on with it.</summary>
+    public string PauseLabel => IsPaused ? Tr.Get("progress.buttons.continue") : Tr.Get("progress.buttons.pause");
+
+    /// <summary>Says that the work is held, or nothing.</summary>
+    public string StateText => IsPaused ? Tr.Get("progress.states.paused") : string.Empty;
+
     /// <summary>True while the app is out of the way, with only the icon in the menu bar.</summary>
     [ObservableProperty]
     public partial bool IsInBackground { get; set; }
@@ -98,7 +111,13 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
     public string TotalText => IsTotalUnknown ? string.Empty : Percent(TotalPercent);
 
     /// <summary>One line for the menu bar.</summary>
-    public string Summary => IsTotalUnknown ? Heading : $"{Percent(TotalPercent)}  {Heading}";
+    public string Summary => (IsPaused, IsTotalUnknown) switch
+    {
+        (true, true) => Tr.Get("progress.states.pausedWith", Heading),
+        (true, false) => Tr.Get("progress.states.pausedAt", Percent(TotalPercent), Heading),
+        (false, true) => Heading,
+        _ => $"{Percent(TotalPercent)}  {Heading}",
+    };
 
     /// <summary>Starts a step.</summary>
     /// <param name="heading">What it does.</param>
@@ -134,13 +153,14 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
             return;
         }
 
+        _lastBytes = value.Completed;
         IsTotalUnknown = false;
         TotalPercent = PercentOf(value.Completed, value.Total);
         FileName = value.CurrentPath ?? string.Empty;
         FilePercent = PercentOf(value.CurrentCompleted, value.CurrentTotal);
         IsFileUnknown = value.CurrentTotal == 0;
         OnPropertyChanged(nameof(FileText));
-        SizeText = $"{Bytes(Math.Min(value.Completed, value.Total))} of {Bytes(value.Total)}";
+        SizeText = Tr.Get("common.phrases.partOf", Bytes(Math.Min(value.Completed, value.Total)), Bytes(value.Total));
         Measure(value);
         if (!IsLong && elapsed >= WindowDelay)
         {
@@ -149,8 +169,31 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
         }
     }
 
+    /// <summary>Stops or restarts the clock. The time in between counts neither for the duration nor for the speed.</summary>
+    internal void SetPaused(bool paused)
+    {
+        if (paused == IsPaused)
+        {
+            return;
+        }
+
+        if (paused)
+        {
+            _paused = time.GetTimestamp();
+            SpeedText = "–";
+            RemainingText = "–";
+        }
+        else
+        {
+            _started += time.GetTimestamp() - _paused;
+            Restart(_lastBytes);
+        }
+
+        IsPaused = paused;
+    }
+
     /// <summary>Says that the user stopped it, until it has.</summary>
-    internal void ShowCancelling() => Heading = "Cancelling…";
+    internal void ShowCancelling() => Heading = Tr.Get("status.cancelling");
 
     /// <summary>Ends a step. If no other one follows soon, the work is done.</summary>
     internal async Task EndAsync()
@@ -165,6 +208,7 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
 
     private void Finish()
     {
+        IsPaused = false;
         IsWindowOpen = false;
         IsLong = false;
         IsActive = false;
@@ -203,12 +247,12 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
     /// <summary>An estimate in words. It is rounded, because more digits would only change all the time.</summary>
     internal static string About(double seconds) => seconds switch
     {
-        < 5 => "a few seconds",
-        < 55 => $"{Math.Ceiling(seconds / 5) * 5:N0} seconds",
-        < 90 => "1 minute",
-        < 55 * 60 => $"{Math.Round(seconds / 60):N0} minutes",
-        < 90 * 60 => "1 hour",
-        _ => $"{Math.Round(seconds / 3600, 1).ToString("0.#", CultureInfo.CurrentCulture)} hours",
+        < 5 => Tr.Get("progress.remaining.fewSeconds"),
+        < 55 => Tr.Get("progress.remaining.seconds", Math.Ceiling(seconds / 5) * 5),
+        < 90 => Tr.Get("progress.remaining.minute"),
+        < 55 * 60 => Tr.Get("progress.remaining.minutes", Math.Round(seconds / 60)),
+        < 90 * 60 => Tr.Get("progress.remaining.hour"),
+        _ => Tr.Get("progress.remaining.hours", Math.Round(seconds / 3600, 1).ToString("0.#", CultureInfo.CurrentCulture)),
     };
 
     private static string Duration(TimeSpan time) => time.TotalHours >= 1 ? $"{(int)time.TotalHours}:{time:mm\\:ss}" : $"{time:m\\:ss}";

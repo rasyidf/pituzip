@@ -6,6 +6,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Using Include="Rasyidf.Localization" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Rasyidf.Localization/Rasyidf.Localization.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="SevenZip.Engine.Tests" />
   </ItemGroup>
 

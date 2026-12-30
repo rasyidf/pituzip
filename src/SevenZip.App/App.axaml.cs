@@ -4,6 +4,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 
+using SevenZip.App.Models;
 using SevenZip.App.Plugins;
 using SevenZip.App.Services;
 using SevenZip.App.Services.Secrets;
@@ -19,7 +20,7 @@ public sealed class App : Application
     private MainWindowViewModel? _viewModel;
     private DialogService? _dialogs;
     private bool _isWindowOpen;
-    private IReadOnlyList<string> _pendingPaths = [];
+    private StartRequest? _pending;
 
     /// <inheritdoc />
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -42,7 +43,7 @@ public sealed class App : Application
             desktop.MainWindow = window;
             _ = new ProgressPresenter(window, _viewModel);
             desktop.Exit += (_, _) => _viewModel.Dispose();
-            _pendingPaths = [.. (desktop.Args ?? []).Select(Path.GetFullPath)];
+            _pending = StartRequest.Parse(desktop.Args ?? []);
             window.Opened += async (_, _) =>
             {
                 _isWindowOpen = true;
@@ -60,7 +61,7 @@ public sealed class App : Application
                 {
                     if (e is FileActivatedEventArgs files && files.Files.Select(f => f.TryGetLocalPath()).OfType<string>().ToArray() is { Length: > 0 } opened)
                     {
-                        _pendingPaths = opened;
+                        _pending = new StartRequest(StartAction.Open, opened);
                         ProgressPresenter.BringBack(window);
                         window.Activate();
                         await OpenPendingAsync();
@@ -92,15 +93,15 @@ public sealed class App : Application
             return;
         }
 
-        await _dialogs.ShowMessageAsync("About PituZip", $"{AboutPage.Title}\n{AboutPage.Text}");
+        await _dialogs.ShowMessageAsync(Tr.Get("menu.app.about"), $"{AboutPage.Title}\n{AboutPage.Text}");
     }
 
     private async Task OpenPendingAsync()
     {
-        if (_isWindowOpen && _pendingPaths is { Count: > 0 } paths)
+        if (_isWindowOpen && _pending is { Paths.Count: > 0 } request)
         {
-            _pendingPaths = [];
-            await _viewModel!.OpenPathsAsync(paths);
+            _pending = null;
+            await _viewModel!.RunAsync(request);
         }
     }
 

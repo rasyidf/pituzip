@@ -14,13 +14,13 @@ public sealed partial class MainWindowViewModel
     public bool CanEdit => IsIdle && IsEditable;
 
     /// <summary>Explains the Add button, or why it is off.</summary>
-    public string EditTip => !IsArchiveShown ? "Open or create an archive first"
-        : IsDecrypted && !HasOuter ? "This archive is encrypted. Extract it first to change it"
-        : IsNested ? "Extract this archive from the other one first to change it"
-        : IsEditable ? "Add to the current folder" : "This archive can only be read";
+    public string EditTip => !IsArchiveShown ? Tr.Get("ribbon.tips.addNothingOpen")
+        : IsDecrypted && !HasOuter ? Tr.Get("ribbon.tips.addEncrypted")
+        : IsNested ? Tr.Get("ribbon.tips.addNested")
+        : IsEditable ? Tr.Get("ribbon.tips.add") : Tr.Get("ribbon.tips.addReadOnly");
 
     /// <summary>What dropping files on the right half of the window does.</summary>
-    public string DropActionText => IsEditable ? $"Add to {CurrentFolder?.Name}" : "Create a new archive";
+    public string DropActionText => IsEditable ? Tr.Get("pages.explorer.drop.addTo", CurrentFolder?.Name) : Tr.Get("pages.explorer.drop.create");
 
     private bool IsEditable => IsExplorer && _archive is { CanEdit: true } && !IsNested;
 
@@ -54,7 +54,7 @@ public sealed partial class MainWindowViewModel
 
         if (node.Parent!.Children.Any(c => c != node && c.Name == name))
         {
-            await _dialogs.ShowMessageAsync("Name already used", $"This folder already has an item called {name}.");
+            await _dialogs.ShowMessageAsync(Tr.Get("dialogs.rename.nameUsed.title"), Tr.Get("dialogs.rename.nameUsed.message", name));
             return;
         }
 
@@ -64,9 +64,9 @@ public sealed partial class MainWindowViewModel
         var renames = node.SelfAndDescendants()
             .Where(n => n.Entry is not null)
             .ToDictionary(n => n.Entry!, n => newPath + n.FullPath[oldPath.Length..]);
-        if (await EditAsync("Renaming in", new ArchiveEdit { Rename = renames }) is not null)
+        if (await EditAsync(n => Tr.Get("status.busy.renaming", n), new ArchiveEdit { Rename = renames }) is not null)
         {
-            Status = $"Renamed {node.Name} to {name}";
+            Status = Tr.Get("status.done.renamed", node.Name, name);
         }
     }
 
@@ -74,12 +74,12 @@ public sealed partial class MainWindowViewModel
     private async Task DeleteAsync()
     {
         int count = SelectedItems.Count;
-        string what = count == 1 ? SelectedItems[0].Name : $"{count} items";
+        string what = count == 1 ? SelectedItems[0].Name : CountItems(count);
         ArchiveEntry[] entries = [.. SelectedItems.SelectMany(n => n.CollectEntries())];
-        if (await _dialogs.ConfirmAsync("Delete from archive", $"Delete {what} from {Path.GetFileName(_archive!.FilePath)}? This cannot be undone.", "Delete")
-            && await EditAsync("Deleting from", new ArchiveEdit { Delete = entries }) is not null)
+        if (await _dialogs.ConfirmAsync(Tr.Get("dialogs.delete.title"), Tr.Get("dialogs.delete.message", what, Path.GetFileName(_archive!.FilePath)), Tr.Get("common.actions.delete"))
+            && await EditAsync(n => Tr.Get("status.busy.deleting", n), new ArchiveEdit { Delete = entries }) is not null)
         {
-            Status = $"Deleted {what}";
+            Status = Tr.Get("status.done.deleted", what);
         }
     }
 
@@ -99,35 +99,84 @@ public sealed partial class MainWindowViewModel
 
         var existing = folder.PathFromRoot()[0].SelfAndDescendants().Where(n => !n.IsDirectory).Select(n => n.FullPath).ToHashSet(StringComparer.Ordinal);
         int replaced = scan.Items.Count(i => !i.IsDirectory && existing.Contains(i.ArchivePath));
-        if (replaced > 0 && !await _dialogs.ConfirmAsync("Replace files",
-            $"{Count(replaced, "file")} in the archive will be replaced. This cannot be undone.", "Replace"))
+        if (replaced > 0 && !await _dialogs.ConfirmAsync(Tr.Get("dialogs.replace.files.title"),
+            Tr.Get("dialogs.replace.files.message", CountFiles(replaced)), Tr.Get("common.actions.replace")))
         {
             ShowFolderStatus();
             return;
         }
 
-        if (await EditAsync("Adding to", new ArchiveEdit { Add = scan.Items }) is { } summary)
+        if (await EditAsync(n => Tr.Get("status.busy.adding", n), new ArchiveEdit { Add = scan.Items }) is { } summary)
         {
-            await ShowResultAsync("Added", summary.SucceededCount, [.. scan.Issues, .. summary.Issues], string.Empty);
+            await ShowResultAsync(n => Tr.Get("status.done.added", n), summary.SucceededCount, [.. scan.Issues, .. summary.Issues]);
         }
     }
 
-    private async Task CompressAsync(IReadOnlyList<string> paths)
+    /// <summary>Name of the archive that <see cref="CompressQuicklyCommand"/> makes, for its label.</summary>
+    public string CompressQuicklyLabel => Start.HasSelection
+        // An underscore would mark the next letter as a shortcut key.
+        ? Tr.Get("pages.explorer.menu.compressToNamed", Path.GetFileName(QuickTarget([.. Start.SelectedItems.Select(i => i.Path)])).Replace("_", "__")) : string.Empty;
+
+    /// <summary>Says that the remembered choices changed.</summary>
+    internal void UpdateQuickLabel() => OnPropertyChanged(nameof(CompressQuicklyLabel));
+
+    /// <summary>Puts the selected items in a new archive beside them, with the remembered choices and without questions.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task CompressQuicklyAsync()
+    {
+        string[] paths = [.. Start.SelectedItems.Select(i => i.Path)];
+        if (paths.Length > 0)
+        {
+            var request = new CompressRequest(QuickTarget(paths), QuickFormat.Id, Settings.Strength, password: null, encryptNames: false)
+            {
+                SkipSystemFiles = Settings.SkipSystemFiles,
+            };
+            await CreateAsync(paths, request, show: false);
+        }
+    }
+
+    /// <summary>Asks for the settings of a new archive for the selected items, starting with those of a preset.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task CompressWithPresetAsync(CompressPreset preset) => CompressAsync([.. Start.SelectedItems.Select(i => i.Path)], preset);
+
+    // A format for one file, or that of a plugin that is gone, does not fit everything.
+    private IOutputFormat QuickFormat => Extensions.Formats.FirstOrDefault(f => f.Id == Settings.Format && !f.HoldsOneFile) ?? Extensions.Formats[0];
+
+    /// <summary>A name that no file has yet.</summary>
+    private string QuickTarget(IReadOnlyList<string> paths)
+    {
+        string path = SuggestArchivePath(paths), extension = QuickFormat.Extension, target = $"{path}.{extension}";
+        for (int number = 2; Path.Exists(target); number++)
+        {
+            target = $"{path} ({number}).{extension}";
+        }
+
+        return target;
+    }
+
+    private async Task CompressAsync(IReadOnlyList<string> paths, CompressPreset? preset = null)
     {
         if (paths.Count == 0 || IsBusy || _disposed)
         {
             return;
         }
 
-        string items = paths.Count == 1 ? Path.GetFileName(Path.TrimEndingDirectorySeparator(paths[0])) : $"{paths.Count} items";
-        if (await _dialogs.AskCompressAsync(SuggestArchivePath(paths), items, paths is [var only] && File.Exists(only) ? only : null) is not { } request)
+        string items = paths.Count == 1 ? Path.GetFileName(Path.TrimEndingDirectorySeparator(paths[0])) : CountItems(paths.Count);
+        if (await _dialogs.AskCompressAsync(SuggestArchivePath(paths), items, paths is [var only] && File.Exists(only) ? only : null, preset) is { } request)
         {
-            return;
+            await CreateAsync(paths, request, show: true);
         }
+    }
 
+    /// <summary>Creates an archive.</summary>
+    /// <param name="paths">What to put in it.</param>
+    /// <param name="request">The choices.</param>
+    /// <param name="show">Open it when done. Otherwise it is only selected in the list.</param>
+    private async Task CreateAsync(IReadOnlyList<string> paths, CompressRequest request, bool show)
+    {
         if (Extensions.Formats.FirstOrDefault(f => f.Id == request.Format) is not { } format)
         {
-            await _dialogs.ShowMessageAsync("Unknown format", $"The format {request.Format} is not available.");
+            await _dialogs.ShowMessageAsync(Tr.Get("errors.create.unknownFormat.title"), Tr.Get("errors.create.unknownFormat.message", request.Format));
             return;
         }
 
@@ -137,15 +186,15 @@ public sealed partial class MainWindowViewModel
             outer = Extensions.Encryptions.FirstOrDefault(e => e.Id == id);
             if (outer is null)
             {
-                await _dialogs.ShowMessageAsync("Unknown encryption", $"The encryption {id} is not available.");
+                await _dialogs.ShowMessageAsync(Tr.Get("errors.create.unknownEncryption.title"), Tr.Get("errors.create.unknownEncryption.message", id));
                 return;
             }
 
             if (request.VolumeBytes is not null || string.IsNullOrEmpty(request.Password))
             {
-                await _dialogs.ShowMessageAsync("Cannot encrypt", request.VolumeBytes is not null
-                    ? "An archive with this encryption cannot be split into parts."
-                    : "Enter a password to encrypt the archive.");
+                await _dialogs.ShowMessageAsync(Tr.Get("errors.create.cannotEncrypt.title"), request.VolumeBytes is not null
+                    ? Tr.Get("errors.create.cannotEncrypt.split")
+                    : Tr.Get("errors.create.cannotEncrypt.noPassword"));
                 return;
             }
         }
@@ -155,7 +204,7 @@ public sealed partial class MainWindowViewModel
             : outer is null ? request.Path : $"{request.Path}.{outer.Extension}");
         string name = Path.GetFileName(target);
         bool exists = File.Exists(target);
-        if (exists && !await _dialogs.ConfirmAsync("Replace archive", $"{name} already exists. Replace it?", "Replace"))
+        if (exists && !await _dialogs.ConfirmAsync(Tr.Get("dialogs.replace.archive.title"), Tr.Get("dialogs.replace.message", name), Tr.Get("common.actions.replace")))
         {
             return;
         }
@@ -170,7 +219,7 @@ public sealed partial class MainWindowViewModel
             && !(request.VolumeBytes is not null && SplitFile.IsPartOf(i.DiskPath, whole)))];
         OperationSummary? summary = null;
         Func<Task>? reopen = CloseToReplace(target);
-        bool completed = await RunAsync($"Creating {name}…", (progress, token) =>
+        bool completed = await RunAsync(Tr.Get("status.busy.creating", name), (progress, token) =>
         {
             Directory.CreateDirectory(Path.GetDirectoryName(whole)!);
             var job = new OutputJob(_library.Value, whole, sources, request, exists, progress, token);
@@ -188,16 +237,21 @@ public sealed partial class MainWindowViewModel
             return;
         }
 
-        if (format.CanOpen)
+        if (format.CanOpen && show)
         {
             await OpenPathAsync(target, request.Password, string.Empty);
+        }
+        else if (!show)
+        {
+            await Start.ShowFileAsync(target);
         }
         else
         {
             await Start.RefreshAsync();
         }
 
-        await ShowResultAsync("Compressed", summary!.SucceededCount, [.. scan.Issues, .. summary.Issues], $" into {name}");
+        await ShowResultAsync(n => Tr.Get("status.done.compressed", n), summary!.SucceededCount, [.. scan.Issues, .. summary.Issues],
+            n => Tr.Get("status.done.compressedInto", n, name));
         if (request.TestAfterCreate && format.CanOpen && OutermostPath == target)
         {
             await TestAsync();
@@ -264,7 +318,7 @@ public sealed partial class MainWindowViewModel
     private async Task<SourceScan?> ScanAsync(IReadOnlyList<string> paths, string folder, string exclude)
     {
         SourceScan? scan = null;
-        if (!await RunAsync("Reading files…", (_, token) => scan = SourceScan.Run(paths, folder, exclude, token)) || _disposed)
+        if (!await RunAsync(Tr.Get("status.busy.readingFiles"), (_, token) => scan = SourceScan.Run(paths, folder, exclude, token)) || _disposed)
         {
             return null;
         }
@@ -272,7 +326,7 @@ public sealed partial class MainWindowViewModel
         if (scan!.Items.Count == 0)
         {
             Status = string.Empty;
-            await _dialogs.ShowMessageAsync("Nothing to add", "None of the items can be added:", [.. scan.Issues.Select(Describe)]);
+            await _dialogs.ShowMessageAsync(Tr.Get("errors.create.nothingToAdd.title"), Tr.Get("errors.create.nothingToAdd.message"), [.. scan.Issues.Select(Describe)]);
             return null;
         }
 
@@ -281,7 +335,7 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>Applies changes, asking for the password when needed, and shows the updated archive in the same folder.</summary>
     /// <returns>The outcome, or null if the archive was not changed.</returns>
-    private async Task<OperationSummary?> EditAsync(string verb, ArchiveEdit edit)
+    private async Task<OperationSummary?> EditAsync(Func<string, string> activity, ArchiveEdit edit)
     {
         SevenZipArchive archive = _archive!;
         string name = Path.GetFileName(archive.FilePath);
@@ -303,7 +357,7 @@ public sealed partial class MainWindowViewModel
                 archive.Password = password;
             }
 
-            bool completed = await RunAsync($"{verb} {name}…", (progress, token) =>
+            bool completed = await RunAsync(activity(name), (progress, token) =>
             {
                 try
                 {
@@ -364,12 +418,12 @@ public sealed partial class MainWindowViewModel
         string folder = Path.GetDirectoryName(first) ?? first;
         string name = paths.Count > 1 ? Path.GetFileName(folder)
             : Directory.Exists(first) ? Path.GetFileName(first) : Path.GetFileNameWithoutExtension(first);
-        return Path.Combine(folder, name.Length == 0 ? "Archive" : name);
+        return Path.Combine(folder, name.Length == 0 ? Tr.Get("dialogs.compress.defaultName") : name);
     }
 
     /// <summary>Says in the status that the second pass of the bar is the encryption.</summary>
     private sealed class EncryptingProgress(IProgress<OperationProgress> progress) : IProgress<OperationProgress>
     {
-        public void Report(OperationProgress value) => progress.Report(value with { CurrentPath = "(encrypting)", CurrentCompleted = value.Completed, CurrentTotal = value.Total });
+        public void Report(OperationProgress value) => progress.Report(value with { CurrentPath = Tr.Get("status.busy.encrypting"), CurrentCompleted = value.Completed, CurrentTotal = value.Total });
     }
 }

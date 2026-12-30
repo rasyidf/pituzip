@@ -10,7 +10,7 @@ namespace SevenZip.App.Plugins;
 /// </summary>
 public sealed class PluginPolicy(string filePath)
 {
-    private readonly Values _values = JsonFile.Load<Values>(filePath) ?? new Values();
+    private readonly Values _values = JsonFile.Load(filePath, StoredJson.Default.Policy) ?? new Values();
 
     /// <summary>True unless the user switched the plugin off.</summary>
     public bool IsEnabled(string id) => !_values.Disabled.Contains(id);
@@ -25,7 +25,7 @@ public sealed class PluginPolicy(string filePath)
     public void Trust(string id, string hash)
     {
         _values.Trusted[id] = hash;
-        JsonFile.Save(filePath, _values);
+        JsonFile.Save(filePath, _values, StoredJson.Default.Policy);
     }
 
     /// <summary>Switches a plugin on or off.</summary>
@@ -37,7 +37,7 @@ public sealed class PluginPolicy(string filePath)
             _values.Disabled.Add(id);
         }
 
-        JsonFile.Save(filePath, _values);
+        JsonFile.Save(filePath, _values, StoredJson.Default.Policy);
     }
 
     /// <summary>Computes the SHA-256 of all names and files in a plugin's folder.</summary>
@@ -56,10 +56,10 @@ public sealed class PluginPolicy(string filePath)
         return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
-    private sealed record Values
+    internal sealed record Values
     {
-        public HashSet<string> Disabled { get; init; } = [];
+        public HashSet<string> Disabled { get; set; } = [];
 
-        public Dictionary<string, string> Trusted { get; init; } = [];
+        public Dictionary<string, string> Trusted { get; set; } = [];
     }
 }

@@ -42,11 +42,14 @@ public sealed class FakeDialogs : IDialogService
 
     public Task<IReadOnlyList<string>> PickFoldersAsync() => Task.FromResult<IReadOnlyList<string>>(PathsToPick);
 
-    public Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText, string? singleFile)
+    public Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText, string? singleFile, CompressPreset? preset = null)
     {
         SuggestedArchive = suggestedPath;
+        UsedPreset = preset;
         return Task.FromResult(Compress);
     }
+
+    public CompressPreset? UsedPreset { get; private set; }
 
     public List<string> Revealed { get; } = [];
 
@@ -89,10 +92,29 @@ public sealed class FakeDialogs : IDialogService
     /// <summary>Whether the user goes on to the usual app from the preview.</summary>
     public bool OpenFromPreview { get; set; }
 
-    public Task<bool> ShowPreviewAsync(FilePreview preview)
+    public ItemProperties? Properties { get; private set; }
+
+    public Task ShowPropertiesAsync(ItemProperties properties)
     {
-        Preview = preview;
-        return Task.FromResult(OpenFromPreview);
+        Properties = properties;
+        return Task.CompletedTask;
+    }
+
+    /// <summary>What the user does in the preview, before the window closes.</summary>
+    public Func<PreviewSession, Task<PreviewAnswer?>>? UsePreview { get; set; }
+
+    public Task<PreviewAnswer?> ShowPreviewAsync(PreviewSession session)
+    {
+        Preview = session.First;
+        return UsePreview?.Invoke(session) ?? Task.FromResult(OpenFromPreview ? new PreviewAnswer(session.Index, UseDefaultApp: true) : null);
+    }
+
+    public List<(string Path, SystemApp? App)> OpenedWith { get; } = [];
+
+    public Task OpenFileWithAsync(string path, SystemApp? app)
+    {
+        OpenedWith.Add((path, app));
+        return Task.CompletedTask;
     }
 
     public SizeAnalysis? Analysis { get; private set; }

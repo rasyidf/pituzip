@@ -83,7 +83,7 @@ public sealed class PasswordBook(AppSettings settings, ISecretStore store)
                 }
 
                 all = change(all);
-                store.Write(all.Count == 0 ? null : JsonSerializer.Serialize(all));
+                store.Write(all.Count == 0 ? null : JsonSerializer.Serialize([.. all], StoredJson.Default.Passwords));
                 return all;
             });
             _failed = false;
@@ -105,12 +105,12 @@ public sealed class PasswordBook(AppSettings settings, ISecretStore store)
         try
         {
             return store.Read() is { } text
-                ? [.. (JsonSerializer.Deserialize<SavedPassword?[]>(text) ?? []).OfType<SavedPassword>().Where(p => p is { Pattern: not null, Password: not null })]
+                ? [.. (JsonSerializer.Deserialize(text, StoredJson.Default.Passwords) ?? []).OfType<SavedPassword>().Where(p => p is { Pattern: not null, Password: not null })]
                 : [];
         }
         catch (JsonException e)
         {
-            throw new SecretStoreException("The saved passwords are damaged.", e);
+            throw new SecretStoreException(Tr.Get("passwords.errors.damaged"), e);
         }
     }
 }

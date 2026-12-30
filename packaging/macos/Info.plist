@@ -2,6 +2,17 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <!-- Without these, macOS tells the app that the user reads English. -->
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>en</string>
+    <string>de</string>
+    <string>id</string>
+    <string>ja</string>
+    <string>zh-Hans</string>
+  </array>
   <key>CFBundleIdentifier</key><string>dev.rasyid.pituzip</string>
   <key>CFBundleName</key><string>PituZip</string>
   <key>CFBundleDisplayName</key><string>PituZip</string>
@@ -35,6 +46,7 @@
         <string>com.rarlab.rar-archive</string>
         <string>public.iso-image</string>
         <string>com.microsoft.cab</string>
+        <string>com.facebook.zstandard-archive</string>
       </array>
     </dict>
   </array>
@@ -75,6 +87,12 @@
       <key>UTTypeDescription</key><string>Cabinet archive</string>
       <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.archive</string></array>
       <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>cab</string></array></dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key><string>com.facebook.zstandard-archive</string>
+      <key>UTTypeDescription</key><string>Zstandard archive</string>
+      <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.archive</string></array>
+      <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>zst</string></array></dict>
     </dict>
   </array>
 </dict>

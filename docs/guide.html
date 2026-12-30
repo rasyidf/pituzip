@@ -81,22 +81,25 @@
       <p>Test checks that an archive is undamaged without writing any files.</p>
       <h3>Right-click menu</h3>
       <p>Right-click a file or folder in the explorer to see what you can do with it. For archives on your disk, Extract here puts the files next to the archive, and Extract to “name” puts them in a new folder with the name of the archive. Both start at once and ask before they replace a file. Right-click an empty part of the list for the folder or archive you are looking at.</p>
+      <p>For other files, Compress to “name” makes an archive next to them at once, and Compress with preset uses choices you saved. Properties shows everything PituZip knows about a file, folder or archive, and Copy all copies it as text.</p>
       <h3>Progress and background</h3>
       <p>If the work takes longer than a second, a window shows two bars: the current file and everything, with the speed and the time that is left. You can close it, and Details in the status bar opens it again. To do without it, turn off Progress window in the settings.</p>
-      <p>Choose Run in background to hide PituZip while it works. An icon in the menu bar, or in the notification area on Windows, fills up like a ring. Its menu shows PituZip again or cancels the work. PituZip comes back when it is done or has a question. On Linux the window is minimized instead, because not every desktop shows such icons.</p>
+      <p>Pause holds the work and leaves the processor to other apps. Continue goes on where it stopped. Don’t quit PituZip in between, or you have to start again.</p>
+      <p>Choose Run in background to hide PituZip while it works. An icon in the menu bar, or in the notification area on Windows, fills up like a ring. Its menu shows PituZip again, and pauses or cancels the work. PituZip comes back when it is done or has a question. On Linux the window is minimized instead, because not every desktop shows such icons.</p>
       <h3>Several archives at once</h3>
       <p>Select them in the explorer and choose Extract or Test. You can also drop them on the left half of the window. Each archive gets its own folder in the one you choose. If one is damaged or needs a password you don’t have, PituZip goes on with the others and lists the problems at the end.</p>
       <h3>Downloaded archives</h3>
       <p>macOS and Windows mark files from the internet and check marked programs before they run. PituZip puts the mark of an archive on the files that come out of it.</p>
       <h3>Preview</h3>
       <p>Double-click a file that isn’t an archive, or select any file and press Space. In the settings you can make the double-click open the usual app instead. PituZip shows text, pictures and the list of files in an archive without another app, and everything else as bytes. Of a long text it shows the first 4 MB. If a file on your disk is an archive with an unusual name, right-click it and choose Open as archive.</p>
+      <p>The arrows below the preview, or the arrow keys, go to the previous and next file. Below a picture you can also zoom: press <kbd>+</kbd> and <kbd>−</kbd>, <kbd>1</kbd> for the actual size and <kbd>0</kbd> to see all of it.</p>
       <h3>Drag, copy and paste</h3>
       <p>Drag files and folders from the list to the desktop, a folder or another app. For files in an archive, PituZip unpacks a copy first. If you let go before it is ready, drag once more. Copy (<kbd>⌘C</kbd>) works the same way: paste in your file manager, before you quit PituZip.</p>
       <p>Paste (<kbd>⌘V</kbd>) adds files you copied elsewhere to the open 7z, zip or tar archive, or to the folder you are looking at. In a folder, a file with a name that is taken gets a new one, such as “photo (2).jpg”.</p>
       <h3>Comments</h3>
       <p>If the archive or the selected file has a comment, the details on the right show it. PituZip can’t change comments.</p>
       <h3>Open in another app</h3>
-      <p>Choose Open in default app in the preview or the right-click menu. For a file in an archive, PituZip unpacks a copy to a temporary folder and removes it when you quit, so save changes somewhere else. If the file looks like a program, PituZip asks first, and then unpacks the whole archive so that the program finds its files.</p>
+      <p>Choose Open in default app in the preview or the right-click menu. In the preview, the arrow beside the button has the other apps that can open the file. For a file in an archive, PituZip unpacks a copy to a temporary folder and removes it when you quit, so save changes somewhere else. If the file looks like a program, PituZip asks first, and then unpacks the whole archive so that the program finds its files.</p>
       <h3>Archives in an archive</h3>
       <p>Double-click one to look inside. The path above the list takes you back. You can’t change an inner archive; extract it first. Files such as <code>.tar.gz</code> are a tar archive inside a second archive, and PituZip opens both at once.</p>
       <h3>Archives in several parts</h3>
@@ -116,7 +119,7 @@
       <h2>Create</h2>
       <p>Select files in the explorer and choose Compress, use New archive, or drop files on the window.</p>
       <p>More and Less at the top of the dialog change how much you can choose: Simple, Advanced or Professional. PituZip remembers it for this dialog and for Extract. A choice that you can’t see has no effect, except leaving out system files and testing the archive, which follow your settings.</p>
-      <p>From Advanced on, Presets &gt; Save these choices keeps the format and all other choices under a name, except the password and the file name.</p>
+      <p>From Advanced on, Presets &gt; Save these choices keeps the format and all other choices under a name, except the password and the file name. Settings &gt; New archives has a table of all presets, where you can create, edit, duplicate and remove them.</p>
       <div class="scroll"><table>
         <tr><th scope="row">7z</th><td>Usually the smallest. The other person needs an app that opens 7z.</td></tr>
         <tr><th scope="row">zip</th><td>Opens on nearly every computer without extra software.</td></tr>
@@ -171,14 +174,18 @@
       <p>Choose the gear at the top right, or press <kbd>⌘,</kbd>. Changes apply at once. The pages are:</p>
       <ul>
         <li>General: the view PituZip starts with, how much the dialogs show, the progress window and the list of recent archives</li>
-        <li>Appearance: the theme and the language. PituZip is only in English so far</li>
+        <li>Appearance: the theme and the language. PituZip is in English, German, Indonesian, Japanese and Simplified Chinese. A new language applies the next time you start it</li>
         <li>Explorer: what a double-click does with a file, the sidebars, the status bar, hidden files and columns</li>
         <li>New archives and Extracting: what these dialogs start with, such as the folder to extract to and what happens to files that already exist. Presets are there too</li>
-        <li>Passwords and Plugins</li>
+        <li>Passwords, and Plugins, with the formats and other parts that are built in</li>
+        <li>Integration: which archives open in PituZip, and when its icon shows in the menu bar or notification area. See <a href="#integration">below</a></li>
         <li>About: the version, the folder with your settings, and a button that resets all settings</li>
       </ul>
       <p>Buttons on the View tab also show and hide the sidebars, the status bar and hidden files. Without a status bar you see no short results, such as “Extracted 5 items”. Problems still open a message, and the bar comes back for long work without a progress window.</p>
       <p>The button beside the gear changes between light and dark mode. To follow your system again, set the theme to Same as system in the settings.</p>
+      <h3 id="integration">Open archives in PituZip</h3>
+      <p>In Settings &gt; Integration, tick the types of archives that should open in PituZip with a double-click. If you turn one off, the app from before gets it back. On Linux, run <code>install.sh</code> first.</p>
+      <p>Windows lets only you choose the default apps, so there the page opens the settings of Windows. It can also add commands to the right-click menu of File Explorer, to compress files and extract archives. In Windows 11 they are under Show more options. If you move the PituZip folder, turn this on again. Turn it off before you delete PituZip.</p>
     </section>
 
     <section id="shortcuts">
@@ -224,20 +231,13 @@
 
     <section id="plugins">
       <h2>Plugins</h2>
-      <p>Plugins add formats to create, columns, views, panels in the sidebar, checksums and encryption. To install one:</p>
-      <ol>
-        <li>Choose Settings &gt; Plugins, then Open plugins folder, and put the plugin’s folder in it.</li>
-        <li>Start PituZip again, go back to Settings &gt; Plugins and choose Trust.</li>
-        <li>Start PituZip once more.</li>
-      </ol>
-      <p>A plugin can do everything you can do on your computer, including use the network, so only trust one if you know where it comes from. One that adds encryption also gets the passwords you enter for it, and the saved ones it is tried with. PituZip asks again if any file of a plugin changes. The <a href="https://github.com/rasyidf/pituzip/blob/main/src/SevenZip.Plugins/README.md">plugin guide</a> explains how to write one.</p>
-      <h3>Plugins are made by others</h3>
-      <p>The PituZip project does not own, check or endorse plugins made by others, has no rights to them, and accepts no liability for them, as far as the law allows. The author of a plugin is responsible for what it does, and for having the rights and licences it needs, such as for a compression format that belongs to someone else.</p>
+      <p>Since version 0.4, PituZip can’t load plugins made by others. The app is now compiled for each system, which makes it much smaller, but such an app can’t run code that is added later. Plugins you installed before stay in the <code>plugins</code> folder under <a href="#data">Your data</a>, and you can delete them.</p>
+      <p>Everything that came with PituZip still works. Settings &gt; Plugins lists it.</p>
     </section>
 
     <section id="data">
       <h2>Your data</h2>
-      <p>PituZip makes no network connections. It keeps its files in <code>~/Library/Application Support/PituZip</code> on a Mac, <code>%APPDATA%\PituZip</code> on Windows and <code>~/.config/PituZip</code> on Linux: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and dialog choices and your presets. If you use plugins, they are in the <code>plugins</code> folder there, and <code>plugin-policy.json</code> says which ones you trust. <a href="#saved-passwords">Saved passwords</a> are in the password store of your system; on Windows that is the encrypted file <code>passwords.dat</code> in this folder. Clear above the recent archives empties the recent list.</p>
+      <p>PituZip makes no network connections. It keeps its files in <code>~/Library/Application Support/PituZip</code> on a Mac, <code>%APPDATA%\PituZip</code> on Windows and <code>~/.config/PituZip</code> on Linux: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and dialog choices and your presets. The <code>plugins</code> folder and <code>plugin-policy.json</code> are left from versions before 0.4, if you used plugins. <a href="#saved-passwords">Saved passwords</a> are in the password store of your system; on Windows that is the encrypted file <code>passwords.dat</code> in this folder. Clear above the recent archives empties the recent list.</p>
     </section>
 
     <section id="problems">

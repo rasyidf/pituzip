@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rasyidf.Localization"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              xmlns:vm="using:SevenZip.App.ViewModels"
              xmlns:m="using:SevenZip.App.Models"
@@ -8,9 +9,9 @@
              x:DataType="vm:MainWindowViewModel">
   <Border Classes="card">
     <DockPanel Margin="6,12,6,8">
-      <TextBlock DockPanel.Dock="Top" Classes="section" Text="Places" Margin="10,0,0,6" />
+      <TextBlock DockPanel.Dock="Top" Classes="section" Text="{l:Tr places.title}" Margin="10,0,0,6" />
       <ListBox x:Name="PlaceList" DockPanel.Dock="Top" Classes="compact" ItemsSource="{Binding Start.Places}"
-               SelectedItem="{Binding Start.SelectedPlace}" Background="Transparent" AutomationProperties.Name="Places">
+               SelectedItem="{Binding Start.SelectedPlace}" Background="Transparent" AutomationProperties.Name="{l:Tr places.title}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="m:FolderLink">
             <StackPanel Orientation="Horizontal" Spacing="10">

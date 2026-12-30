@@ -1,28 +1,29 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Rasyidf.Localization"
         x:Class="SevenZip.App.Views.OverwriteDialog"
-        Title="File already exists" Width="520"
+        Title="{l:Tr dialogs.overwrite.title}" Width="520"
         Classes="dialog" WindowStartupLocation="CenterOwner">
   <DockPanel>
     <Border DockPanel.Dock="Bottom" Classes="footer">
       <StackPanel>
-        <Button Content="Stop" IsCancel="True" Click="OnStop" ToolTip.Tip="Stop extracting. Files that are done stay" />
-        <Button x:Name="RenameButton" Content="Keep both" Click="OnRename" />
-        <Button x:Name="SkipButton" Content="Keep existing" Click="OnSkip" />
-        <Button x:Name="ReplaceButton" Content="Replace" Classes="accent" Click="OnReplace" />
+        <Button Content="{l:Tr dialogs.overwrite.buttons.stop}" IsCancel="True" Click="OnStop" ToolTip.Tip="{l:Tr dialogs.overwrite.tips.stop}" />
+        <Button x:Name="RenameButton" Content="{l:Tr dialogs.overwrite.buttons.keepBoth}" Click="OnRename" />
+        <Button x:Name="SkipButton" Content="{l:Tr dialogs.overwrite.buttons.keepExisting}" Click="OnSkip" />
+        <Button x:Name="ReplaceButton" Content="{l:Tr common.actions.replace}" Classes="accent" Click="OnReplace" />
       </StackPanel>
     </Border>
     <StackPanel Margin="20" Spacing="12">
       <TextBlock x:Name="NameText" TextWrapping="Wrap" FontWeight="SemiBold" />
       <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="4">
-        <TextBlock Classes="caption" Text="Folder" />
+        <TextBlock Classes="caption" Text="{l:Tr common.kinds.folder}" />
         <TextBlock x:Name="FolderText" Grid.Column="1" Classes="caption" TextWrapping="Wrap" />
-        <TextBlock Grid.Row="1" Text="Existing" />
+        <TextBlock Grid.Row="1" Text="{l:Tr dialogs.overwrite.labels.existing}" />
         <TextBlock x:Name="ExistingText" Grid.Row="1" Grid.Column="1" />
-        <TextBlock Grid.Row="2" Text="In the archive" />
+        <TextBlock Grid.Row="2" Text="{l:Tr dialogs.overwrite.labels.inArchive}" />
         <TextBlock x:Name="NewText" Grid.Row="2" Grid.Column="1" />
       </Grid>
-      <CheckBox x:Name="ForAllBox" Content="Do the same with all other files" />
+      <CheckBox x:Name="ForAllBox" Content="{l:Tr dialogs.overwrite.forAll}" />
     </StackPanel>
   </DockPanel>
 </Window>

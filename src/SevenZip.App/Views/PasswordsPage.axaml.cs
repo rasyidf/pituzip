@@ -24,7 +24,7 @@ public sealed partial class PasswordRow(SavedPassword saved) : ObservableObject
     public string Text => IsRevealed ? saved.Password : "••••••••";
 
     /// <summary>Label of the button that shows the password.</summary>
-    public string Action => IsRevealed ? "Hide" : "Show";
+    public string Action => IsRevealed ? Tr.Get("settings.passwords.buttons.hide") : Tr.Get("settings.passwords.buttons.show");
 }
 
 /// <summary>The settings page for saved passwords.</summary>
@@ -52,8 +52,7 @@ public sealed partial class PasswordsPage : UserControl
     {
         _book = book;
         _dialogs = dialogs;
-        SaveRow.Description = $"PituZip then tries the ones that fit the name of an archive before it asks. They are kept in: {book.StoreName}. "
-            + "If you turn this off, those below stay saved but are not used.";
+        SaveRow.Description = Tr.Get("settings.passwords.save.description", book.StoreName);
     }
 
     /// <summary>Reads the passwords. The system may ask the user first.</summary>
@@ -119,7 +118,7 @@ public sealed partial class PasswordsPage : UserControl
 
     private async Task RemoveAsync(SavedPassword saved)
     {
-        if (await _dialogs!.ConfirmAsync("Remove password", $"The password for {saved.Pattern} will be deleted. This cannot be undone.", "Remove"))
+        if (await _dialogs!.ConfirmAsync(Tr.Get("dialogs.removePassword.title"), Tr.Get("dialogs.removePassword.message", saved.Pattern), Tr.Get("common.actions.remove")))
         {
             await RunAsync(book => book.RemoveAsync(saved));
         }

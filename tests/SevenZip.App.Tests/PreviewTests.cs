@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 
 using SevenZip.App.Models;
+using SevenZip.App.Services;
 using SevenZip.App.Views;
 using SevenZip.Engine;
 
@@ -158,6 +159,111 @@ public sealed class PreviewTests : AppTestBase
                 Assert.Equal([text], Dialogs.Preview!.Lines);
             }
         }
+    }
+
+    [Fact]
+    public async Task The_preview_goes_through_the_files_in_the_shown_order()
+    {
+        await ViewModel.OpenPathAsync(CreateZip("a.zip", ("dir/x.txt", "x"u8.ToArray()), ("a.txt", "a"u8.ToArray()), ("b.txt", "b"u8.ToArray()), ("c.txt", "c"u8.ToArray())));
+        ViewModel.ShownOrder = () => ViewModel.Items.Reverse().ToList();
+        ViewModel.SelectedItems = [ViewModel.Items.Single(i => i.Name == "b.txt")];
+        string status = ViewModel.Status;
+        var app = new SystemApp("Editor", "/editor");
+        Dialogs.UsePreview = async session =>
+        {
+            Assert.Equal(["c.txt", "b.txt", "a.txt"], session.Names);
+            Assert.Equal(1, session.Index);
+            Assert.Equal(["a"], (await session.LoadAsync(2))!.Lines);
+            Assert.Equal(["c"], (await session.LoadAsync(0))!.Lines);
+            return new PreviewAnswer(0, UseDefaultApp: false, app);
+        };
+        await ViewModel.PreviewCommand.ExecuteAsync(null);
+        (string path, SystemApp? used) = Assert.Single(Dialogs.OpenedWith);
+        Assert.Equal(("c", app), (File.ReadAllText(path), used));
+        Assert.Equal(status, ViewModel.Status);
+
+        File.WriteAllText(Path.Combine(Home, "1.txt"), "1");
+        File.WriteAllText(Path.Combine(Home, "2.txt"), "2");
+        Directory.CreateDirectory(Path.Combine(Home, "folder"));
+        ViewModel.ShownOrder = null;
+        await ViewModel.CloseCommand.ExecuteAsync(null);
+        await Start.NavigateAsync(Home);
+        Dialogs.UsePreview = session =>
+        {
+            Assert.Equal(["1.txt", "2.txt"], session.Names);
+            Assert.Equal(1, session.Index);
+            return Task.FromResult<PreviewAnswer?>(null);
+        };
+        await ViewModel.OpenDiskItemCommand.ExecuteAsync(Start.Items.Single(i => i.Name == "2.txt"));
+    }
+
+    [AvaloniaFact]
+    public async Task The_window_moves_with_buttons_and_keys_and_only_the_last_wish_counts()
+    {
+        var waiting = new Dictionary<int, TaskCompletionSource<FilePreview?>>();
+        int cancelled = 0;
+        var session = new PreviewSession(["0", "1", "2", "3"], 0, Load("0", "0"u8.ToArray()), i => (waiting[i] = new()).Task, () => cancelled++);
+        var dialog = new PreviewDialog(session);
+        dialog.Show();
+        string Position() => dialog.FindControl<TextBlock>("PositionText")!.Text!;
+        Button previous = dialog.FindControl<Button>("PreviousButton")!, next = dialog.FindControl<Button>("NextButton")!;
+        Assert.Equal(("1 of 4", false, true), (Position(), previous.IsEnabled, next.IsEnabled));
+
+        dialog.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.None);
+        dialog.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.None);
+        dialog.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.None);
+        Assert.Equal(("4 of 4", 2, "0"), (Position(), cancelled, dialog.Title));
+        waiting[1].SetResult(null);
+        await Task.Yield();
+        Dispatcher.UIThread.RunJobs();
+        waiting[3].SetResult(Load("3", "3"u8.ToArray()));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(("3", "3", false), (dialog.Title, dialog.SelectedText, next.IsEnabled));
+        Assert.False(waiting.ContainsKey(2));
+
+        // One that cannot be read does not end it.
+        Task move = dialog.MoveAsync(-1);
+        waiting[2].SetResult(null);
+        await move;
+        Assert.Equal(("2", "3 of 4"), (dialog.Title, Position()));
+        dialog.Close();
+    }
+
+    [AvaloniaFact]
+    public void Pictures_can_be_zoomed()
+    {
+        var dialog = new PreviewDialog(FilePreview.Load(Path.Combine(AppContext.BaseDirectory, "Fixtures", "wide.png"), Engine));
+        dialog.Show();
+        Dispatcher.UIThread.RunJobs();
+        dialog.UpdateLayout();
+        double fit = dialog.Zoom;
+        Image picture = dialog.FindControl<Image>("Picture")!;
+        Assert.InRange(fit, 0.1, 0.99);
+        Assert.True(dialog.FindControl<Avalonia.Controls.Primitives.ToggleButton>("FitButton")!.IsChecked);
+
+        dialog.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
+        Assert.Equal((1, 3000), (dialog.Zoom, picture.Width * dialog.RenderScaling));
+        dialog.KeyPressQwerty(PhysicalKey.Equal, RawInputModifiers.None);
+        Assert.Equal(1.25, dialog.Zoom);
+        Assert.True(dialog.FindControl<ScrollViewer>("PictureArea")!.Offset.X > 0);
+        for (int i = 0; i < 30; i++)
+        {
+            dialog.KeyPressQwerty(PhysicalKey.Minus, RawInputModifiers.None);
+        }
+
+        Assert.Equal(0.05, dialog.Zoom, 3);
+        dialog.KeyPressQwerty(PhysicalKey.Digit0, RawInputModifiers.None);
+        Assert.Equal(fit, dialog.Zoom);
+        dialog.Close();
+    }
+
+    [AvaloniaFact]
+    public void Other_apps_are_offered_on_a_Mac()
+    {
+        Assert.SkipUnless(OperatingSystem.IsMacOS(), "The other systems do not tell.");
+        Assert.NotEmpty(SystemApps.For("a.txt"));
+        Assert.All(SystemApps.For("a.txt"), a => Assert.True(Directory.Exists(a.Path)));
+        Assert.Empty(SystemApps.For("no-extension"));
     }
 
     [AvaloniaFact]

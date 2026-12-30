@@ -54,7 +54,7 @@ internal sealed class PasswordFinder(IDialogService dialogs, PasswordBook? book,
         }
         catch (SecretStoreException e)
         {
-            await dialogs.ShowMessageAsync("Password not saved", e.Message);
+            await dialogs.ShowMessageAsync(Tr.Get("passwords.errors.notSaved"), e.Message);
         }
     }
 }

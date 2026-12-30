@@ -2,7 +2,7 @@
 
 How PituZip compares with 7-Zip, NanaZip and WinRAR, what it takes from each, and how far that is.
 
-Last checked on 30 December 2026: PituZip 0.3.0, 7-Zip 26.06, NanaZip 7.0.1935, WinRAR 7.30.
+Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, WinRAR 7.30.
 
 ## The best of each
 
@@ -57,20 +57,20 @@ Last checked on 30 December 2026: PituZip 0.3.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | Checksums | 5 kinds | 10 or more kinds | 43 kinds | ? |
 | Creates and checks `.sha256` files | Yes | Yes | Yes\* | ? |
 | Searches | Names | ? | ? | Names and content |
-| Right-click menu of the file manager | No | Windows | Windows, also the new menu of Windows 11 | Windows |
+| Right-click menu of the file manager | Windows | Windows | Windows, also the new menu of Windows 11 | Windows |
 | Drag files out | Yes | Yes | Yes\* | ? |
 | Archive comments | Shows them | ? | ? | Yes |
 | Converts archives | No | ? | ? | Yes |
 | Date in the archive name | No | ? | ? | Yes |
 | Deletes the originals after packing | No | Option | Option\* | Option |
 | Dark mode | Yes | ? | Yes | Yes |
-| Languages | English | 87 | Several | Many |
+| Languages | 5 | 87 | Several | Many |
 
 ## Progress
 
 ### Done
 
-Everything here is in 0.2.0, except the rows marked 0.3, which came with 0.3.0.
+Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with those versions.
 
 | Feature | Seen in |
 | --- | --- |
@@ -81,7 +81,7 @@ Everything here is in 0.2.0, except the rows marked 0.3, which came with 0.3.0.
 | Password for every format, with age | |
 | Archives in parts, and archives inside archives | 7-Zip, WinRAR |
 | Search, columns, one list of all files, checksums | 7-Zip |
-| Plugins | |
+| Plugins. Since 0.4 only the built-in ones | |
 | Download mark on extracted files | all three |
 | Leftover temporary files are deleted at start | 7-Zip |
 | `.sha256` files | 7-Zip |
@@ -95,6 +95,11 @@ Everything here is in 0.2.0, except the rows marked 0.3, which came with 0.3.0.
 | 0.3: Analysis of folders and archives, with charts | |
 | 0.3: Saved passwords, chosen by the name of the archive, kept by the system | WinRAR |
 | 0.3: Progress of the current file and of everything, work in the background with an icon | WinRAR |
+| 0.4: Five languages | all three |
+| 0.4: Pause | 7-Zip, WinRAR |
+| 0.4: Table of presets, properties, and commands that compress at once | WinRAR |
+| 0.4: Types of archives that open in the app, right-click menu in File Explorer | all three |
+| 0.4: App compiled ahead of time, about a quarter of the size | |
 
 ### Before the release
 
@@ -113,9 +118,9 @@ In the suggested order: the most use for the least work first. None of these is 
 | Date in the archive name | WinRAR | Small | Fits into presets |
 | Change archive comments | WinRAR | Medium | Showing them works already |
 | Convert archives | WinRAR | Medium | Unpack and pack again, for several at once |
-| Right-click menu in Finder and Explorer | all three | Large | Separate work for each system |
+| Right-click menu in Finder, and the first menu of Windows 11 | NanaZip | Large | Both need a separate signed part |
 | Create tar.zst | NanaZip (Zstandard) | Medium | The 7-Zip library only unpacks Zstandard, so this needs another library |
-| Translations | all three | Large | All texts have to move out of the code first |
+| More languages | all three | Small | One JSON file for each language, and someone who speaks it |
 | Recovery data | WinRAR | Large | WinRAR's kind only works in rar files |
 
 ### To decide

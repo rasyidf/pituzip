@@ -1,14 +1,15 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Rasyidf.Localization"
         xmlns:views="using:SevenZip.App.Views"
         x:Class="SevenZip.App.Views.ExtractDialog"
-        Title="Extract" Width="460"
+        Title="{l:Tr dialogs.extract.buttons.extract}" Width="460"
         Classes="dialog" WindowStartupLocation="CenterOwner">
   <DockPanel>
     <Border DockPanel.Dock="Bottom" Classes="footer">
       <StackPanel>
-        <Button Content="Cancel" IsCancel="True" Click="OnCancel" />
-        <Button x:Name="ExtractButton" Content="Extract" Classes="accent" IsDefault="True" Click="OnExtract" />
+        <Button Content="{l:Tr common.actions.cancel}" IsCancel="True" Click="OnCancel" />
+        <Button x:Name="ExtractButton" Content="{l:Tr dialogs.extract.buttons.extract}" Classes="accent" IsDefault="True" Click="OnExtract" />
       </StackPanel>
     </Border>
     <StackPanel Margin="20" Spacing="12">
@@ -17,56 +18,56 @@
         <views:LevelSwitch x:Name="LevelBox" Grid.Column="1" />
       </Grid>
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-        <TextBox x:Name="DestinationBox" AutomationProperties.Name="Destination folder" />
-        <Button Grid.Column="1" Content="Browse…" Click="OnBrowse" />
+        <TextBox x:Name="DestinationBox" AutomationProperties.Name="{l:Tr dialogs.extract.labels.destination}" />
+        <Button Grid.Column="1" Content="{l:Tr common.actions.browse}" Click="OnBrowse" />
       </Grid>
-      <TextBlock x:Name="FilesHeader" Classes="section" Text="Files and folders" />
+      <TextBlock x:Name="FilesHeader" Classes="section" Text="{l:Tr dialogs.extract.groups.files}" />
       <views:FieldGrid x:Name="Fields">
         <StackPanel Classes="field">
-          <TextBlock Text="If a file already exists" />
-          <ComboBox x:Name="OverwriteBox" SelectedIndex="0" AutomationProperties.Name="If a file already exists">
-            <ComboBoxItem Content="Keep the existing file" />
-            <ComboBoxItem Content="Replace it" />
-            <ComboBoxItem Content="Keep both, rename new" />
-            <ComboBoxItem Content="Keep both, rename old" />
-            <ComboBoxItem Content="Ask for each file" />
+          <TextBlock Text="{l:Tr extracting.overwrite.title}" />
+          <ComboBox x:Name="OverwriteBox" SelectedIndex="0" AutomationProperties.Name="{l:Tr extracting.overwrite.title}">
+            <ComboBoxItem Content="{l:Tr extracting.overwrite.skip}" />
+            <ComboBoxItem Content="{l:Tr extracting.overwrite.replace}" />
+            <ComboBoxItem Content="{l:Tr extracting.overwrite.renameNew}" />
+            <ComboBoxItem Content="{l:Tr extracting.overwrite.renameOld}" />
+            <ComboBoxItem Content="{l:Tr extracting.overwrite.ask}" />
           </ComboBox>
         </StackPanel>
         <StackPanel x:Name="PathsField" Classes="field">
-          <TextBlock Text="Folders" />
-          <ComboBox x:Name="PathsBox" SelectedIndex="0" AutomationProperties.Name="Folders">
-            <ComboBoxItem Content="Create all folders" ToolTip.Tip="As they are in the archive" />
-            <ComboBoxItem Content="Only below the open one" ToolTip.Tip="Create the folders below the one that is open" />
-            <ComboBoxItem Content="No folders" ToolTip.Tip="Put all files together" />
+          <TextBlock Text="{l:Tr common.labels.folders}" />
+          <ComboBox x:Name="PathsBox" SelectedIndex="0" AutomationProperties.Name="{l:Tr common.labels.folders}">
+            <ComboBoxItem Content="{l:Tr dialogs.extract.folders.all}" ToolTip.Tip="{l:Tr dialogs.extract.folders.allTip}" />
+            <ComboBoxItem Content="{l:Tr dialogs.extract.folders.below}" ToolTip.Tip="{l:Tr dialogs.extract.folders.belowTip}" />
+            <ComboBoxItem Content="{l:Tr dialogs.extract.folders.none}" ToolTip.Tip="{l:Tr dialogs.extract.folders.noneTip}" />
           </ComboBox>
         </StackPanel>
         <StackPanel x:Name="IncludeField" Classes="field">
-          <TextBlock Text="Only these names" />
-          <TextBox x:Name="IncludeBox" PlaceholderText="Such as *.jpg; *.png" AutomationProperties.Name="Only these names"
-                   ToolTip.Tip="Patterns for files or folders, separated by semicolons" />
+          <TextBlock Text="{l:Tr dialogs.extract.labels.include}" />
+          <TextBox x:Name="IncludeBox" PlaceholderText="{l:Tr dialogs.extract.placeholders.include}" AutomationProperties.Name="{l:Tr dialogs.extract.labels.include}"
+                   ToolTip.Tip="{l:Tr dialogs.extract.tips.patterns}" />
         </StackPanel>
         <StackPanel x:Name="ExcludeField" Classes="field">
-          <TextBlock Text="Leave out" />
-          <TextBox x:Name="ExcludeBox" PlaceholderText="Such as *.tmp; cache" AutomationProperties.Name="Leave out"
-                   ToolTip.Tip="Patterns for files or folders, separated by semicolons" />
+          <TextBlock Text="{l:Tr dialogs.extract.labels.exclude}" />
+          <TextBox x:Name="ExcludeBox" PlaceholderText="{l:Tr dialogs.extract.placeholders.exclude}" AutomationProperties.Name="{l:Tr dialogs.extract.labels.exclude}"
+                   ToolTip.Tip="{l:Tr dialogs.extract.tips.patterns}" />
         </StackPanel>
       </views:FieldGrid>
       <StackPanel x:Name="PasswordField" Spacing="12">
-        <TextBlock Classes="section" Text="Protection" />
+        <TextBlock Classes="section" Text="{l:Tr common.groups.protection}" />
         <views:FieldGrid x:Name="PasswordFields">
           <StackPanel Classes="field">
-            <TextBlock Text="Password" />
-            <TextBox x:Name="PasswordBox" PasswordChar="•" PlaceholderText="Empty: ask later" AutomationProperties.Name="Password" />
+            <TextBlock Text="{l:Tr common.labels.password}" />
+            <TextBox x:Name="PasswordBox" PasswordChar="•" PlaceholderText="{l:Tr dialogs.extract.placeholders.password}" AutomationProperties.Name="{l:Tr common.labels.password}" />
           </StackPanel>
-          <CheckBox Content="Show password" IsChecked="{Binding #PasswordBox.RevealPassword}" VerticalAlignment="Bottom" />
+          <CheckBox Content="{l:Tr common.labels.showPassword}" IsChecked="{Binding #PasswordBox.RevealPassword}" VerticalAlignment="Bottom" />
         </views:FieldGrid>
       </StackPanel>
       <StackPanel Spacing="8">
-        <TextBlock x:Name="OptionsHeader" Classes="section" Text="Options" />
+        <TextBlock x:Name="OptionsHeader" Classes="section" Text="{l:Tr common.groups.options}" />
         <views:FieldGrid x:Name="OptionFields">
-          <CheckBox x:Name="OpenFolderBox" Content="Show the folder when done" />
-          <CheckBox x:Name="DuplicateRootBox" Content="Avoid a doubled folder"
-                    ToolTip.Tip="If everything in the archive is in one folder with the name of the destination, that folder is not created again" />
+          <CheckBox x:Name="OpenFolderBox" Content="{l:Tr extracting.showFolder}" />
+          <CheckBox x:Name="DuplicateRootBox" Content="{l:Tr dialogs.extract.options.avoidDouble}"
+                    ToolTip.Tip="{l:Tr dialogs.extract.tips.avoidDouble}" />
         </views:FieldGrid>
       </StackPanel>
     </StackPanel>

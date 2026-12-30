@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rasyidf.Localization"
              xmlns:vm="using:SevenZip.App.ViewModels"
              xmlns:m="using:SevenZip.App.Models"
              xmlns:views="using:SevenZip.App.Views"
@@ -13,37 +14,43 @@
         <!-- A flyout, as macOS shows an empty window for a ContextMenu. Only what fits the selection. Without one, the items are for the folder. -->
         <MenuFlyout>
           <MenuItem Header="{Binding Start.OpenLabel}" Click="OnOpenSelected" IsVisible="{Binding Start.CanOpenSelected}" />
-          <MenuItem Header="Preview" InputGesture="Space" Command="{Binding PreviewCommand}" IsVisible="{Binding Start.HasOneFileSelected}" />
-          <MenuItem Header="Open in default app" Command="{Binding OpenInDefaultAppCommand}" IsVisible="{Binding Start.HasOnePlainFileSelected}" />
-          <MenuItem Header="Open as archive" Command="{Binding OpenAsArchiveCommand}" IsVisible="{Binding Start.CanOpenAsArchive}" />
+          <MenuItem Header="{l:Tr common.actions.preview}" InputGesture="Space" Command="{Binding PreviewCommand}" IsVisible="{Binding Start.HasOneFileSelected}" />
+          <MenuItem Header="{l:Tr common.actions.openInDefaultApp}" Command="{Binding OpenInDefaultAppCommand}" IsVisible="{Binding Start.HasOnePlainFileSelected}" />
+          <MenuItem Header="{l:Tr pages.explorer.menu.openAsArchive}" Command="{Binding OpenAsArchiveCommand}" IsVisible="{Binding Start.CanOpenAsArchive}" />
           <Separator IsVisible="{Binding Start.HasOneSelected}" />
           <MenuItem Header="{Binding Start.ExtractLabel}" Command="{Binding ExtractSelectedCommand}"
                     IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
-          <MenuItem Header="Extract here" Command="{Binding ExtractBesideCommand}" IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
+          <MenuItem Header="{l:Tr pages.explorer.menu.extractHere}" Command="{Binding ExtractBesideCommand}" IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
           <MenuItem Header="{Binding ExtractToFolderLabel}" Command="{Binding ExtractToFolderCommand}"
                     IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
           <MenuItem Header="{Binding Start.TestLabel}" Command="{Binding TestSelectedCommand}"
                     IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
           <MenuItem Header="{Binding Start.CompressLabel}" Command="{Binding CompressSelectedCommand}"
                     IsVisible="{Binding Start.HasSelection}" />
-          <MenuItem Header="Compress this folder…" Command="{Binding CompressFolderCommand}" IsVisible="{Binding !Start.HasSelection}" />
+          <MenuItem Header="{Binding CompressQuicklyLabel}" Command="{Binding CompressQuicklyCommand}"
+                    IsVisible="{Binding Start.HasSelection}" />
+          <!-- Filled in code, as the presets change. -->
+          <MenuItem x:Name="PresetMenu" Header="{l:Tr pages.explorer.menu.compressWithPreset}" IsVisible="False" />
+          <MenuItem Header="{l:Tr pages.explorer.menu.compressFolder}" Command="{Binding CompressFolderCommand}" IsVisible="{Binding !Start.HasSelection}" />
           <Separator IsVisible="{Binding Start.HasOnlyFilesSelected}" />
-          <MenuItem Header="Checksums…" Command="{Binding AllChecksumsCommand}" IsVisible="{Binding Start.HasOneFileSelected}" />
-          <MenuItem Header="Create SHA-256 file" Command="{Binding CreateChecksumFileCommand}"
+          <MenuItem Header="{l:Tr pages.explorer.menu.checksums}" Command="{Binding AllChecksumsCommand}" IsVisible="{Binding Start.HasOneFileSelected}" />
+          <MenuItem Header="{l:Tr common.actions.createSha256}" Command="{Binding CreateChecksumFileCommand}"
                     IsVisible="{Binding Start.HasOnlyFilesSelected}" />
           <Separator />
-          <MenuItem Header="Copy" Command="{Binding CopyCommand}" IsVisible="{Binding Start.HasSelection}" />
-          <MenuItem Header="Paste" Command="{Binding PasteCommand}" IsVisible="{Binding !Start.HasSelection}" />
-          <MenuItem Header="Analyze…" Command="{Binding AnalyzeCommand}" />
+          <MenuItem Header="{l:Tr common.actions.copy}" Command="{Binding CopyCommand}" IsVisible="{Binding Start.HasSelection}" />
+          <MenuItem Header="{l:Tr common.actions.paste}" Command="{Binding PasteCommand}" IsVisible="{Binding !Start.HasSelection}" />
+          <MenuItem Header="{l:Tr common.actions.analyze}" Command="{Binding AnalyzeCommand}" />
           <MenuItem x:Name="RevealItem" Command="{Binding RevealCommand}" />
-          <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
+          <MenuItem Header="{l:Tr common.actions.copyPath}" Command="{Binding CopyPathCommand}" />
+          <Separator />
+          <MenuItem Header="{l:Tr common.actions.properties}" InputGesture="Alt+Enter" Command="{Binding ShowPropertiesCommand}" />
           <Separator IsVisible="{Binding !Start.HasSelection}" />
-          <MenuItem Header="Show hidden files" ToggleType="CheckBox" IsChecked="{Binding Settings.ShowHidden, Mode=OneWay}"
+          <MenuItem Header="{l:Tr pages.explorer.menu.showHidden}" ToggleType="CheckBox" IsChecked="{Binding Settings.ShowHidden, Mode=OneWay}"
                     Command="{Binding ToggleHiddenCommand}" IsVisible="{Binding !Start.HasSelection}" />
         </MenuFlyout>
       </DataGrid.ContextFlyout>
       <DataGrid.Columns>
-        <DataGridTemplateColumn Header="Name" Width="*" SortMemberPath="Name" MinWidth="160">
+        <DataGridTemplateColumn Header="{l:Tr common.labels.name}" Width="*" SortMemberPath="Name" MinWidth="160">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="m:DiskItem">
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="12,0">
@@ -54,8 +61,8 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" SortMemberPath="Size" Width="90" />
-        <DataGridTextColumn Header="Modified" Binding="{Binding ModifiedText}" SortMemberPath="ModifiedUtc" Width="140" />
+        <DataGridTextColumn Header="{l:Tr common.labels.size}" Binding="{Binding SizeText}" SortMemberPath="Size" Width="90" />
+        <DataGridTextColumn Header="{l:Tr common.labels.modified}" Binding="{Binding ModifiedText}" SortMemberPath="ModifiedUtc" Width="140" />
       </DataGrid.Columns>
     </DataGrid>
     <TextBlock Classes="caption" Text="{Binding Start.Message}" IsVisible="{Binding Start.HasMessage}" MaxWidth="360" IsHitTestVisible="False"

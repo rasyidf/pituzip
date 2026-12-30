@@ -44,7 +44,7 @@ public static class EncryptedFile
                 encryption.Decrypt(new CountingStream(output, null, cancellationToken), compare, password);
                 if (!compare.IsSame)
                 {
-                    throw new SevenZipException("The encrypted archive did not pass the check and was discarded.");
+                    throw new SevenZipException(Tr.Get("errors.encryption.checkFailed"));
                 }
             }
 
@@ -52,7 +52,7 @@ public static class EncryptedFile
         }
         catch (InvalidDataException e)
         {
-            throw new SevenZipException($"The encrypted archive did not pass the check and was discarded: {e.Message}");
+            throw new SevenZipException(Tr.Get("errors.encryption.checkFailedBecause", e.Message));
         }
         finally
         {
@@ -77,7 +77,7 @@ public static class EncryptedFile
         }
         catch (InvalidDataException e)
         {
-            throw new SevenZipException($"{Path.GetFileName(source)} is damaged or not supported: {e.Message}");
+            throw new SevenZipException(Tr.Get("errors.encryption.damaged", Path.GetFileName(source), e.Message));
         }
         finally
         {

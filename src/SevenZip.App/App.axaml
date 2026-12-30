@@ -1,14 +1,15 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rasyidf.Localization"
              xmlns:sty="using:FluentAvalonia.Styling"
              x:Class="SevenZip.App.App"
              Name="PituZip"
              RequestedThemeVariant="Default">
   <NativeMenu.Menu>
     <NativeMenu>
-      <NativeMenuItem Header="About PituZip" Click="OnAboutClick" />
+      <NativeMenuItem Header="{l:Tr menu.app.about}" Click="OnAboutClick" />
       <NativeMenuItemSeparator />
-      <NativeMenuItem Header="Settings…" Gesture="Cmd+OemComma" Click="OnSettingsClick" />
+      <NativeMenuItem Header="{l:Tr menu.app.settings}" Gesture="Cmd+OemComma" Click="OnSettingsClick" />
     </NativeMenu>
   </NativeMenu.Menu>
   <Application.Styles>

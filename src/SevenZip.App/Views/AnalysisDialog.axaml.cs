@@ -75,22 +75,23 @@ public sealed class AnalysisView
     public AnalysisView(SizeAnalysis analysis)
     {
         long size = analysis.Size;
-        string about = analysis.IsEstimate ? "about " : string.Empty;
+        string About(long bytes) => analysis.IsEstimate ? Tr.Get("dialogs.analysis.about", Bytes(bytes)) : Bytes(bytes);
         Name = analysis.Name;
         Size = Bytes(size);
-        Summary = $"{Count(analysis.Files, "file")} in {Count(analysis.Folders, "folder")}";
-        RateTitle = analysis.IsEstimate ? "Compression rate (estimated for zip)" : "Compression rate";
+        Summary = Tr.Get("common.phrases.countIn", Tr.Count("common.count.files", analysis.Files),
+            Tr.Count("common.count.folders", analysis.Folders));
+        RateTitle = analysis.IsEstimate ? Tr.Get("dialogs.analysis.rate.estimatedTitle") : Tr.Get("dialogs.analysis.rate.title");
         Rate = analysis.Rate is { } rate ? Percent(rate) : "–";
-        RateCaption = analysis.Rate is null ? "not known" : "of the original";
+        RateCaption = analysis.Rate is null ? Tr.Get("dialogs.analysis.rate.unknown") : Tr.Get("dialogs.analysis.rate.ofOriginal");
         if (analysis is { Packed: { } packed, Size: > 0 })
         {
             // An archive of tiny files, or of files that are compressed already, can be larger than what is in it.
             long saved = Math.Max(0, size - packed);
-            RateSlices = [new("Compressed", packed, about + Bytes(packed), "ChartBrush1"), new("Saved", saved, about + Bytes(saved), "ChartTrackBrush")];
+            RateSlices = [new(Tr.Get("dialogs.analysis.rate.compressed"), packed, About(packed), "ChartBrush1"), new(Tr.Get("dialogs.analysis.rate.saved"), saved, About(saved), "ChartTrackBrush")];
             RateLegend = [.. RateSlices.Select(s => new LegendRow(s.Name, s.ValueText, Percent(s.Value / size), s.BrushKey))];
         }
 
-        RateSummary = $"Compression rate: {Rate} {RateCaption}";
+        RateSummary = Tr.Get("dialogs.analysis.rate.summary", Rate, RateCaption);
         IReadOnlyList<TypeShare> shares = [.. SizeAnalysis.Shorten(analysis.Types, MaxSlices).Where(t => t.Size > 0)];
         TypeSlices = [.. shares.Select((t, i) => new PieSlice(t.Name, t.Size, $"{Bytes(t.Size)}, {Percent((double)t.Size / size)}",
             t.Name == SizeAnalysis.OtherName ? "ChartOtherBrush" : $"ChartBrush{Math.Min(i + 1, MaxSlices)}"))];
@@ -98,8 +99,8 @@ public sealed class AnalysisView
         Types = [.. analysis.Types.Select(t => new TypeRow(t.Name, t.Files, t.Size, t.Packed, t.Rate))];
         HasTypeRates = Types.Any(t => t.HasRate);
         Largest = [.. analysis.Largest.Select(f => new FileRow(f.Path, f.Size))];
-        Note = analysis.IsEstimate ? "Estimated from samples of the files, for a zip file with normal compression. A 7z file is often smaller."
-            : !HasTypeRates && size > 0 ? "This archive compresses files together, so only the rate of the whole archive is known."
+        Note = analysis.IsEstimate ? Tr.Get("dialogs.analysis.rate.estimatedNote")
+            : !HasTypeRates && size > 0 ? Tr.Get("dialogs.analysis.rate.solidNote")
             : string.Empty;
     }
 
@@ -156,7 +157,6 @@ public sealed class AnalysisView
     // Rounding must not turn a small part into nothing.
     internal static string Percent(double part) => part is > 0 and < 0.01 ? "<1%" : $"{Math.Round(100 * part).ToString("N0", CultureInfo.CurrentCulture)}%";
 
-    private static string Count(int count, string noun) => $"{count:N0} {noun}{(count == 1 ? "" : "s")}";
 }
 
 /// <summary>Gives a border the brush with a name that is only known from its data. It follows the theme.</summary>

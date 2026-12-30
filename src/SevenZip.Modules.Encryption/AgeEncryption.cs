@@ -35,7 +35,7 @@ public sealed class AgeEncryption : IArchiveEncryption
     public bool Recognizes(ReadOnlySpan<byte> start) => start.StartsWith(Signature);
 
     /// <inheritdoc />
-    public string? CheckPassword(string password) => password.Length == 0 ? "Enter a password." : null;
+    public string? CheckPassword(string password) => password.Length == 0 ? Tr.Get("errors.encryption.noPassword") : null;
 
     /// <inheritdoc />
     public void Encrypt(Stream input, Stream output, string password) => AgeLibrary.Encrypt(input, output, password, _workFactor);

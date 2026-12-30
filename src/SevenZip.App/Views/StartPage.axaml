@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rasyidf.Localization"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              xmlns:vm="using:SevenZip.App.ViewModels"
              xmlns:m="using:SevenZip.App.Models"
@@ -12,7 +13,7 @@
       <Image Source="avares://SevenZip.App/Assets/logo.png" Width="44" Height="44" />
       <StackPanel VerticalAlignment="Center" Spacing="1">
         <TextBlock Classes="title" Text="PituZip" />
-        <TextBlock Classes="caption" Text="Open, create and extract archives" />
+        <TextBlock Classes="caption" Text="{l:Tr pages.start.subtitle}" />
       </StackPanel>
     </StackPanel>
 
@@ -21,8 +22,8 @@
       <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
         <ui:FASymbolIcon Symbol="ZipFolderFilled" FontSize="18" Foreground="{DynamicResource ArchiveIconBrush}" />
         <TextBlock Grid.Column="1" Text="{Binding OpenArchiveText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-        <Button x:Name="ReturnButton" Grid.Column="2" Content="Show it" Command="{Binding ShowExplorerCommand}" />
-        <Button Grid.Column="3" Classes="flat" Content="Close" Command="{Binding CloseCommand}" />
+        <Button x:Name="ReturnButton" Grid.Column="2" Content="{l:Tr pages.start.buttons.showOpen}" Command="{Binding ShowExplorerCommand}" />
+        <Button Grid.Column="3" Classes="flat" Content="{l:Tr common.actions.close}" Command="{Binding CloseCommand}" />
       </Grid>
     </Border>
 
@@ -31,23 +32,23 @@
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
           <ui:FASymbolIcon Symbol="OpenFolder" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
           <StackPanel Grid.Column="1" Spacing="2">
-            <TextBlock Text="Open archive…" FontSize="15" FontWeight="SemiBold" />
-            <TextBlock Classes="caption" Text="Look inside, extract or change it" TextWrapping="Wrap" />
+            <TextBlock Text="{l:Tr pages.start.buttons.open}" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock Classes="caption" Text="{l:Tr pages.start.descriptions.open}" TextWrapping="Wrap" />
           </StackPanel>
         </Grid>
       </Button>
       <Button x:Name="NewAction" Grid.Column="1" Classes="tile">
         <Button.Flyout>
           <MenuFlyout>
-            <MenuItem Header="From files…" Command="{Binding NewFromFilesCommand}" />
-            <MenuItem Header="From folders…" Command="{Binding NewFromFoldersCommand}" />
+            <MenuItem Header="{l:Tr common.actions.fromFiles}" Command="{Binding NewFromFilesCommand}" />
+            <MenuItem Header="{l:Tr common.actions.fromFolders}" Command="{Binding NewFromFoldersCommand}" />
           </MenuFlyout>
         </Button.Flyout>
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
           <ui:FASymbolIcon Symbol="ZipFolder" Foreground="{DynamicResource ArchiveIconBrush}" />
           <StackPanel Grid.Column="1" Spacing="2">
-            <TextBlock Text="New archive" FontSize="15" FontWeight="SemiBold" />
-            <TextBlock Classes="caption" Text="Compress files or folders" TextWrapping="Wrap" />
+            <TextBlock Text="{l:Tr pages.start.buttons.create}" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock Classes="caption" Text="{l:Tr pages.start.descriptions.create}" TextWrapping="Wrap" />
           </StackPanel>
         </Grid>
       </Button>
@@ -56,7 +57,7 @@
     <Panel Grid.Row="3" Height="84">
       <Rectangle Stroke="{DynamicResource ControlStrongStrokeColorDefaultBrush}" StrokeThickness="1" StrokeDashArray="4,4"
                  RadiusX="6" RadiusY="6" />
-      <TextBlock Classes="caption" Text="Drop archives here to open them, or files to compress them" Margin="16" TextWrapping="Wrap"
+      <TextBlock Classes="caption" Text="{l:Tr pages.start.drop}" Margin="16" TextWrapping="Wrap"
                  TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" />
     </Panel>
 

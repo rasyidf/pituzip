@@ -151,7 +151,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (!CanEdit)
             {
-                throw new SevenZipException("This archive cannot be edited.");
+                throw new SevenZipException(Tr.Get("errors.engine.notEditable"));
             }
 
             UpdatePlan plan = UpdatePlan.Create(Entries, edit);
@@ -162,7 +162,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
 
             if (ReadFileState(FilePath) != _fileState)
             {
-                throw new SevenZipException("The archive was changed by another program. Open it again first.");
+                throw new SevenZipException(Tr.Get("errors.engine.changedOutside"));
             }
 
             VerifyPassword(cancellationToken);
@@ -277,7 +277,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
         uint[]? indices = entries?.Select(e => (uint)e.Index).Distinct().Order().ToArray();
         if (indices is { Length: > 0 } && indices[^1] >= Entries.Count)
         {
-            throw new ArgumentException("An entry does not belong to this archive.", nameof(entries));
+            throw new ArgumentException(Tr.Get("errors.engine.foreignEntry"), nameof(entries));
         }
 
         lock (_lock)
@@ -368,7 +368,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
             }
 
             context.ThrowIfStopped();
-            return hr == HResult.Ok ? callback.Summary : throw new SevenZipException("The operation failed", hr);
+            return hr == HResult.Ok ? callback.Summary : throw new SevenZipException(Tr.Get("errors.engine.operationFailed"), hr);
         }
         finally
         {
@@ -508,7 +508,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
         int hr = _archive.GetNumberOfItems(&count);
         if (hr != HResult.Ok)
         {
-            throw new SevenZipException("Cannot list the archive", hr);
+            throw new SevenZipException(Tr.Get("errors.engine.listFailed"), hr);
         }
 
         var entries = new List<ArchiveEntry>(checked((int)count));
@@ -567,7 +567,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
         int hr = getProperty((nint)(&value));
         try
         {
-            return hr == HResult.Ok ? convert(value) : throw new SevenZipException("Cannot read archive details", hr);
+            return hr == HResult.Ok ? convert(value) : throw new SevenZipException(Tr.Get("errors.engine.detailsFailed"), hr);
         }
         finally
         {

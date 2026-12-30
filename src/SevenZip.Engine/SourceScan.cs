@@ -35,7 +35,7 @@ public sealed record SourceScan(IReadOnlyList<SourceItem> Items, IReadOnlyList<E
             string name = Path.GetFileName(full);
             if (name.Length == 0)
             {
-                issues.Add(new EntryIssue(path, EntryStatus.UnsafePath, "A whole drive cannot be added."));
+                issues.Add(new EntryIssue(path, EntryStatus.UnsafePath, Tr.Get("errors.engine.wholeDrive")));
                 continue;
             }
 

@@ -9,50 +9,50 @@ namespace SevenZip.App.Services;
 public sealed record CompressPreset(string Name, string Format)
 {
     /// <summary>The level it was made at. A lower one would hide some of its choices.</summary>
-    public ControlLevel Level { get; init; }
+    public ControlLevel Level { get; set; }
 
     /// <summary>Compression strength.</summary>
-    public CompressionStrength Strength { get; init; } = CompressionStrength.Normal;
+    public CompressionStrength Strength { get; set; } = CompressionStrength.Normal;
 
     /// <summary>Compression method.</summary>
-    public CompressionMethod Method { get; init; }
+    public CompressionMethod Method { get; set; }
 
     /// <summary>Dictionary size, or null for automatic.</summary>
-    public int? DictionaryMegabytes { get; init; }
+    public int? DictionaryMegabytes { get; set; }
 
     /// <summary>Word size, or null for automatic.</summary>
-    public int? WordSize { get; init; }
+    public int? WordSize { get; set; }
 
     /// <summary>Compress files together.</summary>
-    public bool Solid { get; init; } = true;
+    public bool Solid { get; set; } = true;
 
     /// <summary>Size of solid blocks, or null for automatic.</summary>
-    public int? SolidBlockMegabytes { get; init; }
+    public int? SolidBlockMegabytes { get; set; }
 
     /// <summary>Put files of the same type next to each other.</summary>
-    public bool SortByType { get; init; }
+    public bool SortByType { get; set; }
 
     /// <summary>Number of threads, or null for automatic.</summary>
-    public int? Threads { get; init; }
+    public int? Threads { get; set; }
 
     /// <summary>Size of the parts as the user wrote it, or empty not to split.</summary>
-    public string Volumes { get; init; } = string.Empty;
+    public string Volumes { get; set; } = string.Empty;
 
     /// <summary>Id of an encryption of the format, used if a password is entered. Null for the usual one.</summary>
-    public string? Encryption { get; init; }
+    public string? Encryption { get; set; }
 
     /// <summary>Id of the encryption around the whole file, used if a password is entered.</summary>
-    public string? OuterEncryption { get; init; }
+    public string? OuterEncryption { get; set; }
 
     /// <summary>Hide the file names too, if a password is entered.</summary>
-    public bool EncryptNames { get; init; }
+    public bool EncryptNames { get; set; }
 
     /// <summary>More parameters.</summary>
-    public string Parameters { get; init; } = string.Empty;
+    public string Parameters { get; set; } = string.Empty;
 
     /// <summary>Leave out .DS_Store and similar files.</summary>
-    public bool SkipSystemFiles { get; init; }
+    public bool SkipSystemFiles { get; set; }
 
     /// <summary>Test the archive after writing it.</summary>
-    public bool TestAfterCreate { get; init; }
+    public bool TestAfterCreate { get; set; }
 }

@@ -26,7 +26,7 @@ public sealed partial class MainWindowViewModel
     public bool IsSearching => _found is not null;
 
     /// <summary>Shown in place of an empty list.</summary>
-    public string EmptyText => IsSearching ? "Nothing found" : "This folder is empty";
+    public string EmptyText => IsSearching ? Tr.Get("pages.explorer.empty.search") : Tr.Get("pages.explorer.empty.folder");
 
     // Runs before the change is announced, so Items is up to date by then.
     partial void OnSearchTextChanged(string value)
@@ -36,7 +36,7 @@ public sealed partial class MainWindowViewModel
         _found = text.Length == 0 || CurrentFolder is null ? null : Find(CurrentFolder, text);
         if (_found is not null)
         {
-            Status = $"{Count(_found.Count, "item")} found in {CurrentFolder!.Name}";
+            Status = Tr.Get("status.found", CountItems(_found.Count), CurrentFolder!.Name);
         }
         else if (CurrentFolder is not null)
         {
@@ -65,17 +65,17 @@ public sealed partial class MainWindowViewModel
 
     private async Task ShowChecksumsAsync(IReadOnlyList<ChecksumAlgorithm> algorithms)
     {
-        string title = algorithms is [var only] ? $"{only.Name} checksum" : "Checksums";
+        string title = algorithms is [var only] ? Tr.Get("dialogs.checksum.titleOne", only.Name) : Tr.Get("dialogs.checksum.titleAll");
         if ((OutermostPath ?? (Start.SelectedItems is [{ IsDirectory: false } item] ? item.Path : null)) is not { } path)
         {
-            await _dialogs.ShowMessageAsync(title, "Select one file first.");
+            await _dialogs.ShowMessageAsync(title, Tr.Get("dialogs.checksum.selectOne"));
             return;
         }
 
         string previousStatus = Status;
         string name = Path.GetFileName(path);
         IReadOnlyList<string> values = [];
-        bool completed = await RunAsync($"Reading {name}…", (progress, token) =>
+        bool completed = await RunAsync(Tr.Get("status.busy.reading", name), (progress, token) =>
             values = Guard(title, () => Checksum.Compute(path, algorithms, progress, token)));
         if (!completed || _disposed)
         {
@@ -84,7 +84,7 @@ public sealed partial class MainWindowViewModel
 
         Status = previousStatus;
         string text = values is [var value] ? value : string.Join(Environment.NewLine, algorithms.Zip(values, (a, v) => $"{a.Name}: {v}"));
-        if (await _dialogs.ConfirmAsync(title, $"{name}\n\n{text}", "Copy"))
+        if (await _dialogs.ConfirmAsync(title, $"{name}\n\n{text}", Tr.Get("common.actions.copy")))
         {
             await _dialogs.CopyTextAsync(text);
         }
@@ -94,13 +94,13 @@ public sealed partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task CreateChecksumFileAsync()
     {
-        const string title = "Create checksum file";
+        string title = Tr.Get("dialogs.checksum.create.title");
         string[] files = OutermostPath is { } archive
             ? [.. SplitFile.WholePath(archive) is { } whole ? SplitFile.FindParts(whole) : [archive]]
             : [.. Start.SelectedItems.Where(i => !i.IsDirectory).Select(i => i.Path)];
         if (files.Length == 0)
         {
-            await _dialogs.ShowMessageAsync(title, "Select one or more files first.");
+            await _dialogs.ShowMessageAsync(title, Tr.Get("dialogs.checksum.create.selectSome"));
             return;
         }
 
@@ -111,17 +111,17 @@ public sealed partial class MainWindowViewModel
         string target = Path.Combine(folder, name + ChecksumFile.Extension);
         files = [.. files.Where(f => f != target)];
         if (File.Exists(target)
-            && !await _dialogs.ConfirmAsync(title, $"{Path.GetFileName(target)} already exists. Replace it?", "Replace"))
+            && !await _dialogs.ConfirmAsync(title, Tr.Get("dialogs.replace.message", Path.GetFileName(target)), Tr.Get("common.actions.replace")))
         {
             return;
         }
 
         ChecksumAlgorithm sha256 = Extensions.Checksums.Single(c => c.Id == "sha256");
-        if (await RunAsync($"Reading {Count(files.Length, "file")}…", (progress, token) => ChecksumFile.Create(target, files, sha256, progress, token))
+        if (await RunAsync(Tr.Get("status.busy.reading", CountFiles(files.Length)), (progress, token) => ChecksumFile.Create(target, files, sha256, progress, token))
             && !_disposed)
         {
             await Start.RefreshAsync();
-            Status = $"Created {Path.GetFileName(target)} for {Count(files.Length, "file")}";
+            Status = Tr.Get("status.done.checksumsCreated", Path.GetFileName(target), CountFiles(files.Length));
         }
     }
 
@@ -141,10 +141,10 @@ public sealed partial class MainWindowViewModel
 
     private async Task CheckAsync(string list)
     {
-        const string title = "Check files";
+        string title = Tr.Get("dialogs.checksum.check.title");
         string previousStatus = Status;
         IReadOnlyList<ChecksumResult> results = [];
-        if (!await RunAsync("Checking files…", (progress, token) =>
+        if (!await RunAsync(Tr.Get("status.busy.checking"), (progress, token) =>
                 results = Guard(title, () => ChecksumFile.Check(list, ChecksumFile.Read(list), Extensions.Checksums, progress, token)))
             || _disposed)
         {
@@ -154,19 +154,19 @@ public sealed partial class MainWindowViewModel
         Status = previousStatus;
         string name = Path.GetFileName(list);
         string[] problems = [.. results.Where(r => r.State != ChecksumState.Match).Select(r => $"{r.Name}: {Describe(r.State)}")];
-        await _dialogs.ShowMessageAsync(title, results.Count == 0 ? $"{name} has no checksums that this app can read."
-            : problems.Length > 0 ? $"{results.Count - problems.Length} of {Count(results.Count, "file")} match {name}. Problems:"
-            : results.Count == 1 ? $"{results[0].Name} matches {name}."
-            : $"All {results.Count} files match {name}.", problems);
+        await _dialogs.ShowMessageAsync(title, results.Count == 0 ? Tr.Get("dialogs.checksum.check.nothing", name)
+            : problems.Length > 0 ? Tr.Get("dialogs.checksum.check.someMatch", results.Count - problems.Length, CountFiles(results.Count), name)
+            : results.Count == 1 ? Tr.Get("dialogs.checksum.check.oneMatches", results[0].Name, name)
+            : Tr.Get("dialogs.checksum.check.allMatch", results.Count, name), problems);
     }
 
     private static string Describe(ChecksumState state) => state switch
     {
-        ChecksumState.Different => "different content, so it was changed or is damaged",
-        ChecksumState.Missing => "not found",
-        ChecksumState.Outside => "in another folder, not checked",
-        ChecksumState.UnknownAlgorithm => "unknown kind of checksum, not checked",
-        _ => "could not be read",
+        ChecksumState.Different => Tr.Get("dialogs.checksum.results.different"),
+        ChecksumState.Missing => Tr.Get("dialogs.checksum.results.missing"),
+        ChecksumState.Outside => Tr.Get("dialogs.checksum.results.outside"),
+        ChecksumState.UnknownAlgorithm => Tr.Get("dialogs.checksum.results.unknown"),
+        _ => Tr.Get("errors.items.readFailed"),
     };
 
     /// <summary>Runs code that may come from a plugin, and turns errors nobody expects into ones the app reports.</summary>

@@ -62,10 +62,10 @@ public sealed class ArchiveNode : IArchiveItem
 
     /// <summary>Short type label for display.</summary>
     public string KindText => IsDirectory
-        ? "Folder"
-        : Entry is { IsLink: true } ? "Link" : Path.GetExtension(Name) is { Length: > 1 } extension
-            ? extension[1..].ToUpperInvariant() + " file"
-            : "File";
+        ? Tr.Get("common.kinds.folder")
+        : Entry is { IsLink: true } ? Tr.Get("common.kinds.link") : Path.GetExtension(Name) is { Length: > 1 } extension
+            ? Tr.Get("common.kinds.typedFile", extension[1..].ToUpperInvariant())
+            : Tr.Get("common.kinds.file");
 
     /// <summary>Builds the tree for an archive and returns its root.</summary>
     public static ArchiveNode Build(string archiveName, IEnumerable<ArchiveEntry> entries)

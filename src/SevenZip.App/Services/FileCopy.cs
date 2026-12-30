@@ -22,7 +22,7 @@ internal static class FileCopy
 
         if ((Path.GetFullPath(folder) + Path.DirectorySeparatorChar).StartsWith(source + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
         {
-            throw new IOException("A folder cannot be copied into itself.");
+            throw new IOException(Tr.Get("errors.copy.intoItself"));
         }
 
         var pending = new Stack<(string From, string To)>([(source, target)]);
@@ -38,7 +38,7 @@ internal static class FileCopy
                     // Following a link could copy half the disk, or never end.
                     if (item.LinkTarget is not null)
                     {
-                        problems.Add($"{item.Name}: link, skipped");
+                        problems.Add(Tr.Get("errors.copy.linkSkipped", item.Name));
                     }
                     else if (item is DirectoryInfo)
                     {

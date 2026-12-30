@@ -27,7 +27,7 @@ public sealed partial class OverwriteDialog : Window
 
     private static string Describe(long? size, DateTime? modified) => string.Join(", ", new[]
     {
-        size is null ? null : $"{FileSize.Format(size)} ({size:N0} bytes)",
+        size is null ? null : Tr.Get("details.values.bytes", FileSize.Format(size), size),
         modified?.ToLocalTime().ToString("G", CultureInfo.CurrentCulture),
     }.OfType<string>());
 

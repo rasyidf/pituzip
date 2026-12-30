@@ -12,19 +12,19 @@ internal static unsafe class ArchiveWriter
     {
         if (!options.Format.CanWrite)
         {
-            throw new SevenZipException($"Creating {options.Format.Name} archives is not supported.");
+            throw new SevenZipException(Tr.Get("errors.engine.createUnsupported", options.Format.Name));
         }
 
         if (options.Format.HoldsOneFile && items is not [{ IsDirectory: false }])
         {
-            throw new SevenZipException($"{options.Format.Name} holds exactly one file. Use another format for folders or several files.");
+            throw new SevenZipException(Tr.Get("errors.engine.oneFileOnly", options.Format.Name));
         }
 
         path = Path.GetFullPath(path);
         string first = options.VolumeBytes is null ? path : SplitFile.PartPath(path, 1);
         if (!overwrite && Path.Exists(first))
         {
-            throw new IOException($"'{first}' already exists.");
+            throw new IOException(Tr.Get("errors.engine.alreadyExists", first));
         }
 
         UpdatePlan plan = UpdatePlan.Create([], new ArchiveEdit { Add = items });
@@ -94,19 +94,19 @@ internal static unsafe class ArchiveWriter
 
             if (options.Encryption is { } id && !profile.Encryptions.Any(e => e.Id == id))
             {
-                throw new SevenZipException($"{options.Format.Name} archives do not have '{id}' encryption.");
+                throw new SevenZipException(Tr.Get("errors.engine.encryptionUnsupported", options.Format.Name, id));
             }
         }
 
         if (!profile.Methods.Contains(options.Method))
         {
-            throw new SevenZipException($"{options.Method} does not work with {options.Format.Name} archives.");
+            throw new SevenZipException(Tr.Get("errors.engine.methodUnsupported", options.Method, options.Format.Name));
         }
 
         // The engine writes an empty tar but cannot open it again.
         if (plan.Items.Count == 0 && !profile.CanBeEmpty)
         {
-            throw new SevenZipException("A tar archive cannot be empty. Keep at least one item, or delete the file.");
+            throw new SevenZipException(Tr.Get("errors.engine.emptyTar"));
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -121,7 +121,7 @@ internal static unsafe class ArchiveWriter
             context.ThrowIfStopped();
             if (hr != HResult.Ok)
             {
-                throw new SevenZipException("The archive could not be written", hr);
+                throw new SevenZipException(Tr.Get("errors.engine.writeFailed"), hr);
             }
 
             if (stream is FileStream file)
@@ -139,7 +139,7 @@ internal static unsafe class ArchiveWriter
         {
             if (written.HasErrors || written.Entries.Count != plan.Items.Count - callback.Issues.Count)
             {
-                throw new SevenZipException("The new archive did not pass the check and was discarded.");
+                throw new SevenZipException(Tr.Get("errors.engine.checkFailed"));
             }
         }
 
@@ -201,7 +201,7 @@ internal static unsafe class ArchiveWriter
             int hr = ((ISetProperties)native).SetProperties(names, values, (uint)properties.Count);
             if (hr != HResult.Ok)
             {
-                throw new SevenZipException("The compression settings were rejected", hr);
+                throw new SevenZipException(Tr.Get("errors.engine.settingsRejected"), hr);
             }
         }
         finally
@@ -305,7 +305,7 @@ internal static unsafe class ArchiveWriter
             int count = SplitFile.FindParts(_basePath).Count;
             if (!overwrite && Enumerable.Range(1, count + 1).Select(i => SplitFile.PartPath(_target, i)).FirstOrDefault(File.Exists) is { } taken)
             {
-                throw new IOException($"'{taken}' already exists.");
+                throw new IOException(Tr.Get("errors.engine.alreadyExists", taken));
             }
 
             for (int i = 1; i <= count; i++)

@@ -22,12 +22,11 @@ dmg="$root/dist/PituZip-macos-${rid#osx-}.dmg"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# One file for all managed code: a bundle's signature must cover everything beside the executable.
-# 7z.so stays separate, so users can replace the LGPL engine.
-dotnet publish "$project" -c Release -r "$rid" --self-contained -o "$work/publish" \
-  -p:PublishSingleFile=true -p:PublishReadyToRun=true -p:DebugType=embedded \
+# The app is compiled to machine code. 7z.so stays separate, so users can replace the LGPL engine.
+dotnet publish "$project" -c Release -r "$rid" -o "$work/publish" \
   -p:PublishDocumentationFiles=false -p:PublishReferencesDocumentationFiles=false
 
+rm -rf "$work/publish"/*.dSYM "$work/publish"/*.pdb # For debuggers, and larger than the app.
 # Without it the app starts, but cannot open anything.
 [ -f "$work/publish/7z.so" ] || { echo "error: 7z.so is missing from the package" >&2; exit 1; }
 

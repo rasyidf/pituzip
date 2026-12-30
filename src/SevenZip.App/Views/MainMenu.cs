@@ -3,6 +3,7 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
 
 using CommunityToolkit.Mvvm.Input;
 
@@ -105,90 +106,91 @@ internal sealed class MainMenu
         KeyModifiers commandShift = command | KeyModifiers.Shift;
 
         List<Item> recent = [.. vm.Start.Recent.Select(r => new Item(r.Name, vm.OpenRecentCommand, r))];
-        recent.AddRange(recent.Count == 0 ? [new Item("No Recent Archives")] : [Separator, new Item("Clear List", vm.Start.ClearRecentCommand)]);
+        recent.AddRange(recent.Count == 0 ? [new Item(Tr.Get("menu.file.noRecent"))] : [Separator, new Item(Tr.Get("menu.file.clearRecent"), vm.Start.ClearRecentCommand)]);
 
         List<Item> file =
         [
-            new("Open…", vm.OpenCommand, Gesture: new KeyGesture(Key.O, command)),
-            new("Open Recent", Children: recent),
+            new(Tr.Get("common.actions.openAsk"), vm.OpenCommand, Gesture: new KeyGesture(Key.O, command)),
+            new(Tr.Get("menu.file.openRecent"), Children: recent),
             Separator,
-            new("New Archive from Files…", vm.NewFromFilesCommand, Gesture: new KeyGesture(Key.N, command)),
-            new("New Archive from Folders…", vm.NewFromFoldersCommand, Gesture: new KeyGesture(Key.N, commandShift)),
+            new(Tr.Get("menu.file.newFromFiles"), vm.NewFromFilesCommand, Gesture: new KeyGesture(Key.N, command)),
+            new(Tr.Get("menu.file.newFromFolders"), vm.NewFromFoldersCommand, Gesture: new KeyGesture(Key.N, commandShift)),
             Separator,
             new(FileManagerLabel, vm.RevealCommand, Gesture: new KeyGesture(Key.R, commandShift)),
-            new("Checksum", Children:
+            new(Tr.Get("common.labels.checksum"), Children:
             [
                 .. vm.Extensions.Checksums.Select(c => new Item(c.Name + "…", vm.ChecksumCommand, c)),
                 Separator,
-                new("All…", vm.AllChecksumsCommand),
+                new(Tr.Get("common.actions.allChecksums"), vm.AllChecksumsCommand),
                 Separator,
-                new("Create SHA-256 File", vm.CreateChecksumFileCommand),
-                new("Check Files…", vm.CheckChecksumFileCommand),
+                new(Tr.Get("menu.file.createSha256"), vm.CreateChecksumFileCommand),
+                new(Tr.Get("menu.file.checkFiles"), vm.CheckChecksumFileCommand),
             ]),
-            new("Close Archive", vm.CloseCommand, Gesture: new KeyGesture(Key.W, command)),
+            new(Tr.Get("menu.file.closeArchive"), vm.CloseCommand, Gesture: new KeyGesture(Key.W, command)),
         ];
         List<Item> archive =
         [
-            new("Extract…", vm.ExtractHereCommand, Gesture: new KeyGesture(Key.E, command)),
-            new("Test", vm.TestHereCommand, Gesture: new KeyGesture(Key.T, command)),
-            new("Preview", vm.PreviewCommand),
-            new("Open in Default App", vm.OpenInDefaultAppCommand),
-            new("Analyze…", vm.AnalyzeCommand, Gesture: new KeyGesture(Key.L, command)),
+            new(Tr.Get("common.actions.extractAsk"), vm.ExtractHereCommand, Gesture: new KeyGesture(Key.E, command)),
+            new(Tr.Get("common.actions.test"), vm.TestHereCommand, Gesture: new KeyGesture(Key.T, command)),
+            new(Tr.Get("common.actions.preview"), vm.PreviewCommand),
+            new(Tr.Get("menu.archive.openInDefaultApp"), vm.OpenInDefaultAppCommand),
+            new(Tr.Get("common.actions.analyze"), vm.AnalyzeCommand, Gesture: new KeyGesture(Key.L, command)),
+            new(Tr.Get("common.actions.properties"), vm.ShowPropertiesCommand),
             Separator,
-            new("Add Files…", vm.AddFilesCommand, Gesture: new KeyGesture(Key.A, commandShift)),
-            new("Add Folders…", vm.AddFoldersCommand),
+            new(Tr.Get("menu.archive.addFiles"), vm.AddFilesCommand, Gesture: new KeyGesture(Key.A, commandShift)),
+            new(Tr.Get("menu.archive.addFolders"), vm.AddFoldersCommand),
         ];
 
         // Most of these have keys too, but only while a list has the focus: text boxes need the same keys.
         List<Item> edit =
         [
-            new("Find…", new RelayCommand(_window.FocusSearch), Gesture: new KeyGesture(Key.F, command)),
-            new("Select All", new RelayCommand(_window.SelectAll)),
-            new("Copy", vm.CopyCommand),
-            new("Paste", vm.PasteCommand),
-            new("Copy Path", vm.CopyPathCommand),
+            new(Tr.Get("menu.edit.find"), new RelayCommand(_window.FocusSearch), Gesture: new KeyGesture(Key.F, command)),
+            new(Tr.Get("menu.edit.selectAll"), new RelayCommand(_window.SelectAll)),
+            new(Tr.Get("common.actions.copy"), vm.CopyCommand),
+            new(Tr.Get("common.actions.paste"), vm.PasteCommand),
+            new(Tr.Get("menu.edit.copyPath"), vm.CopyPathCommand),
             Separator,
-            new("Rename…", vm.RenameCommand),
-            new("Delete…", vm.DeleteCommand),
+            new(Tr.Get("common.actions.renameAsk"), vm.RenameCommand),
+            new(Tr.Get("common.actions.deleteAsk"), vm.DeleteCommand),
         ];
         List<Item> view =
         [
-            new("Details Sidebar", vm.ToggleDetailsCommand, Gesture: new KeyGesture(Key.I, command), IsChecked: settings.ShowDetails),
-            new("Places Sidebar", vm.TogglePlacesCommand, IsChecked: settings.ShowPlaces),
-            new("Status Bar", vm.ToggleStatusBarCommand, IsChecked: settings.ShowStatusBar),
-            new("Hidden Files", vm.ToggleHiddenCommand, Gesture: new KeyGesture(Key.OemPeriod, commandShift), IsChecked: settings.ShowHidden),
+            new(Tr.Get("menu.view.details"), vm.ToggleDetailsCommand, Gesture: new KeyGesture(Key.I, command), IsChecked: settings.ShowDetails),
+            new(Tr.Get("menu.view.places"), vm.TogglePlacesCommand, IsChecked: settings.ShowPlaces),
+            new(Tr.Get("menu.view.statusBar"), vm.ToggleStatusBarCommand, IsChecked: settings.ShowStatusBar),
+            new(Tr.Get("menu.view.hiddenFiles"), vm.ToggleHiddenCommand, Gesture: new KeyGesture(Key.OemPeriod, commandShift), IsChecked: settings.ShowHidden),
             Separator,
-            new("Start Page", vm.ShowStartCommand, Gesture: new KeyGesture(Key.D1, command), IsChecked: !vm.IsExplorer),
-            new("Explorer", vm.ShowExplorerCommand, Gesture: new KeyGesture(Key.D2, command), IsChecked: vm.IsExplorer),
+            new(Tr.Get("menu.view.startPage"), vm.ShowStartCommand, Gesture: new KeyGesture(Key.D1, command), IsChecked: !vm.IsExplorer),
+            new(Tr.Get("common.labels.explorer"), vm.ShowExplorerCommand, Gesture: new KeyGesture(Key.D2, command), IsChecked: vm.IsExplorer),
             Separator,
-            new("Show Items As", Children: [.. vm.Extensions.Views.Select(v => v.Id == "flat"
+            new(Tr.Get("menu.view.showItemsAs"), Children: [.. vm.Extensions.Views.Select(v => v.Id == "flat"
                 ? new Item(v.Title, vm.ToggleFlatCommand, Gesture: new KeyGesture(Key.B, command), IsChecked: vm.CurrentView == v)
                 : new Item(v.Title, vm.SetViewCommand, v, IsChecked: vm.CurrentView == v))]),
-            new("Columns", Children: [.. vm.Extensions.Columns.Select(c =>
+            new(Tr.Get("common.labels.columns"), Children: [.. vm.Extensions.Columns.Select(c =>
                 new Item(c.Header, vm.ToggleColumnCommand, c, IsChecked: vm.IsColumnShown(c)))]),
-            new("Dialog Controls", Children: [.. Enum.GetValues<ControlLevel>().Select(l =>
+            new(Tr.Get("menu.view.dialogControls"), Children: [.. Enum.GetValues<ControlLevel>().Select(l =>
                 new Item(l.ToString(), vm.SetLevelCommand, l, IsChecked: settings.Level == l))]),
             Separator,
-            new("Theme", Children: [.. Enum.GetValues<AppTheme>().Select(t =>
-                new Item(t == AppTheme.System ? "Same as System" : t.ToString(), vm.SetThemeCommand, t, IsChecked: settings.Theme == t))]),
-            new("Plugins…", vm.ShowSettingsCommand, SettingsPage.Plugins),
+            new(Tr.Get("common.labels.theme"), Children: [.. Enum.GetValues<AppTheme>().Select(t =>
+                new Item(t == AppTheme.System ? Tr.Get("menu.view.themeSystem") : t.ToString(), vm.SetThemeCommand, t, IsChecked: settings.Theme == t))]),
+            new(Tr.Get("menu.view.plugins"), vm.ShowSettingsCommand, SettingsPage.Plugins),
         ];
 
-        List<Item> items = [new("File", Children: file), new("Edit", Children: edit), new("Archive", Children: archive), new("View", Children: view)];
+        List<Item> items = [new(Tr.Get("menu.file.title"), Children: file), new(Tr.Get("menu.edit.title"), Children: edit), new(Tr.Get("menu.archive.title"), Children: archive), new(Tr.Get("menu.view.title"), Children: view)];
         if (!OperatingSystem.IsMacOS())
         {
             // macOS has these in the application menu.
-            file.AddRange([Separator, new Item("Settings…", vm.ShowSettingsCommand, Gesture: new KeyGesture(Key.OemComma, command)), Separator, new Item("Exit", new RelayCommand(_window.Close))]);
-            items.Add(new Item("Help", Children:
-                [new Item("About PituZip", new AsyncRelayCommand(() => ((App)Application.Current!).ShowAboutAsync()))]));
+            file.AddRange([Separator, new Item(Tr.Get("menu.app.settings"), vm.ShowSettingsCommand, Gesture: new KeyGesture(Key.OemComma, command)), Separator, new Item(Tr.Get("menu.file.exit"), new RelayCommand(_window.Close))]);
+            items.Add(new Item(Tr.Get("menu.help.title"), Children:
+                [new Item(Tr.Get("menu.app.about"), new AsyncRelayCommand(() => ((App)Application.Current!).ShowAboutAsync()))]));
         }
 
         return items;
     }
 
     /// <summary>Name of the command that shows a file in the system's file manager.</summary>
-    public static string FileManagerLabel => OperatingSystem.IsMacOS() ? "Show in Finder"
-        : OperatingSystem.IsWindows() ? "Show in Explorer" : "Show in File Manager";
+    public static string FileManagerLabel => OperatingSystem.IsMacOS() ? Tr.Get("menu.file.showInFinder")
+        : OperatingSystem.IsWindows() ? Tr.Get("menu.file.showInExplorer") : Tr.Get("menu.file.showInFileManager");
 
     private void FillNative(NativeMenu menu, IEnumerable<Item> items)
     {
@@ -223,7 +225,24 @@ internal sealed class MainMenu
         }
     }
 
-    private static Control ToMenuItem(Item item) => item == Separator ? new Separator() : new MenuItem
+    private Control ToMenuItem(Item item)
+    {
+        if (item == Separator)
+        {
+            return new Separator();
+        }
+
+        MenuItem control = Create(item);
+        if (item.IsChecked is not null)
+        {
+            // An item ticks itself when it is clicked, also if that changes nothing, such as for the view that is shown already.
+            control.Click += (_, _) => Dispatcher.UIThread.Post(Rebuild);
+        }
+
+        return control;
+    }
+
+    private MenuItem Create(Item item) => new()
     {
         Header = item.Header,
         Command = item.Command,

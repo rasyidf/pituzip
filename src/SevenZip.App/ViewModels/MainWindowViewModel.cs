@@ -22,6 +22,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private CancellationTokenSource? _cancellation;
     private bool _disposed;
 
+    // Open unless the user holds the work.
+    private readonly ManualResetEventSlim _gate = new(initialState: true);
+
     /// <summary>Creates the view model. The engine is loaded when it is first needed.</summary>
     public MainWindowViewModel(IDialogService dialogs, Lazy<SevenZipLibrary> library, StartPageViewModel start, AppSettings settings,
         ExtensionRegistry? extensions = null, TimeProvider? time = null, PasswordBook? passwords = null)
@@ -93,10 +96,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     public bool HasOneItemSelected => SelectedItems.Count == 1;
 
     /// <summary>Says how much of the open archive the extract command takes.</summary>
-    public string ExtractItemsLabel => SelectedItems.Count switch { 0 => "Extract all…", 1 => "Extract…", int n => $"Extract ({n})…" };
+    public string ExtractItemsLabel => SelectedItems.Count switch { 0 => Tr.Get("ribbon.buttons.extractAllAsk"), 1 => Tr.Get("common.actions.extractAsk"), int n => Tr.Get("ribbon.buttons.extractSome", n) };
 
     /// <summary>Says how much of the open archive the test command takes.</summary>
-    public string TestItemsLabel => SelectedItems.Count switch { 0 => "Test all", 1 => "Test", int n => $"Test ({n})" };
+    public string TestItemsLabel => SelectedItems.Count switch { 0 => Tr.Get("ribbon.buttons.testAll"), 1 => Tr.Get("common.actions.test"), int n => Tr.Get("ribbon.buttons.testSome", n) };
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanEdit), nameof(IsStatusVisible), nameof(StatusFacts))]
@@ -104,9 +107,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         nameof(ExtractHereCommand), nameof(TestHereCommand), nameof(CloseCommand), nameof(OpenRecentCommand), nameof(OpenDiskItemCommand),
         nameof(CompressSelectedCommand), nameof(ExtractSelectedCommand), nameof(TestSelectedCommand), nameof(OpenCommand), nameof(UpCommand), nameof(NavigateCommand), nameof(OpenItemCommand), nameof(OpenAsArchiveCommand),
         nameof(ChecksumCommand), nameof(AllChecksumsCommand), nameof(CreateChecksumFileCommand), nameof(CheckChecksumFileCommand), nameof(SetViewCommand), nameof(ToggleFlatCommand), nameof(ExtractCommand),
-        nameof(TestCommand), nameof(CancelCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
+        nameof(TestCommand), nameof(CancelCommand), nameof(TogglePauseCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
         nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
-        nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand))]
+        nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand), nameof(ShowPropertiesCommand),
+        nameof(CompressQuicklyCommand), nameof(CompressWithPresetCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
@@ -158,7 +162,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         : [.. _outer.Select(o => o.Folder).Append(CurrentFolder).SelectMany(f => f.PathFromRoot()).Select((n, i) => new Crumb(n, i == 0))];
 
     /// <summary>Label of the extract button; it shows whether the selection or everything is extracted.</summary>
-    public string ExtractLabel => SelectedItems.Count == 0 ? "Extract all" : $"Extract selected ({SelectedItems.Count})";
+    public string ExtractLabel => SelectedItems.Count == 0 ? Tr.Get("ribbon.buttons.extractAll") : Tr.Get("ribbon.buttons.extractSelected", SelectedItems.Count);
 
     private bool CanWorkOnArchive => IsIdle && IsArchiveShown;
 
@@ -182,7 +186,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         string previousStatus = Status;
         IArchiveEncryption? encryption = null;
         if (Extensions.Encryptions.Count > 0
-            && (!await RunAsync($"Opening {name}…", (_, token) => encryption = FindEncryption(path, token)) || _disposed))
+            && (!await RunAsync(Tr.Get("status.busy.opening", name), (_, token) => encryption = FindEncryption(path, token)) || _disposed))
         {
             Status = previousStatus;
             return;
@@ -253,7 +257,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 }
             }
 
-            bool completed = await RunAsync($"Opening {name}…", (_, token) =>
+            bool completed = await RunAsync(Tr.Get("status.busy.opening", name), (_, token) =>
             {
                 if (source is null)
                 {
@@ -319,7 +323,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         SevenZipArchive archive = _archive!;
         ArchiveEntry[] entries = SelectedEntries(archive);
-        string items = SelectedItems.Count == 0 ? "everything" : Count(SelectedItems.Count, "selected item");
+        string items = SelectedItems.Count == 0 ? Tr.Get("dialogs.extract.everything")
+            : Tr.Count("common.count.selectedItems", SelectedItems.Count);
         string suggested = SuggestDestination();
         if (Settings.ExtractTo == ExtractTarget.LastUsed && Directory.Exists(Settings.LastExtractFolder))
         {
@@ -347,7 +352,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         var filter = new NameFilter(request.Include, request.Exclude);
         if (!filter.IsEmpty && (entries = [.. entries.Where(filter.Matches)]).Length == 0)
         {
-            await ReportAsync("Nothing to extract", "No file has a name that fits the patterns.");
+            await ReportAsync(Tr.Get("errors.extract.nothing.title"), Tr.Get("errors.extract.nothing.message"));
             return false;
         }
 
@@ -359,23 +364,44 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             BaseFolder = CurrentFolder!.FullPath,
             AvoidDuplicateRoot = request.AvoidDuplicateRoot,
         };
-        return await ProcessAsync(archive, entries, "Extracting", "Extracted", $" to {request.Destination}",
-            (batch, progress, token) => archive.Extract(request.Destination, options with { Ask = q => questions.Ask(q, token) }, batch, progress, token));
+        return await ProcessAsync(archive, entries, n => Tr.Get("status.busy.extracting", n), n => Tr.Get("status.done.extracted", n),
+            (batch, progress, token) => archive.Extract(request.Destination, options with { Ask = q => questions.Ask(q, token) }, batch, progress, token),
+            n => Tr.Get("status.done.extractedTo", n, request.Destination));
     }
 
     [RelayCommand(CanExecute = nameof(CanWorkOnArchive))]
     private Task TestAsync()
     {
         SevenZipArchive archive = _archive!;
-        return ProcessAsync(archive, SelectedEntries(archive), "Testing", "Tested", ", no problems found", archive.Test);
+        return ProcessAsync(archive, SelectedEntries(archive), n => Tr.Get("status.busy.testing", n), n => Tr.Get("status.done.tested", n), archive.Test,
+            n => Tr.Get("status.done.testedOk", n));
     }
 
     [RelayCommand(CanExecute = nameof(IsBusy))]
     private void Cancel()
     {
-        Status = "Cancelling…";
+        Resume();
+        Status = Tr.Get("status.cancelling");
         Progress.ShowCancelling();
         _cancellation?.Cancel();
+    }
+
+    /// <summary>Holds the running work, or goes on with it. What was written so far stays, and the memory stays in use.</summary>
+    [RelayCommand(CanExecute = nameof(IsBusy))]
+    private void TogglePause()
+    {
+        bool pause = !Progress.IsPaused;
+        Progress.SetPaused(pause);
+        if (pause)
+        {
+            _gate.Reset();
+            Status = Progress.Summary;
+        }
+        else
+        {
+            Status = Progress.Heading;
+            _gate.Set();
+        }
     }
 
     /// <summary>Opens the progress window again after the user closed it.</summary>
@@ -404,8 +430,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// Runs extract or test, asking for a password when needed. After a wrong password only the
     /// items that failed because of it are tried again. Returns false if it was stopped before the end.
     /// </summary>
-    private async Task<bool> ProcessAsync(SevenZipArchive archive, ArchiveEntry[] entries, string verb, string pastVerb,
-        string successSuffix, Func<IEnumerable<ArchiveEntry>, IProgress<OperationProgress>, CancellationToken, OperationSummary> operation)
+    /// <param name="archive">The archive.</param>
+    /// <param name="entries">The items to work on.</param>
+    /// <param name="activity">Says what happens, for the name of the archive.</param>
+    /// <param name="done">Says what was done, for a number of items.</param>
+    /// <param name="operation">The work.</param>
+    /// <param name="success">Says what was done if there were no problems, if that is something else.</param>
+    private async Task<bool> ProcessAsync(SevenZipArchive archive, ArchiveEntry[] entries, Func<string, string> activity, Func<string, string> done,
+        Func<IEnumerable<ArchiveEntry>, IProgress<OperationProgress>, CancellationToken, OperationSummary> operation, Func<string, string>? success = null)
     {
         string name = NameOf(archive);
         var issues = new List<EntryIssue>();
@@ -425,7 +457,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                     // Saved passwords that did not fit are no reason to list every item as a problem.
                     if (!wasWrong || (!finder.UserWasWrong && entries.Length >= encrypted))
                     {
-                        Status = wasWrong ? "Cancelled" : Status;
+                        Status = wasWrong ? Tr.Get("status.cancelled") : Status;
                         return false;
                     }
 
@@ -437,7 +469,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
             OperationSummary? summary = null;
             ArchiveEntry[] batch = entries;
-            bool completed = await RunAsync($"{verb} {name}…", (progress, token) =>
+            bool completed = await RunAsync(activity(name), (progress, token) =>
             {
                 try
                 {
@@ -473,24 +505,25 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             wasWrong = true;
         }
 
-        await ShowResultAsync(pastVerb, succeeded, issues, successSuffix);
+        await ShowResultAsync(done, succeeded, issues, success);
         return true;
     }
 
     private PasswordFinder FindPasswordFor(string fileName) => new(_dialogs, _passwords, fileName);
 
-    private async Task ShowResultAsync(string pastVerb, int succeeded, IReadOnlyList<EntryIssue> issues, string successSuffix)
+    private async Task ShowResultAsync(Func<string, string> done, int succeeded, IReadOnlyList<EntryIssue> issues, Func<string, string>? success = null)
     {
+        string items = CountItems(succeeded);
         if (issues.Count == 0)
         {
-            Status = $"{pastVerb} {Count(succeeded, "item")}{successSuffix}";
+            Status = (success ?? done)(items);
             return;
         }
 
-        Status = $"{pastVerb} {Count(succeeded, "item")}, {Count(issues.Count, "problem")}";
+        Status = $"{done(items)}, {Tr.Count("common.count.problems", issues.Count)}";
         await ReportAsync(
-            $"{pastVerb} with problems",
-            $"{Count(succeeded, "item")} succeeded. {Count(issues.Count, "item")} did not:",
+            Tr.Get("status.finishedWithProblems"),
+            Tr.Get("errors.items.message", items, CountItems(issues.Count)),
             [.. issues.Select(Describe)]);
     }
 
@@ -501,7 +534,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private async Task<bool> RunAsync(string status, Action<IProgress<OperationProgress>, CancellationToken> work, bool countsBytes = true)
     {
         using var cancellation = new CancellationTokenSource();
-        var progress = new LatestProgress();
+        var progress = new LatestProgress(_gate, cancellation.Token);
         _cancellation = cancellation;
         status = _batch?.Prefix + status;
         Status = status;
@@ -517,7 +550,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             // The engine reports far more often than the screen needs, so sample instead of forwarding.
             while (await Task.WhenAny(task, Task.Delay(ProgressInterval)) != task)
             {
-                if (progress.Value is { Total: > 0 } value && !cancellation.IsCancellationRequested)
+                if (progress.Value is { Total: > 0 } value && !cancellation.IsCancellationRequested && !Progress.IsPaused)
                 {
                     IsProgressUnknown = false;
                     ProgressPercent = Math.Min(100, 100.0 * value.Completed / value.Total);
@@ -534,7 +567,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         catch (OperationCanceledException)
         {
-            Status = "Cancelled";
+            Status = Tr.Get("status.cancelled");
             if (_batch is not null)
             {
                 _batch.IsCancelled = true;
@@ -548,18 +581,25 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         catch (Exception e) when (e is SevenZipException or IOException or UnauthorizedAccessException)
         {
-            Status = "Failed";
+            Status = Tr.Get("status.failed");
             error = e.Message;
         }
         finally
         {
             _cancellation = null;
+            Resume();
             IsBusy = false;
             _ = Progress.EndAsync();
         }
 
-        await ReportAsync("Something went wrong", error);
+        await ReportAsync(Tr.Get("errors.title"), error);
         return false;
+    }
+
+    private void Resume()
+    {
+        Progress.SetPaused(false);
+        _gate.Set();
     }
 
     private void Show(SevenZipArchive archive, ArchiveNode root, string folder, bool nested, EncryptedSource? source)
@@ -590,7 +630,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         ShowFolder(root.FindFolder(folder));
         if (archive.HasErrors)
         {
-            Status += ". This archive is damaged; some items may be missing.";
+            Status = Tr.Get("status.damagedArchive", Status);
         }
 
         if (isNew)
@@ -630,7 +670,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private void ShowFolderStatus()
     {
         ArchiveNode folder = CurrentFolder!;
-        Status = $"{Count(_listed.Count, "item")}, {ArchiveNode.FormatSize(folder.Size ?? 0)}";
+        Status = $"{CountItems(_listed.Count)}, {ArchiveNode.FormatSize(folder.Size ?? 0)}";
     }
 
     private ArchiveEntry[] SelectedEntries(SevenZipArchive archive) => SelectedItems.Count == 0
@@ -645,7 +685,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
         // Without an extension the folder would have the archive's own name.
         string path = Path.Combine(Path.GetDirectoryName(archivePath)!, WithoutExtensions(archivePath));
-        return path == (IsDecrypted ? outermost : archivePath) ? path + " extracted" : path;
+        return path == (IsDecrypted ? outermost : archivePath) ? Tr.Get("common.phrases.extractedFolder", path) : path;
     }
 
     /// <summary>File name of an archive without its extensions: "a" for a.7z, a.7z.001 and a.tar.gz.</summary>
@@ -660,29 +700,35 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         return name.EndsWith(".tar", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name;
     }
 
-    private static string Count(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
+    private static string CountItems(int count) => Tr.Count("common.count.items", count);
+
+    private static string CountFiles(int count) => Tr.Count("common.count.files", count);
+
+    private static string CountArchives(int count) => Tr.Count("common.count.archives", count);
 
     private static string Describe(EntryIssue issue)
     {
         string reason = issue.Status switch
         {
-            EntryStatus.UnsupportedMethod => "unsupported compression or encryption method",
-            EntryStatus.DataError or EntryStatus.CrcError or EntryStatus.HeadersError => "damaged data",
-            EntryStatus.UnexpectedEnd => "the archive ends too early",
-            EntryStatus.Unavailable => "data not available",
-            EntryStatus.WrongPassword => "wrong password or damaged data",
-            EntryStatus.UnsafePath => "unsafe path, skipped",
-            EntryStatus.LinkSkipped => "link, skipped",
-            EntryStatus.SpecialItemSkipped => "special item, skipped",
-            EntryStatus.AlreadyExists => "already exists, kept the existing one",
-            EntryStatus.WriteError => "could not be written",
-            EntryStatus.ReadError => "could not be read",
-            _ => "unknown problem",
+            EntryStatus.UnsupportedMethod => Tr.Get("errors.items.unsupportedMethod"),
+            EntryStatus.DataError or EntryStatus.CrcError or EntryStatus.HeadersError => Tr.Get("errors.items.damagedData"),
+            EntryStatus.UnexpectedEnd => Tr.Get("errors.items.unexpectedEnd"),
+            EntryStatus.Unavailable => Tr.Get("errors.items.unavailable"),
+            EntryStatus.WrongPassword => Tr.Get("errors.items.wrongPassword"),
+            EntryStatus.UnsafePath => Tr.Get("errors.items.unsafePath"),
+            EntryStatus.LinkSkipped => Tr.Get("errors.items.link"),
+            EntryStatus.SpecialItemSkipped => Tr.Get("errors.items.special"),
+            EntryStatus.AlreadyExists => Tr.Get("errors.items.exists"),
+            EntryStatus.WriteError => Tr.Get("errors.items.writeFailed"),
+            EntryStatus.ReadError => Tr.Get("errors.items.readFailed"),
+            _ => Tr.Get("errors.items.unknown"),
         };
         return $"{issue.Path}: {reason}{(issue.Message is null ? "" : $" ({issue.Message})")}";
     }
 
-    private sealed class LatestProgress : IProgress<OperationProgress>
+    /// <param name="gate">Closed while the user holds the work.</param>
+    /// <param name="cancellationToken">Ends the waiting.</param>
+    private sealed class LatestProgress(ManualResetEventSlim gate, CancellationToken cancellationToken) : IProgress<OperationProgress>
     {
         private readonly Lock _lock = new();
         private OperationProgress _value;
@@ -695,6 +741,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         public void Report(OperationProgress value)
         {
             lock (_lock) { _value = value; }
+
+            // The engine reports from the threads that do the work, so keeping them here holds it.
+            try
+            {
+                gate.Wait(cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                // Whoever does the work finds out on its own.
+            }
         }
     }
 }

@@ -31,50 +31,86 @@ public sealed partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(CanPreview))]
     private Task PreviewAsync() => IsArchiveShown ? PreviewAsync(SelectedItems[0]) : PreviewAsync(Start.SelectedItems[0]);
 
+    /// <summary>The items of the visible list in the order the user sees, which sorting changes. Set by the window.</summary>
+    public Func<System.Collections.IEnumerable?>? ShownOrder { get; set; }
+
     private async Task PreviewAsync(DiskItem item)
     {
-        if (await PreviewAsync(item.Path, Status))
+        DiskItem[] files = [.. InShownOrder(Start.Items).Where(i => !i.IsDirectory)];
+        if (await PreviewAsync(files, item, i => i.Name, i => LoadPreviewAsync(i.Path)) is var (file, answer))
         {
-            await _dialogs.OpenFileAsync(item.Path);
+            await (answer.UseDefaultApp ? _dialogs.OpenFileAsync(file.Path) : _dialogs.OpenFileWithAsync(file.Path, answer.App));
         }
     }
 
     private async Task PreviewAsync(ArchiveNode node)
     {
-        string previousStatus = Status;
-        if (await UnpackToTemporaryAsync(node.Entry!) is not { } path)
+        ArchiveNode[] files = [.. InShownOrder(Items).Where(n => !n.IsDirectory)];
+
+        // Unpacked again to open it, as a program needs the files around it, and the copy has to stay until the app closes.
+        if (await PreviewAsync(files, node, n => n.Name, LoadPreviewAsync) is var (file, answer) && !_disposed)
         {
-            return;
+            await OpenInAppAsync(file, answer.UseDefaultApp ? _dialogs.OpenFileAsync : path => _dialogs.OpenFileWithAsync(path, answer.App));
+        }
+    }
+
+    /// <summary>Shows a file, and others the user goes to. Returns the one to open with an app, if the user wants that.</summary>
+    private async Task<(T File, PreviewAnswer Answer)?> PreviewAsync<T>(T[] files, T first, Func<T, string> name, Func<T, Task<FilePreview?>> load)
+        where T : class
+    {
+        string previousStatus = Status;
+        async Task<FilePreview?> LoadAsync(T file)
+        {
+            // After a cancelled one, this has to wait until that has ended.
+            while (IsBusy && !_disposed)
+            {
+                await Task.Delay(10);
+            }
+
+            FilePreview? preview = _disposed ? null : await load(file);
+            Status = preview is null ? Status : previousStatus;
+            return preview;
         }
 
-        bool openInApp;
+        if (await LoadAsync(first) is not { } preview)
+        {
+            return null;
+        }
+
+        // What the list no longer has, such as after a search, is still shown by itself.
+        files = files.Contains(first) ? files : [first];
+        var session = new PreviewSession([.. files.Select(name)], Array.IndexOf(files, first), preview, i => LoadAsync(files[i]),
+            () => _cancellation?.Cancel());
+        PreviewAnswer? answer = await _dialogs.ShowPreviewAsync(session);
+        Status = IsBusy ? Status : previousStatus;
+        return answer is null ? null : (files[answer.Index], answer);
+    }
+
+    private IEnumerable<T> InShownOrder<T>(IReadOnlyList<T> items) =>
+        ShownOrder?.Invoke()?.OfType<T>().ToList() is { } shown && shown.Count == items.Count ? shown : items;
+
+    private async Task<FilePreview?> LoadPreviewAsync(ArchiveNode node)
+    {
+        if (await UnpackToTemporaryAsync(node.Entry!) is not { } path)
+        {
+            return null;
+        }
+
         try
         {
-            openInApp = await PreviewAsync(path, previousStatus);
+            return await LoadPreviewAsync(path);
         }
         finally
         {
             TemporaryFolder.DeleteQuietly(Path.GetDirectoryName(path)!);
         }
-
-        // Unpacked again, as a program needs the files around it, and the copy has to stay until the app closes.
-        if (openInApp && !_disposed)
-        {
-            await OpenInDefaultAppAsync(node);
-        }
     }
 
-    /// <summary>Shows a file. Returns true if the user wants to go on in its usual app.</summary>
-    private async Task<bool> PreviewAsync(string path, string previousStatus)
+    private async Task<FilePreview?> LoadPreviewAsync(string path)
     {
         FilePreview? preview = null;
-        if (!await RunAsync($"Reading {Path.GetFileName(path)}…", (_, token) => preview = FilePreview.Load(path, _library, token)) || _disposed)
-        {
-            return false;
-        }
-
-        Status = previousStatus;
-        return await _dialogs.ShowPreviewAsync(preview!);
+        return await RunAsync(Tr.Get("status.busy.reading", Path.GetFileName(path)), (_, token) => preview = FilePreview.Load(path, _library, token)) && !_disposed
+            ? preview : null;
     }
 
     /// <summary>Puts the selected files and folders on the clipboard, for the file manager and other apps.</summary>
@@ -84,7 +120,7 @@ public sealed partial class MainWindowViewModel
         if (await GetSelectedFilesAsync() is { Count: > 0 } paths)
         {
             await _dialogs.CopyFilesAsync(paths);
-            Status = $"Copied {Count(paths.Count, "item")}";
+            Status = Tr.Get("status.done.copied", CountItems(paths.Count));
         }
     }
 
@@ -95,7 +131,7 @@ public sealed partial class MainWindowViewModel
         IReadOnlyList<string> paths = await _dialogs.GetCopiedFilesAsync();
         if (paths.Count == 0)
         {
-            Status = "There are no files on the clipboard";
+            Status = Tr.Get("status.clipboardEmpty");
         }
         else if (IsArchiveShown)
         {
@@ -137,11 +173,11 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            await ReportAsync("Something went wrong", e.Message);
+            await ReportAsync(Tr.Get("errors.title"), e.Message);
             return [];
         }
 
-        bool finished = await ProcessAsync(archive, SelectedEntries(archive), "Unpacking from", "Unpacked", string.Empty,
+        bool finished = await ProcessAsync(archive, SelectedEntries(archive), n => Tr.Get("status.busy.unpacking", n), n => Tr.Get("status.done.unpacked", n),
             (batch, progress, token) => archive.Extract(folder, batch, OverwriteMode.Overwrite, progress, token));
 
         // Items with unsafe paths and links were not unpacked. Their paths must not lead to something else either.
@@ -162,7 +198,7 @@ public sealed partial class MainWindowViewModel
     {
         if (IsIdle)
         {
-            Status = "Unpacked. Drag the items again to drop them";
+            Status = Tr.Get("status.readyToDrag");
         }
     }
 
@@ -170,7 +206,7 @@ public sealed partial class MainWindowViewModel
     {
         var problems = new List<string>();
         int copied = 0;
-        bool completed = await RunAsync($"Copying {Count(paths.Count, "item")}…", (_, token) =>
+        bool completed = await RunAsync(Tr.Get("status.busy.copying", CountItems(paths.Count)), (_, token) =>
         {
             foreach (string path in paths)
             {
@@ -188,10 +224,10 @@ public sealed partial class MainWindowViewModel
         });
         string status = Status;
         await Start.RefreshAsync();
-        Status = completed ? $"Pasted {Count(copied, "item")}" : status;
+        Status = completed ? Tr.Get("status.done.pasted", CountItems(copied)) : status;
         if (completed && problems.Count > 0)
         {
-            await _dialogs.ShowMessageAsync("Pasted with problems", $"{Count(problems.Count, "item")} could not be copied:", problems);
+            await _dialogs.ShowMessageAsync(Tr.Get("status.finishedWithProblems"), Tr.Get("errors.copy.message", CountItems(problems.Count)), problems);
         }
     }
 }

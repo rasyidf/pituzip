@@ -30,12 +30,13 @@ public sealed partial class PluginsPage : UserControl
     public PluginsPage()
     {
         InitializeComponent();
+        DescriptionText.IsVisible = TrustNotice.IsVisible = FolderButton.IsVisible = PluginHost.CanLoadPlugins;
+        UnsupportedNotice.IsVisible = !PluginHost.CanLoadPlugins;
         NoticeText.Text = Notice;
     }
 
     /// <summary>Who is responsible for plugins.</summary>
-    internal const string Notice = "The PituZip project does not own, check or endorse them, has no rights to them, and accepts no liability for "
-        + "them, as far as the law allows. The author of a plugin is responsible for what it does, and for having the rights and licences it needs.";
+    internal static string Notice => Tr.Get("settings.plugins.notice.text");
 
     /// <summary>Lists the plugins.</summary>
     /// <param name="host">Knows the plugins.</param>
@@ -44,6 +45,11 @@ public sealed partial class PluginsPage : UserControl
     {
         _host = host;
         _dialogs = dialogs;
+        ExtensionRegistry extensions = host.Extensions;
+        FormatsText.Text = string.Join(", ", extensions.Formats.Select(f => f.Name));
+        EncryptionText.Text = string.Join(", ", extensions.Encryptions.Select(e => e.Name));
+        ChecksumsText.Text = string.Join(", ", extensions.Checksums.Select(c => c.Name));
+        ColumnsText.Text = string.Join(", ", extensions.Columns.Select(c => c.Header));
         ShowPlugins();
     }
 
@@ -51,27 +57,32 @@ public sealed partial class PluginsPage : UserControl
     {
         PluginRow[] rows = [.. _host!.Plugins.Select(CreateRow)];
         PluginList.ItemsSource = rows;
-        EmptyText.IsVisible = rows.Length == 0;
+        EmptyText.IsVisible = rows.Length == 0 && PluginHost.CanLoadPlugins;
     }
 
     private PluginRow CreateRow(PluginInfo plugin)
     {
         if (plugin.Manifest is not { } manifest)
         {
-            return new PluginRow(plugin, $"Not loaded. {plugin.Message}", null);
+            return new PluginRow(plugin, Tr.Get("settings.plugins.states.notLoaded", plugin.Message), null);
+        }
+
+        if (plugin.Status == PluginStatus.NotSupported)
+        {
+            return new PluginRow(plugin, Tr.Get("settings.plugins.states.notSupported"), null);
         }
 
         bool isEnabled = _host!.Policy.IsEnabled(manifest.Id);
         bool isTrusted = plugin.Hash is not null && _host.Policy.IsTrusted(manifest.Id, plugin.Hash);
-        string by = manifest.Author is null ? string.Empty : $" By {manifest.Author}.";
+        string by = manifest.Author is null ? string.Empty : " " + Tr.Get("settings.plugins.author", manifest.Author);
         return plugin.Status switch
         {
-            _ when !isEnabled => new PluginRow(plugin, "Switched off." + by, "Switch on"),
-            PluginStatus.Loaded => new PluginRow(plugin, $"In use: {string.Join(", ", manifest.Capabilities)}." + by, "Switch off"),
-            PluginStatus.Disabled => new PluginRow(plugin, "Will be switched on." + by, "Switch off"),
-            PluginStatus.NeedsTrust when isTrusted => new PluginRow(plugin, "Will be loaded." + by, "Switch off"),
-            PluginStatus.NeedsTrust => new PluginRow(plugin, $"Not loaded. {plugin.Message}{by}", "Trust…"),
-            _ => new PluginRow(plugin, $"Not loaded. {plugin.Message}{by}", "Switch off"),
+            _ when !isEnabled => new PluginRow(plugin, Tr.Get("settings.plugins.states.off") + by, Tr.Get("settings.plugins.buttons.on")),
+            PluginStatus.Loaded => new PluginRow(plugin, Tr.Get("settings.plugins.states.inUse", string.Join(", ", manifest.Capabilities)) + by, Tr.Get("settings.plugins.buttons.off")),
+            PluginStatus.Disabled => new PluginRow(plugin, Tr.Get("settings.plugins.states.willBeOn") + by, Tr.Get("settings.plugins.buttons.off")),
+            PluginStatus.NeedsTrust when isTrusted => new PluginRow(plugin, Tr.Get("settings.plugins.states.willLoad") + by, Tr.Get("settings.plugins.buttons.off")),
+            PluginStatus.NeedsTrust => new PluginRow(plugin, Tr.Get("settings.plugins.states.notLoadedBy", plugin.Message, by), Tr.Get("settings.plugins.buttons.trust")),
+            _ => new PluginRow(plugin, Tr.Get("settings.plugins.states.notLoadedBy", plugin.Message, by), Tr.Get("settings.plugins.buttons.off")),
         };
     }
 
@@ -79,9 +90,9 @@ public sealed partial class PluginsPage : UserControl
     internal static string TrustQuestion(PluginManifest manifest)
     {
         string passwords = manifest.Capabilities.Contains(PluginCapabilities.Encryption)
-            ? " It also gets the passwords you enter for its encryption."
+            ? " " + Tr.Get("dialogs.trustPlugin.passwords")
             : string.Empty;
-        return $"{manifest.Name} can do everything you can do on this computer, such as reading and deleting your files.{passwords} Only trust it if you know where it comes from.\n\nPlugins are made by others. {Notice}";
+        return Tr.Get("dialogs.trustPlugin.message", manifest.Name, passwords) + "\n\n" + Tr.Get("dialogs.trustPlugin.madeByOthers") + " " + Notice;
     }
 
     private async void OnAction(object? sender, RoutedEventArgs e)
@@ -91,9 +102,9 @@ public sealed partial class PluginsPage : UserControl
             return;
         }
 
-        if (row.Action == "Trust…")
+        if (row.Action == Tr.Get("settings.plugins.buttons.trust"))
         {
-            var question = new ConfirmDialog("Trust plugin", TrustQuestion(manifest), "Trust");
+            var question = new ConfirmDialog(Tr.Get("dialogs.trustPlugin.title"), TrustQuestion(manifest), Tr.Get("dialogs.trustPlugin.button"));
             if (TopLevel.GetTopLevel(this) is not Window window || !await question.ShowDialog<bool>(window))
             {
                 return;
@@ -103,7 +114,7 @@ public sealed partial class PluginsPage : UserControl
         }
         else
         {
-            _host!.Policy.SetEnabled(manifest.Id, row.Action == "Switch on");
+            _host!.Policy.SetEnabled(manifest.Id, row.Action == Tr.Get("settings.plugins.buttons.on"));
         }
 
         RestartText.IsVisible = true;
@@ -119,7 +130,7 @@ public sealed partial class PluginsPage : UserControl
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            await _dialogs!.ShowMessageAsync("Something went wrong", error.Message);
+            await _dialogs!.ShowMessageAsync(Tr.Get("errors.title"), error.Message);
         }
     }
 }

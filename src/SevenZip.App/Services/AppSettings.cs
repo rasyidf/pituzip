@@ -43,6 +43,19 @@ public enum FileAction
     DefaultApp,
 }
 
+/// <summary>When there is an icon in the menu bar, or in the notification area.</summary>
+public enum MenuBarIcon
+{
+    /// <summary>While long work runs.</summary>
+    WhileWorking,
+
+    /// <summary>As long as the app runs.</summary>
+    Always,
+
+    /// <summary>Never.</summary>
+    Never,
+}
+
 /// <summary>Which folder the dialog for extracting suggests.</summary>
 public enum ExtractTarget
 {
@@ -62,8 +75,9 @@ public sealed partial class AppSettings : ObservableObject
     /// <param name="filePath">Where they are kept.</param>
     public AppSettings(string filePath)
     {
-        Values values = JsonFile.Load<Values>(filePath) ?? new Values();
+        Values values = JsonFile.Load(filePath, StoredJson.Default.Settings) ?? new Values();
         Apply(values);
+        PreviousApps = values.PreviousApps ?? new Dictionary<string, string>();
         Presets = [.. (values.Presets ?? []).OfType<CompressPreset>().Where(p => p is { Name.Length: > 0, Format: not null, Volumes: not null, Parameters: not null }
             && Enum.IsDefined(p.Level) && Enum.IsDefined(p.Strength) && Enum.IsDefined(p.Method))];
 
@@ -171,9 +185,28 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial string? LastExtractFolder { get; set; }
 
+    /// <summary>The language of the app, such as "de-DE". Empty for that of the system. It changes with the next start.</summary>
+    [ObservableProperty]
+    public partial string Language { get; set; }
+
+    /// <summary>When to show the icon in the menu bar.</summary>
+    [ObservableProperty]
+    public partial MenuBarIcon MenuBarIcon { get; set; }
+
+    /// <summary>The apps that opened archives before this one did, by extension.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyDictionary<string, string> PreviousApps { get; set; }
+
     /// <summary>Named choices for new archives, by name.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<CompressPreset> Presets { get; set; }
+
+    /// <summary>Finds a preset by its name. Upper and lower case are the same.</summary>
+    public CompressPreset? FindPreset(string name) => Presets.FirstOrDefault(p => p.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase));
+
+    /// <summary>Replaces all presets, and sorts them by name.</summary>
+    public void StorePresets(IEnumerable<CompressPreset> presets) =>
+        Presets = [.. presets.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)];
 
     /// <summary>True if the user wants to see a column.</summary>
     public bool IsColumnShown(ListColumn column) => Columns?.Contains(column.Id) ?? column.IsDefault;
@@ -215,6 +248,8 @@ public sealed partial class AppSettings : ObservableObject
         Overwrite = Enum.IsDefined(values.Overwrite) ? values.Overwrite : OverwriteMode.Skip;
         ExtractTo = Enum.IsDefined(values.ExtractTo) ? values.ExtractTo : ExtractTarget.BesideArchive;
         LastExtractFolder = values.LastExtractFolder;
+        Language = values.Language ?? string.Empty;
+        MenuBarIcon = Enum.IsDefined(values.MenuBarIcon) ? values.MenuBarIcon : MenuBarIcon.WhileWorking;
     }
 
     private void Save() => JsonFile.Save(_filePath, new Values
@@ -243,60 +278,69 @@ public sealed partial class AppSettings : ObservableObject
         Overwrite = Overwrite,
         ExtractTo = ExtractTo,
         LastExtractFolder = LastExtractFolder,
+        Language = Language,
+        MenuBarIcon = MenuBarIcon,
+        PreviousApps = PreviousApps,
         Presets = Presets,
-    });
+    }, StoredJson.Default.Settings);
 
     // The stored form, with the defaults.
-    private sealed record Values
+    internal sealed record Values
     {
-        public bool ShowDetails { get; init; } = true;
+        public bool ShowDetails { get; set; } = true;
 
-        public bool ShowPlaces { get; init; } = true;
+        public bool ShowPlaces { get; set; } = true;
 
-        public bool ShowHidden { get; init; }
+        public bool ShowHidden { get; set; }
 
-        public StartupView Startup { get; init; }
+        public StartupView Startup { get; set; }
 
-        public bool UsedExplorer { get; init; }
+        public bool UsedExplorer { get; set; }
 
-        public AppTheme Theme { get; init; }
+        public AppTheme Theme { get; set; }
 
-        public string? Format { get; init; }
+        public string? Format { get; set; }
 
-        public CompressionStrength Strength { get; init; } = CompressionStrength.Normal;
+        public CompressionStrength Strength { get; set; } = CompressionStrength.Normal;
 
-        public bool SkipSystemFiles { get; init; }
+        public bool SkipSystemFiles { get; set; }
 
-        public bool TestAfterCreate { get; init; }
+        public bool TestAfterCreate { get; set; }
 
-        public bool OpenAfterExtract { get; init; }
+        public bool OpenAfterExtract { get; set; }
 
-        public ControlLevel Level { get; init; }
+        public ControlLevel Level { get; set; }
 
-        public string? View { get; init; }
+        public string? View { get; set; }
 
-        public IReadOnlyList<string>? Columns { get; init; }
+        public IReadOnlyList<string>? Columns { get; set; }
 
-        public PathMode ExtractPaths { get; init; }
+        public PathMode ExtractPaths { get; set; }
 
-        public bool AvoidDuplicateRoot { get; init; }
+        public bool AvoidDuplicateRoot { get; set; }
 
-        public bool ShowProgressWindow { get; init; } = true;
+        public bool ShowProgressWindow { get; set; } = true;
 
-        public bool SavePasswords { get; init; }
+        public bool SavePasswords { get; set; }
 
-        public bool ShowStatusBar { get; init; } = true;
+        public bool ShowStatusBar { get; set; } = true;
 
-        public FileAction OpenFilesWith { get; init; }
+        public FileAction OpenFilesWith { get; set; }
 
-        public bool RememberRecent { get; init; } = true;
+        public bool RememberRecent { get; set; } = true;
 
-        public OverwriteMode Overwrite { get; init; }
+        public OverwriteMode Overwrite { get; set; }
 
-        public ExtractTarget ExtractTo { get; init; }
+        public ExtractTarget ExtractTo { get; set; }
 
-        public string? LastExtractFolder { get; init; }
+        public string? LastExtractFolder { get; set; }
 
-        public IReadOnlyList<CompressPreset?>? Presets { get; init; }
+        public string? Language { get; set; }
+
+        public MenuBarIcon MenuBarIcon { get; set; }
+
+        public IReadOnlyDictionary<string, string>? PreviousApps { get; set; }
+
+        public IReadOnlyList<CompressPreset?>? Presets { get; set; }
     }
 }

@@ -21,7 +21,15 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
         get
         {
             ProgressPresenter.BringBack(owner);
-            return owner;
+
+            // A question that comes up while the preview reads the next file belongs on top of that.
+            Window top = owner;
+            while (top.OwnedWindows.LastOrDefault(w => w is { IsVisible: true } and not ProgressWindow) is { } dialog)
+            {
+                top = dialog;
+            }
+
+            return top;
         }
     }
 
@@ -29,21 +37,29 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
     public async Task<string?> PickArchiveAsync()
     {
         IReadOnlyList<IStorageFile> files = await owner.StorageProvider.OpenFilePickerAsync(
-            new FilePickerOpenOptions { Title = "Open archive", AllowMultiple = false });
+            new FilePickerOpenOptions { Title = Tr.Get("dialogs.pickers.openArchive"), AllowMultiple = false });
         return files.Count == 0 ? null : files[0].TryGetLocalPath();
     }
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<string>> PickFilesAsync() => LocalPaths(await owner.StorageProvider.OpenFilePickerAsync(
-        new FilePickerOpenOptions { Title = "Choose files", AllowMultiple = true }));
+        new FilePickerOpenOptions { Title = Tr.Get("dialogs.pickers.files"), AllowMultiple = true }));
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<string>> PickFoldersAsync() => LocalPaths(await owner.StorageProvider.OpenFolderPickerAsync(
-        new FolderPickerOpenOptions { Title = "Choose folders", AllowMultiple = true }));
+        new FolderPickerOpenOptions { Title = Tr.Get("dialogs.pickers.folders"), AllowMultiple = true }));
 
     /// <inheritdoc />
-    public Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText, string? singleFile) =>
-        new CompressDialog(suggestedPath, itemsText, settings, plugins.Extensions, singleFile).ShowDialog<CompressRequest?>(Owner);
+    public Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText, string? singleFile, CompressPreset? preset = null)
+    {
+        var dialog = new CompressDialog(suggestedPath, itemsText, settings, plugins.Extensions, singleFile);
+        if (preset is not null)
+        {
+            dialog.Apply(preset);
+        }
+
+        return dialog.ShowDialog<CompressRequest?>(Owner);
+    }
 
     /// <inheritdoc />
     public Task<string?> AskNameAsync(string currentName) => new RenameDialog(currentName).ShowDialog<string?>(Owner);
@@ -74,7 +90,7 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
     {
         if (!await owner.Launcher.LaunchFileInfoAsync(new FileInfo(path)))
         {
-            await ShowMessageAsync("Something went wrong", $"No app on this computer opens {Path.GetFileName(path)}.");
+            await ShowMessageAsync(Tr.Get("errors.title"), Tr.Get("errors.open.noApp", Path.GetFileName(path)));
         }
     }
 
@@ -95,7 +111,30 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
         owner.Clipboard is { } clipboard && await clipboard.TryGetFilesAsync() is { } items ? LocalPaths(items) : [];
 
     /// <inheritdoc />
-    public Task<bool> ShowPreviewAsync(FilePreview preview) => new PreviewDialog(preview).ShowDialog<bool>(Owner);
+    public async Task OpenFileWithAsync(string path, SystemApp? app)
+    {
+        if (app is null && !SystemApps.HasSystemChooser)
+        {
+            IStorageFolder? start = OperatingSystem.IsMacOS() ? await owner.StorageProvider.TryGetFolderFromPathAsync("/Applications") : null;
+            IReadOnlyList<IStorageItem> chosen = await Owner.StorageProvider.OpenFilePickerAsync(
+                new FilePickerOpenOptions { Title = Tr.Get("dialogs.pickers.app"), AllowMultiple = false, SuggestedStartLocation = start });
+            if (LocalPaths(chosen) is not [var program])
+            {
+                return;
+            }
+
+            program = Path.TrimEndingDirectorySeparator(program);
+            app = new SystemApp(Path.GetFileNameWithoutExtension(program), program);
+        }
+
+        await RunAsync(SystemApps.Open(path, app));
+    }
+
+    /// <inheritdoc />
+    public Task<PreviewAnswer?> ShowPreviewAsync(PreviewSession session) => new PreviewDialog(session).ShowDialog<PreviewAnswer?>(Owner);
+
+    /// <inheritdoc />
+    public Task ShowPropertiesAsync(ItemProperties properties) => new PropertiesDialog(properties).ShowDialog(Owner);
 
     /// <inheritdoc />
     public Task ShowAnalysisAsync(SizeAnalysis analysis) => new AnalysisDialog(analysis).ShowDialog(Owner);
@@ -108,7 +147,7 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
         }
         catch (Win32Exception e)
         {
-            await ShowMessageAsync("Something went wrong", e.Message);
+            await ShowMessageAsync(Tr.Get("errors.title"), e.Message);
         }
     }
 

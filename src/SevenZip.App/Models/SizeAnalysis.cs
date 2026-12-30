@@ -33,9 +33,9 @@ public sealed record SizeAnalysis(string Name, bool IsEstimate, int Folders, lon
     internal const int MaxTypes = 24;
 
     /// <summary>Name for the types that are put together.</summary>
-    internal const string OtherName = "Other";
+    internal static string OtherName => Tr.Get("dialogs.analysis.types.other");
 
-    private const string NoExtension = "No extension";
+    private static string NoExtension => Tr.Get("dialogs.analysis.types.noExtension");
     private const int MaxLargest = 8;
     private const int SamplesPerType = 64;
     private const int SampleBytes = 128 << 10;

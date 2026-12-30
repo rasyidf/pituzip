@@ -77,6 +77,7 @@ public sealed partial class MainWindow : Window
             _menu = MainMenu.Attach(this, viewModel, RibbonView.Menu);
             AddColumns(viewModel);
             AddPanels(viewModel);
+            viewModel.ShownOrder = () => (viewModel.IsArchiveShown ? ItemsGrid : DiskView.Grid).CollectionView;
             viewModel.PropertyChanged += (_, change) => OnViewModelChanged(change.PropertyName);
         }
     }
@@ -116,7 +117,7 @@ public sealed partial class MainWindow : Window
                 Width = new DataGridLength(column.Width),
                 // Without this, the grid squeezes its columns when many are shown. It scrolls instead.
                 MinWidth = column.Width,
-                Binding = new Binding { Converter = new FuncValueConverter<ArchiveNode, string>(Text), Mode = BindingMode.OneWay },
+                Binding = new CompiledBinding { Converter = new FuncValueConverter<ArchiveNode, string>(Text), Mode = BindingMode.OneWay },
                 CanUserSort = true,
                 CustomSortComparer = Comparer<object>.Create((a, b) =>
                     Comparer<IComparable?>.Default.Compare(Key((ArchiveNode)a), Key((ArchiveNode)b))),
@@ -139,7 +140,7 @@ public sealed partial class MainWindow : Window
         {
             var title = new TextBlock { Text = panel.Title };
             title.Classes.Add("section");
-            Control content = Try(() => panel.CreateContent(context), null) ?? new TextBlock { Text = "This panel does not work." };
+            Control content = Try(() => panel.CreateContent(context), null) ?? new TextBlock { Text = Tr.Get("details.panelError") };
             var card = new Border
             {
                 Margin = new Thickness(0, 0, 0, 12),
@@ -261,6 +262,7 @@ public sealed partial class MainWindow : Window
         (e.Key, e.KeyModifiers) switch
         {
             (Key.Space, KeyModifiers.None) => viewModel.PreviewCommand,
+            (Key.Enter, KeyModifiers.Alt) => viewModel.ShowPropertiesCommand,
             (Key.C, var keys) when keys == command => viewModel.CopyCommand,
             (Key.V, var keys) when keys == command => viewModel.PasteCommand,
             _ => null,
@@ -298,7 +300,7 @@ public sealed partial class MainWindow : Window
         bool accept = !DragOut.IsActive && ViewModel is { IsBusy: false } && e.DataTransfer.Contains(DataFormat.File);
         bool open = IsOverOpen(e);
         DropOpen.IsEnabled = CanOpen(e);
-        DropOpenText.Text = DropOpen.IsEnabled && LocalPaths(e).Length > 1 ? "Extract all" : "Open";
+        DropOpenText.Text = DropOpen.IsEnabled && LocalPaths(e).Length > 1 ? Tr.Get("ribbon.buttons.extractAll") : Tr.Get("common.actions.open");
         DropOpen.Classes.Set("target", open);
         DropAdd.Classes.Set("target", !open);
         DropHint.IsVisible = accept;

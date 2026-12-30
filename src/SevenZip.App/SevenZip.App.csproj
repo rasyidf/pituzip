@@ -4,6 +4,11 @@
     <OutputType>WinExe</OutputType>
     <ApplicationIcon>../../packaging/windows/PituZip.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Machine code instead of the .NET runtime and its libraries: a much smaller app that starts faster. -->
+    <PublishAot>true</PublishAot>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <!-- The compiler warns about code in Avalonia's libraries. The app's own code is checked while it is built. -->
+    <IlcTreatWarningsAsErrors>false</IlcTreatWarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,6 +18,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Using Include="Rasyidf.Localization" />
+  </ItemGroup>
+
+  <!-- One file for each language. English has all texts, the others may miss some. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Locales/*.json" LogicalName="%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Rasyidf.Localization.Avalonia/Rasyidf.Localization.Avalonia.csproj" />
     <ProjectReference Include="../SevenZip.Engine/SevenZip.Engine.csproj" />
     <ProjectReference Include="../SevenZip.Modules.Encryption/SevenZip.Modules.Encryption.csproj" />
     <ProjectReference Include="../SevenZip.Modules.Formats/SevenZip.Modules.Formats.csproj" />

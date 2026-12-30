@@ -66,7 +66,7 @@ public sealed partial class LevelSwitch : UserControl
     {
         LessButton.IsEnabled = _level > ControlLevel.Simple;
         MoreButton.IsEnabled = _level < ControlLevel.Professional;
-        ToolTip.SetTip(LessButton, _level == ControlLevel.Professional ? "Show fewer choices" : "Show only what is needed");
-        ToolTip.SetTip(MoreButton, _level == ControlLevel.Simple ? "Show more choices" : "Show all choices");
+        ToolTip.SetTip(LessButton, _level == ControlLevel.Professional ? Tr.Get("levels.lessTip") : Tr.Get("levels.leastTip"));
+        ToolTip.SetTip(MoreButton, _level == ControlLevel.Simple ? Tr.Get("levels.moreTip") : Tr.Get("levels.mostTip"));
     }
 }

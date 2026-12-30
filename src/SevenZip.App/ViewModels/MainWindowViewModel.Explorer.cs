@@ -29,13 +29,13 @@ public sealed partial class MainWindowViewModel
         : [.. Start.Breadcrumbs.Select(ToPart)];
 
     /// <summary>Tells on the start page which archive is still open.</summary>
-    public string OpenArchiveText => OutermostPath is { } archive ? $"{Path.GetFileName(archive)} is open" : string.Empty;
+    public string OpenArchiveText => OutermostPath is { } archive ? Tr.Get("pages.start.openArchive", Path.GetFileName(archive)) : string.Empty;
 
     /// <summary>Label of the extract button for what is shown.</summary>
     public string ExtractHereLabel => IsArchiveShown ? ExtractLabel : Start.ExtractLabel;
 
     /// <summary>Label of the test button for what is shown.</summary>
-    public string TestHereLabel => IsArchiveShown ? "Test" : Start.TestLabel;
+    public string TestHereLabel => IsArchiveShown ? Tr.Get("common.actions.test") : Start.TestLabel;
 
     private bool CanWorkHere => CanWorkOnArchive || (IsIdle && IsDiskShown && Start.HasOnlyFilesSelected);
 
@@ -108,6 +108,7 @@ public sealed partial class MainWindowViewModel
                 OnPropertyChanged(nameof(ExtractHereLabel));
                 OnPropertyChanged(nameof(TestHereLabel));
                 OnPropertyChanged(nameof(ExtractToFolderLabel));
+                OnPropertyChanged(nameof(CompressQuicklyLabel));
                 ExtractHereCommand.NotifyCanExecuteChanged();
                 TestHereCommand.NotifyCanExecuteChanged();
                 PreviewCommand.NotifyCanExecuteChanged();

@@ -18,13 +18,13 @@ app=dist/PituZip
 rm -rf "$app"
 mkdir -p dist
 
+# The app is compiled to machine code, which needs clang or the C++ tools of Visual Studio.
 # The engine stays a separate file, so users can replace it (LGPL).
-dotnet publish src/SevenZip.App/SevenZip.App.csproj -c Release -r "$rid" --self-contained -o "$app" \
-  -p:PublishSingleFile=true -p:PublishReadyToRun=true -p:DebugType=embedded \
+dotnet publish src/SevenZip.App/SevenZip.App.csproj -c Release -r "$rid" -o "$app" \
   -p:PublishDocumentationFiles=false -p:PublishReferencesDocumentationFiles=false
 # Without it the app starts, but cannot open anything.
 [ -f "$app/$library" ] || { echo "error: $library is missing from the package" >&2; exit 1; }
-rm -f "$app"/*.pdb "$app"/*.xml # Debug and documentation files of the libraries.
+rm -f "$app"/*.pdb "$app"/*.dbg "$app"/*.xml # Debug and documentation files of the libraries.
 scripts/collect-licenses.sh "$app/licenses" "$platform"
 
 # No version in the names, so links to the latest release keep working.

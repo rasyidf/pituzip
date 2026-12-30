@@ -82,13 +82,16 @@ public sealed partial class MainWindowViewModel
 
     private bool LooksLikeArchive(ArchiveNode node) => !node.IsDirectory && DiskItem.HasArchiveExtension(node.Name, _encryptionExtensions);
 
-    /// <summary>Unpacks a file to a temporary folder and opens it with its usual app. Asks first if it may be a program.</summary>
-    private async Task OpenInDefaultAppAsync(ArchiveNode node)
+    private Task OpenInDefaultAppAsync(ArchiveNode node) => OpenInAppAsync(node, _dialogs.OpenFileAsync);
+
+    /// <summary>Unpacks a file to a temporary folder and opens it with an app. Asks first if it may be a program.</summary>
+    /// <param name="node">The file.</param>
+    /// <param name="open">Opens the unpacked file.</param>
+    private async Task OpenInAppAsync(ArchiveNode node, Func<string, Task> open)
     {
         bool isProgram = CanRun(node);
-        if (isProgram && !await _dialogs.ConfirmAsync("Open a program",
-            $"{node.Name} may be a program or script. Only open it if you trust where the archive came from. "
-                + "The whole archive is unpacked to a temporary folder first, so that it finds its files.", "Open"))
+        if (isProgram && !await _dialogs.ConfirmAsync(Tr.Get("dialogs.openProgram.title"),
+            Tr.Get("dialogs.openProgram.message", node.Name), Tr.Get("common.actions.open")))
         {
             return;
         }
@@ -97,7 +100,7 @@ public sealed partial class MainWindowViewModel
         if (await UnpackToTemporaryAsync(node.Entry!, withOthers: isProgram) is { } path)
         {
             ShowFolderStatus();
-            await _dialogs.OpenFileAsync(path);
+            await open(path);
         }
     }
 
@@ -142,11 +145,11 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            await ReportAsync("Something went wrong", e.Message);
+            await ReportAsync(Tr.Get("errors.title"), e.Message);
             return null;
         }
 
-        bool finished = await ProcessAsync(archive, withOthers ? [.. archive.Entries] : [entry], "Opening", "Opened", string.Empty,
+        bool finished = await ProcessAsync(archive, withOthers ? [.. archive.Entries] : [entry], n => Tr.Get("status.busy.opening", n), n => Tr.Get("status.done.opened", n),
             (batch, progress, token) => archive.Extract(folder, batch, OverwriteMode.Overwrite, progress, token));
         string? file = !finished || _disposed ? null
             : withOthers ? Path.GetFullPath(entry.Path, folder)
@@ -202,11 +205,11 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            await ReportAsync("Something went wrong", e.Message);
+            await ReportAsync(Tr.Get("errors.title"), e.Message);
             return null;
         }
 
-        var source = new EncryptedSource(path, TryRead(() => encryption.Name) ?? "unknown");
+        var source = new EncryptedSource(path, TryRead(() => encryption.Name) ?? Tr.Get("passwords.stores.unknown"));
         string target = Path.Combine(folder, DecryptedName(name, TryRead(() => encryption.Extension)));
         bool decrypted = false;
         try
@@ -221,7 +224,7 @@ public sealed partial class MainWindowViewModel
                 }
 
                 bool wrong = false;
-                bool completed = await RunAsync($"Opening {name}…", (progress, token) =>
+                bool completed = await RunAsync(Tr.Get("status.busy.opening", name), (progress, token) =>
                 {
                     // Dispose waits for this, so that it can delete the copy.
                     lock (_copyLock)

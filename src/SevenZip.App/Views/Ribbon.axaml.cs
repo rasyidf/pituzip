@@ -10,6 +10,7 @@ using FluentAvalonia.UI.Controls;
 
 using SevenZip.App.Services;
 using SevenZip.App.ViewModels;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.Views;
 
@@ -28,9 +29,6 @@ public sealed partial class Ribbon : UserControl
         InitializeComponent();
         ToolTip.SetTip(RevealButton, MainMenu.FileManagerLabel);
         AutomationProperties.SetName(RevealButton, MainMenu.FileManagerLabel);
-        ChecksumButton.Flyout = new MenuFlyout();
-        ListButton.Flyout = new MenuFlyout();
-        ColumnsButton.Flyout = new MenuFlyout();
         _explorerTab = HomeTab;
         foreach (RadioButton tab in new[] { StartTab, HomeTab, ArchiveTab, ViewTab })
         {
@@ -40,14 +38,25 @@ public sealed partial class Ribbon : UserControl
         ThemeButton.Click += (_, _) => ViewModel?.SetThemeCommand.Execute(IsDark ? AppTheme.Light : AppTheme.Dark);
         ActualThemeVariantChanged += (_, _) => UpdateThemeButton();
         UpdateThemeButton();
-        SizeChanged += (_, e) => Classes.Set("narrow", e.NewSize.Width < WidthForAllLabels);
+        SizeChanged += (_, _) => FitLabels();
     }
 
-    // The Archive tab is the widest, more so with a number of selected items.
-    private const double WidthForAllLabels = 1020;
+    // The labels get longer with a number of selected items.
+    private const double SpareWidth = 60;
 
     /// <summary>Height of the title bar of macOS. The system puts the window buttons in the middle of that, whatever the app asks for.</summary>
     internal const double TitleBarHeight = 28;
+
+    /// <summary>Leaves out some labels if the shown commands do not fit. How wide they are depends on the language.</summary>
+    private void FitLabels()
+    {
+        if (new[] { HomeCommands, ArchiveCommands, ViewCommands }.FirstOrDefault(c => c.IsVisible) is { } commands)
+        {
+            Classes.Set("narrow", false);
+            commands.Measure(Size.Infinity);
+            Classes.Set("narrow", commands.DesiredSize.Width + SpareWidth > Bounds.Width);
+        }
+    }
 
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
 
@@ -74,30 +83,29 @@ public sealed partial class Ribbon : UserControl
             return;
         }
 
-        // Plugins add to these menus. They have to be complete before they open: macOS takes the size of the menu before
-        // Opening is raised, so items that are added then stay out of sight.
+        // These have to be complete before they open: macOS takes the size of the menu before Opening is raised, so items that
+        // are added then stay out of sight. They also have to stay the same: a menu that was open once keeps its first items.
         _isConnected = true;
-        Fill(ChecksumButton,
+        ChecksumButton.Flyout = CreateMenu(
         [
             .. viewModel.Extensions.Checksums.Select(c => Item(c.Name + "…", viewModel.ChecksumCommand, c)),
             new Separator(),
-            Item("All…", viewModel.AllChecksumsCommand, null),
+            Item(Tr.Get("common.actions.allChecksums"), viewModel.AllChecksumsCommand, null),
             new Separator(),
-            Item("Create SHA-256 file", viewModel.CreateChecksumFileCommand, null),
-            Item("Check files…", viewModel.CheckChecksumFileCommand, null),
+            Item(Tr.Get("common.actions.createSha256"), viewModel.CreateChecksumFileCommand, null),
+            Item(Tr.Get("ribbon.buttons.checkFiles"), viewModel.CheckChecksumFileCommand, null),
         ]);
-        FillViews(viewModel);
-        FillColumns(viewModel);
+        AddViews(viewModel);
+        AddColumns(viewModel);
         ShowTab(viewModel);
 
         viewModel.ArchiveOpened += (_, _) => ArchiveTab.IsChecked = true;
 
-        // Later, as the item that caused the change is still handling its click.
         viewModel.PropertyChanged += (_, change) =>
         {
             if (change.PropertyName == nameof(MainWindowViewModel.CurrentView))
             {
-                Dispatcher.UIThread.Post(() => FillViews(viewModel));
+                UpdateViews(viewModel);
             }
             else if (change.PropertyName == nameof(MainWindowViewModel.IsExplorer))
             {
@@ -114,13 +122,6 @@ public sealed partial class Ribbon : UserControl
                 }
             }
         };
-        viewModel.Settings.PropertyChanged += (_, change) =>
-        {
-            if (change.PropertyName == nameof(viewModel.Settings.Columns))
-            {
-                Dispatcher.UIThread.Post(() => FillColumns(viewModel));
-            }
-        };
     }
 
     /// <summary>Selects the tab of the view, which also changes without the ribbon, such as when an archive opens.</summary>
@@ -133,6 +134,8 @@ public sealed partial class Ribbon : UserControl
             return;
         }
 
+        // The commands of the tab are shown by then.
+        Dispatcher.UIThread.Post(FitLabels, DispatcherPriority.Loaded);
         bool isStart = tab == StartTab;
         if (!isStart)
         {
@@ -148,25 +151,67 @@ public sealed partial class Ribbon : UserControl
     private void UpdateThemeButton()
     {
         ThemeIcon.Symbol = IsDark ? FASymbol.WeatherSunny : FASymbol.WeatherMoon;
-        string label = IsDark ? "Use light mode" : "Use dark mode";
+        string label = IsDark ? Tr.Get("ribbon.tips.lightMode") : Tr.Get("ribbon.tips.darkMode");
         ToolTip.SetTip(ThemeButton, label);
         AutomationProperties.SetName(ThemeButton, label);
     }
 
-    private void FillViews(MainWindowViewModel viewModel) => Fill(ListButton,
-        [.. viewModel.Extensions.Views.Select(v => Item(v.Title, viewModel.SetViewCommand, v, viewModel.CurrentView == v))]);
-
-    private void FillColumns(MainWindowViewModel viewModel) => Fill(ColumnsButton,
-        [.. viewModel.Extensions.Columns.Select(c => Item(c.Header, viewModel.ToggleColumnCommand, c, viewModel.IsColumnShown(c)))]);
-
-    private static void Fill(DropDownButton button, Control[] items) => ((MenuFlyout)button.Flyout!).ItemsSource = items;
-
-    private static MenuItem Item(string header, ICommand command, object? parameter, bool? isChecked = null) => new()
+    private void AddViews(MainWindowViewModel viewModel)
     {
-        Header = header,
-        Command = command,
-        CommandParameter = parameter,
-        ToggleType = isChecked is null ? MenuItemToggleType.None : MenuItemToggleType.CheckBox,
-        IsChecked = isChecked ?? false,
-    };
+        foreach (ItemsView view in viewModel.Extensions.Views)
+        {
+            var button = new RadioButton { Content = view.Title, GroupName = Tr.Get("common.labels.view"), Tag = view };
+            button.IsCheckedChanged += (_, _) =>
+            {
+                if (button.IsChecked == true && viewModel.CurrentView != view)
+                {
+                    viewModel.SetViewCommand.Execute(view);
+                }
+            };
+            ViewSwitch.Children.Add(button);
+        }
+
+        UpdateViews(viewModel);
+    }
+
+    private void UpdateViews(MainWindowViewModel viewModel)
+    {
+        foreach (RadioButton button in ViewSwitch.Children.OfType<RadioButton>())
+        {
+            button.IsChecked = ReferenceEquals(button.Tag, viewModel.CurrentView);
+        }
+    }
+
+    private void AddColumns(MainWindowViewModel viewModel)
+    {
+        List<MenuItem> toggles = [.. viewModel.Extensions.Columns.Select(c =>
+        {
+            MenuItem item = Item(c.Header, viewModel.ToggleColumnCommand, c);
+            item.ToggleType = MenuItemToggleType.CheckBox;
+            // The user often wants to change several.
+            item.StaysOpenOnClick = true;
+            return item;
+        })];
+        var reset = new MenuItem { Header = Tr.Get("ribbon.buttons.usualColumns"), StaysOpenOnClick = true };
+        reset.Click += (_, _) => viewModel.Settings.Columns = null;
+        ColumnsButton.Flyout = CreateMenu([.. toggles, new Separator(), reset]);
+
+        // Later, as an item ticks itself while it handles its click.
+        void UpdateLater() => Dispatcher.UIThread.Post(Update);
+        void Update() => toggles.ForEach(i => i.IsChecked = viewModel.IsColumnShown((ListColumn)i.CommandParameter!));
+        toggles.ForEach(i => i.Click += (_, _) => UpdateLater());
+        viewModel.Settings.PropertyChanged += (_, change) =>
+        {
+            if (change.PropertyName == nameof(viewModel.Settings.Columns))
+            {
+                UpdateLater();
+            }
+        };
+        Update();
+    }
+
+    private static MenuFlyout CreateMenu(Control[] items) => new() { ItemsSource = items };
+
+    private static MenuItem Item(string header, ICommand command, object? parameter) =>
+        new() { Header = header, Command = command, CommandParameter = parameter };
 }

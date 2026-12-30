@@ -1,8 +1,10 @@
 using System.ComponentModel;
+using System.Windows.Input;
 
 using Avalonia;
 using Avalonia.Controls;
 
+using SevenZip.App.Services;
 using SevenZip.App.ViewModels;
 
 namespace SevenZip.App.Views;
@@ -16,7 +18,13 @@ public sealed class ProgressPresenter
     private readonly TrayIcon _icon;
     private readonly NativeMenuItem _summary = new() { IsEnabled = false };
     private readonly NativeMenuItem _toggle = new();
-    private readonly NativeMenuItem _cancel = new("Cancel");
+    private readonly NativeMenuItem _pause = new();
+    private readonly NativeMenuItem _cancel = new(Tr.Get("common.actions.cancel"));
+    private readonly NativeMenuItem _show = new(Tr.Get("menuBar.show"));
+    private readonly NativeMenuItem _open = new(Tr.Get("common.actions.openAsk"));
+    private readonly NativeMenuItem _create = new(Tr.Get("menu.file.newFromFiles"));
+    private readonly NativeMenuItem _quit = new(Tr.Get("menuBar.quit"));
+    private readonly NativeMenu _menu = [];
     private ProgressWindow? _window;
     private int _step = -1;
 
@@ -29,8 +37,17 @@ public sealed class ProgressPresenter
         _viewModel = viewModel;
         _progress = viewModel.Progress;
         _toggle.Click += (_, _) => Toggle();
+        _pause.Click += (_, _) => viewModel.TogglePauseCommand.Execute(null);
         _cancel.Click += (_, _) => viewModel.CancelCommand.Execute(null);
-        _icon = new TrayIcon { IsVisible = false, Menu = [_summary, new NativeMenuItemSeparator(), _toggle, _cancel] };
+        _show.Click += (_, _) =>
+        {
+            BringBack(main);
+            main.Activate();
+        };
+        _open.Click += (_, _) => RunInWindow(viewModel.OpenCommand);
+        _create.Click += (_, _) => RunInWindow(viewModel.NewFromFilesCommand);
+        _quit.Click += (_, _) => main.Close();
+        _icon = new TrayIcon { IsVisible = false, Menu = _menu };
         MacOSProperties.SetIsTemplateIcon(_icon, true);
 
         // Where the menu does not open with a plain click, that brings the app back.
@@ -41,6 +58,14 @@ public sealed class ProgressPresenter
         }
 
         _progress.PropertyChanged += OnProgressChanged;
+        viewModel.Settings.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AppSettings.MenuBarIcon))
+            {
+                UpdateIcon();
+            }
+        };
+        UpdateIcon();
 
         // A question, or a click in the Dock or taskbar, can bring the window back too.
         main.Opened += (_, _) => _progress.IsInBackground = false;
@@ -103,8 +128,8 @@ public sealed class ProgressPresenter
         {
             CloseWindow();
 
-            // Not every Linux desktop shows icons, and without one a hidden window could not be brought back.
-            if (OperatingSystem.IsLinux())
+            // Not every Linux desktop shows icons, and without one a hidden window could not be brought back. A Mac has the Dock.
+            if (OperatingSystem.IsLinux() || (OperatingSystem.IsWindows() && _viewModel.Settings.MenuBarIcon == MenuBarIcon.Never))
             {
                 _main.WindowState = WindowState.Minimized;
             }
@@ -170,17 +195,47 @@ public sealed class ProgressPresenter
         window?.Close();
     }
 
+    /// <summary>Puts items in the menu, with a line after the first. The system keeps the menu it was given, so its content changes.</summary>
+    private void FillMenu(NativeMenuItem[] items)
+    {
+        if (_menu.Items.Contains(items[0]))
+        {
+            return;
+        }
+
+        _menu.Items.Clear();
+        _menu.Items.Add(items[0]);
+        _menu.Items.Add(new NativeMenuItemSeparator());
+        foreach (NativeMenuItem item in items[1..])
+        {
+            _menu.Items.Add(item);
+        }
+    }
+
+    /// <summary>Runs a command that opens a dialog, unless one is open already.</summary>
+    private void RunInWindow(ICommand command)
+    {
+        BringBack(_main);
+        _main.Activate();
+        if (!_main.OwnedWindows.Any(w => w is not ProgressWindow) && command.CanExecute(null))
+        {
+            command.Execute(null);
+        }
+    }
+
     private void Toggle() => _progress.IsInBackground = !_progress.IsInBackground;
 
     private void UpdateIcon()
     {
-        if (!_progress.IsLong)
+        MenuBarIcon when = _viewModel.Settings.MenuBarIcon;
+        if (when == MenuBarIcon.Never || (when == MenuBarIcon.WhileWorking && !_progress.IsLong))
         {
             _icon.IsVisible = false;
             return;
         }
 
-        int step = ProgressIcon.StepOf(_progress.TotalPercent);
+        FillMenu(_progress.IsLong ? [_summary, _toggle, _pause, _cancel] : [_show, _open, _create, _quit]);
+        int step = ProgressIcon.StepOf(_progress.IsLong ? _progress.TotalPercent : 100);
         if (step != _step)
         {
             _step = step;
@@ -188,8 +243,9 @@ public sealed class ProgressPresenter
         }
 
         _summary.Header = _progress.Summary;
-        _icon.ToolTipText = $"PituZip: {_progress.Summary}";
-        _toggle.Header = _progress.IsInBackground ? "Show PituZip" : "Run in background";
+        _icon.ToolTipText = _progress.IsLong ? $"PituZip: {_progress.Summary}" : "PituZip";
+        _pause.Header = _progress.PauseLabel;
+        _toggle.Header = _progress.IsInBackground ? Tr.Get("menuBar.show") : Tr.Get("progress.buttons.background");
         _icon.IsVisible = true;
     }
 }

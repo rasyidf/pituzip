@@ -22,7 +22,7 @@ public sealed partial class ExtractDialog : Window
     private readonly bool _needsPassword;
 
     /// <summary>Creates an empty dialog for the previewer.</summary>
-    public ExtractDialog() : this(string.Empty, "everything", null) { }
+    public ExtractDialog() : this(string.Empty, Tr.Get("dialogs.extract.everything"), null) { }
 
     /// <summary>Creates the dialog. Choices are taken from the settings and stored there.</summary>
     /// <param name="suggestedDestination">Suggested folder.</param>
@@ -43,7 +43,7 @@ public sealed partial class ExtractDialog : Window
             DuplicateRootBox.IsChecked = settings.AvoidDuplicateRoot;
         }
 
-        Prompt.Text = $"Extract {itemsText} to:";
+        Prompt.Text = Tr.Get("dialogs.extract.heading", itemsText);
         DestinationBox.TextChanged += (_, _) => UpdateButton();
         DestinationBox.Text = suggestedDestination;
         PathsBox.SelectionChanged += (_, _) => UpdateFields();
@@ -81,7 +81,7 @@ public sealed partial class ExtractDialog : Window
     private async void OnBrowse(object? sender, RoutedEventArgs e)
     {
         IReadOnlyList<IStorageFolder> folders = await StorageProvider.OpenFolderPickerAsync(
-            new FolderPickerOpenOptions { Title = "Extract to", AllowMultiple = false });
+            new FolderPickerOpenOptions { Title = Tr.Get("extracting.to"), AllowMultiple = false });
         if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path)
         {
             DestinationBox.Text = path;

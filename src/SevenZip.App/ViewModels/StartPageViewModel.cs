@@ -101,7 +101,7 @@ public sealed partial class StartPageViewModel : ObservableObject
     public bool HasOnlyArchivesSelected => HasOnlyFilesSelected && SelectedItems.All(LooksLikeArchive);
 
     /// <summary>Says what opening the selected item does.</summary>
-    public string OpenLabel => IsChecksumFileSelected ? "Check files" : "Open";
+    public string OpenLabel => IsChecksumFileSelected ? Tr.Get("dialogs.checksum.check.title") : Tr.Get("common.actions.open");
 
     /// <summary>True if the selected item opens in this window. Other files are only previewed.</summary>
     public bool CanOpenSelected => HasOneSelected && (!HasOnePlainFileSelected || IsChecksumFileSelected);
@@ -112,13 +112,13 @@ public sealed partial class StartPageViewModel : ObservableObject
     private bool IsChecksumFileSelected => HasOneFileSelected && ChecksumFile.HasUsualName(SelectedItems[0].Path);
 
     /// <summary>Label of the extract command.</summary>
-    public string ExtractLabel => SelectedItems.Count > 1 ? $"Extract ({SelectedItems.Count})…" : "Extract…";
+    public string ExtractLabel => SelectedItems.Count > 1 ? Tr.Get("ribbon.buttons.extractSome", SelectedItems.Count) : Tr.Get("common.actions.extractAsk");
 
     /// <summary>Label of the test command.</summary>
-    public string TestLabel => SelectedItems.Count > 1 ? $"Test ({SelectedItems.Count})" : "Test";
+    public string TestLabel => SelectedItems.Count > 1 ? Tr.Get("ribbon.buttons.testSome", SelectedItems.Count) : Tr.Get("common.actions.test");
 
     /// <summary>Label of the compress button.</summary>
-    public string CompressLabel => SelectedItems.Count > 1 ? $"Compress ({SelectedItems.Count})…" : "Compress…";
+    public string CompressLabel => SelectedItems.Count > 1 ? Tr.Get("ribbon.buttons.compressSome", SelectedItems.Count) : Tr.Get("ribbon.buttons.compress");
 
     /// <summary>Folders down to the current one, starting at the home folder where possible.</summary>
     public IReadOnlyList<FolderLink> Breadcrumbs => LinksTo(CurrentPath);
@@ -135,7 +135,7 @@ public sealed partial class StartPageViewModel : ObservableObject
         for (string? path = folder; path is not null; path = Path.GetDirectoryName(path))
         {
             bool isHome = path == _home;
-            string name = isHome ? Places[0].Name : Path.GetFileName(path) is { Length: > 0 } last ? last : "Computer";
+            string name = isHome ? Places[0].Name : Path.GetFileName(path) is { Length: > 0 } last ? last : Tr.Get("places.computer");
             bool isFirst = isHome || Path.GetDirectoryName(path) is null;
             links.Insert(0, new FolderLink(name, path, isFirst));
             if (isHome)
@@ -230,17 +230,17 @@ public sealed partial class StartPageViewModel : ObservableObject
         try
         {
             items = await Task.Run(() => DiskItem.List(path, showHidden, encryptions));
-            message = items.Count == 0 ? "This folder is empty" : string.Empty;
+            message = items.Count == 0 ? Tr.Get("pages.explorer.empty.folder") : string.Empty;
         }
         catch (UnauthorizedAccessException)
         {
             message = OperatingSystem.IsMacOS()
-                ? "macOS does not allow access to this folder. You can change that in System Settings, Privacy & Security, Files and Folders."
-                : "You do not have access to this folder.";
+                ? Tr.Get("pages.explorer.empty.deniedMac")
+                : Tr.Get("pages.explorer.empty.denied");
         }
         catch (IOException)
         {
-            message = "This folder cannot be read. It may have been moved or disconnected.";
+            message = Tr.Get("pages.explorer.empty.unreadable");
         }
 
         // Skip the result if another folder was chosen in the meantime.
@@ -265,12 +265,12 @@ public sealed partial class StartPageViewModel : ObservableObject
 
     private static IReadOnlyList<FolderLink> FindPlaces(string home)
     {
-        var places = new List<FolderLink> { new("Home", home) };
-        places.AddRange(new[] { "Desktop", "Documents", "Downloads" }
+        var places = new List<FolderLink> { new(Tr.Get("places.home"), home) };
+        places.AddRange(new[] { Tr.Get("places.desktop"), Tr.Get("places.documents"), Tr.Get("places.downloads") }
             .Select(n => new FolderLink(n, Path.Combine(home, n))).Where(p => Directory.Exists(p.Path)));
         if (OperatingSystem.IsMacOS())
         {
-            places.Add(new FolderLink("Disks", "/Volumes"));
+            places.Add(new FolderLink(Tr.Get("places.disks"), "/Volumes"));
         }
         else if (OperatingSystem.IsWindows())
         {

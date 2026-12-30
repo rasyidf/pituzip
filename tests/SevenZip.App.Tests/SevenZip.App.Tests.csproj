@@ -31,4 +31,9 @@
     <Copy SourceFiles="@(SamplePluginFile)" DestinationFolder="$(OutDir)SamplePlugin" SkipUnchangedFiles="true" />
   </Target>
 
+  <!-- For the test that looks for texts without a translation. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="SourceFolder" Value="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../src'))" />
+  </ItemGroup>
+
 </Project>

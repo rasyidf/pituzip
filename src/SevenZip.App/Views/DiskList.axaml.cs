@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 using SevenZip.App.Models;
+using SevenZip.App.Services;
 using SevenZip.App.ViewModels;
 
 namespace SevenZip.App.Views;
@@ -36,14 +37,44 @@ public sealed partial class DiskList : UserControl
         base.OnDataContextChanged(e);
         if (ViewModel is { } viewModel)
         {
+            viewModel.Settings.PropertyChanged += (_, change) =>
+            {
+                if (change.PropertyName is nameof(AppSettings.Presets) or nameof(AppSettings.Format))
+                {
+                    viewModel.UpdateQuickLabel();
+                    ShowPresets(viewModel);
+                }
+            };
+            ShowPresets(viewModel);
             viewModel.Start.PropertyChanged += (_, change) =>
             {
+                if (change.PropertyName == nameof(StartPageViewModel.HasSelection))
+                {
+                    ShowPresets(viewModel);
+                }
+
                 if (change.PropertyName == nameof(StartPageViewModel.ItemToShow) && viewModel.Start.ItemToShow is { } item)
                 {
                     // A list that was hidden until now has no rows to select before the next layout.
                     Dispatcher.UIThread.Post(() => Select(item), DispatcherPriority.Background);
                 }
             };
+        }
+    }
+
+    private void ShowPresets(MainWindowViewModel viewModel)
+    {
+        PresetMenu.IsVisible = viewModel.Start.HasSelection && viewModel.Settings.Presets.Count > 0;
+        if (PresetMenu.Items.OfType<MenuItem>().Select(i => i.CommandParameter).SequenceEqual(viewModel.Settings.Presets))
+        {
+            return;
+        }
+
+        PresetMenu.Items.Clear();
+        foreach (CompressPreset preset in viewModel.Settings.Presets)
+        {
+            // An underscore would mark the next letter as a shortcut key.
+            PresetMenu.Items.Add(new MenuItem { Header = preset.Name.Replace("_", "__"), Command = viewModel.CompressWithPresetCommand, CommandParameter = preset });
         }
     }
 

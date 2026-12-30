@@ -1,0 +1,1106 @@
+{
+  "columns": {
+    "folder": "Folder",
+    "kind": "Kind",
+    "packed": "Packed"
+  },
+  "common": {
+    "actions": {
+      "add": "Add",
+      "allChecksums": "All…",
+      "analyze": "Analyze…",
+      "browse": "Browse…",
+      "cancel": "Cancel",
+      "close": "Close",
+      "closeArchive": "Close archive",
+      "copy": "Copy",
+      "copyPath": "Copy path",
+      "createSha256": "Create SHA-256 file",
+      "delete": "Delete",
+      "deleteAsk": "Delete…",
+      "extractAsk": "Extract…",
+      "fromFiles": "From files…",
+      "fromFolders": "From folders…",
+      "open": "Open",
+      "openAsk": "Open…",
+      "openInDefaultApp": "Open in default app",
+      "paste": "Paste",
+      "preview": "Preview",
+      "properties": "Properties…",
+      "remove": "Remove",
+      "rename": "Rename",
+      "renameAsk": "Rename…",
+      "replace": "Replace",
+      "save": "Save",
+      "test": "Test"
+    },
+    "count": {
+      "archives_one": "{0:N0} archive",
+      "archives_other": "{0:N0} archives",
+      "files_one": "{0:N0} file",
+      "files_other": "{0:N0} files",
+      "folders_one": "{0:N0} folder",
+      "folders_other": "{0:N0} folders",
+      "items_one": "{0:N0} item",
+      "items_other": "{0:N0} items",
+      "presets_one": "{0:N0} preset",
+      "presets_other": "{0:N0} presets",
+      "problems_one": "{0:N0} problem",
+      "problems_other": "{0:N0} problems",
+      "selectedItems_one": "{0:N0} selected item",
+      "selectedItems_other": "{0:N0} selected items",
+      "threads_one": "{0:N0} thread",
+      "threads_other": "{0:N0} threads"
+    },
+    "groups": {
+      "general": "General",
+      "options": "Options",
+      "protection": "Protection"
+    },
+    "kinds": {
+      "file": "File",
+      "folder": "Folder",
+      "link": "Link",
+      "typedFile": "{0} file"
+    },
+    "labels": {
+      "checksum": "Checksum",
+      "columns": "Columns",
+      "columnsTip": "Columns in the list of an archive",
+      "compression": "Compression",
+      "encryption": "Encryption",
+      "explorer": "Explorer",
+      "folders": "Folders",
+      "format": "Format",
+      "hiddenFiles": "Hidden files",
+      "method": "Method",
+      "modified": "Modified",
+      "name": "Name",
+      "password": "Password",
+      "permissions": "Permissions",
+      "showPassword": "Show password",
+      "size": "Size",
+      "statusBar": "Status bar",
+      "theme": "Theme",
+      "view": "View"
+    },
+    "phrases": {
+      "countIn": "{0} in {1}",
+      "extractedFolder": "{0} extracted",
+      "partOf": "{0} of {1}"
+    },
+    "states": {
+      "damaged": "Damaged",
+      "encrypted": "Encrypted",
+      "readOnly": "Read-only"
+    },
+    "values": {
+      "no": "No",
+      "yes": "Yes"
+    }
+  },
+  "compression": {
+    "levels": {
+      "fast": "Fast",
+      "fastest": "Fastest",
+      "maximum": "Maximum",
+      "none": "None",
+      "normal": "Normal",
+      "ultra": "Ultra",
+      "ultraSlow": "Ultra (slow, much memory)"
+    }
+  },
+  "details": {
+    "kinds": {
+      "archive": "{0} archive",
+      "selection": "Selection"
+    },
+    "labels": {
+      "archiveSize": "Archive size",
+      "comment": "Comment",
+      "contains": "Contains",
+      "editing": "Editing",
+      "filesSize": "Size of files",
+      "inside": "Inside",
+      "location": "Location",
+      "packedSize": "Packed size",
+      "path": "Path",
+      "ratio": "Ratio",
+      "unpackedSize": "Unpacked size"
+    },
+    "panelError": "This panel does not work.",
+    "title": "Details",
+    "values": {
+      "bytes": "{0} ({1:N0} bytes)",
+      "encryptedWith": "Encrypted ({0})",
+      "notEncrypted": "None",
+      "ofOriginal": "{0} of the original",
+      "readOnlyDamaged": "Read-only, damaged"
+    }
+  },
+  "dialogs": {
+    "analysis": {
+      "about": "about {0}",
+      "columns": {
+        "compressed": "Compressed",
+        "files": "Files",
+        "rateTip": "Part of the original size",
+        "type": "Type"
+      },
+      "largest": "Largest files",
+      "rate": {
+        "compressed": "Compressed",
+        "estimatedNote": "Estimated from samples of the files, for a zip file with normal compression. A 7z file is often smaller.",
+        "estimatedTitle": "Compression rate (estimated for zip)",
+        "ofOriginal": "of the original",
+        "saved": "Saved",
+        "solidNote": "This archive compresses files together, so only the rate of the whole archive is known.",
+        "summary": "Compression rate: {0} {1}",
+        "title": "Compression rate",
+        "unknown": "not known"
+      },
+      "title": "Analysis",
+      "types": {
+        "byType": "By type of file",
+        "chart": "Share of each type of file",
+        "list": "Types of files",
+        "noExtension": "No extension",
+        "other": "Other",
+        "title": "What takes the space"
+      },
+      "unpacked": "unpacked"
+    },
+    "checksum": {
+      "check": {
+        "allMatch": "All {0} files match {1}.",
+        "nothing": "{0} has no checksums that this app can read.",
+        "oneMatches": "{0} matches {1}.",
+        "someMatch": "{0} of {1} match {2}. Problems:",
+        "title": "Check files"
+      },
+      "create": {
+        "selectSome": "Select one or more files first.",
+        "title": "Create checksum file"
+      },
+      "results": {
+        "different": "different content, so it was changed or is damaged",
+        "missing": "not found",
+        "outside": "in another folder, not checked",
+        "unknown": "unknown kind of checksum, not checked"
+      },
+      "selectOne": "Select one file first.",
+      "titleAll": "Checksums",
+      "titleOne": "{0} checksum"
+    },
+    "compress": {
+      "buttons": {
+        "create": "Create"
+      },
+      "defaultName": "Archive",
+      "errors": {
+        "isFolder": "A folder with this name already exists.",
+        "isSource": "This is the file to compress. Enter another name.",
+        "passwordsDiffer": "The passwords do not match.",
+        "path": "Enter a full path with a file name.",
+        "split": "Enter the size of the parts with a unit, such as 100 MB. The smallest is 64 KB."
+      },
+      "groups": {
+        "format": "Format and compression"
+      },
+      "heading": "Compress {0} to:",
+      "hints": {
+        "fileName": "The file will be named {0}.",
+        "memory": "Needs about {0} of memory to create, and {1} to extract."
+      },
+      "labels": {
+        "dictionary": "Dictionary",
+        "modelOrder": "Model order",
+        "parameters": "7-Zip parameters",
+        "passwordOptional": "Password (optional)",
+        "path": "Archive file",
+        "repeatPassword": "Repeat password",
+        "solidBlock": "Solid block size",
+        "split": "Split into parts of",
+        "threads": "CPU threads",
+        "wordSize": "Word size"
+      },
+      "options": {
+        "hideNames": "Hide file names too",
+        "skipSystemFiles": "Leave out system files",
+        "solid": "Compress files together",
+        "sort": "Sort files by type",
+        "test": "Test the archive when done"
+      },
+      "placeholders": {
+        "parameters": "Such as mc=1000"
+      },
+      "presets": {
+        "current": "Preset: {0}",
+        "manage": "Manage presets…",
+        "name": "Name of the preset",
+        "save": "Save these choices…",
+        "tip": "Use or save choices under a name"
+      },
+      "split": {
+        "common": "Common sizes",
+        "fat32": "4095 MB (FAT32 limit)",
+        "none": "Not split"
+      },
+      "tips": {
+        "browse": "Choose the folder",
+        "dictionary": "Larger makes archives smaller, but needs more memory to create and extract them",
+        "hideNames": "Without the password, nobody can see what is in the archive",
+        "parameters": "The same as in 7-Zip's Parameters box or after its -m switch. They replace the choices above",
+        "skipSystemFiles": ".DS_Store, Thumbs.db and similar files",
+        "solid": "Smaller, but slower to extract or change single files",
+        "solidBlock": "How much is compressed together. Smaller blocks are faster to extract single files from",
+        "sort": "Often smaller for several versions of the same files, but sometimes larger",
+        "split": "A size with a unit, such as 100 MB. Leave empty for one file",
+        "wordSize": "Larger can make archives a little smaller, but takes longer"
+      },
+      "title": "New archive",
+      "values": {
+        "automatic": "Automatic",
+        "ppmd": "PPMd (for text)",
+        "wholeFile": "{0} (for the whole file)"
+      }
+    },
+    "delete": {
+      "message": "Delete {0} from {1}? This cannot be undone.",
+      "title": "Delete from archive"
+    },
+    "extract": {
+      "buttons": {
+        "extract": "Extract"
+      },
+      "everything": "everything",
+      "folders": {
+        "all": "Create all folders",
+        "allTip": "As they are in the archive",
+        "below": "Only below the open one",
+        "belowTip": "Create the folders below the one that is open",
+        "none": "No folders",
+        "noneTip": "Put all files together"
+      },
+      "groups": {
+        "files": "Files and folders"
+      },
+      "heading": "Extract {0} to:",
+      "labels": {
+        "destination": "Destination folder",
+        "exclude": "Leave out",
+        "include": "Only these names"
+      },
+      "options": {
+        "avoidDouble": "Avoid a doubled folder"
+      },
+      "placeholders": {
+        "exclude": "Such as *.tmp; cache",
+        "include": "Such as *.jpg; *.png",
+        "password": "Empty: ask later"
+      },
+      "tips": {
+        "avoidDouble": "If everything in the archive is in one folder with the name of the destination, that folder is not created again",
+        "patterns": "Patterns for files or folders, separated by semicolons"
+      },
+      "titleSeveral": "{0}, each in its own folder,"
+    },
+    "openProgram": {
+      "message": "{0} may be a program or script. Only open it if you trust where the archive came from. The whole archive is unpacked to a temporary folder first, so that it finds its files.",
+      "title": "Open a program"
+    },
+    "overwrite": {
+      "buttons": {
+        "keepBoth": "Keep both",
+        "keepExisting": "Keep existing",
+        "stop": "Stop"
+      },
+      "forAll": "Do the same with all other files",
+      "labels": {
+        "existing": "Existing",
+        "inArchive": "In the archive"
+      },
+      "tips": {
+        "stop": "Stop extracting. Files that are done stay"
+      },
+      "title": "File already exists"
+    },
+    "password": {
+      "heading": "Enter the password for {0}.",
+      "namesTip": "* stands for any characters, as in backup-*.7z. It is saved if it works.",
+      "save": "Save it for archives with these names",
+      "title": "Password required",
+      "wrong": "That password did not work. Try again."
+    },
+    "pickers": {
+      "app": "Choose an app",
+      "files": "Choose files",
+      "folders": "Choose folders",
+      "openArchive": "Open archive",
+      "saveIn": "Save in"
+    },
+    "preset": {
+      "errors": {
+        "nameUsed": "There is a preset called {0} already.",
+        "noName": "Enter a name."
+      },
+      "heading": "Choices for new archives:",
+      "titleEdit": "Edit preset",
+      "titleNew": "New preset"
+    },
+    "preview": {
+      "buttons": {
+        "chooseApp": "Choose another app…",
+        "copyText": "Copy text",
+        "fit": "Fit",
+        "next": "Next file",
+        "openIn": "Open in {0}",
+        "previous": "Previous file",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out"
+      },
+      "facts": {
+        "archive": "{0} archive, {1}, {2} unpacked",
+        "image": "{0} × {1} pixels, {2}",
+        "truncated": "{0}, only the start is shown"
+      },
+      "labels": {
+        "files": "Files in the archive",
+        "text": "Text"
+      },
+      "messages": {
+        "empty": "This file is empty",
+        "encryptedNames": "The file names in this archive are encrypted. Open it to enter the password.",
+        "failed": "This file cannot be shown.",
+        "imageTooLarge": "This picture is too large to show ({0} × {1} pixels)"
+      },
+      "reading": "Reading",
+      "tips": {
+        "actualSize": "Show the actual size (1)",
+        "copyText": "Copy the selected lines, or all of them",
+        "fit": "Show the whole picture (0)",
+        "next": "Next file (right arrow)",
+        "otherApps": "The arrow has other apps",
+        "previous": "Previous file (left arrow)",
+        "zoomIn": "Zoom in (+)",
+        "zoomOut": "Zoom out (−)"
+      }
+    },
+    "properties": {
+      "buttons": {
+        "copyAll": "Copy all"
+      },
+      "groups": {
+        "access": "Access",
+        "archive": "Archive",
+        "compression": "Compression",
+        "content": "Content",
+        "dates": "Dates"
+      },
+      "labels": {
+        "created": "Created",
+        "encryptedFiles": "Encrypted files",
+        "hidden": "Hidden",
+        "largestFile": "Largest file",
+        "linkTo": "Link to",
+        "newestFile": "Newest file",
+        "oldestFile": "Oldest file"
+      },
+      "tips": {
+        "copyAll": "Copy everything here as text"
+      },
+      "title": "Properties",
+      "values": {
+        "countOf": "{0:N0} of {1:N0}"
+      }
+    },
+    "recentGone": {
+      "message": "{0} is no longer in {1}, or its disk is not connected. Remove it from the recent list?",
+      "title": "Archive not found"
+    },
+    "removePassword": {
+      "message": "The password for {0} will be deleted. This cannot be undone.",
+      "title": "Remove password"
+    },
+    "removePresets": {
+      "message": "Remove {0}? This cannot be undone.",
+      "title": "Remove presets"
+    },
+    "rename": {
+      "name": "New name",
+      "nameUsed": {
+        "message": "This folder already has an item called {0}.",
+        "title": "Name already used"
+      },
+      "rule": "A name cannot be empty, contain a slash, or be only dots."
+    },
+    "replace": {
+      "archive": {
+        "title": "Replace archive"
+      },
+      "files": {
+        "message": "{0} in the archive will be replaced. This cannot be undone.",
+        "title": "Replace files"
+      },
+      "message": "{0} already exists. Replace it?"
+    },
+    "resetSettings": {
+      "button": "Reset",
+      "message": "All settings go back to their defaults. Presets, plugins and saved passwords stay. This cannot be undone.",
+      "title": "Reset settings"
+    },
+    "savePreset": {
+      "replace": "There is a preset called {0} already. Replace it?",
+      "title": "Save preset"
+    },
+    "trustPlugin": {
+      "button": "Trust",
+      "madeByOthers": "Plugins are made by others.",
+      "message": "{0} can do everything you can do on this computer, such as reading and deleting your files.{1} Only trust it if you know where it comes from.",
+      "passwords": "It also gets the passwords you enter for its encryption.",
+      "title": "Trust plugin"
+    }
+  },
+  "encryption": {
+    "aes256": "AES-256 (strong)",
+    "zipCrypto": "ZipCrypto (weak, for old programs)"
+  },
+  "errors": {
+    "batch": {
+      "damaged": "damaged, some items may be missing",
+      "needsPassword": "skipped, because it needs a password"
+    },
+    "checksums": {
+      "listTooLarge": "{0} is too large to be a list of checksums."
+    },
+    "copy": {
+      "intoItself": "A folder cannot be copied into itself.",
+      "linkSkipped": "{0}: link, skipped",
+      "message": "{0} could not be copied:"
+    },
+    "create": {
+      "cannotEncrypt": {
+        "noPassword": "Enter a password to encrypt the archive.",
+        "split": "An archive with this encryption cannot be split into parts.",
+        "title": "Cannot encrypt"
+      },
+      "nothingToAdd": {
+        "message": "None of the items can be added:",
+        "title": "Nothing to add"
+      },
+      "unknownEncryption": {
+        "message": "The encryption {0} is not available.",
+        "title": "Unknown encryption"
+      },
+      "unknownFormat": {
+        "message": "The format {0} is not available.",
+        "title": "Unknown format"
+      }
+    },
+    "encryption": {
+      "checkFailed": "The encrypted archive did not pass the check and was discarded.",
+      "checkFailedBecause": "The encrypted archive did not pass the check and was discarded: {0}",
+      "damaged": "{0} is damaged or not supported: {1}",
+      "noPassword": "Enter a password."
+    },
+    "engine": {
+      "alreadyExists": "'{0}' already exists.",
+      "changedOutside": "The archive was changed by another program. Open it again first.",
+      "checkFailed": "The new archive did not pass the check and was discarded.",
+      "createUnsupported": "Creating {0} archives is not supported.",
+      "detailsFailed": "Cannot read archive details",
+      "duplicateName": "Two items have the same name.",
+      "emptyTar": "A tar archive cannot be empty. Keep at least one item, or delete the file.",
+      "encryptionUnsupported": "{0} archives do not have '{1}' encryption.",
+      "fileAndFolder": "A file and a folder would have the same name.",
+      "foreignEntry": "An entry does not belong to this archive.",
+      "formatNotWritable": "{0} cannot be written.",
+      "invalidName": "'{0}' is not a valid name.",
+      "listFailed": "Cannot list the archive",
+      "methodUnsupported": "{0} does not work with {1} archives.",
+      "nameInArchive": "'{0}' already exists in the archive.",
+      "noPasswords": "{0} archives cannot have a password.",
+      "notAParameter": "'{0}' is not a parameter. Write them as name=value, separated by spaces.",
+      "notAnArchive": "'{0}' is not a supported archive, or it is damaged.",
+      "notEditable": "This archive cannot be edited.",
+      "oneFileOnly": "{0} holds exactly one file. Use another format for folders or several files.",
+      "operationFailed": "The operation failed",
+      "passwordRequired": "A password is required.",
+      "settingsRejected": "The compression settings were rejected",
+      "wholeDrive": "A whole drive cannot be added.",
+      "writeFailed": "The archive could not be written",
+      "wrongPassword": "The password is wrong, or the archive is damaged.",
+      "zipPassword": "zip passwords can only use plain English letters, digits and symbols, up to {0} characters."
+    },
+    "extract": {
+      "nothing": {
+        "message": "No file has a name that fits the patterns.",
+        "title": "Nothing to extract"
+      }
+    },
+    "items": {
+      "damagedData": "damaged data",
+      "exists": "already exists, kept the existing one",
+      "link": "link, skipped",
+      "linkOnTheWay": "A folder on the way is a link.",
+      "message": "{0} succeeded. {1} did not:",
+      "readFailed": "could not be read",
+      "special": "special item, skipped",
+      "unavailable": "data not available",
+      "unexpectedEnd": "the archive ends too early",
+      "unknown": "unknown problem",
+      "unsafePath": "unsafe path, skipped",
+      "unsupportedMethod": "unsupported compression or encryption method",
+      "writeFailed": "could not be written",
+      "wrongPassword": "wrong password or damaged data"
+    },
+    "open": {
+      "missing": "{0} does not exist.",
+      "noApp": "No app on this computer opens {0}."
+    },
+    "title": "Something went wrong"
+  },
+  "extracting": {
+    "overwrite": {
+      "ask": "Ask for each file",
+      "renameNew": "Keep both, rename new",
+      "renameOld": "Keep both, rename old",
+      "replace": "Replace it",
+      "skip": "Keep the existing file",
+      "title": "If a file already exists"
+    },
+    "showFolder": "Show the folder when done",
+    "to": "Extract to"
+  },
+  "formats": {
+    "bz2": "bz2 (one file)",
+    "gz": "gz (one file)",
+    "sevenZip": "7z (smallest)",
+    "tar": "tar (no compression)",
+    "tarGz": "tar.gz (common on Linux)",
+    "tarXz": "tar.xz (small, for Linux)",
+    "wim": "wim (Windows images)",
+    "xz": "xz (one file)",
+    "zip": "zip (opens everywhere)"
+  },
+  "integration": {
+    "explorerMenu": {
+      "compress": "Compress with PituZip…",
+      "extractHere": "Extract here with PituZip",
+      "extractToFolder": "Extract to its own folder with PituZip"
+    },
+    "obstacles": {
+      "linuxInstall": "Run install.sh from the download first, so that the desktop knows PituZip.",
+      "notInstalled": "This works only in the installed app, not in a development build."
+    }
+  },
+  "levels": {
+    "advanced": "Advanced",
+    "leastTip": "Show only what is needed",
+    "less": "Less",
+    "lessTip": "Show fewer choices",
+    "more": "More",
+    "moreTip": "Show more choices",
+    "mostTip": "Show all choices",
+    "professional": "Professional",
+    "simple": "Simple",
+    "title": "Number of controls"
+  },
+  "menu": {
+    "app": {
+      "about": "About PituZip",
+      "settings": "Settings…"
+    },
+    "archive": {
+      "addFiles": "Add Files…",
+      "addFolders": "Add Folders…",
+      "openInDefaultApp": "Open in Default App",
+      "title": "Archive"
+    },
+    "edit": {
+      "copyPath": "Copy Path",
+      "find": "Find…",
+      "selectAll": "Select All",
+      "title": "Edit"
+    },
+    "file": {
+      "checkFiles": "Check Files…",
+      "clearRecent": "Clear List",
+      "closeArchive": "Close Archive",
+      "createSha256": "Create SHA-256 File",
+      "exit": "Exit",
+      "newFromFiles": "New Archive from Files…",
+      "newFromFolders": "New Archive from Folders…",
+      "noRecent": "No Recent Archives",
+      "openRecent": "Open Recent",
+      "showInExplorer": "Show in Explorer",
+      "showInFileManager": "Show in File Manager",
+      "showInFinder": "Show in Finder",
+      "title": "File"
+    },
+    "help": {
+      "title": "Help"
+    },
+    "view": {
+      "details": "Details Sidebar",
+      "dialogControls": "Dialog Controls",
+      "hiddenFiles": "Hidden Files",
+      "places": "Places Sidebar",
+      "plugins": "Plugins…",
+      "showItemsAs": "Show Items As",
+      "startPage": "Start Page",
+      "statusBar": "Status Bar",
+      "themeSystem": "Same as System",
+      "title": "View"
+    }
+  },
+  "menuBar": {
+    "quit": "Quit PituZip",
+    "show": "Show PituZip"
+  },
+  "pages": {
+    "explorer": {
+      "drop": {
+        "addTo": "Add to {0}",
+        "create": "Create a new archive"
+      },
+      "empty": {
+        "denied": "You do not have access to this folder.",
+        "deniedMac": "macOS does not allow access to this folder. You can change that in System Settings, Privacy & Security, Files and Folders.",
+        "folder": "This folder is empty",
+        "search": "Nothing found",
+        "unreadable": "This folder cannot be read. It may have been moved or disconnected."
+      },
+      "menu": {
+        "addFiles": "Add files…",
+        "addFolders": "Add folders…",
+        "checksums": "Checksums…",
+        "compressFolder": "Compress this folder…",
+        "compressToNamed": "Compress to “{0}”",
+        "compressWithPreset": "Compress with preset",
+        "extractHere": "Extract here",
+        "extractToNamed": "Extract to “{0}”",
+        "extractToSeparate": "Extract to separate folders",
+        "openAsArchive": "Open as archive",
+        "showHidden": "Show hidden files"
+      },
+      "search": {
+        "placeholder": "Search this folder",
+        "tip": "Part of a name, or a pattern such as *.jpg. Folders below this one are included."
+      },
+      "tips": {
+        "openProgress": "Open the progress window",
+        "up": "Up one folder"
+      }
+    },
+    "start": {
+      "buttons": {
+        "create": "New archive",
+        "open": "Open archive…",
+        "showOpen": "Show it"
+      },
+      "descriptions": {
+        "create": "Compress files or folders",
+        "open": "Look inside, extract or change it"
+      },
+      "drop": "Drop archives here to open them, or files to compress them",
+      "openArchive": "{0} is open",
+      "subtitle": "Open, create and extract archives"
+    }
+  },
+  "passwords": {
+    "errors": {
+      "damaged": "The saved passwords are damaged.",
+      "keychain": "The Keychain reported an error ({0}).",
+      "keychainDenied": "PituZip was not allowed to use the Keychain.",
+      "keyring": "The keyring cannot be used: {0}",
+      "keyringMissing": "Saving passwords needs libsecret and a keyring, such as GNOME Keyring or KWallet.",
+      "notSaved": "Password not saved",
+      "windowsDecrypt": "Windows could not decrypt the saved passwords. They only work for the user who saved them.",
+      "windowsSave": "Windows could not save the passwords."
+    },
+    "labels": {
+      "names": "Archive names"
+    },
+    "stores": {
+      "keychain": "Keychain",
+      "keyring": "Keyring",
+      "unknown": "unknown",
+      "windows": "Windows data protection"
+    }
+  },
+  "places": {
+    "computer": "Computer",
+    "desktop": "Desktop",
+    "disks": "Disks",
+    "documents": "Documents",
+    "downloads": "Downloads",
+    "home": "Home",
+    "title": "Places"
+  },
+  "presets": {
+    "buttons": {
+      "duplicate": "Duplicate",
+      "edit": "Edit…",
+      "new": "New…"
+    },
+    "columns": {
+      "more": "Also"
+    },
+    "empty": "No presets yet. A preset keeps all choices for a new archive under a name.",
+    "tips": {
+      "edit": "Change the name or the choices (double-click)"
+    },
+    "title": "Presets",
+    "values": {
+      "dictionary": "{0} MB dictionary",
+      "missingFormat": "{0} (missing)",
+      "namesHidden": "names hidden",
+      "notSolid": "files separate",
+      "parts": "parts of {0}",
+      "tested": "tested"
+    }
+  },
+  "progress": {
+    "buttons": {
+      "background": "Run in background",
+      "continue": "Continue",
+      "pause": "Pause"
+    },
+    "labels": {
+      "currentFile": "Current file",
+      "elapsed": "Elapsed",
+      "remaining": "Remaining, about",
+      "speed": "Speed",
+      "total": "Total"
+    },
+    "remaining": {
+      "fewSeconds": "a few seconds",
+      "hour": "1 hour",
+      "hours": "{0} hours",
+      "minute": "1 minute",
+      "minutes": "{0:N0} minutes",
+      "seconds": "{0:N0} seconds"
+    },
+    "states": {
+      "paused": "Paused",
+      "pausedAt": "Paused at {0}: {1}",
+      "pausedWith": "Paused: {0}"
+    },
+    "tips": {
+      "background": "Hide PituZip and go on. The icon in the menu bar shows how far it is.",
+      "pause": "Hold the work and free the processor. What is done so far is kept."
+    },
+    "title": "Progress"
+  },
+  "recent": {
+    "buttons": {
+      "clear": "Clear"
+    },
+    "empty": "Archives you open appear here.",
+    "tips": {
+      "clear": "Empty this list",
+      "remove": "Remove from this list"
+    },
+    "title": "Recent"
+  },
+  "ribbon": {
+    "buttons": {
+      "analyze": "Analyze",
+      "checkFiles": "Check files…",
+      "compress": "Compress…",
+      "compressSome": "Compress ({0})…",
+      "details": "Details",
+      "extractAll": "Extract all",
+      "extractAllAsk": "Extract all…",
+      "extractSelected": "Extract selected ({0})",
+      "extractSome": "Extract ({0})…",
+      "files": "Files…",
+      "folders": "Folders…",
+      "new": "New",
+      "places": "Places",
+      "testAll": "Test all",
+      "testSome": "Test ({0})",
+      "usualColumns": "Usual columns"
+    },
+    "labels": {
+      "showItemsAs": "Show items as"
+    },
+    "tabs": {
+      "archive": "Archive",
+      "home": "Home",
+      "start": "Start",
+      "view": "View"
+    },
+    "tips": {
+      "add": "Add to the current folder",
+      "addEncrypted": "This archive is encrypted. Extract it first to change it",
+      "addNested": "Extract this archive from the other one first to change it",
+      "addNothingOpen": "Open or create an archive first",
+      "addReadOnly": "This archive can only be read",
+      "analyze": "Show what takes the space, and how well it compresses",
+      "checksum": "Show, write and check checksums",
+      "closeArchive": "Close the archive and show its folder",
+      "compress": "Put the selected items in a new archive",
+      "copyFiles": "Copy files",
+      "create": "Create an archive",
+      "darkMode": "Use dark mode",
+      "delete": "Delete the selected items from the archive",
+      "details": "Details of what is selected",
+      "hiddenFiles": "Hidden files in folders on disk",
+      "lightMode": "Use light mode",
+      "menu": "Menu",
+      "pasteFiles": "Paste files",
+      "places": "Places and recent archives",
+      "preview": "Look into the selected file without another app (Space)",
+      "rename": "Rename the selected item (F2)",
+      "showInFileManager": "Show in file manager",
+      "showItemsAs": "How archives are listed",
+      "start": "Open, compress and recent archives",
+      "statusBar": "The bar at the bottom, with facts and progress",
+      "test": "Check that the data is intact without extracting it"
+    }
+  },
+  "settings": {
+    "about": {
+      "data": "Your data",
+      "folder": {
+        "description": "Has your settings, recent archives and plugins.",
+        "title": "Settings folder"
+      },
+      "guide": "User guide",
+      "licence": "Free for noncommercial use, under the PolyForm Noncommercial License 1.0.0. Commercial use needs a licence: {0}. Source: {1}",
+      "licenceTexts": "Full licence texts are in this folder of the app: {0}.",
+      "reset": {
+        "button": "Reset…",
+        "description": "Resets all settings. Presets, plugins and saved passwords stay.",
+        "title": "Go back to the defaults"
+      },
+      "sevenZip": "Uses the 7-Zip library, copyright © Igor Pavlov, under the GNU LGPL with the unRAR restriction for RAR code. Source: {0}. PituZip is not affiliated with 7-Zip.",
+      "source": "Source code",
+      "title": "About"
+    },
+    "appearance": {
+      "language": {
+        "description": "The language changes when you start PituZip again.",
+        "title": "Language"
+      },
+      "sameAsSystem": "Same as system",
+      "theme": {
+        "dark": "Dark",
+        "description": "The button beside the gear also changes between light and dark.",
+        "light": "Light"
+      },
+      "title": "Appearance"
+    },
+    "create": {
+      "description": "The dialog for a new archive starts with these. It also remembers what you choose there.",
+      "skipSystemFiles": {
+        "description": ".DS_Store, Thumbs.db and similar files."
+      },
+      "title": "New archives"
+    },
+    "explorer": {
+      "details": {
+        "description": "Details of what is selected, on the right.",
+        "title": "Details sidebar"
+      },
+      "doubleClick": {
+        "description": "Folders and archives always open in the explorer. The space bar always shows the preview.",
+        "preview": "Show the preview",
+        "title": "Double-click a file"
+      },
+      "groups": {
+        "list": "List",
+        "window": "Window"
+      },
+      "hiddenFiles": {
+        "description": "Also list hidden files in folders on disk."
+      },
+      "places": {
+        "description": "Common folders and recent archives, on the left.",
+        "title": "Places sidebar"
+      },
+      "showItemsAs": "Show items in archives as",
+      "statusBar": {
+        "description": "Facts about the folder or archive, and results, at the bottom. If it is off, it still appears for long work without a progress window."
+      }
+    },
+    "extract": {
+      "avoidDouble": "Avoid a folder inside a folder of the same name",
+      "description": "The dialog for extracting starts with these. It also remembers what you choose there, except for files that already exist.",
+      "folders": {
+        "all": "Create all",
+        "below": "Create those below the open one",
+        "none": "None, all files together",
+        "title": "Folders"
+      },
+      "needsLevel": "Has an effect if dialogs show Advanced or Professional controls.",
+      "title": "Extracting",
+      "to": {
+        "besideArchive": "Beside the archive",
+        "lastUsed": "Where I extracted last"
+      }
+    },
+    "general": {
+      "controls": {
+        "description": "How much you can choose when you create and extract archives.",
+        "title": "Controls in dialogs"
+      },
+      "progressWindow": {
+        "description": "Open it for work that takes longer than a second. Without it, the status bar shows the progress.",
+        "title": "Progress window"
+      },
+      "recent": {
+        "description": "Keep a list of the archives you opened last. Turning this off empties the list.",
+        "title": "Recent archives"
+      },
+      "startup": {
+        "description": "What to show if you start it without a file.",
+        "lastUsed": "What I used last",
+        "startPage": "Start page",
+        "title": "When PituZip starts"
+      }
+    },
+    "integration": {
+      "explorer": {
+        "choose": "Choose…",
+        "commands": "Commands in the right-click menu",
+        "commandsDescription": "Compress files and folders, and extract archives. Also offers PituZip as an app for archives. If you move PituZip, turn this on again.",
+        "defaultApp": "Default app for archives",
+        "defaultAppDescription": "Windows lets only you choose it, in its settings.",
+        "title": "File Explorer"
+      },
+      "icon": {
+        "always": "As long as it runs",
+        "description": "Shows the progress, and has commands to open archives, to pause and to cancel.",
+        "menuBar": "Menu bar",
+        "never": "Never",
+        "notificationArea": "Notification area",
+        "title": "Icon",
+        "whileWorking": "While PituZip works"
+      },
+      "title": "Integration",
+      "types": {
+        "all": "Turn on all",
+        "description": "Archives of these types open in PituZip with a double-click. If you turn one off, the app from before gets it back.",
+        "error": "The system did not accept the change.",
+        "noApp": "No app yet",
+        "opensIn": "Opens in {0}",
+        "title": "Open with PituZip"
+      }
+    },
+    "pages": "Pages",
+    "passwords": {
+      "buttons": {
+        "hide": "Hide",
+        "retry": "Try again",
+        "show": "Show"
+      },
+      "empty": "No passwords are saved.",
+      "namesTip": "* stands for any characters and ? for one. Separate several names with a semicolon.",
+      "save": {
+        "description": "PituZip then tries the ones that fit the name of an archive before it asks. They are kept in: {0}. If you turn this off, those below stay saved but are not used.",
+        "title": "Save passwords"
+      },
+      "saved": "Saved passwords",
+      "title": "Passwords"
+    },
+    "plugins": {
+      "author": "By {0}.",
+      "builtIn": {
+        "checksums": "Checksums",
+        "columns": "Columns",
+        "encryption": "Encryption",
+        "formats": "Formats",
+        "title": "Built in"
+      },
+      "buttons": {
+        "folder": "Open plugins folder",
+        "off": "Switch off",
+        "on": "Switch on",
+        "trust": "Trust…"
+      },
+      "description": "Plugins add formats, columns, views, panels and checksums. To install one, put its folder in the plugins folder and start PituZip again.",
+      "empty": "No plugins are installed.",
+      "notice": {
+        "text": "The PituZip project does not own, check or endorse them, has no rights to them, and accepts no liability for them, as far as the law allows. The author of a plugin is responsible for what it does, and for having the rights and licences it needs.",
+        "title": "Plugins are made by others"
+      },
+      "restart": "Your changes apply when you start PituZip again.",
+      "states": {
+        "inUse": "In use: {0}.",
+        "notLoaded": "Not loaded. {0}",
+        "notLoadedBy": "Not loaded. {0}{1}",
+        "notSupported": "Not loaded: this version of PituZip does not support plugins.",
+        "off": "Switched off.",
+        "willBeOn": "Will be switched on.",
+        "willLoad": "Will be loaded."
+      },
+      "title": "Plugins",
+      "unsupported": {
+        "text": "Since version 0.4, PituZip is compiled for each system. That makes it much smaller, but it cannot run code that is added later.",
+        "title": "Plugins can no longer be installed"
+      }
+    },
+    "savedAtOnce": "Changes are saved at once.",
+    "title": "Settings"
+  },
+  "status": {
+    "busy": {
+      "adding": "Adding to {0}…",
+      "analyzing": "Analyzing {0}…",
+      "checking": "Checking files…",
+      "copying": "Copying {0}…",
+      "creating": "Creating {0}…",
+      "deleting": "Deleting from {0}…",
+      "encrypting": "(encrypting)",
+      "extracting": "Extracting {0}…",
+      "opening": "Opening {0}…",
+      "reading": "Reading {0}…",
+      "readingFiles": "Reading files…",
+      "renaming": "Renaming in {0}…",
+      "step": "{0} of {1}: ",
+      "testing": "Testing {0}…",
+      "unpacking": "Unpacking from {0}…"
+    },
+    "cancelled": "Cancelled",
+    "cancelledWith": "Cancelled. {0}",
+    "cancelling": "Cancelling…",
+    "clipboardEmpty": "There are no files on the clipboard",
+    "damagedArchive": "{0}. This archive is damaged; some items may be missing.",
+    "done": {
+      "added": "Added {0}",
+      "checksumsCreated": "Created {0} for {1}",
+      "compressed": "Compressed {0}",
+      "compressedInto": "Compressed {0} into {1}",
+      "copied": "Copied {0}",
+      "deleted": "Deleted {0}",
+      "extracted": "Extracted {0}",
+      "extractedHere": "Extracted {0} here",
+      "extractedTo": "Extracted {0} to {1}",
+      "extractedToSeparate": "Extracted {0} to separate folders",
+      "opened": "Opened {0}",
+      "partly": "{0} of {1} without problems",
+      "pasted": "Pasted {0}",
+      "renamed": "Renamed {0} to {1}",
+      "tested": "Tested {0}",
+      "testedOk": "Tested {0}, no problems found",
+      "unpacked": "Unpacked {0}"
+    },
+    "facts": {
+      "ofOriginalSize": "{0} of the original size",
+      "selected": "{0:N0} selected",
+      "selectedWithSize": "{0:N0} selected, {1}"
+    },
+    "failed": "Failed",
+    "finishedWithProblems": "Finished with problems",
+    "found": "{0} found in {1}",
+    "problemsFollow": "{0}. Problems:",
+    "readyToDrag": "Unpacked. Drag the items again to drop them"
+  },
+  "views": {
+    "allFiles": "All Files",
+    "folders": "Folders"
+  }
+}

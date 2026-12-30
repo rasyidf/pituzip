@@ -11,13 +11,13 @@ public sealed partial class RenameDialog : Window
 
     /// <summary>Creates the dialog.</summary>
     /// <param name="currentName">The name to start with.</param>
-    /// <param name="title">Title of the window.</param>
-    /// <param name="action">Label of the button.</param>
-    public RenameDialog(string currentName, string title = "Rename", string action = "Rename")
+    /// <param name="title">Title of the window, if it is not about renaming.</param>
+    /// <param name="action">Label of the button, if it does something else.</param>
+    public RenameDialog(string currentName, string? title = null, string? action = null)
     {
         InitializeComponent();
-        Title = title;
-        OkButton.Content = action;
+        Title = title ?? Tr.Get("common.actions.rename");
+        OkButton.Content = action ?? Tr.Get("common.actions.rename");
         OkButton.IsEnabled = IsValid(currentName);
         NameBox.Text = currentName;
         NameBox.TextChanged += (_, _) =>

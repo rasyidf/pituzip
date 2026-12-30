@@ -86,6 +86,9 @@ public enum SettingsPage
     /// <summary>Saved passwords.</summary>
     Passwords,
 
+    /// <summary>File types, file manager and menu bar.</summary>
+    Integration,
+
     /// <summary>The installed plugins.</summary>
     Plugins,
 
@@ -123,7 +126,8 @@ public interface IDialogService
     /// <param name="suggestedPath">Suggested path without an extension.</param>
     /// <param name="itemsText">What will be compressed.</param>
     /// <param name="singleFile">The path of the file if it is just one, for formats that hold one file.</param>
-    Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText, string? singleFile);
+    /// <param name="preset">The choices to start with, or null for the remembered ones.</param>
+    Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText, string? singleFile, CompressPreset? preset = null);
 
     /// <summary>Shows a file or folder in the system's file manager.</summary>
     Task RevealAsync(string path);
@@ -143,8 +147,16 @@ public interface IDialogService
     /// <summary>The files and folders on the clipboard, or none.</summary>
     Task<IReadOnlyList<string>> GetCopiedFilesAsync();
 
-    /// <summary>Shows a file in a window of this app. Returns true if the user wants to open it with its usual app.</summary>
-    Task<bool> ShowPreviewAsync(FilePreview preview);
+    /// <summary>Opens a file with another app than usual.</summary>
+    /// <param name="path">The file.</param>
+    /// <param name="app">The app, or null to let the user choose one.</param>
+    Task OpenFileWithAsync(string path, SystemApp? app);
+
+    /// <summary>Shows files in a window of this app. Returns what the user wants to open with an app, or null for nothing.</summary>
+    Task<PreviewAnswer?> ShowPreviewAsync(PreviewSession session);
+
+    /// <summary>Shows everything about an item, an archive or a selection.</summary>
+    Task ShowPropertiesAsync(ItemProperties properties);
 
     /// <summary>Shows what takes the space in a folder or archive.</summary>
     Task ShowAnalysisAsync(SizeAnalysis analysis);

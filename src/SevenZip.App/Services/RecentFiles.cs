@@ -26,11 +26,11 @@ public sealed class RecentFiles(string filePath)
     public void Clear() => Save([]);
 
     private List<string> Load() =>
-        [.. (JsonFile.Load<List<string?>>(filePath) ?? []).OfType<string>().Where(Path.IsPathFullyQualified).Take(Limit)];
+        [.. (JsonFile.Load(filePath, StoredJson.Default.Paths) ?? []).OfType<string>().Where(Path.IsPathFullyQualified).Take(Limit)];
 
     private void Save(List<string> paths)
     {
         _paths = paths;
-        JsonFile.Save(filePath, paths);
+        JsonFile.Save(filePath, paths, StoredJson.Default.Paths);
     }
 }

@@ -124,7 +124,7 @@ public sealed record CreateOptions : CompressionSettings
     /// <remarks>Whether the engine knows a parameter only shows when the archive is created.</remarks>
     public static string? CheckParameters(string parameters) =>
         SplitParameters(parameters).FirstOrDefault(p => p.Length == 0 || !char.IsAsciiLetterOrDigit(p[0])) is { } wrong
-            ? $"'{wrong}' is not a parameter. Write them as name=value, separated by spaces."
+            ? Tr.Get("errors.engine.notAParameter", wrong)
             : null;
 
     internal static string[] SplitParameters(string parameters) =>

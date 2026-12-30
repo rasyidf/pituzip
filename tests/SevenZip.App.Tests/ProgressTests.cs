@@ -77,6 +77,58 @@ public sealed class ProgressTests : AppTestBase
         Assert.Equal(("–", "–"), (progress.SpeedText, progress.RemainingText));
     }
 
+    [Fact]
+    public void A_pause_counts_for_neither_time_nor_speed()
+    {
+        var progress = new ProgressViewModel(_clock);
+        progress.Begin("Creating…");
+        _clock.Advance(1);
+        progress.Update(At(50 * Megabyte), openWindow: false);
+        progress.SetPaused(true);
+        Assert.Equal(("Paused", "Continue", "Paused at 50%: Creating…", "–"), (progress.StateText, progress.PauseLabel, progress.Summary, progress.SpeedText));
+
+        _clock.Advance(3600);
+        progress.SetPaused(false);
+        _clock.Advance(1);
+        progress.Update(At(51 * Megabyte), openWindow: false);
+        Assert.Equal(("0:02", $"{ArchiveNode.FormatSize(1024 * 1024)}/s", "Pause"), (progress.ElapsedText, progress.SpeedText, progress.PauseLabel));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Work_can_be_held_and_goes_on_or_is_cancelled(bool cancel)
+    {
+        var content = new byte[60 << 20];
+        new Random(1).NextBytes(content);
+        string source = Path.Combine(Home, "big.bin"), target = Path.Combine(Root, "big.7z");
+        File.WriteAllBytes(source, content);
+        Dialogs.Compress = new CompressRequest(target, "7z", CompressionStrength.Fast, null, false);
+        Task work = ViewModel.AddOrCompressAsync([source]);
+        while (ViewModel.Progress.IsTotalUnknown || !ViewModel.IsBusy)
+        {
+            Assert.False(work.IsCompleted);
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+
+        ViewModel.TogglePauseCommand.Execute(null);
+        Assert.StartsWith("Paused", ViewModel.Status);
+
+        // Threads finish what they are working on, then nothing is written any more.
+        await Task.Delay(1500, TestContext.Current.CancellationToken);
+        long Written() => Directory.EnumerateFiles(Root).Sum(f => new FileInfo(f).Length);
+        long before = Written();
+        await Task.Delay(700, TestContext.Current.CancellationToken);
+        Assert.Equal(before, Written());
+        Assert.False(work.IsCompleted);
+
+        (cancel ? ViewModel.CancelCommand : ViewModel.TogglePauseCommand).Execute(null);
+        await work.WaitAsync(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
+        Assert.False(ViewModel.Progress.IsPaused);
+        Assert.Equal(!cancel, File.Exists(target));
+        Assert.Equal(cancel ? "Cancelled" : "Compressed 1 item into big.7z", ViewModel.Status);
+    }
+
     [Theory]
     [InlineData(2, "a few seconds")]
     [InlineData(31, "35 seconds")]

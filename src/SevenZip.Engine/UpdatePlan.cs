@@ -22,7 +22,7 @@ internal sealed record UpdatePlan(IReadOnlyList<UpdateItem> Items, IReadOnlyList
             renamed.TryGetValue(entry.Index, out string? newPath);
             if (newPath is not null && SafePath.Split(newPath, OperatingSystem.IsWindows()) is null or { Length: 0 })
             {
-                throw new SevenZipException($"'{newPath}' is not a valid name.");
+                throw new SevenZipException(Tr.Get("errors.engine.invalidName", newPath));
             }
 
             string path = SafePath.Normalize(newPath ?? entry.Path);
@@ -30,7 +30,7 @@ internal sealed record UpdatePlan(IReadOnlyList<UpdateItem> Items, IReadOnlyList
                 && (newPath is not null || byPath[path].IsNew))
             {
                 // Archives may already hold duplicates; only a rename must not create one.
-                throw new SevenZipException($"'{path}' already exists in the archive.");
+                throw new SevenZipException(Tr.Get("errors.engine.nameInArchive", path));
             }
 
             AddParents(path, parents);
@@ -51,8 +51,8 @@ internal sealed record UpdatePlan(IReadOnlyList<UpdateItem> Items, IReadOnlyList
 
             string? problem = (exists && existing.IsDirectory != source.IsDirectory)
                 || (!source.IsDirectory && parents.Contains(path)) || HasFileAsParent(path, byPath)
-                    ? "A file and a folder would have the same name."
-                    : exists && (existing.IsNew || replaced.Contains(path)) ? "Two items have the same name." : null;
+                    ? Tr.Get("errors.engine.fileAndFolder")
+                    : exists && (existing.IsNew || replaced.Contains(path)) ? Tr.Get("errors.engine.duplicateName") : null;
             if (problem is not null)
             {
                 issues.Add(new EntryIssue(source.ArchivePath, EntryStatus.AlreadyExists, problem));

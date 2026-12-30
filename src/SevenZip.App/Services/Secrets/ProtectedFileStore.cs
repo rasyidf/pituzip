@@ -9,7 +9,7 @@ namespace SevenZip.App.Services.Secrets;
 [SupportedOSPlatform("windows")]
 internal sealed class ProtectedFileStore(string path) : ISecretStore
 {
-    public string Name => "Windows data protection";
+    public string Name => Tr.Get("passwords.stores.windows");
 
     public string? Read()
     {
@@ -21,7 +21,7 @@ internal sealed class ProtectedFileStore(string path) : ISecretStore
         }
         catch (Exception e) when (e is CryptographicException or IOException or UnauthorizedAccessException)
         {
-            throw new SecretStoreException("Windows could not decrypt the saved passwords. They only work for the user who saved them.", e);
+            throw new SecretStoreException(Tr.Get("passwords.errors.windowsDecrypt"), e);
         }
     }
 
@@ -42,7 +42,7 @@ internal sealed class ProtectedFileStore(string path) : ISecretStore
         }
         catch (Exception e) when (e is CryptographicException or IOException or UnauthorizedAccessException)
         {
-            throw new SecretStoreException("Windows could not save the passwords.", e);
+            throw new SecretStoreException(Tr.Get("passwords.errors.windowsSave"), e);
         }
     }
 }

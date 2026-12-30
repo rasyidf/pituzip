@@ -91,7 +91,7 @@ public static partial class ChecksumFile
     {
         if (new FileInfo(listPath).Length > MaxSize)
         {
-            throw new IOException($"{Path.GetFileName(listPath)} is too large to be a list of checksums.");
+            throw new IOException(Tr.Get("errors.checksums.listTooLarge", Path.GetFileName(listPath)));
         }
 
         var lines = new List<ChecksumLine>();

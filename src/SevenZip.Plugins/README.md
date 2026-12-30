@@ -1,5 +1,9 @@
 # Write a plugin
 
+> **Deprecated since 0.4.** The released app is compiled ahead of time and cannot load plugins. They only load in a build with
+> the .NET runtime: `dotnet run --project src/SevenZip.App -p:PublishAot=false`. The built-in modules still use these
+> interfaces, so to add something to PituZip, add it to one of them and send a pull request.
+
 A plugin is a .NET class library that adds formats to create, list columns, list views, sidebar panels, checksums or
 encryption of whole archives to PituZip. It can't add formats to open; those come from the 7-Zip library.
 

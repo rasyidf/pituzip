@@ -20,7 +20,7 @@ internal sealed class KeychainStore(string service) : ISecretStore
     private static readonly nint SecurityLibrary = NativeLibrary.Load(Security);
     private static readonly nint FoundationLibrary = NativeLibrary.Load(Foundation);
 
-    public string Name => "Keychain";
+    public string Name => Tr.Get("passwords.stores.keychain");
 
     public string? Read()
     {
@@ -83,8 +83,8 @@ internal sealed class KeychainStore(string service) : ISecretStore
         if (status != Success)
         {
             throw new SecretStoreException(status is Cancelled or Denied
-                ? "PituZip was not allowed to use the Keychain."
-                : $"The Keychain reported an error ({status}).");
+                ? Tr.Get("passwords.errors.keychainDenied")
+                : Tr.Get("passwords.errors.keychain", status));
         }
     }
 

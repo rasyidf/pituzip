@@ -7,8 +7,8 @@ public sealed class FormatProfile
     private static readonly int[] LzmaWords = [8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 273];
     private static readonly int[] DeflateWords = [8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256];
 
-    private static readonly EncryptionMethod Aes256 = new("AES256", "AES-256 (strong)");
-    private static readonly EncryptionMethod ZipCrypto = new("ZipCrypto", "ZipCrypto (weak, for old programs)");
+    private static readonly EncryptionMethod Aes256 = new("AES256", Tr.Get("encryption.aes256"));
+    private static readonly EncryptionMethod ZipCrypto = new("ZipCrypto", Tr.Get("encryption.zipCrypto"));
 
     private FormatProfile(string engineName) => EngineName = engineName;
 
@@ -95,14 +95,14 @@ public sealed class FormatProfile
 
     /// <summary>Explains why the format cannot use a password, or returns null if it can.</summary>
     public string? CheckPassword(string password) =>
-        Encryptions.Count == 0 ? $"{EngineName} archives cannot have a password." : PasswordRule?.Invoke(password);
+        Encryptions.Count == 0 ? Tr.Get("errors.engine.noPasswords", EngineName) : PasswordRule?.Invoke(password);
 
     private static string? CheckZipPassword(string password)
     {
         // Limits of the engine's zip encryption.
         const int maxLength = 99;
         return password.Length > maxLength || password.Any(c => c is < ' ' or > '~')
-            ? $"zip passwords can only use plain English letters, digits and symbols, up to {maxLength} characters."
+            ? Tr.Get("errors.engine.zipPassword", maxLength)
             : null;
     }
 

@@ -85,19 +85,19 @@ public sealed class ContextMenuTests : AppTestBase
         FlyoutBase menu = list.Grid.ContextFlyout!;
         string[] Click(string name) => RightClick(window, menu, RowOf(window, list.Grid, i => ((DiskItem)i).Name == name));
 
-        Assert.Equal(["Open", "Preview", "Extract…", "Extract here", "Extract to “photos”", "Test", "Compress…", "Checksums…", "Create SHA-256 file",
-            "Copy", "Analyze…", FileManager, "Copy path"], Click("photos.7z"));
+        Assert.Equal(["Open", "Preview", "Extract…", "Extract here", "Extract to “photos”", "Test", "Compress…", "Compress to “photos (2).7z”", "Checksums…", "Create SHA-256 file",
+            "Copy", "Analyze…", FileManager, "Copy path", "Properties…"], Click("photos.7z"));
         Assert.Equal("photos.7z", Assert.Single(Start.SelectedItems).Name);
-        Assert.Equal(["Open", "Compress…", "Copy", "Analyze…", FileManager, "Copy path"], Click("folder"));
-        Assert.Equal(["Preview", "Open in default app", "Open as archive", "Compress…", "Checksums…", "Create SHA-256 file", "Copy", "Analyze…", FileManager,
-            "Copy path"], Click("notes.txt"));
+        Assert.Equal(["Open", "Compress…", "Compress to “folder.7z”", "Copy", "Analyze…", FileManager, "Copy path", "Properties…"], Click("folder"));
+        Assert.Equal(["Preview", "Open in default app", "Open as archive", "Compress…", "Compress to “notes.7z”", "Checksums…", "Create SHA-256 file",
+            "Copy", "Analyze…", FileManager, "Copy path", "Properties…"], Click("notes.txt"));
 
         // Clicking one of several selected items keeps them all.
         list.Grid.SelectAll();
-        Assert.Equal(["Compress (3)…", "Copy", "Analyze…", FileManager, "Copy path"], Click("folder"));
+        Assert.Equal(["Compress (3)…", $"Compress to “{Path.GetFileName(Home)}.7z”", "Copy", "Analyze…", FileManager, "Copy path", "Properties…"], Click("folder"));
         Assert.Equal(3, Start.SelectedItems.Count);
 
-        Assert.Equal(["Compress this folder…", "Paste", "Analyze…", FileManager, "Copy path", "Show hidden files"],
+        Assert.Equal(["Compress this folder…", "Paste", "Analyze…", FileManager, "Copy path", "Properties…", "Show hidden files"],
             RightClick(window, menu, EmptyPart(window, list.Grid)));
         Assert.Empty(Start.SelectedItems);
 
@@ -125,10 +125,10 @@ public sealed class ContextMenuTests : AppTestBase
         await ViewModel.OpenPathAsync(AddHome("photos.7z"));
         MainWindow window = ShowWindow();
         DataGrid grid = window.FindControl<DataGrid>("ItemsGrid")!;
-        Assert.Equal(["Open", "Extract…", "Test", "Rename…", "Delete…", "Copy", "Analyze…", "Copy path"],
+        Assert.Equal(["Open", "Extract…", "Test", "Rename…", "Delete…", "Copy", "Analyze…", "Copy path", "Properties…"],
             RightClick(window, grid.ContextFlyout!, RowOf(window, grid, _ => true)));
         Assert.Single(ViewModel.SelectedItems);
-        Assert.Equal(["Extract all…", "Test all", "Add files…", "Add folders…", "Paste", "Analyze…", FileManager, "Copy path", "Close archive"],
+        Assert.Equal(["Extract all…", "Test all", "Add files…", "Add folders…", "Paste", "Analyze…", FileManager, "Copy path", "Properties…", "Close archive"],
             RightClick(window, grid.ContextFlyout!, EmptyPart(window, grid)));
         Assert.Empty(ViewModel.SelectedItems);
         window.Close();
@@ -210,5 +210,54 @@ public sealed class ContextMenuTests : AppTestBase
         Assert.Equal([file], Dialogs.OpenedFiles);
         await ViewModel.CompressFolderCommand.ExecuteAsync(null);
         Assert.Equal(Home, Dialogs.SuggestedArchive);
+    }
+
+    [AvaloniaFact]
+    public async Task Presets_have_a_submenu_that_follows_them()
+    {
+        File.WriteAllText(Path.Combine(Home, "notes.txt"), "x");
+        await Start.NavigateAsync(Home);
+        MainWindow window = ShowWindow();
+        DiskList list = window.FindControl<DiskList>("DiskView")!;
+        string[] Click() => RightClick(window, list.Grid.ContextFlyout!, RowOf(window, list.Grid, _ => true));
+        MenuItem menu = list.FindControl<MenuItem>("PresetMenu")!;
+        Assert.DoesNotContain("Compress with preset", Click());
+
+        Settings.Presets = [new("My_backup", "7z")];
+        Assert.Contains("Compress with preset", Click());
+        Settings.Presets = [new("Small", "zip"), new("Web", "zip")];
+        Click();
+        menu.IsSubMenuOpen = true;
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+
+        // What is on the screen, not only what was set.
+        MenuItem[] shown = [.. window.GetVisualDescendants().OfType<MenuItem>().Where(i => i.CommandParameter is CompressPreset)];
+        Assert.Equal(["Small", "Web"], shown.Select(i => i.Header));
+        await ViewModel.CompressWithPresetCommand.ExecuteAsync((CompressPreset)shown[1].CommandParameter!);
+        Assert.Equal("Web", Dialogs.UsedPreset!.Name);
+        window.Close();
+    }
+
+    [Fact]
+    public async Task Compresses_without_questions_and_selects_the_archive()
+    {
+        File.WriteAllText(Path.Combine(Home, "my_notes.txt"), "x");
+        Settings.Format = "zip";
+        await SelectAsync("my_notes.txt");
+        Assert.Equal("Compress to “my__notes.zip”", ViewModel.CompressQuicklyLabel);
+        await ViewModel.CompressQuicklyCommand.ExecuteAsync(null);
+        Assert.Null(Dialogs.SuggestedArchive);
+        Assert.Equal(("Compressed 1 item into my_notes.zip", "my_notes.zip", false), (ViewModel.Status, Start.ItemToShow!.Name, ViewModel.HasArchive));
+
+        // It never replaces one.
+        await SelectAsync("my_notes.txt");
+        await ViewModel.CompressQuicklyCommand.ExecuteAsync(null);
+        Assert.True(File.Exists(Path.Combine(Home, "my_notes (2).zip")));
+
+        // A format for one file does not fit a selection of several.
+        Settings.Format = "gz";
+        await SelectAsync("my_notes.txt", "my_notes.zip");
+        Assert.EndsWith(".7z”", ViewModel.CompressQuicklyLabel);
     }
 }

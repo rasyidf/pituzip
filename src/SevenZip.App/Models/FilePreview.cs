@@ -1,5 +1,6 @@
 using System.Text;
 
+using Avalonia;
 using Avalonia.Media.Imaging;
 
 using SevenZip.Engine;
@@ -40,7 +41,7 @@ public sealed record FilePreview(string Name, PreviewKind Kind, string Info)
     private const int MaxLineLength = 2000;
     private const int BytesPerLine = 16;
     private const long MaxPixels = 100_000_000;
-    private const int MaxImageWidth = 2400;
+    private const int MaxImageWidth = 4096;
 
     private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
         { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".ico" };
@@ -53,6 +54,9 @@ public sealed record FilePreview(string Name, PreviewKind Kind, string Info)
 
     /// <summary>The picture, or null. Whoever shows it disposes it.</summary>
     public Bitmap? Image { get; private init; }
+
+    /// <summary>Size of the picture in the file. <see cref="Image"/> is smaller if that is very large.</summary>
+    public PixelSize PixelSize { get; private init; }
 
     /// <summary>Reads a file. Blocks, so run it off the UI thread.</summary>
     /// <param name="path">Full path.</param>
@@ -71,7 +75,7 @@ public sealed record FilePreview(string Name, PreviewKind Kind, string Info)
         string size = ArchiveNode.FormatSize(stream.Length);
         if (stream.Length == 0)
         {
-            return new FilePreview(name, PreviewKind.Message, "This file is empty");
+            return new FilePreview(name, PreviewKind.Message, Tr.Get("dialogs.preview.messages.empty"));
         }
 
         if (ImageExtensions.Contains(Path.GetExtension(name)) && LoadImage(stream, name, size) is { } image)
@@ -85,10 +89,10 @@ public sealed record FilePreview(string Name, PreviewKind Kind, string Info)
         bool isCut = start.Length < stream.Length;
         if (Decode(start, isCut) is { } text)
         {
-            return new FilePreview(name, PreviewKind.Text, isCut ? $"{size}, only the start is shown" : size) { Lines = SplitLines(text) };
+            return new FilePreview(name, PreviewKind.Text, isCut ? Tr.Get("dialogs.preview.facts.truncated", size) : size) { Lines = SplitLines(text) };
         }
 
-        return new FilePreview(name, PreviewKind.Bytes, stream.Length > MaxHexBytes ? $"{size}, only the start is shown" : size)
+        return new FilePreview(name, PreviewKind.Bytes, stream.Length > MaxHexBytes ? Tr.Get("dialogs.preview.facts.truncated", size) : size)
         {
             Lines = FormatBytes(start.AsSpan(0, Math.Min(start.Length, MaxHexBytes))),
         };
@@ -194,12 +198,12 @@ public sealed record FilePreview(string Name, PreviewKind Kind, string Info)
 
             if ((long)width * height > MaxPixels)
             {
-                return new FilePreview(name, PreviewKind.Message, $"This picture is too large to show ({width} × {height} pixels)");
+                return new FilePreview(name, PreviewKind.Message, Tr.Get("dialogs.preview.messages.imageTooLarge", width, height));
             }
 
             stream.Position = 0;
             Bitmap image = width > MaxImageWidth ? Bitmap.DecodeToWidth(stream, MaxImageWidth) : new Bitmap(stream);
-            return new FilePreview(name, PreviewKind.Image, $"{width} × {height} pixels, {size}") { Image = image };
+            return new FilePreview(name, PreviewKind.Image, Tr.Get("dialogs.preview.facts.image", width, height, size)) { Image = image, PixelSize = new PixelSize(width, height) };
         }
         catch (Exception e) when (e is not (OutOfMemoryException or IOException))
         {
@@ -214,15 +218,15 @@ public sealed record FilePreview(string Name, PreviewKind Kind, string Info)
         {
             using SevenZipArchive archive = library.Open(path, null, cancellationToken);
             ArchiveNode root = ArchiveNode.Build(name, archive.Entries);
-            string files = $"{root.FileCount:N0} file{(root.FileCount == 1 ? "" : "s")}";
-            return new FilePreview(name, PreviewKind.Archive, $"{archive.Format.Name} archive, {files}, {ArchiveNode.FormatSize(root.Size ?? 0)} unpacked")
+            string files = Tr.Count("common.count.files", root.FileCount);
+            return new FilePreview(name, PreviewKind.Archive, Tr.Get("dialogs.preview.facts.archive", archive.Format.Name, files, ArchiveNode.FormatSize(root.Size ?? 0)))
             {
                 Files = [.. root.SelfAndDescendants().Where(n => !n.IsDirectory).OrderBy(n => n.FullPath, StringComparer.CurrentCultureIgnoreCase)],
             };
         }
         catch (ArchivePasswordException)
         {
-            return new FilePreview(name, PreviewKind.Message, "The file names in this archive are encrypted. Open it to enter the password.");
+            return new FilePreview(name, PreviewKind.Message, Tr.Get("dialogs.preview.messages.encryptedNames"));
         }
         catch (SevenZipException)
         {

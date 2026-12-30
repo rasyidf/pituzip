@@ -93,13 +93,13 @@ public sealed class PresetTests : AppTestBase
     }
 
     [AvaloniaFact]
-    public void Saving_asks_for_a_name_and_removing_takes_it_off_the_list()
+    public void Saving_asks_for_a_name()
     {
         Settings.Level = ControlLevel.Advanced;
         CompressDialog dialog = Show();
         Find<TextBox>(dialog, "PasswordBox").Text = Password;
         Find<TextBox>(dialog, "RepeatBox").Text = Password;
-        Click(Assert.Single(Menu(dialog)));
+        Click(Menu(dialog)[0]);
         var naming = Assert.IsType<RenameDialog>(Assert.Single(dialog.OwnedWindows));
         Button save = Find<Button>(naming, "OkButton");
         Assert.Equal("Save", save.Content);
@@ -112,10 +112,67 @@ public sealed class PresetTests : AppTestBase
         Assert.Equal("Mine", Assert.Single(new AppSettings(SettingsPath).Presets).Name);
         Assert.DoesNotContain(Password, File.ReadAllText(SettingsPath));
 
-        MenuItem remove = Menu(dialog)[^1];
-        Click((MenuItem)remove.Items[0]!);
-        Assert.Empty(new AppSettings(SettingsPath).Presets);
+        // The button says what is in use, until something is changed.
+        Assert.Equal("Preset: Mine", Find<DropDownButton>(dialog, "PresetButton").Content);
+        Find<ComboBox>(dialog, "StrengthBox").SelectedIndex = 0;
+        Assert.Equal("Presets", Find<DropDownButton>(dialog, "PresetButton").Content);
         dialog.Close();
+    }
+
+    [AvaloniaFact]
+    public void The_table_adds_changes_copies_and_removes()
+    {
+        Settings.Presets = [Full, new("Gone", "no.such.format")];
+        Click(Menu(Show())[^1]);
+        var window = new PresetsDialog(Settings, ViewModel.Extensions);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        PresetTable table = Find<PresetTable>(window, "Presets");
+        DataGrid grid = table.FindControl<DataGrid>("Table")!;
+        PresetRow[] Rows() => [.. ((IEnumerable<PresetRow>)grid.ItemsSource).OfType<PresetRow>()];
+        bool IsOn(string name) => table.FindControl<Button>(name)!.IsEnabled;
+        Assert.Equal("Full, 7z, Ultra, LZMA2, 64 MB dictionary, parts of 100 MB, 1 thread, names hidden, tested, mtm=off",
+            string.Join(", ", Rows()[0].Name, Rows()[0].Format, Rows()[0].Compression, Rows()[0].Method, Rows()[0].More));
+        Assert.False(IsOn("EditButton") || IsOn("DuplicateButton") || IsOn("RemoveButton"));
+
+        // A preset of a plugin that is gone can only be removed.
+        grid.SelectedItem = Rows()[1];
+        Assert.Equal((false, true), (IsOn("EditButton"), IsOn("RemoveButton")));
+
+        grid.SelectedItem = Rows()[0];
+        Press(table, "DuplicateButton");
+        Assert.Equal(["Full", "Full 2", "Gone"], Settings.Presets.Select(p => p.Name));
+        Assert.Equal("Full 2", ((PresetRow)grid.SelectedItem!).Name);
+
+        Press(table, "EditButton");
+        var editor = Assert.IsType<CompressDialog>(Assert.Single(window.OwnedWindows));
+        Assert.Equal((false, false, false), (Find<Control>(editor, "PathPanel").IsVisible, Find<Control>(editor, "PasswordField").IsVisible,
+            Find<Control>(editor, "PresetButton").IsVisible));
+        TextBox name = Find<TextBox>(editor, "PresetNameBox");
+        Button save = Find<Button>(editor, "CreateButton");
+        Assert.Equal(("Full 2", true), (name.Text, save.IsEnabled));
+        name.Text = "full";
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(save.IsEnabled);
+        name.Text = "Archive";
+        Dispatcher.UIThread.RunJobs();
+        Find<ComboBox>(editor, "StrengthBox").SelectedIndex = 0;
+        Press(editor, "CreateButton");
+        Assert.Equal(["Archive", "Full", "Gone"], Settings.Presets.Select(p => p.Name));
+        Assert.Equal((CompressionStrength.Store, true), (Settings.Presets[0].Strength, Settings.Presets[0].EncryptNames));
+        Assert.Equal(Full, Settings.Presets[1]);
+
+        grid.SelectAll();
+        Press(table, "RemoveButton");
+        Press(Assert.IsType<ConfirmDialog>(Assert.Single(window.OwnedWindows)), "ActionButton");
+        Assert.Empty(Settings.Presets);
+        window.Close();
+
+        static void Press(Control owner, string button)
+        {
+            owner.FindControl<Button>(button)!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+        }
     }
 
     [AvaloniaFact]

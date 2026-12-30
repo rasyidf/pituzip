@@ -10,7 +10,7 @@ namespace SevenZip.Modules.Formats;
 internal sealed class EngineFormat(string engineName, string extension, string name) : IOutputFormat
 {
     private readonly FormatProfile _profile = FormatProfile.Find(engineName)
-        ?? throw new ArgumentException($"{engineName} cannot be written.", nameof(engineName));
+        ?? throw new ArgumentException(Tr.Get("errors.engine.formatNotWritable", engineName), nameof(engineName));
 
     public string Id => extension;
 

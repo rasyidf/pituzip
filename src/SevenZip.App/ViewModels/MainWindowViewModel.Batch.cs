@@ -65,10 +65,11 @@ public sealed partial class MainWindowViewModel
     {
         if (SelectedArchives() is { Count: > 0 } paths)
         {
-            await RunBatchAsync(paths, password: null, "Tested", ", no problems found", async () =>
+            await RunBatchAsync(paths, password: null,
+                n => Tr.Get("status.done.tested", n), n => Tr.Get("status.done.testedOk", n), async () =>
             {
                 SevenZipArchive archive = _archive!;
-                return await ProcessAsync(archive, [.. archive.Entries], "Testing", "Tested", string.Empty, archive.Test);
+                return await ProcessAsync(archive, [.. archive.Entries], n => Tr.Get("status.busy.testing", n), n => Tr.Get("status.done.tested", n), archive.Test);
             });
         }
     }
@@ -77,21 +78,45 @@ public sealed partial class MainWindowViewModel
     public string ExtractToFolderLabel => SelectedArchives() switch
     {
         // An underscore would mark the next letter as a shortcut key.
-        [var path] => $"Extract to “{FolderNameFor(path).Replace("_", "__")}”",
-        _ => "Extract to separate folders",
+        [var path] => Tr.Get("pages.explorer.menu.extractToNamed", FolderNameFor(path).Replace("_", "__")),
+        _ => Tr.Get("pages.explorer.menu.extractToSeparate"),
     };
 
     /// <summary>Extracts the selected archives straight into the folder they are in. Asks before it replaces a file.</summary>
     [RelayCommand(CanExecute = nameof(IsIdle))]
-    private Task ExtractBesideAsync() => ExtractWithoutDialogAsync(ownFolder: false);
+    private Task ExtractBesideAsync() => ExtractWithoutDialogAsync(SelectedArchives(), ownFolder: false);
 
     /// <summary>Extracts each selected archive to a folder with its name, next to it. Asks before it replaces a file.</summary>
     [RelayCommand(CanExecute = nameof(IsIdle))]
-    private Task ExtractToFolderAsync() => ExtractWithoutDialogAsync(ownFolder: true);
+    private Task ExtractToFolderAsync() => ExtractWithoutDialogAsync(SelectedArchives(), ownFolder: true);
 
-    private async Task ExtractWithoutDialogAsync(bool ownFolder)
+    /// <summary>Does what the app was started for.</summary>
+    public async Task RunAsync(StartRequest request)
     {
-        IReadOnlyList<string> paths = SelectedArchives();
+        if (request.Action != StartAction.Open && request.Paths.FirstOrDefault(p => !Path.Exists(p)) is { } missing)
+        {
+            await _dialogs.ShowMessageAsync(Tr.Get("errors.title"), Tr.Get("errors.open.missing", missing));
+            return;
+        }
+
+        switch (request.Action)
+        {
+            case StartAction.Compress:
+                await CompressAsync(request.Paths);
+                break;
+            case StartAction.ExtractHere or StartAction.ExtractToFolder:
+                ShowExplorerCommand.Execute(null);
+                await Start.NavigateAsync(Path.GetDirectoryName(request.Paths[0])!);
+                await ExtractWithoutDialogAsync(request.Paths, request.Action == StartAction.ExtractToFolder);
+                break;
+            default:
+                await OpenPathsAsync(request.Paths);
+                break;
+        }
+    }
+
+    private async Task ExtractWithoutDialogAsync(IReadOnlyList<string> paths, bool ownFolder)
+    {
         if (paths.Count == 0)
         {
             return;
@@ -100,8 +125,10 @@ public sealed partial class MainWindowViewModel
         var questions = new OverwriteQuestions(_dialogs);
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         string target = string.Empty;
-        string suffix = !ownFolder ? " here" : paths is [var only] ? $" to {FolderNameFor(only)}" : " to separate folders";
-        bool completed = await RunBatchAsync(paths, password: null, "Extracted", suffix, () =>
+        Func<string, string> success = !ownFolder ? n => Tr.Get("status.done.extractedHere", n)
+            : paths is [var only] ? n => Tr.Get("status.done.extractedTo", n, FolderNameFor(only))
+            : n => Tr.Get("status.done.extractedToSeparate", n);
+        bool completed = await RunBatchAsync(paths, password: null, n => Tr.Get("status.done.extracted", n), success, () =>
         {
             string archive = OutermostPath!;
             string folder = Path.GetDirectoryName(archive)!;
@@ -123,7 +150,7 @@ public sealed partial class MainWindowViewModel
         string name = WithoutExtensions(encryption is null ? file : file[..^(encryption.Length + 1)]);
 
         // Without an extension the folder would have the archive's own name.
-        return name == file ? name + " extracted" : name;
+        return name == file ? Tr.Get("common.phrases.extractedFolder", name) : name;
     }
 
     /// <summary>Returns the path, or one with a number if it was used before: a.zip and a.7z would otherwise be mixed.</summary>
@@ -148,7 +175,7 @@ public sealed partial class MainWindowViewModel
         string suggested = Settings.ExtractTo == ExtractTarget.LastUsed && Directory.Exists(Settings.LastExtractFolder)
             ? Settings.LastExtractFolder : Path.GetDirectoryName(paths[0])!;
         if (await _dialogs.AskExtractAsync(suggested,
-            $"{Count(paths.Count, "archive")}, each in its own folder,", needsPassword: true) is not { } request)
+            Tr.Get("dialogs.extract.titleSeveral", CountArchives(paths.Count)), needsPassword: true) is not { } request)
         {
             return;
         }
@@ -156,7 +183,8 @@ public sealed partial class MainWindowViewModel
         var questions = new OverwriteQuestions(_dialogs);
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         Settings.LastExtractFolder = request.Destination;
-        bool completed = await RunBatchAsync(paths, request.Password, "Extracted", $" to {request.Destination}", () =>
+        bool completed = await RunBatchAsync(paths, request.Password, n => Tr.Get("status.done.extracted", n),
+            n => Tr.Get("status.done.extractedTo", n, request.Destination), () =>
         {
             string folder = Unused(Path.Combine(request.Destination, Path.GetFileName(SuggestDestination())), folders);
             return ExtractToAsync([.. _archive!.Entries], request with { Destination = folder }, questions);
@@ -173,10 +201,11 @@ public sealed partial class MainWindowViewModel
     /// </summary>
     /// <param name="paths">The archives.</param>
     /// <param name="password">Tried on all of them, if there is one. Each that needs another one asks for it.</param>
-    /// <param name="pastVerb">What was done, for the result.</param>
-    /// <param name="successSuffix">Added to the result if there were no problems.</param>
+    /// <param name="done">Says what was done, for a number of archives.</param>
+    /// <param name="success">Says it if there were no problems.</param>
     /// <param name="work">Works on the open archive. Returns false if it was stopped.</param>
-    private async Task<bool> RunBatchAsync(IReadOnlyList<string> paths, string? password, string pastVerb, string successSuffix, Func<Task<bool>> work)
+    private async Task<bool> RunBatchAsync(IReadOnlyList<string> paths, string? password, Func<string, string> done, Func<string, string> success,
+        Func<Task<bool>> work)
     {
         var batch = new Batch();
         int succeeded = 0;
@@ -189,7 +218,7 @@ public sealed partial class MainWindowViewModel
                 CloseArchive();
                 int problems = batch.Problems.Count;
                 batch.Name = Path.GetFileName(path);
-                batch.Prefix = paths.Count == 1 ? string.Empty : $"{++started} of {paths.Count}: ";
+                batch.Prefix = paths.Count == 1 ? string.Empty : Tr.Get("status.busy.step", ++started, paths.Count);
                 await OpenPathAsync(path, password, folder: string.Empty);
                 bool finished = _archive is not null && !batch.IsCancelled && await work();
                 if (_disposed)
@@ -204,11 +233,11 @@ public sealed partial class MainWindowViewModel
 
                 if (_archive is { HasErrors: true })
                 {
-                    batch.Add("damaged, some items may be missing");
+                    batch.Add(Tr.Get("errors.batch.damaged"));
                 }
                 else if (!finished && batch.Problems.Count == problems)
                 {
-                    batch.Add("skipped, because it needs a password");
+                    batch.Add(Tr.Get("errors.batch.needsPassword"));
                 }
 
                 succeeded += batch.Problems.Count == problems ? 1 : 0;
@@ -224,12 +253,12 @@ public sealed partial class MainWindowViewModel
         }
 
         await Start.RefreshAsync();
-        string result = succeeded == paths.Count ? $"{pastVerb} {Count(succeeded, "archive")}{successSuffix}"
-            : $"{pastVerb} {succeeded} of {Count(paths.Count, "archive")} without problems";
-        Status = batch.IsCancelled ? $"Cancelled. {result}" : result;
+        string result = succeeded == paths.Count ? success(CountArchives(succeeded))
+            : done(Tr.Get("status.done.partly", succeeded, CountArchives(paths.Count)));
+        Status = batch.IsCancelled ? Tr.Get("status.cancelledWith", result) : result;
         if (batch.Problems.Count > 0)
         {
-            await _dialogs.ShowMessageAsync($"{pastVerb} with problems", $"{result}. Problems:", batch.Problems);
+            await _dialogs.ShowMessageAsync(Tr.Get("status.finishedWithProblems"), Tr.Get("status.problemsFollow", result), batch.Problems);
         }
 
         return !batch.IsCancelled;

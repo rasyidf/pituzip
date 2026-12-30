@@ -127,7 +127,7 @@ internal sealed unsafe partial class ExtractCallback(
         int folderCount = entry.IsDirectory ? segments.Length : segments.Length - 1;
         if (SafePath.CrossesLink(destination!, segments.AsSpan(0, folderCount)))
         {
-            Reject(entry, EntryStatus.UnsafePath, "A folder on the way is a link.");
+            Reject(entry, EntryStatus.UnsafePath, Tr.Get("errors.items.linkOnTheWay"));
             return null;
         }
 

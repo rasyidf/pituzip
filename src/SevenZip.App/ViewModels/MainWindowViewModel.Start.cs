@@ -27,8 +27,8 @@ public sealed partial class MainWindowViewModel
         {
             await OpenPathAsync(item.Path);
         }
-        else if (await _dialogs.ConfirmAsync("Archive not found",
-            $"{item.Name} is no longer in {item.Folder}, or its disk is not connected. Remove it from the recent list?", "Remove"))
+        else if (await _dialogs.ConfirmAsync(Tr.Get("dialogs.recentGone.title"),
+            Tr.Get("dialogs.recentGone.message", item.Name, item.Folder), Tr.Get("common.actions.remove")))
         {
             Start.RemoveRecent(item);
         }

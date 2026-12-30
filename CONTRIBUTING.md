@@ -15,9 +15,13 @@ licence of PituZip.
   [README](src/SevenZip.Plugins/README.md) explains how to write a plugin
 - `src/SevenZip.Modules.Formats`, `src/SevenZip.Modules.Views` and `src/SevenZip.Modules.Encryption` are the built-in formats,
   views and encryption. They use the same interfaces as plugins, so add new ones there and not in the app
-- `samples/PituZip.Sample.Plugin` is a small plugin. The app tests load it
+- `src/Rasyidf.Localization` finds the texts in the language of the user, and `src/Rasyidf.Localization.Avalonia` is its XAML
+  part. The texts are in `src/SevenZip.App/Locales`. Put a new one in every file, and use its key: `Tr.Get("status.found", …)`
+  or `{l:Tr common.actions.copy}`. The tests list keys that are missing
+- `samples/PituZip.Sample.Plugin` is a small plugin. The app tests load it, but the released app cannot. See
+  [its README](src/SevenZip.Plugins/README.md)
 - `prototypes` has experiments with their benchmarks. The app does not use them
-- `src/SevenZip.App` is the Avalonia app. `Plugins` finds, checks and loads plugins. `Views/MainMenu.cs` defines the menu once, for the macOS menu bar and for a menu
+- `src/SevenZip.App` is the Avalonia app. `Plugins` finds, checks and loads plugins (deprecated). `Views/MainMenu.cs` defines the menu once, for the macOS menu bar and for a menu
   button in the window on other systems. `Views/Ribbon.axaml` has the tabs and commands, `Views/SettingsDialog.axaml` the settings
 - `docs` is the website, served by GitHub Pages as it is
 
@@ -32,6 +36,9 @@ shellcheck scripts/*.sh packaging/linux/install.sh
 The test archives in `tests/SevenZip.Engine.Tests/Fixtures` were made with `7zz`. The password for the encrypted ones is in
 `ArchiveTestBase`. `RarBuilder` writes the small RAR files for the tests. Set `PITUZIP_TEST_SECRETS=1` to also
 try the real Keychain or keyring; that test deletes what it saves.
+
+The released app is compiled ahead of time (Native AOT), so code cannot use reflection. The build warns about it, and warnings
+are errors. For JSON, add the type to `StoredJson`. For a list that sorts by the name of a property, add its type in `Program.cs`.
 
 ## Use the engine from code
 

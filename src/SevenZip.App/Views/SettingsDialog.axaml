@@ -1,137 +1,141 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Rasyidf.Localization"
         xmlns:ui="using:FluentAvalonia.UI.Controls"
         xmlns:s="using:SevenZip.App.Services"
         xmlns:views="using:SevenZip.App.Views"
         x:Class="SevenZip.App.Views.SettingsDialog"
         x:DataType="s:AppSettings"
-        Title="Settings" Width="740" Height="540" SizeToContent="Manual"
+        Title="{l:Tr settings.title}" Width="860" Height="600" SizeToContent="Manual"
         Classes="dialog" WindowStartupLocation="CenterOwner">
   <DockPanel>
     <Border DockPanel.Dock="Bottom" Classes="footer">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Classes="caption" Text="Changes are saved at once." VerticalAlignment="Center" />
-        <Button Grid.Column="1" Content="Close" Classes="accent" IsDefault="True" IsCancel="True" Click="OnClose" />
+        <TextBlock Classes="caption" Text="{l:Tr settings.savedAtOnce}" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Content="{l:Tr common.actions.close}" Classes="accent" IsDefault="True" IsCancel="True" Click="OnClose" />
       </Grid>
     </Border>
     <ListBox x:Name="PageList" DockPanel.Dock="Left" Classes="compact" Width="180" Padding="8,16" SelectedIndex="0"
-             Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" AutomationProperties.Name="Pages">
+             Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" AutomationProperties.Name="{l:Tr settings.pages}">
       <ListBoxItem>
         <StackPanel Orientation="Horizontal" Spacing="10">
           <ui:FASymbolIcon Symbol="Settings" FontSize="15" VerticalAlignment="Center" />
-          <TextBlock Text="General" VerticalAlignment="Center" />
+          <TextBlock Text="{l:Tr common.groups.general}" VerticalAlignment="Center" />
         </StackPanel>
       </ListBoxItem>
       <ListBoxItem>
         <StackPanel Orientation="Horizontal" Spacing="10">
           <ui:FASymbolIcon Symbol="ColorBackground" FontSize="15" VerticalAlignment="Center" />
-          <TextBlock Text="Appearance" VerticalAlignment="Center" />
+          <TextBlock Text="{l:Tr settings.appearance.title}" VerticalAlignment="Center" />
         </StackPanel>
       </ListBoxItem>
       <ListBoxItem>
         <StackPanel Orientation="Horizontal" Spacing="10">
           <ui:FASymbolIcon Symbol="Folder" FontSize="15" VerticalAlignment="Center" />
-          <TextBlock Text="Explorer" VerticalAlignment="Center" />
+          <TextBlock Text="{l:Tr common.labels.explorer}" VerticalAlignment="Center" />
         </StackPanel>
       </ListBoxItem>
       <ListBoxItem>
         <StackPanel Orientation="Horizontal" Spacing="10">
           <ui:FASymbolIcon Symbol="ZipFolder" FontSize="15" VerticalAlignment="Center" />
-          <TextBlock Text="New archives" VerticalAlignment="Center" />
+          <TextBlock Text="{l:Tr settings.create.title}" VerticalAlignment="Center" />
         </StackPanel>
       </ListBoxItem>
       <ListBoxItem>
         <StackPanel Orientation="Horizontal" Spacing="10">
           <ui:FASymbolIcon Symbol="Import" FontSize="15" VerticalAlignment="Center" />
-          <TextBlock Text="Extracting" VerticalAlignment="Center" />
+          <TextBlock Text="{l:Tr settings.extract.title}" VerticalAlignment="Center" />
         </StackPanel>
       </ListBoxItem>
       <ListBoxItem>
         <StackPanel Orientation="Horizontal" Spacing="10">
           <ui:FASymbolIcon Symbol="Permissions" FontSize="15" VerticalAlignment="Center" />
-          <TextBlock Text="Passwords" VerticalAlignment="Center" />
+          <TextBlock Text="{l:Tr settings.passwords.title}" VerticalAlignment="Center" />
+        </StackPanel>
+      </ListBoxItem>
+      <ListBoxItem>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <ui:FASymbolIcon Symbol="Link" FontSize="15" VerticalAlignment="Center" />
+          <TextBlock Text="{l:Tr settings.integration.title}" VerticalAlignment="Center" />
         </StackPanel>
       </ListBoxItem>
       <ListBoxItem>
         <StackPanel Orientation="Horizontal" Spacing="10">
           <ui:FASymbolIcon Symbol="AllApps" FontSize="15" VerticalAlignment="Center" />
-          <TextBlock Text="Plugins" VerticalAlignment="Center" />
+          <TextBlock Text="{l:Tr settings.plugins.title}" VerticalAlignment="Center" />
         </StackPanel>
       </ListBoxItem>
       <ListBoxItem>
         <StackPanel Orientation="Horizontal" Spacing="10">
           <ui:FASymbolIcon Symbol="Help" FontSize="15" VerticalAlignment="Center" />
-          <TextBlock Text="About" VerticalAlignment="Center" />
+          <TextBlock Text="{l:Tr settings.about.title}" VerticalAlignment="Center" />
         </StackPanel>
       </ListBoxItem>
     </ListBox>
     <Panel x:Name="Pages">
       <ScrollViewer x:Name="GeneralPage">
         <StackPanel Classes="page">
-          <TextBlock Classes="title" Text="General" Margin="0,0,0,6" />
-          <views:SettingRow Header="When PituZip starts" Description="What to show if you start it without a file.">
+          <TextBlock Classes="title" Text="{l:Tr common.groups.general}" Margin="0,0,0,6" />
+          <views:SettingRow Header="{l:Tr settings.general.startup.title}" Description="{l:Tr settings.general.startup.description}">
             <ComboBox x:Name="StartupBox">
-              <ComboBoxItem Content="What I used last" />
-              <ComboBoxItem Content="Start page" />
-              <ComboBoxItem Content="Explorer" />
+              <ComboBoxItem Content="{l:Tr settings.general.startup.lastUsed}" />
+              <ComboBoxItem Content="{l:Tr settings.general.startup.startPage}" />
+              <ComboBoxItem Content="{l:Tr common.labels.explorer}" />
             </ComboBox>
           </views:SettingRow>
-          <views:SettingRow Header="Controls in dialogs" Description="How much you can choose when you create and extract archives.">
+          <views:SettingRow Header="{l:Tr settings.general.controls.title}" Description="{l:Tr settings.general.controls.description}">
             <views:LevelPicker x:Name="LevelBox" />
           </views:SettingRow>
-          <views:SettingRow Header="Progress window" Description="Open it for work that takes longer than a second. Without it, the status bar shows the progress.">
+          <views:SettingRow Header="{l:Tr settings.general.progressWindow.title}" Description="{l:Tr settings.general.progressWindow.description}">
             <ToggleSwitch IsChecked="{Binding ShowProgressWindow}" />
           </views:SettingRow>
-          <views:SettingRow Header="Recent archives" Description="Keep a list of the archives you opened last. Turning this off empties the list.">
+          <views:SettingRow Header="{l:Tr settings.general.recent.title}" Description="{l:Tr settings.general.recent.description}">
             <ToggleSwitch x:Name="RecentSwitch" IsChecked="{Binding RememberRecent}" />
           </views:SettingRow>
         </StackPanel>
       </ScrollViewer>
       <ScrollViewer x:Name="AppearancePage">
         <StackPanel Classes="page">
-          <TextBlock Classes="title" Text="Appearance" Margin="0,0,0,6" />
-          <views:SettingRow Header="Theme" Description="The button beside the gear also changes between light and dark.">
+          <TextBlock Classes="title" Text="{l:Tr settings.appearance.title}" Margin="0,0,0,6" />
+          <views:SettingRow Header="{l:Tr common.labels.theme}" Description="{l:Tr settings.appearance.theme.description}">
             <ComboBox x:Name="ThemeBox">
-              <ComboBoxItem Content="Same as system" />
-              <ComboBoxItem Content="Light" />
-              <ComboBoxItem Content="Dark" />
+              <ComboBoxItem Content="{l:Tr settings.appearance.sameAsSystem}" />
+              <ComboBoxItem Content="{l:Tr settings.appearance.theme.light}" />
+              <ComboBoxItem Content="{l:Tr settings.appearance.theme.dark}" />
             </ComboBox>
           </views:SettingRow>
-          <!-- Nothing to store until there is a second language. -->
-          <views:SettingRow Header="Language" Description="PituZip is only in English so far.">
-            <ComboBox x:Name="LanguageBox" SelectedIndex="0">
-              <ComboBoxItem Content="English" />
-            </ComboBox>
+          <views:SettingRow Header="{l:Tr settings.appearance.language.title}" Description="{l:Tr settings.appearance.language.description}">
+            <ComboBox x:Name="LanguageBox" />
           </views:SettingRow>
         </StackPanel>
       </ScrollViewer>
       <ScrollViewer x:Name="ExplorerPage">
         <StackPanel Classes="page">
-          <TextBlock Classes="title" Text="Explorer" Margin="0,0,0,6" />
-          <views:SettingRow Header="Double-click a file" Description="Folders and archives always open in the explorer. The space bar always shows the preview.">
+          <TextBlock Classes="title" Text="{l:Tr common.labels.explorer}" Margin="0,0,0,6" />
+          <views:SettingRow Header="{l:Tr settings.explorer.doubleClick.title}" Description="{l:Tr settings.explorer.doubleClick.description}">
             <ComboBox x:Name="OpenFilesBox">
-              <ComboBoxItem Content="Show the preview" />
-              <ComboBoxItem Content="Open in default app" />
+              <ComboBoxItem Content="{l:Tr settings.explorer.doubleClick.preview}" />
+              <ComboBoxItem Content="{l:Tr common.actions.openInDefaultApp}" />
             </ComboBox>
           </views:SettingRow>
-          <TextBlock Classes="section" Text="Window" Margin="0,10,0,2" />
-          <views:SettingRow Header="Places sidebar" Description="Common folders and recent archives, on the left.">
+          <TextBlock Classes="section" Text="{l:Tr settings.explorer.groups.window}" Margin="0,10,0,2" />
+          <views:SettingRow Header="{l:Tr settings.explorer.places.title}" Description="{l:Tr settings.explorer.places.description}">
             <ToggleSwitch IsChecked="{Binding ShowPlaces}" />
           </views:SettingRow>
-          <views:SettingRow Header="Details sidebar" Description="Details of what is selected, on the right.">
+          <views:SettingRow Header="{l:Tr settings.explorer.details.title}" Description="{l:Tr settings.explorer.details.description}">
             <ToggleSwitch IsChecked="{Binding ShowDetails}" />
           </views:SettingRow>
-          <views:SettingRow Header="Status bar" Description="Facts about the folder or archive, and results, at the bottom. If it is off, it still appears for long work without a progress window.">
+          <views:SettingRow Header="{l:Tr common.labels.statusBar}" Description="{l:Tr settings.explorer.statusBar.description}">
             <ToggleSwitch x:Name="StatusSwitch" IsChecked="{Binding ShowStatusBar}" />
           </views:SettingRow>
-          <TextBlock Classes="section" Text="List" Margin="0,10,0,2" />
-          <views:SettingRow Header="Hidden files" Description="Also list hidden files in folders on disk.">
+          <TextBlock Classes="section" Text="{l:Tr settings.explorer.groups.list}" Margin="0,10,0,2" />
+          <views:SettingRow Header="{l:Tr common.labels.hiddenFiles}" Description="{l:Tr settings.explorer.hiddenFiles.description}">
             <ToggleSwitch IsChecked="{Binding ShowHidden}" />
           </views:SettingRow>
-          <views:SettingRow Header="Show items in archives as">
+          <views:SettingRow Header="{l:Tr settings.explorer.showItemsAs}">
             <ComboBox x:Name="ViewBox" />
           </views:SettingRow>
-          <TextBlock Classes="section" Text="Columns in the list of an archive" Margin="0,10,0,2" />
+          <TextBlock Classes="section" Text="{l:Tr common.labels.columnsTip}" Margin="0,10,0,2" />
           <Border Classes="card" Padding="16,8">
             <WrapPanel x:Name="ColumnList" ItemWidth="150" />
           </Border>
@@ -139,82 +143,70 @@
       </ScrollViewer>
       <ScrollViewer x:Name="CreatePage">
         <StackPanel Classes="page">
-          <TextBlock Classes="title" Text="New archives" Margin="0,0,0,6" />
-          <TextBlock Classes="caption" Text="The dialog for a new archive starts with these. It also remembers what you choose there." TextWrapping="Wrap" Margin="0,0,0,6" />
-          <views:SettingRow Header="Format">
+          <TextBlock Classes="title" Text="{l:Tr settings.create.title}" Margin="0,0,0,6" />
+          <TextBlock Classes="caption" Text="{l:Tr settings.create.description}" TextWrapping="Wrap" Margin="0,0,0,6" />
+          <views:SettingRow Header="{l:Tr common.labels.format}">
             <ComboBox x:Name="FormatBox" />
           </views:SettingRow>
-          <views:SettingRow Header="Compression">
+          <views:SettingRow Header="{l:Tr common.labels.compression}">
             <ComboBox x:Name="StrengthBox">
-              <ComboBoxItem Content="None" />
-              <ComboBoxItem Content="Fastest" />
-              <ComboBoxItem Content="Fast" />
-              <ComboBoxItem Content="Normal" />
-              <ComboBoxItem Content="Maximum" />
-              <ComboBoxItem Content="Ultra" />
+              <ComboBoxItem Content="{l:Tr compression.levels.none}" />
+              <ComboBoxItem Content="{l:Tr compression.levels.fastest}" />
+              <ComboBoxItem Content="{l:Tr compression.levels.fast}" />
+              <ComboBoxItem Content="{l:Tr compression.levels.normal}" />
+              <ComboBoxItem Content="{l:Tr compression.levels.maximum}" />
+              <ComboBoxItem Content="{l:Tr compression.levels.ultra}" />
             </ComboBox>
           </views:SettingRow>
-          <views:SettingRow Header="Leave out system files" Description=".DS_Store, Thumbs.db and similar files.">
+          <views:SettingRow Header="{l:Tr dialogs.compress.options.skipSystemFiles}" Description="{l:Tr settings.create.skipSystemFiles.description}">
             <ToggleSwitch IsChecked="{Binding SkipSystemFiles}" />
           </views:SettingRow>
-          <views:SettingRow Header="Test the archive when done">
+          <views:SettingRow Header="{l:Tr dialogs.compress.options.test}">
             <ToggleSwitch IsChecked="{Binding TestAfterCreate}" />
           </views:SettingRow>
-          <TextBlock Classes="section" Text="Presets" Margin="0,10,0,2" />
-          <TextBlock x:Name="NoPresetsText" Classes="caption" TextWrapping="Wrap"
-                     Text="You have no presets. To save one, choose Presets in the dialog for a new archive, from Advanced on." />
-          <ItemsControl x:Name="PresetList" ItemsSource="{Binding Presets}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <StackPanel Spacing="6" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="s:CompressPreset">
-                <views:SettingRow Header="{Binding Name}" Description="{Binding Format}">
-                  <Button Content="Remove" Click="OnRemovePreset" />
-                </views:SettingRow>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+          <TextBlock Classes="section" Text="{l:Tr presets.title}" Margin="0,10,0,2" />
+          <views:PresetTable x:Name="PresetList" />
         </StackPanel>
       </ScrollViewer>
       <ScrollViewer x:Name="ExtractPage">
         <StackPanel Classes="page">
-          <TextBlock Classes="title" Text="Extracting" Margin="0,0,0,6" />
-          <TextBlock Classes="caption" Text="The dialog for extracting starts with these. It also remembers what you choose there, except for files that already exist." TextWrapping="Wrap" Margin="0,0,0,6" />
-          <views:SettingRow Header="Extract to">
+          <TextBlock Classes="title" Text="{l:Tr settings.extract.title}" Margin="0,0,0,6" />
+          <TextBlock Classes="caption" Text="{l:Tr settings.extract.description}" TextWrapping="Wrap" Margin="0,0,0,6" />
+          <views:SettingRow Header="{l:Tr extracting.to}">
             <ComboBox x:Name="ExtractToBox">
-              <ComboBoxItem Content="Beside the archive" />
-              <ComboBoxItem Content="Where I extracted last" />
+              <ComboBoxItem Content="{l:Tr settings.extract.to.besideArchive}" />
+              <ComboBoxItem Content="{l:Tr settings.extract.to.lastUsed}" />
             </ComboBox>
           </views:SettingRow>
-          <views:SettingRow Header="If a file already exists">
+          <views:SettingRow Header="{l:Tr extracting.overwrite.title}">
             <ComboBox x:Name="OverwriteBox">
-              <ComboBoxItem Content="Keep the existing file" />
-              <ComboBoxItem Content="Replace it" />
-              <ComboBoxItem Content="Keep both, rename new" />
-              <ComboBoxItem Content="Keep both, rename old" />
-              <ComboBoxItem Content="Ask for each file" />
+              <ComboBoxItem Content="{l:Tr extracting.overwrite.skip}" />
+              <ComboBoxItem Content="{l:Tr extracting.overwrite.replace}" />
+              <ComboBoxItem Content="{l:Tr extracting.overwrite.renameNew}" />
+              <ComboBoxItem Content="{l:Tr extracting.overwrite.renameOld}" />
+              <ComboBoxItem Content="{l:Tr extracting.overwrite.ask}" />
             </ComboBox>
           </views:SettingRow>
-          <views:SettingRow Header="Folders" Description="Has an effect if dialogs show Advanced or Professional controls.">
+          <views:SettingRow Header="{l:Tr settings.extract.folders.title}" Description="{l:Tr settings.extract.needsLevel}">
             <ComboBox x:Name="PathsBox">
-              <ComboBoxItem Content="Create all" />
-              <ComboBoxItem Content="Create those below the open one" />
-              <ComboBoxItem Content="None, all files together" />
+              <ComboBoxItem Content="{l:Tr settings.extract.folders.all}" />
+              <ComboBoxItem Content="{l:Tr settings.extract.folders.below}" />
+              <ComboBoxItem Content="{l:Tr settings.extract.folders.none}" />
             </ComboBox>
           </views:SettingRow>
-          <views:SettingRow Header="Avoid a folder inside a folder of the same name" Description="Has an effect if dialogs show Advanced or Professional controls.">
+          <views:SettingRow Header="{l:Tr settings.extract.avoidDouble}" Description="{l:Tr settings.extract.needsLevel}">
             <ToggleSwitch IsChecked="{Binding AvoidDuplicateRoot}" />
           </views:SettingRow>
-          <views:SettingRow Header="Show the folder when done">
+          <views:SettingRow Header="{l:Tr extracting.showFolder}">
             <ToggleSwitch IsChecked="{Binding OpenAfterExtract}" />
           </views:SettingRow>
         </StackPanel>
       </ScrollViewer>
       <ScrollViewer x:Name="PasswordScroll">
         <views:PasswordsPage x:Name="PasswordView" />
+      </ScrollViewer>
+      <ScrollViewer x:Name="IntegrationScroll">
+        <views:IntegrationPage x:Name="IntegrationView" />
       </ScrollViewer>
       <ScrollViewer x:Name="PluginScroll">
         <views:PluginsPage x:Name="PluginView" />

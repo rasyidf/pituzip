@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
+using SevenZip.App.Services;
 using SevenZip.Plugins;
 
 namespace SevenZip.App.Plugins;
@@ -10,13 +11,6 @@ public sealed partial record PluginManifest
 {
     /// <summary>Name of the file in the plugin's folder.</summary>
     public const string FileName = "plugin.json";
-
-    private static readonly JsonSerializerOptions Options = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        ReadCommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true,
-    };
 
     /// <summary>Unique and stable: lower-case letters, digits, dots and hyphens, such as "acme.reports".</summary>
     public string Id { get; init; } = string.Empty;
@@ -49,7 +43,7 @@ public sealed partial record PluginManifest
         PluginManifest manifest;
         try
         {
-            manifest = JsonSerializer.Deserialize<PluginManifest>(json, Options) ?? throw new PluginException($"{FileName} is empty.");
+            manifest = JsonSerializer.Deserialize(json, ManifestJson.Default.PluginManifest) ?? throw new PluginException($"{FileName} is empty.");
         }
         catch (JsonException e)
         {
