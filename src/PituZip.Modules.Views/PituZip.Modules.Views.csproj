@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Using Include="Rasyidf.Localization" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../PituZip.Plugins/PituZip.Plugins.csproj" />
+  </ItemGroup>
+
+</Project>

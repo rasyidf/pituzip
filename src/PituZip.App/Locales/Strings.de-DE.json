@@ -1,0 +1,1106 @@
+{
+  "columns": {
+    "folder": "Ordner",
+    "kind": "Art",
+    "packed": "Gepackt"
+  },
+  "common": {
+    "actions": {
+      "add": "Hinzufügen",
+      "allChecksums": "Alle…",
+      "analyze": "Analysieren…",
+      "browse": "Durchsuchen…",
+      "cancel": "Abbrechen",
+      "close": "Schließen",
+      "closeArchive": "Archiv schließen",
+      "copy": "Kopieren",
+      "copyPath": "Pfad kopieren",
+      "createSha256": "SHA-256-Datei erstellen",
+      "delete": "Löschen",
+      "deleteAsk": "Löschen…",
+      "extractAsk": "Entpacken…",
+      "fromFiles": "Aus Dateien…",
+      "fromFolders": "Aus Ordnern…",
+      "open": "Öffnen",
+      "openAsk": "Öffnen…",
+      "openInDefaultApp": "In Standard-App öffnen",
+      "paste": "Einfügen",
+      "preview": "Vorschau",
+      "properties": "Eigenschaften…",
+      "remove": "Entfernen",
+      "rename": "Umbenennen",
+      "renameAsk": "Umbenennen…",
+      "replace": "Ersetzen",
+      "save": "Speichern",
+      "test": "Prüfen"
+    },
+    "count": {
+      "archives_one": "{0:N0} Archiv",
+      "archives_other": "{0:N0} Archive",
+      "files_one": "{0:N0} Datei",
+      "files_other": "{0:N0} Dateien",
+      "folders_one": "{0:N0} Ordner",
+      "folders_other": "{0:N0} Ordner",
+      "items_one": "{0:N0} Element",
+      "items_other": "{0:N0} Elemente",
+      "presets_one": "{0:N0} Vorlage",
+      "presets_other": "{0:N0} Vorlagen",
+      "problems_one": "{0:N0} Problem",
+      "problems_other": "{0:N0} Probleme",
+      "selectedItems_one": "{0:N0} ausgewähltes Element",
+      "selectedItems_other": "{0:N0} ausgewählte Elemente",
+      "threads_one": "{0:N0} Thread",
+      "threads_other": "{0:N0} Threads"
+    },
+    "groups": {
+      "general": "Allgemein",
+      "options": "Optionen",
+      "protection": "Schutz"
+    },
+    "kinds": {
+      "file": "Datei",
+      "folder": "Ordner",
+      "link": "Verknüpfung",
+      "typedFile": "{0}-Datei"
+    },
+    "labels": {
+      "checksum": "Prüfsumme",
+      "columns": "Spalten",
+      "columnsTip": "Spalten in der Liste eines Archivs",
+      "compression": "Komprimierung",
+      "encryption": "Verschlüsselung",
+      "explorer": "Explorer",
+      "folders": "Ordner",
+      "format": "Format",
+      "hiddenFiles": "Versteckte Dateien",
+      "method": "Methode",
+      "modified": "Geändert",
+      "name": "Name",
+      "password": "Passwort",
+      "permissions": "Rechte",
+      "showPassword": "Passwort anzeigen",
+      "size": "Größe",
+      "statusBar": "Statusleiste",
+      "theme": "Design",
+      "view": "Ansicht"
+    },
+    "phrases": {
+      "countIn": "{1}: {0}",
+      "extractedFolder": "{0} entpackt",
+      "partOf": "{0} von {1}"
+    },
+    "states": {
+      "damaged": "Beschädigt",
+      "encrypted": "Verschlüsselt",
+      "readOnly": "Schreibgeschützt"
+    },
+    "values": {
+      "no": "Nein",
+      "yes": "Ja"
+    }
+  },
+  "compression": {
+    "levels": {
+      "fast": "Schnell",
+      "fastest": "Am schnellsten",
+      "maximum": "Maximal",
+      "none": "Keine",
+      "normal": "Normal",
+      "ultra": "Ultra",
+      "ultraSlow": "Ultra (langsam, viel Speicher)"
+    }
+  },
+  "details": {
+    "kinds": {
+      "archive": "{0}-Archiv",
+      "selection": "Auswahl"
+    },
+    "labels": {
+      "archiveSize": "Archivgröße",
+      "comment": "Kommentar",
+      "contains": "Inhalt",
+      "editing": "Bearbeiten",
+      "filesSize": "Größe der Dateien",
+      "inside": "Enthalten in",
+      "location": "Ort",
+      "packedSize": "Größe gepackt",
+      "path": "Pfad",
+      "ratio": "Verhältnis",
+      "unpackedSize": "Größe entpackt"
+    },
+    "panelError": "Dieser Bereich funktioniert nicht.",
+    "title": "Details",
+    "values": {
+      "bytes": "{0} ({1:N0} Bytes)",
+      "encryptedWith": "Verschlüsselt ({0})",
+      "notEncrypted": "Keine",
+      "ofOriginal": "{0} des Originals",
+      "readOnlyDamaged": "Schreibgeschützt, beschädigt"
+    }
+  },
+  "dialogs": {
+    "analysis": {
+      "about": "etwa {0}",
+      "columns": {
+        "compressed": "Komprimiert",
+        "files": "Dateien",
+        "rateTip": "Anteil an der Originalgröße",
+        "type": "Typ"
+      },
+      "largest": "Größte Dateien",
+      "rate": {
+        "compressed": "Komprimiert",
+        "estimatedNote": "Aus Stichproben der Dateien geschätzt, für eine zip-Datei mit normaler Komprimierung. Eine 7z-Datei ist oft kleiner.",
+        "estimatedTitle": "Komprimierungsrate (für zip geschätzt)",
+        "ofOriginal": "des Originals",
+        "saved": "Gespart",
+        "solidNote": "Dieses Archiv komprimiert Dateien zusammen, daher ist nur die Rate des ganzen Archivs bekannt.",
+        "summary": "Komprimierungsrate: {0} {1}",
+        "title": "Komprimierungsrate",
+        "unknown": "nicht bekannt"
+      },
+      "title": "Analyse",
+      "types": {
+        "byType": "Nach Dateiart",
+        "chart": "Anteil jeder Dateiart",
+        "list": "Dateiarten",
+        "noExtension": "Ohne Endung",
+        "other": "Andere",
+        "title": "Was den Platz belegt"
+      },
+      "unpacked": "entpackt"
+    },
+    "checksum": {
+      "check": {
+        "allMatch": "Alle {0} Dateien stimmen mit {1} überein.",
+        "nothing": "{0} enthält keine Prüfsummen, die diese App lesen kann.",
+        "oneMatches": "{0} stimmt mit {1} überein.",
+        "someMatch": "{0}/{1} stimmen mit {2} überein. Probleme:",
+        "title": "Dateien prüfen"
+      },
+      "create": {
+        "selectSome": "Wählen Sie zuerst eine oder mehrere Dateien aus.",
+        "title": "Prüfsummendatei erstellen"
+      },
+      "results": {
+        "different": "anderer Inhalt, also geändert oder beschädigt",
+        "missing": "nicht gefunden",
+        "outside": "in einem anderen Ordner, nicht geprüft",
+        "unknown": "unbekannte Art von Prüfsumme, nicht geprüft"
+      },
+      "selectOne": "Wählen Sie zuerst eine Datei aus.",
+      "titleAll": "Prüfsummen",
+      "titleOne": "{0}-Prüfsumme"
+    },
+    "compress": {
+      "buttons": {
+        "create": "Erstellen"
+      },
+      "defaultName": "Archiv",
+      "errors": {
+        "isFolder": "Ein Ordner mit diesem Namen existiert bereits.",
+        "isSource": "Das ist die Datei, die komprimiert wird. Geben Sie einen anderen Namen ein.",
+        "passwordsDiffer": "Die Passwörter stimmen nicht überein.",
+        "path": "Geben Sie einen vollständigen Pfad mit Dateinamen ein.",
+        "split": "Geben Sie die Größe der Teile mit Einheit ein, etwa 100 MB. Das Minimum ist 64 KB."
+      },
+      "groups": {
+        "format": "Format und Komprimierung"
+      },
+      "heading": "{0} komprimieren nach:",
+      "hints": {
+        "fileName": "Die Datei wird {0} heißen.",
+        "memory": "Braucht etwa {0} Arbeitsspeicher zum Erstellen und {1} zum Entpacken."
+      },
+      "labels": {
+        "dictionary": "Wörterbuch",
+        "modelOrder": "Modellordnung",
+        "parameters": "7-Zip-Parameter",
+        "passwordOptional": "Passwort (optional)",
+        "path": "Archivdatei",
+        "repeatPassword": "Passwort wiederholen",
+        "solidBlock": "Größe solider Blöcke",
+        "split": "Aufteilen in Teile zu",
+        "threads": "CPU-Threads",
+        "wordSize": "Wortgröße"
+      },
+      "options": {
+        "hideNames": "Auch Dateinamen verbergen",
+        "skipSystemFiles": "Systemdateien weglassen",
+        "solid": "Solides Archiv",
+        "sort": "Dateien nach Typ sortieren",
+        "test": "Archiv danach prüfen"
+      },
+      "placeholders": {
+        "parameters": "Zum Beispiel mc=1000"
+      },
+      "presets": {
+        "current": "Vorlage: {0}",
+        "manage": "Vorlagen verwalten…",
+        "name": "Name der Vorlage",
+        "save": "Diese Auswahl speichern…",
+        "tip": "Auswahl unter einem Namen nutzen oder speichern"
+      },
+      "split": {
+        "common": "Übliche Größen",
+        "fat32": "4095 MB (FAT32-Grenze)",
+        "none": "Nicht aufteilen"
+      },
+      "tips": {
+        "browse": "Ordner wählen",
+        "dictionary": "Größer macht Archive kleiner, braucht aber mehr Arbeitsspeicher beim Erstellen und Entpacken",
+        "hideNames": "Ohne das Passwort sieht niemand, was im Archiv ist",
+        "parameters": "Wie im Feld „Parameter“ von 7-Zip oder nach dem Schalter -m. Sie ersetzen die Auswahl oben",
+        "skipSystemFiles": ".DS_Store, Thumbs.db und ähnliche Dateien",
+        "solid": "Kleiner, aber einzelne Dateien lassen sich langsamer entpacken oder ändern",
+        "solidBlock": "Wie viel zusammen komprimiert wird. Kleinere Blöcke lassen einzelne Dateien schneller entpacken",
+        "sort": "Oft kleiner bei mehreren Versionen derselben Dateien, manchmal aber größer",
+        "split": "Eine Größe mit Einheit, etwa 100 MB. Leer lassen für eine einzige Datei",
+        "wordSize": "Größer kann Archive etwas kleiner machen, dauert aber länger"
+      },
+      "title": "Neues Archiv",
+      "values": {
+        "automatic": "Automatisch",
+        "ppmd": "PPMd (für Text)",
+        "wholeFile": "{0} (für die ganze Datei)"
+      }
+    },
+    "delete": {
+      "message": "{0} aus {1} löschen? Das lässt sich nicht rückgängig machen.",
+      "title": "Aus dem Archiv löschen"
+    },
+    "extract": {
+      "buttons": {
+        "extract": "Entpacken"
+      },
+      "everything": "Alles",
+      "folders": {
+        "all": "Alle Ordner erstellen",
+        "allTip": "So wie sie im Archiv sind",
+        "below": "Nur unterhalb des geöffneten",
+        "belowTip": "Erstellt die Ordner unterhalb des geöffneten",
+        "none": "Keine Ordner",
+        "noneTip": "Alle Dateien zusammen ablegen"
+      },
+      "groups": {
+        "files": "Dateien und Ordner"
+      },
+      "heading": "{0} entpacken nach:",
+      "labels": {
+        "destination": "Zielordner",
+        "exclude": "Weglassen",
+        "include": "Nur diese Namen"
+      },
+      "options": {
+        "avoidDouble": "Doppelten Ordner vermeiden"
+      },
+      "placeholders": {
+        "exclude": "Zum Beispiel *.tmp; cache",
+        "include": "Zum Beispiel *.jpg; *.png",
+        "password": "Leer: später fragen"
+      },
+      "tips": {
+        "avoidDouble": "Wenn alles im Archiv in einem Ordner mit dem Namen des Ziels liegt, wird dieser Ordner nicht noch einmal erstellt",
+        "patterns": "Muster für Dateien oder Ordner, mit Semikolon getrennt"
+      },
+      "titleSeveral": "{0} jeweils in einen eigenen Ordner"
+    },
+    "openProgram": {
+      "message": "{0} könnte ein Programm oder Skript sein. Öffnen Sie es nur, wenn Sie der Herkunft des Archivs vertrauen. Das ganze Archiv wird zuerst in einen temporären Ordner entpackt, damit es seine Dateien findet.",
+      "title": "Programm öffnen"
+    },
+    "overwrite": {
+      "buttons": {
+        "keepBoth": "Beide behalten",
+        "keepExisting": "Vorhandene behalten",
+        "stop": "Stopp"
+      },
+      "forAll": "Bei allen anderen Dateien genauso",
+      "labels": {
+        "existing": "Vorhanden",
+        "inArchive": "Im Archiv"
+      },
+      "tips": {
+        "stop": "Entpacken beenden. Fertige Dateien bleiben"
+      },
+      "title": "Datei existiert bereits"
+    },
+    "password": {
+      "heading": "Geben Sie das Passwort für {0} ein.",
+      "namesTip": "* steht für beliebige Zeichen, wie in backup-*.7z. Es wird gespeichert, wenn es stimmt.",
+      "save": "Für Archive mit diesen Namen speichern",
+      "title": "Passwort erforderlich",
+      "wrong": "Dieses Passwort war falsch. Versuchen Sie es noch einmal."
+    },
+    "pickers": {
+      "app": "App wählen",
+      "files": "Dateien wählen",
+      "folders": "Ordner wählen",
+      "openArchive": "Archiv öffnen",
+      "saveIn": "Speichern in"
+    },
+    "preset": {
+      "errors": {
+        "nameUsed": "Es gibt schon eine Vorlage namens {0}.",
+        "noName": "Geben Sie einen Namen ein."
+      },
+      "heading": "Auswahl für neue Archive:",
+      "titleEdit": "Vorlage bearbeiten",
+      "titleNew": "Neue Vorlage"
+    },
+    "preview": {
+      "buttons": {
+        "chooseApp": "Andere App wählen…",
+        "copyText": "Text kopieren",
+        "fit": "Einpassen",
+        "next": "Nächste Datei",
+        "openIn": "In {0} öffnen",
+        "previous": "Vorherige Datei",
+        "zoomIn": "Vergrößern",
+        "zoomOut": "Verkleinern"
+      },
+      "facts": {
+        "archive": "{0}-Archiv, {1}, entpackt {2}",
+        "image": "{0} × {1} Pixel, {2}",
+        "truncated": "{0}, nur der Anfang wird gezeigt"
+      },
+      "labels": {
+        "files": "Dateien im Archiv",
+        "text": "Text"
+      },
+      "messages": {
+        "empty": "Diese Datei ist leer",
+        "encryptedNames": "Die Dateinamen in diesem Archiv sind verschlüsselt. Öffnen Sie es, um das Passwort einzugeben.",
+        "failed": "Diese Datei kann nicht angezeigt werden.",
+        "imageTooLarge": "Dieses Bild ist zu groß zum Anzeigen ({0} × {1} Pixel)"
+      },
+      "reading": "Wird gelesen",
+      "tips": {
+        "actualSize": "Originalgröße zeigen (1)",
+        "copyText": "Ausgewählte Zeilen kopieren, oder alle",
+        "fit": "Ganzes Bild zeigen (0)",
+        "next": "Nächste Datei (Pfeil rechts)",
+        "otherApps": "Der Pfeil zeigt weitere Apps",
+        "previous": "Vorherige Datei (Pfeil links)",
+        "zoomIn": "Vergrößern (+)",
+        "zoomOut": "Verkleinern (−)"
+      }
+    },
+    "properties": {
+      "buttons": {
+        "copyAll": "Alles kopieren"
+      },
+      "groups": {
+        "access": "Zugriff",
+        "archive": "Archiv",
+        "compression": "Komprimierung",
+        "content": "Inhalt",
+        "dates": "Daten"
+      },
+      "labels": {
+        "created": "Erstellt",
+        "encryptedFiles": "Verschlüsselte Dateien",
+        "hidden": "Versteckt",
+        "largestFile": "Größte Datei",
+        "linkTo": "Verknüpft mit",
+        "newestFile": "Neueste Datei",
+        "oldestFile": "Älteste Datei"
+      },
+      "tips": {
+        "copyAll": "Alles hier als Text kopieren"
+      },
+      "title": "Eigenschaften",
+      "values": {
+        "countOf": "{0:N0} von {1:N0}"
+      }
+    },
+    "recentGone": {
+      "message": "{0} ist nicht mehr in {1}, oder das Laufwerk ist nicht verbunden. Aus der Liste der letzten Archive entfernen?",
+      "title": "Archiv nicht gefunden"
+    },
+    "removePassword": {
+      "message": "Das Passwort für {0} wird gelöscht. Das lässt sich nicht rückgängig machen.",
+      "title": "Passwort entfernen"
+    },
+    "removePresets": {
+      "message": "{0} entfernen? Das lässt sich nicht rückgängig machen.",
+      "title": "Vorlagen entfernen"
+    },
+    "rename": {
+      "name": "Neuer Name",
+      "nameUsed": {
+        "message": "In diesem Ordner gibt es schon ein Element namens {0}.",
+        "title": "Name bereits vergeben"
+      },
+      "rule": "Ein Name darf nicht leer sein, keinen Schrägstrich enthalten und nicht nur aus Punkten bestehen."
+    },
+    "replace": {
+      "archive": {
+        "title": "Archiv ersetzen"
+      },
+      "files": {
+        "message": "{0} im Archiv werden ersetzt. Das lässt sich nicht rückgängig machen.",
+        "title": "Dateien ersetzen"
+      },
+      "message": "{0} existiert bereits. Ersetzen?"
+    },
+    "resetSettings": {
+      "button": "Zurücksetzen",
+      "message": "Alle Einstellungen werden zurückgesetzt. Vorlagen, Plugins und gespeicherte Passwörter bleiben. Das lässt sich nicht rückgängig machen.",
+      "title": "Einstellungen zurücksetzen"
+    },
+    "savePreset": {
+      "replace": "Es gibt schon eine Vorlage namens {0}. Ersetzen?",
+      "title": "Vorlage speichern"
+    },
+    "trustPlugin": {
+      "button": "Vertrauen",
+      "madeByOthers": "Plugins stammen von anderen.",
+      "message": "{0} kann alles, was Sie auf diesem Computer können, etwa Ihre Dateien lesen und löschen.{1} Vertrauen Sie ihm nur, wenn Sie wissen, woher es kommt.",
+      "passwords": "Es erhält auch die Passwörter, die Sie für seine Verschlüsselung eingeben.",
+      "title": "Plugin vertrauen"
+    }
+  },
+  "encryption": {
+    "aes256": "AES-256 (stark)",
+    "zipCrypto": "ZipCrypto (schwach, für alte Programme)"
+  },
+  "errors": {
+    "batch": {
+      "damaged": "beschädigt, einige Elemente fehlen möglicherweise",
+      "needsPassword": "übersprungen, weil ein Passwort nötig ist"
+    },
+    "checksums": {
+      "listTooLarge": "{0} ist zu groß für eine Liste mit Prüfsummen."
+    },
+    "copy": {
+      "intoItself": "Ein Ordner kann nicht in sich selbst kopiert werden.",
+      "linkSkipped": "{0}: Verknüpfung, übersprungen",
+      "message": "{0} konnten nicht kopiert werden:"
+    },
+    "create": {
+      "cannotEncrypt": {
+        "noPassword": "Geben Sie ein Passwort ein, um das Archiv zu verschlüsseln.",
+        "split": "Ein Archiv mit dieser Verschlüsselung kann nicht aufgeteilt werden.",
+        "title": "Verschlüsseln nicht möglich"
+      },
+      "nothingToAdd": {
+        "message": "Keines der Elemente kann hinzugefügt werden:",
+        "title": "Nichts hinzuzufügen"
+      },
+      "unknownEncryption": {
+        "message": "Die Verschlüsselung {0} ist nicht verfügbar.",
+        "title": "Unbekannte Verschlüsselung"
+      },
+      "unknownFormat": {
+        "message": "Das Format {0} ist nicht verfügbar.",
+        "title": "Unbekanntes Format"
+      }
+    },
+    "encryption": {
+      "checkFailed": "Das verschlüsselte Archiv hat die Prüfung nicht bestanden und wurde verworfen.",
+      "checkFailedBecause": "Das verschlüsselte Archiv hat die Prüfung nicht bestanden und wurde verworfen: {0}",
+      "damaged": "{0} ist beschädigt oder wird nicht unterstützt: {1}",
+      "noPassword": "Geben Sie ein Passwort ein."
+    },
+    "engine": {
+      "alreadyExists": "„{0}“ existiert bereits.",
+      "changedOutside": "Das Archiv wurde von einem anderen Programm geändert. Öffnen Sie es zuerst neu.",
+      "checkFailed": "Das neue Archiv hat die Prüfung nicht bestanden und wurde verworfen.",
+      "createUnsupported": "Das Erstellen von {0}-Archiven wird nicht unterstützt.",
+      "detailsFailed": "Die Details des Archivs können nicht gelesen werden",
+      "duplicateName": "Zwei Elemente haben denselben Namen.",
+      "emptyTar": "Ein tar-Archiv darf nicht leer sein. Behalten Sie mindestens ein Element oder löschen Sie die Datei.",
+      "encryptionUnsupported": "{0}-Archive haben keine Verschlüsselung „{1}“.",
+      "fileAndFolder": "Eine Datei und ein Ordner hätten denselben Namen.",
+      "foreignEntry": "Ein Eintrag gehört nicht zu diesem Archiv.",
+      "formatNotWritable": "{0} kann nicht geschrieben werden.",
+      "invalidName": "„{0}“ ist kein gültiger Name.",
+      "listFailed": "Das Archiv kann nicht aufgelistet werden",
+      "methodUnsupported": "{0} funktioniert nicht mit {1}-Archiven.",
+      "nameInArchive": "„{0}“ existiert bereits im Archiv.",
+      "noPasswords": "{0}-Archive können kein Passwort haben.",
+      "notAParameter": "„{0}“ ist kein Parameter. Schreiben Sie sie als name=wert, durch Leerzeichen getrennt.",
+      "notAnArchive": "„{0}“ ist kein unterstütztes Archiv oder ist beschädigt.",
+      "notEditable": "Dieses Archiv kann nicht bearbeitet werden.",
+      "oneFileOnly": "{0} enthält genau eine Datei. Verwenden Sie für Ordner oder mehrere Dateien ein anderes Format.",
+      "operationFailed": "Der Vorgang ist fehlgeschlagen",
+      "passwordRequired": "Ein Passwort ist erforderlich.",
+      "settingsRejected": "Die Einstellungen für die Komprimierung wurden abgelehnt",
+      "wholeDrive": "Ein ganzes Laufwerk kann nicht hinzugefügt werden.",
+      "writeFailed": "Das Archiv konnte nicht geschrieben werden",
+      "wrongPassword": "Das Passwort ist falsch, oder das Archiv ist beschädigt.",
+      "zipPassword": "zip-Passwörter dürfen nur einfache englische Buchstaben, Ziffern und Symbole enthalten, höchstens {0} Zeichen."
+    },
+    "extract": {
+      "nothing": {
+        "message": "Kein Dateiname passt zu den Mustern.",
+        "title": "Nichts zu entpacken"
+      }
+    },
+    "items": {
+      "damagedData": "beschädigte Daten",
+      "exists": "existiert bereits, vorhandene Datei behalten",
+      "link": "Verknüpfung, übersprungen",
+      "linkOnTheWay": "Ein Ordner auf dem Weg ist eine Verknüpfung.",
+      "message": "Erfolgreich: {0}. Nicht erfolgreich: {1}:",
+      "readFailed": "konnte nicht gelesen werden",
+      "special": "besonderes Element, übersprungen",
+      "unavailable": "Daten nicht verfügbar",
+      "unexpectedEnd": "das Archiv endet zu früh",
+      "unknown": "unbekanntes Problem",
+      "unsafePath": "unsicherer Pfad, übersprungen",
+      "unsupportedMethod": "nicht unterstützte Komprimierung oder Verschlüsselung",
+      "writeFailed": "konnte nicht geschrieben werden",
+      "wrongPassword": "falsches Passwort oder beschädigte Daten"
+    },
+    "open": {
+      "missing": "{0} existiert nicht.",
+      "noApp": "Keine App auf diesem Computer öffnet {0}."
+    },
+    "title": "Etwas ist schiefgegangen"
+  },
+  "extracting": {
+    "overwrite": {
+      "ask": "Bei jeder Datei fragen",
+      "renameNew": "Beide behalten, neue umbenennen",
+      "renameOld": "Beide behalten, alte umbenennen",
+      "replace": "Ersetzen",
+      "skip": "Vorhandene Datei behalten",
+      "title": "Wenn eine Datei schon existiert"
+    },
+    "showFolder": "Ordner danach anzeigen",
+    "to": "Entpacken nach"
+  },
+  "formats": {
+    "bz2": "bz2 (eine Datei)",
+    "gz": "gz (eine Datei)",
+    "sevenZip": "7z (am kleinsten)",
+    "tar": "tar (ohne Komprimierung)",
+    "tarGz": "tar.gz (üblich unter Linux)",
+    "tarXz": "tar.xz (klein, für Linux)",
+    "wim": "wim (Windows-Abbilder)",
+    "xz": "xz (eine Datei)",
+    "zip": "zip (öffnet sich überall)"
+  },
+  "integration": {
+    "explorerMenu": {
+      "compress": "Mit PituZip komprimieren…",
+      "extractHere": "Mit PituZip hier entpacken",
+      "extractToFolder": "Mit PituZip in eigenen Ordner entpacken"
+    },
+    "obstacles": {
+      "linuxInstall": "Führen Sie zuerst install.sh aus dem Download aus, damit der Desktop PituZip kennt.",
+      "notInstalled": "Das geht nur in der installierten App, nicht in einer Entwicklungsversion."
+    }
+  },
+  "levels": {
+    "advanced": "Erweitert",
+    "leastTip": "Nur das Nötige anzeigen",
+    "less": "Weniger",
+    "lessTip": "Weniger Auswahl anzeigen",
+    "more": "Mehr",
+    "moreTip": "Mehr Auswahl anzeigen",
+    "mostTip": "Alle Optionen anzeigen",
+    "professional": "Professionell",
+    "simple": "Einfach",
+    "title": "Anzahl der Optionen"
+  },
+  "menu": {
+    "app": {
+      "about": "Über PituZip",
+      "settings": "Einstellungen…"
+    },
+    "archive": {
+      "addFiles": "Dateien hinzufügen…",
+      "addFolders": "Ordner hinzufügen…",
+      "openInDefaultApp": "In Standard-App öffnen",
+      "title": "Archiv"
+    },
+    "edit": {
+      "copyPath": "Pfad kopieren",
+      "find": "Suchen…",
+      "selectAll": "Alles auswählen",
+      "title": "Bearbeiten"
+    },
+    "file": {
+      "checkFiles": "Dateien prüfen…",
+      "clearRecent": "Liste leeren",
+      "closeArchive": "Archiv schließen",
+      "createSha256": "SHA-256-Datei erstellen",
+      "exit": "Beenden",
+      "newFromFiles": "Neues Archiv aus Dateien…",
+      "newFromFolders": "Neues Archiv aus Ordnern…",
+      "noRecent": "Keine letzten Archive",
+      "openRecent": "Zuletzt geöffnet",
+      "showInExplorer": "Im Explorer anzeigen",
+      "showInFileManager": "Im Dateimanager anzeigen",
+      "showInFinder": "Im Finder zeigen",
+      "title": "Datei"
+    },
+    "help": {
+      "title": "Hilfe"
+    },
+    "view": {
+      "details": "Seitenleiste „Details“",
+      "dialogControls": "Optionen in Dialogen",
+      "hiddenFiles": "Versteckte Dateien",
+      "places": "Seitenleiste „Orte“",
+      "plugins": "Plugins…",
+      "showItemsAs": "Elemente anzeigen als",
+      "startPage": "Startseite",
+      "statusBar": "Statusleiste",
+      "themeSystem": "Wie das System",
+      "title": "Ansicht"
+    }
+  },
+  "menuBar": {
+    "quit": "PituZip beenden",
+    "show": "PituZip anzeigen"
+  },
+  "pages": {
+    "explorer": {
+      "drop": {
+        "addTo": "Zu {0} hinzufügen",
+        "create": "Neues Archiv erstellen"
+      },
+      "empty": {
+        "denied": "Sie haben keinen Zugriff auf diesen Ordner.",
+        "deniedMac": "macOS erlaubt keinen Zugriff auf diesen Ordner. Sie können das in den Systemeinstellungen unter „Datenschutz & Sicherheit“, „Dateien & Ordner“ ändern.",
+        "folder": "Dieser Ordner ist leer",
+        "search": "Nichts gefunden",
+        "unreadable": "Dieser Ordner kann nicht gelesen werden. Er wurde möglicherweise verschoben oder getrennt."
+      },
+      "menu": {
+        "addFiles": "Dateien hinzufügen…",
+        "addFolders": "Ordner hinzufügen…",
+        "checksums": "Prüfsummen…",
+        "compressFolder": "Diesen Ordner komprimieren…",
+        "compressToNamed": "Zu „{0}“ komprimieren",
+        "compressWithPreset": "Mit Vorlage komprimieren",
+        "extractHere": "Hier entpacken",
+        "extractToNamed": "Nach „{0}“ entpacken",
+        "extractToSeparate": "In einzelne Ordner entpacken",
+        "openAsArchive": "Als Archiv öffnen",
+        "showHidden": "Versteckte Dateien anzeigen"
+      },
+      "search": {
+        "placeholder": "In diesem Ordner suchen",
+        "tip": "Teil eines Namens oder ein Muster wie *.jpg. Ordner darunter werden mit durchsucht."
+      },
+      "tips": {
+        "openProgress": "Fortschrittsfenster öffnen",
+        "up": "Einen Ordner nach oben"
+      }
+    },
+    "start": {
+      "buttons": {
+        "create": "Neues Archiv",
+        "open": "Archiv öffnen…",
+        "showOpen": "Anzeigen"
+      },
+      "descriptions": {
+        "create": "Dateien oder Ordner komprimieren",
+        "open": "Ansehen, entpacken oder ändern"
+      },
+      "drop": "Archive zum Öffnen oder Dateien zum Komprimieren hier ablegen",
+      "openArchive": "{0} ist geöffnet",
+      "subtitle": "Archive öffnen, erstellen und entpacken"
+    }
+  },
+  "passwords": {
+    "errors": {
+      "damaged": "Die gespeicherten Passwörter sind beschädigt.",
+      "keychain": "Der Schlüsselbund meldet einen Fehler ({0}).",
+      "keychainDenied": "PituZip durfte den Schlüsselbund nicht verwenden.",
+      "keyring": "Der Schlüsselbund kann nicht verwendet werden: {0}",
+      "keyringMissing": "Zum Speichern von Passwörtern werden libsecret und ein Schlüsselbund wie GNOME Keyring oder KWallet benötigt.",
+      "notSaved": "Passwort nicht gespeichert",
+      "windowsDecrypt": "Windows konnte die gespeicherten Passwörter nicht entschlüsseln. Sie gelten nur für den Benutzer, der sie gespeichert hat.",
+      "windowsSave": "Windows konnte die Passwörter nicht speichern."
+    },
+    "labels": {
+      "names": "Archivnamen"
+    },
+    "stores": {
+      "keychain": "Schlüsselbund",
+      "keyring": "Schlüsselbund",
+      "unknown": "unbekannt",
+      "windows": "Windows-Datenschutz (DPAPI)"
+    }
+  },
+  "places": {
+    "computer": "Computer",
+    "desktop": "Schreibtisch",
+    "disks": "Laufwerke",
+    "documents": "Dokumente",
+    "downloads": "Downloads",
+    "home": "Benutzerordner",
+    "title": "Orte"
+  },
+  "presets": {
+    "buttons": {
+      "duplicate": "Duplizieren",
+      "edit": "Bearbeiten…",
+      "new": "Neu…"
+    },
+    "columns": {
+      "more": "Außerdem"
+    },
+    "empty": "Noch keine Vorlagen. Eine Vorlage speichert die ganze Auswahl für ein neues Archiv unter einem Namen.",
+    "tips": {
+      "edit": "Name oder Auswahl ändern (Doppelklick)"
+    },
+    "title": "Vorlagen",
+    "values": {
+      "dictionary": "{0} MB Wörterbuch",
+      "missingFormat": "{0} (fehlt)",
+      "namesHidden": "Namen verborgen",
+      "notSolid": "Dateien getrennt",
+      "parts": "Teile zu {0}",
+      "tested": "geprüft"
+    }
+  },
+  "progress": {
+    "buttons": {
+      "background": "Im Hintergrund ausführen",
+      "continue": "Fortsetzen",
+      "pause": "Pause"
+    },
+    "labels": {
+      "currentFile": "Aktuelle Datei",
+      "elapsed": "Vergangen",
+      "remaining": "Verbleibend, etwa",
+      "speed": "Geschwindigkeit",
+      "total": "Gesamt"
+    },
+    "remaining": {
+      "fewSeconds": "wenige Sekunden",
+      "hour": "1 Stunde",
+      "hours": "{0} Stunden",
+      "minute": "1 Minute",
+      "minutes": "{0:N0} Minuten",
+      "seconds": "{0:N0} Sekunden"
+    },
+    "states": {
+      "paused": "Pausiert",
+      "pausedAt": "Pausiert bei {0}: {1}",
+      "pausedWith": "Pausiert: {0}"
+    },
+    "tips": {
+      "background": "PituZip ausblenden und weitermachen. Das Symbol in der Menüleiste zeigt, wie weit es ist.",
+      "pause": "Arbeit anhalten und den Prozessor freigeben. Was fertig ist, bleibt erhalten."
+    },
+    "title": "Fortschritt"
+  },
+  "recent": {
+    "buttons": {
+      "clear": "Leeren"
+    },
+    "empty": "Archive, die Sie öffnen, erscheinen hier.",
+    "tips": {
+      "clear": "Diese Liste leeren",
+      "remove": "Aus dieser Liste entfernen"
+    },
+    "title": "Zuletzt verwendet"
+  },
+  "ribbon": {
+    "buttons": {
+      "analyze": "Analysieren",
+      "checkFiles": "Dateien prüfen…",
+      "compress": "Komprimieren…",
+      "compressSome": "Komprimieren ({0})…",
+      "details": "Details",
+      "extractAll": "Alles entpacken",
+      "extractAllAsk": "Alles entpacken…",
+      "extractSelected": "Auswahl entpacken ({0})",
+      "extractSome": "Entpacken ({0})…",
+      "files": "Dateien…",
+      "folders": "Ordner…",
+      "new": "Neu",
+      "places": "Orte",
+      "testAll": "Alles prüfen",
+      "testSome": "Prüfen ({0})",
+      "usualColumns": "Übliche Spalten"
+    },
+    "labels": {
+      "showItemsAs": "Elemente anzeigen als"
+    },
+    "tabs": {
+      "archive": "Archiv",
+      "home": "Home",
+      "start": "Start",
+      "view": "Ansicht"
+    },
+    "tips": {
+      "add": "Zum aktuellen Ordner hinzufügen",
+      "addEncrypted": "Dieses Archiv ist verschlüsselt. Entpacken Sie es zuerst, um es zu ändern",
+      "addNested": "Entpacken Sie dieses Archiv zuerst aus dem anderen, um es zu ändern",
+      "addNothingOpen": "Öffnen oder erstellen Sie zuerst ein Archiv",
+      "addReadOnly": "Dieses Archiv kann nur gelesen werden",
+      "analyze": "Zeigen, was Platz belegt und wie gut es sich komprimieren lässt",
+      "checksum": "Prüfsummen anzeigen, speichern und vergleichen",
+      "closeArchive": "Archiv schließen und seinen Ordner anzeigen",
+      "compress": "Ausgewählte Elemente in ein neues Archiv packen",
+      "copyFiles": "Dateien kopieren",
+      "create": "Archiv erstellen",
+      "darkMode": "Dunkel anzeigen",
+      "delete": "Ausgewählte Elemente aus dem Archiv löschen",
+      "details": "Details der Auswahl",
+      "hiddenFiles": "Versteckte Dateien in Ordnern auf dem Laufwerk",
+      "lightMode": "Hell anzeigen",
+      "menu": "Menü",
+      "pasteFiles": "Dateien einfügen",
+      "places": "Orte und letzte Archive",
+      "preview": "Ausgewählte Datei ohne andere App ansehen (Leertaste)",
+      "rename": "Ausgewähltes Element umbenennen (F2)",
+      "showInFileManager": "Im Dateimanager anzeigen",
+      "showItemsAs": "Wie Archive aufgelistet werden",
+      "start": "Öffnen, komprimieren und letzte Archive",
+      "statusBar": "Die Leiste unten mit Angaben und Fortschritt",
+      "test": "Prüfen, ob die Daten unversehrt sind, ohne sie zu entpacken"
+    }
+  },
+  "settings": {
+    "about": {
+      "data": "Ihre Daten",
+      "folder": {
+        "description": "Enthält Ihre Einstellungen, letzten Archive und Plugins.",
+        "title": "Einstellungsordner"
+      },
+      "guide": "Handbuch",
+      "licence": "Kostenlos für nichtkommerzielle Nutzung unter der PolyForm Noncommercial License 1.0.0. Kommerzielle Nutzung erfordert eine Lizenz: {0}. Quellcode: {1}",
+      "licenceTexts": "Die vollständigen Lizenztexte sind in diesem Ordner der App: {0}.",
+      "reset": {
+        "button": "Zurücksetzen…",
+        "description": "Setzt alle Einstellungen zurück. Vorlagen, Plugins und gespeicherte Passwörter bleiben.",
+        "title": "Auf Standard zurücksetzen"
+      },
+      "sevenZip": "Verwendet die 7-Zip-Bibliothek, Copyright © Igor Pavlov, unter der GNU LGPL mit der unRAR-Einschränkung für RAR-Code. Quellcode: {0}. PituZip steht in keiner Verbindung zu 7-Zip.",
+      "source": "Quellcode",
+      "title": "Über"
+    },
+    "appearance": {
+      "language": {
+        "description": "Die Sprache ändert sich beim nächsten Start von PituZip.",
+        "title": "Sprache"
+      },
+      "sameAsSystem": "Wie das System",
+      "theme": {
+        "dark": "Dunkel",
+        "description": "Auch die Schaltfläche neben dem Zahnrad wechselt zwischen hell und dunkel.",
+        "light": "Hell"
+      },
+      "title": "Darstellung"
+    },
+    "create": {
+      "description": "Der Dialog für ein neues Archiv beginnt mit diesen Werten. Er merkt sich auch, was Sie dort wählen.",
+      "skipSystemFiles": {
+        "description": ".DS_Store, Thumbs.db und ähnliche Dateien."
+      },
+      "title": "Neue Archive"
+    },
+    "explorer": {
+      "details": {
+        "description": "Details der Auswahl, rechts.",
+        "title": "Seitenleiste „Details“"
+      },
+      "doubleClick": {
+        "description": "Ordner und Archive öffnen sich immer im Explorer. Die Leertaste zeigt immer die Vorschau.",
+        "preview": "Vorschau anzeigen",
+        "title": "Doppelklick auf eine Datei"
+      },
+      "groups": {
+        "list": "Liste",
+        "window": "Fenster"
+      },
+      "hiddenFiles": {
+        "description": "Auch versteckte Dateien in Ordnern auf dem Laufwerk auflisten."
+      },
+      "places": {
+        "description": "Häufige Ordner und letzte Archive, links.",
+        "title": "Seitenleiste „Orte“"
+      },
+      "showItemsAs": "Elemente in Archiven anzeigen als",
+      "statusBar": {
+        "description": "Angaben zum Ordner oder Archiv und Ergebnisse, unten. Auch ausgeschaltet erscheint sie bei langen Arbeiten ohne Fortschrittsfenster."
+      }
+    },
+    "extract": {
+      "avoidDouble": "Ordner in gleichnamigem Ordner vermeiden",
+      "description": "Der Dialog zum Entpacken beginnt mit diesen Werten. Er merkt sich auch, was Sie dort wählen, außer bei schon vorhandenen Dateien.",
+      "folders": {
+        "all": "Alle erstellen",
+        "below": "Nur unterhalb des geöffneten erstellen",
+        "none": "Keine, alle Dateien zusammen",
+        "title": "Ordner"
+      },
+      "needsLevel": "Wirkt, wenn Dialoge erweiterte oder professionelle Optionen zeigen.",
+      "title": "Entpacken",
+      "to": {
+        "besideArchive": "Neben dem Archiv",
+        "lastUsed": "Wohin ich zuletzt entpackt habe"
+      }
+    },
+    "general": {
+      "controls": {
+        "description": "Wie viel Sie beim Erstellen und Entpacken einstellen können.",
+        "title": "Optionen in Dialogen"
+      },
+      "progressWindow": {
+        "description": "Öffnet sich bei Arbeiten, die länger als eine Sekunde dauern. Ohne das Fenster zeigt die Statusleiste den Fortschritt.",
+        "title": "Fortschrittsfenster"
+      },
+      "recent": {
+        "description": "Führt eine Liste der zuletzt geöffneten Archive. Ausschalten leert die Liste.",
+        "title": "Letzte Archive"
+      },
+      "startup": {
+        "description": "Was angezeigt wird, wenn Sie ohne Datei starten.",
+        "lastUsed": "Zuletzt verwendete Ansicht",
+        "startPage": "Startseite",
+        "title": "Beim Start von PituZip"
+      }
+    },
+    "integration": {
+      "explorer": {
+        "choose": "Wählen…",
+        "commands": "Befehle im Kontextmenü",
+        "commandsDescription": "Dateien und Ordner komprimieren, Archive entpacken. Bietet PituZip auch als App für Archive an. Wenn Sie PituZip verschieben, schalten Sie dies erneut ein.",
+        "defaultApp": "Standard-App für Archive",
+        "defaultAppDescription": "In Windows können nur Sie das in den Einstellungen wählen.",
+        "title": "Datei-Explorer"
+      },
+      "icon": {
+        "always": "Solange die App läuft",
+        "description": "Zeigt den Fortschritt und bietet Befehle zum Öffnen, Anhalten und Abbrechen.",
+        "menuBar": "Menüleiste",
+        "never": "Nie",
+        "notificationArea": "Infobereich",
+        "title": "Symbol",
+        "whileWorking": "Während PituZip arbeitet"
+      },
+      "title": "Integration",
+      "types": {
+        "all": "Alle einschalten",
+        "description": "Archive dieser Typen öffnen sich mit einem Doppelklick in PituZip. Wenn Sie einen Typ ausschalten, bekommt ihn die vorherige App zurück.",
+        "error": "Das System hat die Änderung nicht angenommen.",
+        "noApp": "Noch keine App",
+        "opensIn": "Öffnet sich in {0}",
+        "title": "Mit PituZip öffnen"
+      }
+    },
+    "pages": "Seiten",
+    "passwords": {
+      "buttons": {
+        "hide": "Verbergen",
+        "retry": "Erneut versuchen",
+        "show": "Anzeigen"
+      },
+      "empty": "Es sind keine Passwörter gespeichert.",
+      "namesTip": "* steht für beliebige Zeichen und ? für eines. Trennen Sie mehrere Namen mit Semikolon.",
+      "save": {
+        "description": "PituZip probiert dann die Passwörter, die zum Namen eines Archivs passen, bevor es fragt. Sie liegen hier: {0}. Wenn Sie dies ausschalten, bleiben die unten gespeicherten erhalten, werden aber nicht verwendet.",
+        "title": "Passwörter speichern"
+      },
+      "saved": "Gespeicherte Passwörter",
+      "title": "Passwörter"
+    },
+    "plugins": {
+      "author": "Von {0}.",
+      "builtIn": {
+        "checksums": "Prüfsummen",
+        "columns": "Spalten",
+        "encryption": "Verschlüsselung",
+        "formats": "Formate",
+        "title": "Eingebaut"
+      },
+      "buttons": {
+        "folder": "Plugin-Ordner öffnen",
+        "off": "Ausschalten",
+        "on": "Einschalten",
+        "trust": "Vertrauen…"
+      },
+      "description": "Plugins ergänzen Formate, Spalten, Ansichten, Bereiche und Prüfsummen. Legen Sie zum Installieren den Ordner in den Plugin-Ordner und starten Sie PituZip neu.",
+      "empty": "Es sind keine Plugins installiert.",
+      "notice": {
+        "text": "Das PituZip-Projekt besitzt, prüft und empfiehlt sie nicht, hat keine Rechte an ihnen und übernimmt keine Haftung für sie, soweit das Gesetz es erlaubt. Der Autor eines Plugins ist dafür verantwortlich, was es tut, und dafür, die nötigen Rechte und Lizenzen zu haben.",
+        "title": "Plugins stammen von anderen"
+      },
+      "restart": "Ihre Änderungen gelten nach dem nächsten Start von PituZip.",
+      "states": {
+        "inUse": "In Verwendung: {0}.",
+        "notLoaded": "Nicht geladen. {0}",
+        "notLoadedBy": "Nicht geladen. {0}{1}",
+        "notSupported": "Nicht geladen: Diese Version von PituZip unterstützt keine Plugins.",
+        "off": "Ausgeschaltet.",
+        "willBeOn": "Wird eingeschaltet.",
+        "willLoad": "Wird geladen."
+      },
+      "title": "Plugins",
+      "unsupported": {
+        "text": "Seit Version 0.4 wird PituZip für jedes System fertig kompiliert. So ist es viel kleiner, kann aber keinen später hinzugefügten Code ausführen.",
+        "title": "Plugins können nicht mehr installiert werden"
+      }
+    },
+    "savedAtOnce": "Änderungen werden sofort gespeichert.",
+    "title": "Einstellungen"
+  },
+  "status": {
+    "busy": {
+      "adding": "Zu {0} wird hinzugefügt…",
+      "analyzing": "{0} wird analysiert…",
+      "checking": "Dateien werden geprüft…",
+      "copying": "{0} werden kopiert…",
+      "creating": "{0} wird erstellt…",
+      "deleting": "Aus {0} wird gelöscht…",
+      "encrypting": "(wird verschlüsselt)",
+      "extracting": "{0} wird entpackt…",
+      "opening": "{0} wird geöffnet…",
+      "reading": "{0} wird gelesen…",
+      "readingFiles": "Dateien werden gelesen…",
+      "renaming": "In {0} wird umbenannt…",
+      "step": "{0} von {1}: ",
+      "testing": "{0} wird geprüft…",
+      "unpacking": "Aus {0} wird entpackt…"
+    },
+    "cancelled": "Abgebrochen",
+    "cancelledWith": "Abgebrochen. {0}",
+    "cancelling": "Wird abgebrochen…",
+    "clipboardEmpty": "In der Zwischenablage sind keine Dateien",
+    "damagedArchive": "{0}. Dieses Archiv ist beschädigt; einige Elemente fehlen möglicherweise.",
+    "done": {
+      "added": "{0} hinzugefügt",
+      "checksumsCreated": "{0} für {1} erstellt",
+      "compressed": "{0} komprimiert",
+      "compressedInto": "{0} zu {1} komprimiert",
+      "copied": "{0} kopiert",
+      "deleted": "{0} gelöscht",
+      "extracted": "{0} entpackt",
+      "extractedHere": "{0} hier entpackt",
+      "extractedTo": "{0} nach {1} entpackt",
+      "extractedToSeparate": "{0} in einzelne Ordner entpackt",
+      "opened": "{0} geöffnet",
+      "partly": "{0}/{1} ohne Probleme",
+      "pasted": "{0} eingefügt",
+      "renamed": "{0} in {1} umbenannt",
+      "tested": "{0} geprüft",
+      "testedOk": "{0} geprüft, keine Probleme gefunden",
+      "unpacked": "{0} entpackt"
+    },
+    "facts": {
+      "ofOriginalSize": "{0} der Originalgröße",
+      "selected": "{0:N0} ausgewählt",
+      "selectedWithSize": "{0:N0} ausgewählt, {1}"
+    },
+    "failed": "Fehlgeschlagen",
+    "finishedWithProblems": "Mit Problemen beendet",
+    "found": "{0} in {1} gefunden",
+    "problemsFollow": "{0}. Probleme:",
+    "readyToDrag": "Entpackt. Ziehen Sie die Elemente noch einmal, um sie abzulegen"
+  },
+  "views": {
+    "allFiles": "Alle Dateien",
+    "folders": "Ordner"
+  }
+}

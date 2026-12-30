@@ -7,7 +7,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 
 [ "$(uname -s)-$(uname -m)" = Darwin-arm64 ] || { echo "error: run this on a Mac with Apple silicon" >&2; exit 1; }
-tag=v$(dotnet msbuild src/SevenZip.App/SevenZip.App.csproj -getProperty:Version)
+tag=v$(dotnet msbuild src/PituZip.App/PituZip.App.csproj -getProperty:Version)
 name=PituZip-macos-arm64.dmg
 
 # The file has to be made from exactly the code of the tag.

@@ -1,0 +1,1098 @@
+{
+  "columns": {
+    "folder": "Folder",
+    "kind": "Jenis",
+    "packed": "Terkompresi"
+  },
+  "common": {
+    "actions": {
+      "add": "Tambah",
+      "allChecksums": "Semua…",
+      "analyze": "Analisis…",
+      "browse": "Telusuri…",
+      "cancel": "Batal",
+      "close": "Tutup",
+      "closeArchive": "Tutup arsip",
+      "copy": "Salin",
+      "copyPath": "Salin jalur",
+      "createSha256": "Buat berkas SHA-256",
+      "delete": "Hapus",
+      "deleteAsk": "Hapus…",
+      "extractAsk": "Ekstrak…",
+      "fromFiles": "Dari berkas…",
+      "fromFolders": "Dari folder…",
+      "open": "Buka",
+      "openAsk": "Buka…",
+      "openInDefaultApp": "Buka di aplikasi bawaan",
+      "paste": "Tempel",
+      "preview": "Pratinjau",
+      "properties": "Properti…",
+      "remove": "Hapus",
+      "rename": "Ganti nama",
+      "renameAsk": "Ganti Nama…",
+      "replace": "Ganti",
+      "save": "Simpan",
+      "test": "Uji"
+    },
+    "count": {
+      "archives_other": "{0:N0} arsip",
+      "files_other": "{0:N0} berkas",
+      "folders_other": "{0:N0} folder",
+      "items_other": "{0:N0} item",
+      "presets_other": "{0:N0} preset",
+      "problems_other": "{0:N0} masalah",
+      "selectedItems_other": "{0:N0} item yang dipilih",
+      "threads_other": "{0:N0} thread"
+    },
+    "groups": {
+      "general": "Umum",
+      "options": "Opsi",
+      "protection": "Perlindungan"
+    },
+    "kinds": {
+      "file": "Berkas",
+      "folder": "Folder",
+      "link": "Tautan",
+      "typedFile": "Berkas {0}"
+    },
+    "labels": {
+      "checksum": "Checksum",
+      "columns": "Kolom",
+      "columnsTip": "Kolom dalam daftar arsip",
+      "compression": "Kompresi",
+      "encryption": "Enkripsi",
+      "explorer": "Penjelajah",
+      "folders": "Folder",
+      "format": "Format",
+      "hiddenFiles": "Berkas tersembunyi",
+      "method": "Metode",
+      "modified": "Diubah",
+      "name": "Nama",
+      "password": "Kata sandi",
+      "permissions": "Izin",
+      "showPassword": "Tampilkan kata sandi",
+      "size": "Ukuran",
+      "statusBar": "Bilah status",
+      "theme": "Tema",
+      "view": "Tampilan"
+    },
+    "phrases": {
+      "countIn": "{0} dalam {1}",
+      "extractedFolder": "{0} hasil ekstrak",
+      "partOf": "{0} dari {1}"
+    },
+    "states": {
+      "damaged": "Rusak",
+      "encrypted": "Terenkripsi",
+      "readOnly": "Hanya baca"
+    },
+    "values": {
+      "no": "Tidak",
+      "yes": "Ya"
+    }
+  },
+  "compression": {
+    "levels": {
+      "fast": "Cepat",
+      "fastest": "Tercepat",
+      "maximum": "Maksimum",
+      "none": "Tidak ada",
+      "normal": "Normal",
+      "ultra": "Ultra",
+      "ultraSlow": "Ultra (lambat, banyak memori)"
+    }
+  },
+  "details": {
+    "kinds": {
+      "archive": "Arsip {0}",
+      "selection": "Pilihan"
+    },
+    "labels": {
+      "archiveSize": "Ukuran arsip",
+      "comment": "Komentar",
+      "contains": "Isi",
+      "editing": "Penyuntingan",
+      "filesSize": "Ukuran berkas",
+      "inside": "Di dalam",
+      "location": "Lokasi",
+      "packedSize": "Ukuran terkompresi",
+      "path": "Jalur",
+      "ratio": "Rasio",
+      "unpackedSize": "Ukuran setelah diekstrak"
+    },
+    "panelError": "Panel ini tidak berfungsi.",
+    "title": "Detail",
+    "values": {
+      "bytes": "{0} ({1:N0} byte)",
+      "encryptedWith": "Terenkripsi ({0})",
+      "notEncrypted": "Tidak ada",
+      "ofOriginal": "{0} dari ukuran asli",
+      "readOnlyDamaged": "Hanya baca, rusak"
+    }
+  },
+  "dialogs": {
+    "analysis": {
+      "about": "sekitar {0}",
+      "columns": {
+        "compressed": "Terkompresi",
+        "files": "Berkas",
+        "rateTip": "Bagian dari ukuran asli",
+        "type": "Tipe"
+      },
+      "largest": "Berkas terbesar",
+      "rate": {
+        "compressed": "Terkompresi",
+        "estimatedNote": "Diperkirakan dari sampel berkas, untuk berkas zip dengan kompresi normal. Berkas 7z sering kali lebih kecil.",
+        "estimatedTitle": "Tingkat kompresi (perkiraan untuk zip)",
+        "ofOriginal": "dari ukuran asli",
+        "saved": "Dihemat",
+        "solidNote": "Arsip ini mengompres berkas bersama-sama, sehingga hanya tingkat seluruh arsip yang diketahui.",
+        "summary": "Tingkat kompresi: {0} {1}",
+        "title": "Tingkat kompresi",
+        "unknown": "tidak diketahui"
+      },
+      "title": "Analisis",
+      "types": {
+        "byType": "Menurut jenis berkas",
+        "chart": "Porsi setiap jenis berkas",
+        "list": "Jenis berkas",
+        "noExtension": "Tanpa ekstensi",
+        "other": "Lainnya",
+        "title": "Apa yang memakan ruang"
+      },
+      "unpacked": "setelah diekstrak"
+    },
+    "checksum": {
+      "check": {
+        "allMatch": "Semua {0} berkas cocok dengan {1}.",
+        "nothing": "{0} tidak berisi checksum yang dapat dibaca aplikasi ini.",
+        "oneMatches": "{0} cocok dengan {1}.",
+        "someMatch": "{0} dari {1} cocok dengan {2}. Masalah:",
+        "title": "Periksa berkas"
+      },
+      "create": {
+        "selectSome": "Pilih satu atau beberapa berkas terlebih dahulu.",
+        "title": "Buat berkas checksum"
+      },
+      "results": {
+        "different": "isinya berbeda, jadi telah diubah atau rusak",
+        "missing": "tidak ditemukan",
+        "outside": "di folder lain, tidak diperiksa",
+        "unknown": "jenis checksum tidak dikenal, tidak diperiksa"
+      },
+      "selectOne": "Pilih satu berkas terlebih dahulu.",
+      "titleAll": "Checksum",
+      "titleOne": "Checksum {0}"
+    },
+    "compress": {
+      "buttons": {
+        "create": "Buat"
+      },
+      "defaultName": "Arsip",
+      "errors": {
+        "isFolder": "Folder dengan nama ini sudah ada.",
+        "isSource": "Ini adalah berkas yang akan dikompres. Masukkan nama lain.",
+        "passwordsDiffer": "Kata sandi tidak cocok.",
+        "path": "Masukkan jalur lengkap dengan nama berkas.",
+        "split": "Masukkan ukuran bagian dengan satuan, seperti 100 MB. Terkecil 64 KB."
+      },
+      "groups": {
+        "format": "Format dan kompresi"
+      },
+      "heading": "Kompres {0} ke:",
+      "hints": {
+        "fileName": "Berkas akan bernama {0}.",
+        "memory": "Perlu sekitar {0} memori untuk membuat dan {1} untuk mengekstrak."
+      },
+      "labels": {
+        "dictionary": "Kamus",
+        "modelOrder": "Orde model",
+        "parameters": "Parameter 7-Zip",
+        "passwordOptional": "Kata sandi (opsional)",
+        "path": "Berkas arsip",
+        "repeatPassword": "Ulangi kata sandi",
+        "solidBlock": "Ukuran blok solid",
+        "split": "Bagi menjadi bagian sebesar",
+        "threads": "Thread CPU",
+        "wordSize": "Ukuran kata"
+      },
+      "options": {
+        "hideNames": "Sembunyikan nama berkas",
+        "skipSystemFiles": "Lewati berkas sistem",
+        "solid": "Arsip solid",
+        "sort": "Urutkan berkas menurut tipe",
+        "test": "Uji arsip setelah selesai"
+      },
+      "placeholders": {
+        "parameters": "Misalnya mc=1000"
+      },
+      "presets": {
+        "current": "Preset: {0}",
+        "manage": "Kelola preset…",
+        "name": "Nama preset",
+        "save": "Simpan pilihan ini…",
+        "tip": "Gunakan atau simpan pilihan dengan nama"
+      },
+      "split": {
+        "common": "Ukuran umum",
+        "fat32": "4095 MB (batas FAT32)",
+        "none": "Tidak dibagi"
+      },
+      "tips": {
+        "browse": "Pilih folder",
+        "dictionary": "Makin besar membuat arsip makin kecil, tetapi perlu lebih banyak memori untuk membuat dan mengekstrak",
+        "hideNames": "Tanpa kata sandi, tidak ada yang dapat melihat isi arsip",
+        "parameters": "Sama seperti di kotak Parameter 7-Zip atau setelah opsi -m. Ini menggantikan pilihan di atas",
+        "skipSystemFiles": ".DS_Store, Thumbs.db, dan berkas serupa",
+        "solid": "Lebih kecil, tetapi lebih lambat untuk mengekstrak atau mengubah satu berkas",
+        "solidBlock": "Seberapa banyak yang dikompres bersama. Blok lebih kecil lebih cepat untuk mengekstrak satu berkas",
+        "sort": "Sering lebih kecil untuk beberapa versi berkas yang sama, tetapi kadang lebih besar",
+        "split": "Ukuran dengan satuan, seperti 100 MB. Kosongkan untuk satu berkas",
+        "wordSize": "Makin besar dapat membuat arsip sedikit lebih kecil, tetapi lebih lama"
+      },
+      "title": "Arsip baru",
+      "values": {
+        "automatic": "Otomatis",
+        "ppmd": "PPMd (untuk teks)",
+        "wholeFile": "{0} (untuk seluruh berkas)"
+      }
+    },
+    "delete": {
+      "message": "Hapus {0} dari {1}? Tindakan ini tidak dapat dibatalkan.",
+      "title": "Hapus dari arsip"
+    },
+    "extract": {
+      "buttons": {
+        "extract": "Ekstrak"
+      },
+      "everything": "semuanya",
+      "folders": {
+        "all": "Buat semua folder",
+        "allTip": "Sesuai yang ada di arsip",
+        "below": "Hanya di bawah yang terbuka",
+        "belowTip": "Buat folder di bawah folder yang terbuka",
+        "none": "Tanpa folder",
+        "noneTip": "Letakkan semua berkas di satu tempat"
+      },
+      "groups": {
+        "files": "Berkas dan folder"
+      },
+      "heading": "Ekstrak {0} ke:",
+      "labels": {
+        "destination": "Folder tujuan",
+        "exclude": "Lewati",
+        "include": "Hanya nama ini"
+      },
+      "options": {
+        "avoidDouble": "Hindari folder ganda"
+      },
+      "placeholders": {
+        "exclude": "Misalnya *.tmp; cache",
+        "include": "Misalnya *.jpg; *.png",
+        "password": "Kosong: tanyakan nanti"
+      },
+      "tips": {
+        "avoidDouble": "Jika semua isi arsip berada dalam satu folder dengan nama yang sama dengan tujuan, folder itu tidak dibuat lagi",
+        "patterns": "Pola untuk berkas atau folder, dipisahkan titik koma"
+      },
+      "titleSeveral": "{0}, masing-masing di foldernya sendiri,"
+    },
+    "openProgram": {
+      "message": "{0} mungkin berupa program atau skrip. Buka hanya jika Anda memercayai asal arsip ini. Seluruh arsip diekstrak ke folder sementara terlebih dahulu agar program menemukan berkasnya.",
+      "title": "Buka program"
+    },
+    "overwrite": {
+      "buttons": {
+        "keepBoth": "Simpan keduanya",
+        "keepExisting": "Pertahankan yang ada",
+        "stop": "Berhenti"
+      },
+      "forAll": "Lakukan hal yang sama untuk semua berkas lain",
+      "labels": {
+        "existing": "Yang ada",
+        "inArchive": "Di dalam arsip"
+      },
+      "tips": {
+        "stop": "Hentikan ekstraksi. Berkas yang sudah selesai tetap ada"
+      },
+      "title": "Berkas sudah ada"
+    },
+    "password": {
+      "heading": "Masukkan kata sandi untuk {0}.",
+      "namesTip": "* berarti karakter apa pun, seperti pada backup-*.7z. Disimpan jika berhasil.",
+      "save": "Simpan untuk arsip dengan nama ini",
+      "title": "Perlu kata sandi",
+      "wrong": "Kata sandi itu salah. Coba lagi."
+    },
+    "pickers": {
+      "app": "Pilih aplikasi",
+      "files": "Pilih berkas",
+      "folders": "Pilih folder",
+      "openArchive": "Buka arsip",
+      "saveIn": "Simpan di"
+    },
+    "preset": {
+      "errors": {
+        "nameUsed": "Sudah ada preset bernama {0}.",
+        "noName": "Masukkan nama."
+      },
+      "heading": "Pilihan untuk arsip baru:",
+      "titleEdit": "Edit preset",
+      "titleNew": "Preset baru"
+    },
+    "preview": {
+      "buttons": {
+        "chooseApp": "Pilih aplikasi lain…",
+        "copyText": "Salin teks",
+        "fit": "Paskan",
+        "next": "Berkas berikutnya",
+        "openIn": "Buka di {0}",
+        "previous": "Berkas sebelumnya",
+        "zoomIn": "Perbesar",
+        "zoomOut": "Perkecil"
+      },
+      "facts": {
+        "archive": "Arsip {0}, {1}, {2} setelah diekstrak",
+        "image": "{0} × {1} piksel, {2}",
+        "truncated": "{0}, hanya bagian awal yang ditampilkan"
+      },
+      "labels": {
+        "files": "Berkas dalam arsip",
+        "text": "Teks"
+      },
+      "messages": {
+        "empty": "Berkas ini kosong",
+        "encryptedNames": "Nama berkas dalam arsip ini dienkripsi. Buka arsip untuk memasukkan kata sandi.",
+        "failed": "Berkas ini tidak dapat ditampilkan.",
+        "imageTooLarge": "Gambar ini terlalu besar untuk ditampilkan ({0} × {1} piksel)"
+      },
+      "reading": "Membaca",
+      "tips": {
+        "actualSize": "Tampilkan ukuran sebenarnya (1)",
+        "copyText": "Salin baris yang dipilih, atau semuanya",
+        "fit": "Tampilkan seluruh gambar (0)",
+        "next": "Berkas berikutnya (panah kanan)",
+        "otherApps": "Panah menampilkan aplikasi lain",
+        "previous": "Berkas sebelumnya (panah kiri)",
+        "zoomIn": "Perbesar (+)",
+        "zoomOut": "Perkecil (−)"
+      }
+    },
+    "properties": {
+      "buttons": {
+        "copyAll": "Salin semua"
+      },
+      "groups": {
+        "access": "Akses",
+        "archive": "Arsip",
+        "compression": "Kompresi",
+        "content": "Isi",
+        "dates": "Tanggal"
+      },
+      "labels": {
+        "created": "Dibuat",
+        "encryptedFiles": "Berkas terenkripsi",
+        "hidden": "Tersembunyi",
+        "largestFile": "Berkas terbesar",
+        "linkTo": "Tautan ke",
+        "newestFile": "Berkas terbaru",
+        "oldestFile": "Berkas terlama"
+      },
+      "tips": {
+        "copyAll": "Salin semua di sini sebagai teks"
+      },
+      "title": "Properti",
+      "values": {
+        "countOf": "{0:N0} dari {1:N0}"
+      }
+    },
+    "recentGone": {
+      "message": "{0} sudah tidak ada di {1}, atau disknya tidak terhubung. Hapus dari daftar terbaru?",
+      "title": "Arsip tidak ditemukan"
+    },
+    "removePassword": {
+      "message": "Kata sandi untuk {0} akan dihapus. Tindakan ini tidak dapat dibatalkan.",
+      "title": "Hapus kata sandi"
+    },
+    "removePresets": {
+      "message": "Hapus {0}? Tindakan ini tidak dapat dibatalkan.",
+      "title": "Hapus preset"
+    },
+    "rename": {
+      "name": "Nama baru",
+      "nameUsed": {
+        "message": "Folder ini sudah memiliki item bernama {0}.",
+        "title": "Nama sudah dipakai"
+      },
+      "rule": "Nama tidak boleh kosong, mengandung garis miring, atau hanya berisi titik."
+    },
+    "replace": {
+      "archive": {
+        "title": "Ganti arsip"
+      },
+      "files": {
+        "message": "{0} dalam arsip akan diganti. Tindakan ini tidak dapat dibatalkan.",
+        "title": "Ganti berkas"
+      },
+      "message": "{0} sudah ada. Ganti?"
+    },
+    "resetSettings": {
+      "button": "Atur ulang",
+      "message": "Semua pengaturan kembali ke bawaan. Preset, plugin, dan kata sandi yang tersimpan tetap ada. Tindakan ini tidak dapat dibatalkan.",
+      "title": "Atur ulang pengaturan"
+    },
+    "savePreset": {
+      "replace": "Sudah ada preset bernama {0}. Ganti?",
+      "title": "Simpan preset"
+    },
+    "trustPlugin": {
+      "button": "Percayai",
+      "madeByOthers": "Plugin dibuat oleh pihak lain.",
+      "message": "{0} dapat melakukan semua yang dapat Anda lakukan di komputer ini, seperti membaca dan menghapus berkas Anda.{1} Percayai hanya jika Anda tahu asalnya.",
+      "passwords": "Plugin ini juga menerima kata sandi yang Anda masukkan untuk enkripsinya.",
+      "title": "Percayai plugin"
+    }
+  },
+  "encryption": {
+    "aes256": "AES-256 (kuat)",
+    "zipCrypto": "ZipCrypto (lemah, untuk program lama)"
+  },
+  "errors": {
+    "batch": {
+      "damaged": "rusak, sebagian item mungkin hilang",
+      "needsPassword": "dilewati karena memerlukan kata sandi"
+    },
+    "checksums": {
+      "listTooLarge": "{0} terlalu besar untuk sebuah daftar checksum."
+    },
+    "copy": {
+      "intoItself": "Folder tidak dapat disalin ke dalam dirinya sendiri.",
+      "linkSkipped": "{0}: tautan, dilewati",
+      "message": "{0} tidak dapat disalin:"
+    },
+    "create": {
+      "cannotEncrypt": {
+        "noPassword": "Masukkan kata sandi untuk mengenkripsi arsip.",
+        "split": "Arsip dengan enkripsi ini tidak dapat dibagi menjadi beberapa bagian.",
+        "title": "Tidak dapat mengenkripsi"
+      },
+      "nothingToAdd": {
+        "message": "Tidak ada item yang dapat ditambahkan:",
+        "title": "Tidak ada yang ditambahkan"
+      },
+      "unknownEncryption": {
+        "message": "Enkripsi {0} tidak tersedia.",
+        "title": "Enkripsi tidak dikenal"
+      },
+      "unknownFormat": {
+        "message": "Format {0} tidak tersedia.",
+        "title": "Format tidak dikenal"
+      }
+    },
+    "encryption": {
+      "checkFailed": "Arsip terenkripsi tidak lolos pemeriksaan dan dibuang.",
+      "checkFailedBecause": "Arsip terenkripsi tidak lolos pemeriksaan dan dibuang: {0}",
+      "damaged": "{0} rusak atau tidak didukung: {1}",
+      "noPassword": "Masukkan kata sandi."
+    },
+    "engine": {
+      "alreadyExists": "'{0}' sudah ada.",
+      "changedOutside": "Arsip telah diubah oleh program lain. Buka lagi terlebih dahulu.",
+      "checkFailed": "Arsip baru tidak lolos pemeriksaan dan dibuang.",
+      "createUnsupported": "Pembuatan arsip {0} tidak didukung.",
+      "detailsFailed": "Tidak dapat membaca detail arsip",
+      "duplicateName": "Dua item memiliki nama yang sama.",
+      "emptyTar": "Arsip tar tidak boleh kosong. Sisakan minimal satu item, atau hapus berkasnya.",
+      "encryptionUnsupported": "Arsip {0} tidak memiliki enkripsi '{1}'.",
+      "fileAndFolder": "Sebuah berkas dan folder akan memiliki nama yang sama.",
+      "foreignEntry": "Ada entri yang bukan bagian dari arsip ini.",
+      "formatNotWritable": "{0} tidak dapat ditulis.",
+      "invalidName": "'{0}' bukan nama yang valid.",
+      "listFailed": "Tidak dapat menampilkan isi arsip",
+      "methodUnsupported": "{0} tidak dapat digunakan dengan arsip {1}.",
+      "nameInArchive": "'{0}' sudah ada di dalam arsip.",
+      "noPasswords": "Arsip {0} tidak dapat memiliki kata sandi.",
+      "notAParameter": "'{0}' bukan parameter. Tuliskan sebagai nama=nilai, dipisahkan spasi.",
+      "notAnArchive": "'{0}' bukan arsip yang didukung, atau rusak.",
+      "notEditable": "Arsip ini tidak dapat diubah.",
+      "oneFileOnly": "{0} hanya menampung satu berkas. Gunakan format lain untuk folder atau beberapa berkas.",
+      "operationFailed": "Operasi gagal",
+      "passwordRequired": "Kata sandi diperlukan.",
+      "settingsRejected": "Pengaturan kompresi ditolak",
+      "wholeDrive": "Seluruh drive tidak dapat ditambahkan.",
+      "writeFailed": "Arsip tidak dapat ditulis",
+      "wrongPassword": "Kata sandi salah, atau arsip rusak.",
+      "zipPassword": "Kata sandi zip hanya dapat berisi huruf Inggris biasa, angka, dan simbol, hingga {0} karakter."
+    },
+    "extract": {
+      "nothing": {
+        "message": "Tidak ada nama berkas yang cocok dengan pola.",
+        "title": "Tidak ada yang diekstrak"
+      }
+    },
+    "items": {
+      "damagedData": "data rusak",
+      "exists": "sudah ada, berkas yang ada dipertahankan",
+      "link": "tautan, dilewati",
+      "linkOnTheWay": "Sebuah folder di jalurnya adalah tautan.",
+      "message": "{0} berhasil. {1} gagal:",
+      "readFailed": "tidak dapat dibaca",
+      "special": "item khusus, dilewati",
+      "unavailable": "data tidak tersedia",
+      "unexpectedEnd": "arsip berakhir terlalu awal",
+      "unknown": "masalah tidak dikenal",
+      "unsafePath": "jalur tidak aman, dilewati",
+      "unsupportedMethod": "metode kompresi atau enkripsi tidak didukung",
+      "writeFailed": "tidak dapat ditulis",
+      "wrongPassword": "kata sandi salah atau data rusak"
+    },
+    "open": {
+      "missing": "{0} tidak ada.",
+      "noApp": "Tidak ada aplikasi di komputer ini yang dapat membuka {0}."
+    },
+    "title": "Terjadi kesalahan"
+  },
+  "extracting": {
+    "overwrite": {
+      "ask": "Tanyakan untuk setiap berkas",
+      "renameNew": "Simpan keduanya, ganti nama yang baru",
+      "renameOld": "Simpan keduanya, ganti nama yang lama",
+      "replace": "Ganti",
+      "skip": "Pertahankan berkas yang ada",
+      "title": "Jika berkas sudah ada"
+    },
+    "showFolder": "Tampilkan folder setelah selesai",
+    "to": "Ekstrak ke"
+  },
+  "formats": {
+    "bz2": "bz2 (satu berkas)",
+    "gz": "gz (satu berkas)",
+    "sevenZip": "7z (terkecil)",
+    "tar": "tar (tanpa kompresi)",
+    "tarGz": "tar.gz (umum di Linux)",
+    "tarXz": "tar.xz (kecil, untuk Linux)",
+    "wim": "wim (citra Windows)",
+    "xz": "xz (satu berkas)",
+    "zip": "zip (terbuka di mana saja)"
+  },
+  "integration": {
+    "explorerMenu": {
+      "compress": "Kompres dengan PituZip…",
+      "extractHere": "Ekstrak di sini dengan PituZip",
+      "extractToFolder": "Ekstrak ke folder sendiri dengan PituZip"
+    },
+    "obstacles": {
+      "linuxInstall": "Jalankan install.sh dari unduhan terlebih dahulu agar desktop mengenali PituZip.",
+      "notInstalled": "Ini hanya berfungsi di aplikasi yang terpasang, bukan di versi pengembangan."
+    }
+  },
+  "levels": {
+    "advanced": "Lanjutan",
+    "leastTip": "Tampilkan yang diperlukan saja",
+    "less": "Lebih sedikit",
+    "lessTip": "Tampilkan lebih sedikit pilihan",
+    "more": "Lainnya",
+    "moreTip": "Tampilkan lebih banyak pilihan",
+    "mostTip": "Tampilkan semua pilihan",
+    "professional": "Profesional",
+    "simple": "Sederhana",
+    "title": "Jumlah kontrol"
+  },
+  "menu": {
+    "app": {
+      "about": "Tentang PituZip",
+      "settings": "Pengaturan…"
+    },
+    "archive": {
+      "addFiles": "Tambah Berkas…",
+      "addFolders": "Tambah Folder…",
+      "openInDefaultApp": "Buka di Aplikasi Bawaan",
+      "title": "Arsip"
+    },
+    "edit": {
+      "copyPath": "Salin Jalur",
+      "find": "Cari…",
+      "selectAll": "Pilih Semua",
+      "title": "Edit"
+    },
+    "file": {
+      "checkFiles": "Periksa Berkas…",
+      "clearRecent": "Hapus Daftar",
+      "closeArchive": "Tutup Arsip",
+      "createSha256": "Buat Berkas SHA-256",
+      "exit": "Keluar",
+      "newFromFiles": "Arsip Baru dari Berkas…",
+      "newFromFolders": "Arsip Baru dari Folder…",
+      "noRecent": "Tidak Ada Arsip Terbaru",
+      "openRecent": "Buka Terbaru",
+      "showInExplorer": "Tampilkan di Explorer",
+      "showInFileManager": "Tampilkan di Manajer Berkas",
+      "showInFinder": "Tampilkan di Finder",
+      "title": "Berkas"
+    },
+    "help": {
+      "title": "Bantuan"
+    },
+    "view": {
+      "details": "Bilah Sisi Detail",
+      "dialogControls": "Kontrol Dialog",
+      "hiddenFiles": "Berkas Tersembunyi",
+      "places": "Bilah Sisi Tempat",
+      "plugins": "Plugin…",
+      "showItemsAs": "Tampilkan Item sebagai",
+      "startPage": "Halaman Awal",
+      "statusBar": "Bilah Status",
+      "themeSystem": "Sama dengan Sistem",
+      "title": "Tampilan"
+    }
+  },
+  "menuBar": {
+    "quit": "Keluar dari PituZip",
+    "show": "Tampilkan PituZip"
+  },
+  "pages": {
+    "explorer": {
+      "drop": {
+        "addTo": "Tambahkan ke {0}",
+        "create": "Buat arsip baru"
+      },
+      "empty": {
+        "denied": "Anda tidak memiliki akses ke folder ini.",
+        "deniedMac": "macOS tidak mengizinkan akses ke folder ini. Anda dapat mengubahnya di Pengaturan Sistem, Privasi & Keamanan, File & Folder.",
+        "folder": "Folder ini kosong",
+        "search": "Tidak ada yang ditemukan",
+        "unreadable": "Folder ini tidak dapat dibaca. Mungkin telah dipindahkan atau terputus."
+      },
+      "menu": {
+        "addFiles": "Tambah berkas…",
+        "addFolders": "Tambah folder…",
+        "checksums": "Checksum…",
+        "compressFolder": "Kompres folder ini…",
+        "compressToNamed": "Kompres menjadi “{0}”",
+        "compressWithPreset": "Kompres dengan preset",
+        "extractHere": "Ekstrak di sini",
+        "extractToNamed": "Ekstrak ke “{0}”",
+        "extractToSeparate": "Ekstrak ke folder terpisah",
+        "openAsArchive": "Buka sebagai arsip",
+        "showHidden": "Tampilkan berkas tersembunyi"
+      },
+      "search": {
+        "placeholder": "Cari di folder ini",
+        "tip": "Bagian dari nama, atau pola seperti *.jpg. Folder di bawahnya ikut dicari."
+      },
+      "tips": {
+        "openProgress": "Buka jendela kemajuan",
+        "up": "Naik satu folder"
+      }
+    },
+    "start": {
+      "buttons": {
+        "create": "Arsip baru",
+        "open": "Buka arsip…",
+        "showOpen": "Tampilkan"
+      },
+      "descriptions": {
+        "create": "Kompres berkas atau folder",
+        "open": "Lihat isinya, ekstrak, atau ubah"
+      },
+      "drop": "Lepaskan arsip di sini untuk membukanya, atau berkas untuk mengompresnya",
+      "openArchive": "{0} terbuka",
+      "subtitle": "Buka, buat, dan ekstrak arsip"
+    }
+  },
+  "passwords": {
+    "errors": {
+      "damaged": "Kata sandi yang tersimpan rusak.",
+      "keychain": "Rantai Kunci melaporkan kesalahan ({0}).",
+      "keychainDenied": "PituZip tidak diizinkan menggunakan Rantai Kunci.",
+      "keyring": "Keyring tidak dapat digunakan: {0}",
+      "keyringMissing": "Untuk menyimpan kata sandi diperlukan libsecret dan keyring, seperti GNOME Keyring atau KWallet.",
+      "notSaved": "Kata sandi tidak tersimpan",
+      "windowsDecrypt": "Windows tidak dapat mendekripsi kata sandi yang tersimpan. Kata sandi itu hanya berlaku untuk pengguna yang menyimpannya.",
+      "windowsSave": "Windows tidak dapat menyimpan kata sandi."
+    },
+    "labels": {
+      "names": "Nama arsip"
+    },
+    "stores": {
+      "keychain": "Rantai Kunci",
+      "keyring": "Keyring",
+      "unknown": "tidak dikenal",
+      "windows": "Perlindungan data Windows"
+    }
+  },
+  "places": {
+    "computer": "Komputer",
+    "desktop": "Desktop",
+    "disks": "Disk",
+    "documents": "Dokumen",
+    "downloads": "Unduhan",
+    "home": "Folder pengguna",
+    "title": "Tempat"
+  },
+  "presets": {
+    "buttons": {
+      "duplicate": "Duplikat",
+      "edit": "Edit…",
+      "new": "Baru…"
+    },
+    "columns": {
+      "more": "Lainnya"
+    },
+    "empty": "Belum ada preset. Preset menyimpan semua pilihan untuk arsip baru dengan sebuah nama.",
+    "tips": {
+      "edit": "Ubah nama atau pilihan (klik ganda)"
+    },
+    "title": "Preset",
+    "values": {
+      "dictionary": "kamus {0} MB",
+      "missingFormat": "{0} (tidak ada)",
+      "namesHidden": "nama disembunyikan",
+      "notSolid": "berkas terpisah",
+      "parts": "bagian {0}",
+      "tested": "diuji"
+    }
+  },
+  "progress": {
+    "buttons": {
+      "background": "Jalankan di latar belakang",
+      "continue": "Lanjutkan",
+      "pause": "Jeda"
+    },
+    "labels": {
+      "currentFile": "Berkas saat ini",
+      "elapsed": "Berlalu",
+      "remaining": "Tersisa, sekitar",
+      "speed": "Kecepatan",
+      "total": "Total"
+    },
+    "remaining": {
+      "fewSeconds": "beberapa detik",
+      "hour": "1 jam",
+      "hours": "{0} jam",
+      "minute": "1 menit",
+      "minutes": "{0:N0} menit",
+      "seconds": "{0:N0} detik"
+    },
+    "states": {
+      "paused": "Dijeda",
+      "pausedAt": "Dijeda pada {0}: {1}",
+      "pausedWith": "Dijeda: {0}"
+    },
+    "tips": {
+      "background": "Sembunyikan PituZip dan lanjutkan. Ikon di bilah menu menunjukkan kemajuannya.",
+      "pause": "Tahan pekerjaan dan bebaskan prosesor. Yang sudah selesai tetap disimpan."
+    },
+    "title": "Kemajuan"
+  },
+  "recent": {
+    "buttons": {
+      "clear": "Hapus"
+    },
+    "empty": "Arsip yang Anda buka muncul di sini.",
+    "tips": {
+      "clear": "Kosongkan daftar ini",
+      "remove": "Hapus dari daftar ini"
+    },
+    "title": "Terbaru"
+  },
+  "ribbon": {
+    "buttons": {
+      "analyze": "Analisis",
+      "checkFiles": "Periksa berkas…",
+      "compress": "Kompres…",
+      "compressSome": "Kompres ({0})…",
+      "details": "Detail",
+      "extractAll": "Ekstrak semua",
+      "extractAllAsk": "Ekstrak semua…",
+      "extractSelected": "Ekstrak yang dipilih ({0})",
+      "extractSome": "Ekstrak ({0})…",
+      "files": "Berkas…",
+      "folders": "Folder…",
+      "new": "Baru",
+      "places": "Tempat",
+      "testAll": "Uji semua",
+      "testSome": "Uji ({0})",
+      "usualColumns": "Kolom biasa"
+    },
+    "labels": {
+      "showItemsAs": "Tampilkan item sebagai"
+    },
+    "tabs": {
+      "archive": "Arsip",
+      "home": "Beranda",
+      "start": "Mulai",
+      "view": "Tampilan"
+    },
+    "tips": {
+      "add": "Tambahkan ke folder saat ini",
+      "addEncrypted": "Arsip ini terenkripsi. Ekstrak dahulu untuk mengubahnya",
+      "addNested": "Ekstrak arsip ini dari arsip lainnya terlebih dahulu untuk mengubahnya",
+      "addNothingOpen": "Buka atau buat arsip terlebih dahulu",
+      "addReadOnly": "Arsip ini hanya dapat dibaca",
+      "analyze": "Tampilkan apa yang memakan ruang dan seberapa baik kompresinya",
+      "checksum": "Tampilkan, tulis, dan periksa checksum",
+      "closeArchive": "Tutup arsip dan tampilkan foldernya",
+      "compress": "Masukkan item yang dipilih ke arsip baru",
+      "copyFiles": "Salin berkas",
+      "create": "Buat arsip",
+      "darkMode": "Gunakan mode gelap",
+      "delete": "Hapus item yang dipilih dari arsip",
+      "details": "Detail item yang dipilih",
+      "hiddenFiles": "Berkas tersembunyi dalam folder di disk",
+      "lightMode": "Gunakan mode terang",
+      "menu": "Menu",
+      "pasteFiles": "Tempel berkas",
+      "places": "Tempat dan arsip terbaru",
+      "preview": "Lihat berkas yang dipilih tanpa aplikasi lain (Spasi)",
+      "rename": "Ganti nama item yang dipilih (F2)",
+      "showInFileManager": "Tampilkan di manajer berkas",
+      "showItemsAs": "Cara menampilkan daftar arsip",
+      "start": "Buka, kompres, dan arsip terbaru",
+      "statusBar": "Bilah di bawah, berisi informasi dan kemajuan",
+      "test": "Periksa apakah data utuh tanpa mengekstraknya"
+    }
+  },
+  "settings": {
+    "about": {
+      "data": "Data Anda",
+      "folder": {
+        "description": "Berisi pengaturan, arsip terbaru, dan plugin Anda.",
+        "title": "Folder pengaturan"
+      },
+      "guide": "Panduan pengguna",
+      "licence": "Gratis untuk penggunaan nonkomersial, di bawah PolyForm Noncommercial License 1.0.0. Penggunaan komersial memerlukan lisensi: {0}. Kode sumber: {1}",
+      "licenceTexts": "Teks lisensi lengkap ada di folder aplikasi ini: {0}.",
+      "reset": {
+        "button": "Atur ulang…",
+        "description": "Mengatur ulang semua pengaturan. Preset, plugin, dan kata sandi yang tersimpan tetap ada.",
+        "title": "Kembali ke bawaan"
+      },
+      "sevenZip": "Menggunakan pustaka 7-Zip, hak cipta © Igor Pavlov, di bawah GNU LGPL dengan pembatasan unRAR untuk kode RAR. Kode sumber: {0}. PituZip tidak berafiliasi dengan 7-Zip.",
+      "source": "Kode sumber",
+      "title": "Tentang"
+    },
+    "appearance": {
+      "language": {
+        "description": "Bahasa berubah saat PituZip dimulai ulang.",
+        "title": "Bahasa"
+      },
+      "sameAsSystem": "Sama dengan sistem",
+      "theme": {
+        "dark": "Gelap",
+        "description": "Tombol di samping roda gigi juga beralih antara terang dan gelap.",
+        "light": "Terang"
+      },
+      "title": "Tampilan"
+    },
+    "create": {
+      "description": "Dialog arsip baru dimulai dengan ini. Pilihan Anda di sana juga diingat.",
+      "skipSystemFiles": {
+        "description": ".DS_Store, Thumbs.db, dan berkas serupa."
+      },
+      "title": "Arsip baru"
+    },
+    "explorer": {
+      "details": {
+        "description": "Detail item yang dipilih, di sebelah kanan.",
+        "title": "Bilah sisi detail"
+      },
+      "doubleClick": {
+        "description": "Folder dan arsip selalu terbuka di penjelajah. Tombol spasi selalu menampilkan pratinjau.",
+        "preview": "Tampilkan pratinjau",
+        "title": "Klik ganda pada berkas"
+      },
+      "groups": {
+        "list": "Daftar",
+        "window": "Jendela"
+      },
+      "hiddenFiles": {
+        "description": "Tampilkan juga berkas tersembunyi dalam folder di disk."
+      },
+      "places": {
+        "description": "Folder umum dan arsip terbaru, di sebelah kiri.",
+        "title": "Bilah sisi tempat"
+      },
+      "showItemsAs": "Tampilkan item dalam arsip sebagai",
+      "statusBar": {
+        "description": "Informasi folder atau arsip, serta hasil, di bagian bawah. Jika dimatikan, tetap muncul untuk pekerjaan panjang tanpa jendela kemajuan."
+      }
+    },
+    "extract": {
+      "avoidDouble": "Hindari folder di dalam folder bernama sama",
+      "description": "Dialog ekstraksi dimulai dengan ini. Pilihan Anda di sana juga diingat, kecuali untuk berkas yang sudah ada.",
+      "folders": {
+        "all": "Buat semua",
+        "below": "Buat yang di bawah folder yang terbuka",
+        "none": "Tidak ada, semua berkas jadi satu",
+        "title": "Folder"
+      },
+      "needsLevel": "Berlaku jika dialog menampilkan kontrol Lanjutan atau Profesional.",
+      "title": "Ekstraksi",
+      "to": {
+        "besideArchive": "Di samping arsip",
+        "lastUsed": "Tempat terakhir saya mengekstrak"
+      }
+    },
+    "general": {
+      "controls": {
+        "description": "Seberapa banyak yang dapat Anda atur saat membuat dan mengekstrak arsip.",
+        "title": "Kontrol dalam dialog"
+      },
+      "progressWindow": {
+        "description": "Buka untuk pekerjaan yang lebih dari satu detik. Tanpa jendela ini, bilah status menampilkan kemajuan.",
+        "title": "Jendela kemajuan"
+      },
+      "recent": {
+        "description": "Simpan daftar arsip yang terakhir Anda buka. Mematikannya akan mengosongkan daftar.",
+        "title": "Arsip terbaru"
+      },
+      "startup": {
+        "description": "Yang ditampilkan jika dimulai tanpa berkas.",
+        "lastUsed": "Yang terakhir digunakan",
+        "startPage": "Halaman awal",
+        "title": "Saat PituZip dimulai"
+      }
+    },
+    "integration": {
+      "explorer": {
+        "choose": "Pilih…",
+        "commands": "Perintah di menu klik kanan",
+        "commandsDescription": "Kompres berkas dan folder, serta ekstrak arsip. Juga menawarkan PituZip sebagai aplikasi untuk arsip. Jika Anda memindahkan PituZip, aktifkan lagi.",
+        "defaultApp": "Aplikasi bawaan untuk arsip",
+        "defaultAppDescription": "Di Windows, hanya Anda yang dapat memilihnya di pengaturan.",
+        "title": "File Explorer"
+      },
+      "icon": {
+        "always": "Selama aplikasi berjalan",
+        "description": "Menampilkan kemajuan, serta perintah untuk membuka arsip, menjeda, dan membatalkan.",
+        "menuBar": "Bilah menu",
+        "never": "Tidak pernah",
+        "notificationArea": "Area notifikasi",
+        "title": "Ikon",
+        "whileWorking": "Saat PituZip bekerja"
+      },
+      "title": "Integrasi",
+      "types": {
+        "all": "Aktifkan semua",
+        "description": "Arsip dengan tipe ini terbuka di PituZip dengan klik ganda. Jika Anda mematikannya, aplikasi sebelumnya akan digunakan lagi.",
+        "error": "Sistem tidak menerima perubahan ini.",
+        "noApp": "Belum ada aplikasi",
+        "opensIn": "Terbuka di {0}",
+        "title": "Buka dengan PituZip"
+      }
+    },
+    "pages": "Halaman",
+    "passwords": {
+      "buttons": {
+        "hide": "Sembunyikan",
+        "retry": "Coba lagi",
+        "show": "Tampilkan"
+      },
+      "empty": "Tidak ada kata sandi yang tersimpan.",
+      "namesTip": "* berarti karakter apa pun dan ? berarti satu karakter. Pisahkan beberapa nama dengan titik koma.",
+      "save": {
+        "description": "PituZip akan mencoba kata sandi yang cocok dengan nama arsip sebelum bertanya. Kata sandi disimpan di: {0}. Jika Anda mematikannya, yang di bawah tetap tersimpan tetapi tidak digunakan.",
+        "title": "Simpan kata sandi"
+      },
+      "saved": "Kata sandi tersimpan",
+      "title": "Kata sandi"
+    },
+    "plugins": {
+      "author": "Oleh {0}.",
+      "builtIn": {
+        "checksums": "Checksum",
+        "columns": "Kolom",
+        "encryption": "Enkripsi",
+        "formats": "Format",
+        "title": "Bawaan"
+      },
+      "buttons": {
+        "folder": "Buka folder plugin",
+        "off": "Matikan",
+        "on": "Aktifkan",
+        "trust": "Percayai…"
+      },
+      "description": "Plugin menambahkan format, kolom, tampilan, panel, dan checksum. Untuk memasang, letakkan foldernya di folder plugin lalu mulai ulang PituZip.",
+      "empty": "Tidak ada plugin yang terpasang.",
+      "notice": {
+        "text": "Proyek PituZip tidak memiliki, memeriksa, atau mendukung plugin tersebut, tidak memiliki hak atasnya, dan tidak bertanggung jawab atasnya, sejauh diizinkan hukum. Pembuat plugin bertanggung jawab atas apa yang dilakukannya, serta atas hak dan lisensi yang diperlukannya.",
+        "title": "Plugin dibuat oleh pihak lain"
+      },
+      "restart": "Perubahan Anda berlaku saat PituZip dimulai ulang.",
+      "states": {
+        "inUse": "Digunakan: {0}.",
+        "notLoaded": "Tidak dimuat. {0}",
+        "notLoadedBy": "Tidak dimuat. {0}{1}",
+        "notSupported": "Tidak dimuat: versi PituZip ini tidak mendukung plugin.",
+        "off": "Dimatikan.",
+        "willBeOn": "Akan diaktifkan.",
+        "willLoad": "Akan dimuat."
+      },
+      "title": "Plugin",
+      "unsupported": {
+        "text": "Sejak versi 0.4, PituZip dikompilasi untuk setiap sistem. Ukurannya jauh lebih kecil, tetapi tidak dapat menjalankan kode yang ditambahkan kemudian.",
+        "title": "Plugin tidak dapat dipasang lagi"
+      }
+    },
+    "savedAtOnce": "Perubahan langsung disimpan.",
+    "title": "Pengaturan"
+  },
+  "status": {
+    "busy": {
+      "adding": "Menambahkan ke {0}…",
+      "analyzing": "Menganalisis {0}…",
+      "checking": "Memeriksa berkas…",
+      "copying": "Menyalin {0}…",
+      "creating": "Membuat {0}…",
+      "deleting": "Menghapus dari {0}…",
+      "encrypting": "(mengenkripsi)",
+      "extracting": "Mengekstrak {0}…",
+      "opening": "Membuka {0}…",
+      "reading": "Membaca {0}…",
+      "readingFiles": "Membaca berkas…",
+      "renaming": "Mengganti nama di {0}…",
+      "step": "{0} dari {1}: ",
+      "testing": "Menguji {0}…",
+      "unpacking": "Mengekstrak dari {0}…"
+    },
+    "cancelled": "Dibatalkan",
+    "cancelledWith": "Dibatalkan. {0}",
+    "cancelling": "Membatalkan…",
+    "clipboardEmpty": "Tidak ada berkas di papan klip",
+    "damagedArchive": "{0}. Arsip ini rusak; sebagian item mungkin hilang.",
+    "done": {
+      "added": "{0} telah ditambahkan",
+      "checksumsCreated": "{0} telah dibuat untuk {1}",
+      "compressed": "{0} telah dikompres",
+      "compressedInto": "{0} telah dikompres menjadi {1}",
+      "copied": "{0} telah disalin",
+      "deleted": "{0} telah dihapus",
+      "extracted": "{0} telah diekstrak",
+      "extractedHere": "{0} telah diekstrak di sini",
+      "extractedTo": "{0} telah diekstrak ke {1}",
+      "extractedToSeparate": "{0} telah diekstrak ke folder terpisah",
+      "opened": "{0} telah dibuka",
+      "partly": "{0} dari {1} tanpa masalah",
+      "pasted": "{0} telah ditempel",
+      "renamed": "{0} diganti nama menjadi {1}",
+      "tested": "{0} telah diuji",
+      "testedOk": "{0} telah diuji, tidak ada masalah",
+      "unpacked": "{0} telah diekstrak"
+    },
+    "facts": {
+      "ofOriginalSize": "{0} dari ukuran asli",
+      "selected": "{0:N0} dipilih",
+      "selectedWithSize": "{0:N0} dipilih, {1}"
+    },
+    "failed": "Gagal",
+    "finishedWithProblems": "Selesai dengan masalah",
+    "found": "{0} ditemukan di {1}",
+    "problemsFollow": "{0}. Masalah:",
+    "readyToDrag": "Sudah diekstrak. Seret lagi item untuk melepaskannya"
+  },
+  "views": {
+    "allFiles": "Semua Berkas",
+    "folders": "Folder"
+  }
+}

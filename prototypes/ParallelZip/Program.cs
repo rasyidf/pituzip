@@ -1,9 +1,8 @@
 using System.Diagnostics;
 using System.Globalization;
 
+using PituZip.Engine;
 using PituZip.Prototypes.ParallelZip;
-
-using SevenZip.Engine;
 
 // Usage: see README.md. Prints one Markdown table for creating and one for extracting.
 if (args is not [var source, var work, .. var rest] || !Path.Exists(source))

@@ -3,6 +3,48 @@
 What changed in each version of PituZip, newest first. The files are on the
 [releases page](https://github.com/rasyidf/pituzip/releases).
 
+## 0.4.0 (30 December 2026)
+
+In five languages, about a third of the download size, and easier to use from other apps.
+
+### New
+
+- German, Indonesian, Japanese and Simplified Chinese beside English. PituZip starts in the language of the system; the
+  Appearance page of the settings can choose another one, which applies at the next start
+- Pause and Continue in the progress window and in the menu of the icon. A paused job keeps what is done and frees the processor
+- The preview goes to the previous and next file, with buttons or the arrow keys. Pictures can be zoomed, with a bar below them
+- Open in default app has an arrow beside it with the other apps that can open the file
+- Properties in the right-click menu, for files, folders and archives, with everything that is known about them
+- Compress to "name.zip" and Compress with preset in the right-click menu, without the dialog
+- A table of all presets in the settings: create, edit, duplicate and remove them
+- An Integration page in the settings: which types of archives open in PituZip, when the icon shows in the menu bar or
+  notification area, and on Windows commands in the right-click menu of File Explorer
+
+### Changed
+
+- The app is compiled for each system and no longer brings the .NET runtime. On a Mac with Apple silicon it takes 49 MB
+  instead of about 200 MB, and the download is 24 MB. Settings, recent archives and saved passwords of 0.3.0 stay
+- **Plugins of others can no longer be installed**, because a compiled app cannot load code that is added later. The plugins
+  page says so, and lists what is built in. Installed plugins stay on the disk, but are not loaded
+- The dialog for new archives is sorted into cards
+- In a narrow window, the ribbon leaves out labels only when they do not fit
+
+### Fixed
+
+- The buttons on the View tab work, and show whether they are on
+
+### For developers
+
+- The projects, assemblies and namespaces are called `PituZip.*` instead of `SevenZip.*`, and the program inside the Mac app is
+  `PituZip`. Classes that wrap the 7-Zip library, such as `SevenZipLibrary`, keep their names
+- Texts are in `src/PituZip.App/Locales`, one JSON file for each language, and have keys such as `common.actions.copy`.
+  `src/Rasyidf.Localization.Core` reads them, a copy of the [library](https://loca.rasyid.dev/) with the same name. A test finds
+  keys that are missing or not used
+- `scripts/package-macos.sh` and `scripts/package-portable.sh` compile ahead of time (Native AOT). Linux needs clang for it
+- The plugin interfaces stay, as the built-in modules use them. Loading plugins from a folder is deprecated, and only works in
+  builds with the .NET runtime, such as `dotnet run -p:PublishAot=false`
+- The app takes `--extract-here`, `--extract-to-folder` and `--compress`, followed by files
+
 ## 0.3.0 (30 December 2026)
 
 Shows more before you extract, and works with the clipboard and other apps.

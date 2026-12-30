@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rasyidf.Localization"
+             xmlns:views="using:PituZip.App.Views"
+             x:Class="PituZip.App.Views.PluginsPage">
+  <StackPanel Classes="page" Spacing="12">
+    <TextBlock Classes="title" Text="{l:Tr settings.plugins.title}" />
+    <TextBlock x:Name="DescriptionText" TextWrapping="Wrap" Text="{l:Tr settings.plugins.description}" />
+    <Border x:Name="UnsupportedNotice" Classes="card" Padding="16,12">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{l:Tr settings.plugins.unsupported.title}" FontWeight="SemiBold" />
+        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{l:Tr settings.plugins.unsupported.text}" />
+      </StackPanel>
+    </Border>
+    <Border Classes="card" Padding="16,12">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{l:Tr settings.plugins.builtIn.title}" FontWeight="SemiBold" />
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="6">
+          <TextBlock Grid.Row="0" Classes="caption" Text="{l:Tr settings.plugins.builtIn.formats}" />
+          <TextBlock x:Name="FormatsText" Grid.Row="0" Grid.Column="1" TextWrapping="Wrap" />
+          <TextBlock Grid.Row="1" Classes="caption" Text="{l:Tr settings.plugins.builtIn.encryption}" />
+          <TextBlock x:Name="EncryptionText" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" />
+          <TextBlock Grid.Row="2" Classes="caption" Text="{l:Tr settings.plugins.builtIn.checksums}" />
+          <TextBlock x:Name="ChecksumsText" Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" />
+          <TextBlock Grid.Row="3" Classes="caption" Text="{l:Tr settings.plugins.builtIn.columns}" />
+          <TextBlock x:Name="ColumnsText" Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" />
+        </Grid>
+      </StackPanel>
+    </Border>
+    <Border x:Name="TrustNotice" Classes="card" Padding="16,12">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{l:Tr settings.plugins.notice.title}" FontWeight="SemiBold" />
+        <TextBlock x:Name="NoticeText" Classes="caption" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+    <TextBlock x:Name="EmptyText" Classes="caption" Text="{l:Tr settings.plugins.empty}" />
+    <Button x:Name="FolderButton" Content="{l:Tr settings.plugins.buttons.folder}" Click="OnOpenFolder" />
+      <ItemsControl x:Name="PluginList">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="8" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="views:PluginRow">
+            <Border Classes="card" Padding="16,12">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Description}" TextWrapping="Wrap" IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock Classes="caption" Text="{Binding Status}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="{Binding Action}" Click="OnAction" VerticalAlignment="Center"
+                        IsVisible="{Binding Action, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    <TextBlock x:Name="RestartText" Classes="caption" Text="{l:Tr settings.plugins.restart}" IsVisible="False" />
+  </StackPanel>
+</UserControl>

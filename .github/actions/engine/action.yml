@@ -5,7 +5,7 @@ runs:
   steps:
     - if: runner.os == 'Linux'
       shell: bash
-      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools libfontconfig1
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools libfontconfig1 clang zlib1g-dev
     - if: runner.os != 'Windows'
       shell: bash
       run: scripts/build-engine.sh

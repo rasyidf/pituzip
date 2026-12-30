@@ -1,0 +1,1098 @@
+{
+  "columns": {
+    "folder": "フォルダー",
+    "kind": "種類",
+    "packed": "圧縮後"
+  },
+  "common": {
+    "actions": {
+      "add": "追加",
+      "allChecksums": "すべて…",
+      "analyze": "分析…",
+      "browse": "参照…",
+      "cancel": "キャンセル",
+      "close": "閉じる",
+      "closeArchive": "アーカイブを閉じる",
+      "copy": "コピー",
+      "copyPath": "パスをコピー",
+      "createSha256": "SHA-256ファイルを作成",
+      "delete": "削除",
+      "deleteAsk": "削除…",
+      "extractAsk": "展開…",
+      "fromFiles": "ファイルから…",
+      "fromFolders": "フォルダーから…",
+      "open": "開く",
+      "openAsk": "開く…",
+      "openInDefaultApp": "既定のアプリで開く",
+      "paste": "貼り付け",
+      "preview": "プレビュー",
+      "properties": "プロパティ…",
+      "remove": "削除",
+      "rename": "名前を変更",
+      "renameAsk": "名前を変更…",
+      "replace": "置き換え",
+      "save": "保存",
+      "test": "テスト"
+    },
+    "count": {
+      "archives_other": "{0:N0}個のアーカイブ",
+      "files_other": "{0:N0}個のファイル",
+      "folders_other": "{0:N0}個のフォルダー",
+      "items_other": "{0:N0}項目",
+      "presets_other": "{0:N0}個のプリセット",
+      "problems_other": "{0:N0}件の問題",
+      "selectedItems_other": "選択した{0:N0}項目",
+      "threads_other": "{0:N0}スレッド"
+    },
+    "groups": {
+      "general": "一般",
+      "options": "オプション",
+      "protection": "保護"
+    },
+    "kinds": {
+      "file": "ファイル",
+      "folder": "フォルダー",
+      "link": "リンク",
+      "typedFile": "{0}ファイル"
+    },
+    "labels": {
+      "checksum": "チェックサム",
+      "columns": "列",
+      "columnsTip": "アーカイブの一覧に表示する列",
+      "compression": "圧縮",
+      "encryption": "暗号化",
+      "explorer": "エクスプローラー",
+      "folders": "フォルダー",
+      "format": "形式",
+      "hiddenFiles": "隠しファイル",
+      "method": "方式",
+      "modified": "更新日時",
+      "name": "名前",
+      "password": "パスワード",
+      "permissions": "アクセス権",
+      "showPassword": "パスワードを表示",
+      "size": "サイズ",
+      "statusBar": "ステータスバー",
+      "theme": "テーマ",
+      "view": "表示"
+    },
+    "phrases": {
+      "countIn": "{1}の{0}",
+      "extractedFolder": "{0} 展開済み",
+      "partOf": "{0}/{1}"
+    },
+    "states": {
+      "damaged": "破損",
+      "encrypted": "暗号化",
+      "readOnly": "読み取り専用"
+    },
+    "values": {
+      "no": "いいえ",
+      "yes": "はい"
+    }
+  },
+  "compression": {
+    "levels": {
+      "fast": "高速",
+      "fastest": "最速",
+      "maximum": "最高",
+      "none": "なし",
+      "normal": "標準",
+      "ultra": "超圧縮",
+      "ultraSlow": "超圧縮（低速、大量のメモリ）"
+    }
+  },
+  "details": {
+    "kinds": {
+      "archive": "{0}アーカイブ",
+      "selection": "選択"
+    },
+    "labels": {
+      "archiveSize": "アーカイブのサイズ",
+      "comment": "コメント",
+      "contains": "内容",
+      "editing": "編集",
+      "filesSize": "ファイルのサイズ",
+      "inside": "格納元",
+      "location": "場所",
+      "packedSize": "圧縮後のサイズ",
+      "path": "パス",
+      "ratio": "圧縮率",
+      "unpackedSize": "展開後のサイズ"
+    },
+    "panelError": "このパネルは動作しません。",
+    "title": "詳細",
+    "values": {
+      "bytes": "{0}（{1:N0}バイト）",
+      "encryptedWith": "暗号化（{0}）",
+      "notEncrypted": "なし",
+      "ofOriginal": "元の{0}",
+      "readOnlyDamaged": "読み取り専用、破損"
+    }
+  },
+  "dialogs": {
+    "analysis": {
+      "about": "約{0}",
+      "columns": {
+        "compressed": "圧縮後",
+        "files": "ファイル",
+        "rateTip": "元のサイズに対する割合",
+        "type": "種類"
+      },
+      "largest": "大きいファイル",
+      "rate": {
+        "compressed": "圧縮後",
+        "estimatedNote": "ファイルの一部から、標準の圧縮でzipにした場合を推定しています。7zではさらに小さくなることがよくあります。",
+        "estimatedTitle": "圧縮率（zipの場合の推定）",
+        "ofOriginal": "（元のサイズ比）",
+        "saved": "削減",
+        "solidNote": "このアーカイブはファイルをまとめて圧縮しているため、全体の圧縮率しかわかりません。",
+        "summary": "圧縮率：{0} {1}",
+        "title": "圧縮率",
+        "unknown": "不明"
+      },
+      "title": "分析",
+      "types": {
+        "byType": "ファイルの種類別",
+        "chart": "ファイルの種類ごとの割合",
+        "list": "ファイルの種類",
+        "noExtension": "拡張子なし",
+        "other": "その他",
+        "title": "容量の内訳"
+      },
+      "unpacked": "展開後"
+    },
+    "checksum": {
+      "check": {
+        "allMatch": "{0}個のファイルはすべて{1}と一致します。",
+        "nothing": "{0}には、このアプリで読み取れるチェックサムがありません。",
+        "oneMatches": "{0}は{1}と一致します。",
+        "someMatch": "{1}中{0}個が{2}と一致しました。問題：",
+        "title": "ファイルを照合"
+      },
+      "create": {
+        "selectSome": "先にファイルを1つ以上選択してください。",
+        "title": "チェックサムファイルを作成"
+      },
+      "results": {
+        "different": "内容が異なります。変更されたか、壊れています",
+        "missing": "見つかりません",
+        "outside": "別のフォルダーにあるため照合していません",
+        "unknown": "不明な種類のチェックサムのため照合していません"
+      },
+      "selectOne": "先にファイルを1つ選択してください。",
+      "titleAll": "チェックサム",
+      "titleOne": "{0}チェックサム"
+    },
+    "compress": {
+      "buttons": {
+        "create": "作成"
+      },
+      "defaultName": "アーカイブ",
+      "errors": {
+        "isFolder": "この名前のフォルダーは既に存在します。",
+        "isSource": "これは圧縮するファイルです。別の名前を入力してください。",
+        "passwordsDiffer": "パスワードが一致しません。",
+        "path": "ファイル名を含む完全なパスを入力してください。",
+        "split": "100 MBのように、単位を付けて分割サイズを入力してください。最小は64 KBです。"
+      },
+      "groups": {
+        "format": "形式と圧縮"
+      },
+      "heading": "{0}の圧縮先：",
+      "hints": {
+        "fileName": "ファイル名は{0}になります。",
+        "memory": "作成に約{0}、展開に約{1}のメモリが必要です。"
+      },
+      "labels": {
+        "dictionary": "辞書サイズ",
+        "modelOrder": "モデル次数",
+        "parameters": "7-Zipのパラメーター",
+        "passwordOptional": "パスワード（省略可）",
+        "path": "アーカイブファイル",
+        "repeatPassword": "パスワード（確認）",
+        "solidBlock": "ソリッドブロックサイズ",
+        "split": "分割サイズ",
+        "threads": "CPUスレッド数",
+        "wordSize": "ワードサイズ"
+      },
+      "options": {
+        "hideNames": "ファイル名も隠す",
+        "skipSystemFiles": "システムファイルを除外",
+        "solid": "ファイルをまとめて圧縮",
+        "sort": "ファイルを種類順に並べる",
+        "test": "完了後にアーカイブをテスト"
+      },
+      "placeholders": {
+        "parameters": "例：mc=1000"
+      },
+      "presets": {
+        "current": "プリセット：{0}",
+        "manage": "プリセットを管理…",
+        "name": "プリセットの名前",
+        "save": "この設定を保存…",
+        "tip": "名前を付けて設定を保存または使用"
+      },
+      "split": {
+        "common": "よく使うサイズ",
+        "fat32": "4095 MB（FAT32の上限）",
+        "none": "分割しない"
+      },
+      "tips": {
+        "browse": "フォルダーを選択",
+        "dictionary": "大きいほどアーカイブは小さくなりますが、作成と展開に多くのメモリが必要です",
+        "hideNames": "パスワードがなければ、誰も内容を見ることができません",
+        "parameters": "7-Zipの「パラメーター」欄や-mスイッチの後と同じです。上の設定より優先されます",
+        "skipSystemFiles": ".DS_Store、Thumbs.dbなどのファイル",
+        "solid": "小さくなりますが、個別のファイルの展開や変更が遅くなります",
+        "solidBlock": "まとめて圧縮する量。小さいブロックほど、個別のファイルを速く展開できます",
+        "sort": "同じファイルの複数の版があると小さくなることが多いですが、大きくなることもあります",
+        "split": "100 MBのように単位を付けたサイズ。空欄の場合は1つのファイルになります",
+        "wordSize": "大きいほど少し小さくなることがありますが、時間がかかります"
+      },
+      "title": "新しいアーカイブ",
+      "values": {
+        "automatic": "自動",
+        "ppmd": "PPMd（テキスト向け）",
+        "wholeFile": "{0}（ファイル全体）"
+      }
+    },
+    "delete": {
+      "message": "{1}から{0}を削除しますか？この操作は取り消せません。",
+      "title": "アーカイブから削除"
+    },
+    "extract": {
+      "buttons": {
+        "extract": "展開"
+      },
+      "everything": "すべて",
+      "folders": {
+        "all": "すべてのフォルダーを作成",
+        "allTip": "アーカイブ内のとおり",
+        "below": "開いているフォルダー以下のみ",
+        "belowTip": "開いているフォルダーより下のフォルダーを作成します",
+        "none": "フォルダーなし",
+        "noneTip": "すべてのファイルを1か所にまとめます"
+      },
+      "groups": {
+        "files": "ファイルとフォルダー"
+      },
+      "heading": "{0}の展開先：",
+      "labels": {
+        "destination": "展開先フォルダー",
+        "exclude": "除外",
+        "include": "この名前のみ"
+      },
+      "options": {
+        "avoidDouble": "フォルダーの重複を避ける"
+      },
+      "placeholders": {
+        "exclude": "例：*.tmp; cache",
+        "include": "例：*.jpg; *.png",
+        "password": "空欄：後で確認"
+      },
+      "tips": {
+        "avoidDouble": "アーカイブの内容がすべて展開先と同じ名前のフォルダーに入っている場合、そのフォルダーを重ねて作成しません",
+        "patterns": "ファイルやフォルダーのパターン。セミコロンで区切ります"
+      },
+      "titleSeveral": "{0}（それぞれ専用フォルダー）"
+    },
+    "openProgram": {
+      "message": "{0}はプログラムまたはスクリプトの可能性があります。アーカイブの入手元を信頼できる場合だけ開いてください。必要なファイルが見つかるように、先にアーカイブ全体を一時フォルダーに展開します。",
+      "title": "プログラムを開く"
+    },
+    "overwrite": {
+      "buttons": {
+        "keepBoth": "両方残す",
+        "keepExisting": "既存を残す",
+        "stop": "中止"
+      },
+      "forAll": "他のすべてのファイルにも適用",
+      "labels": {
+        "existing": "既存",
+        "inArchive": "アーカイブ内"
+      },
+      "tips": {
+        "stop": "展開を中止します。完了したファイルは残ります"
+      },
+      "title": "ファイルは既に存在します"
+    },
+    "password": {
+      "heading": "{0}のパスワードを入力してください。",
+      "namesTip": "*は任意の文字を表します（例：backup-*.7z）。正しければ保存されます。",
+      "save": "この名前のアーカイブ用に保存",
+      "title": "パスワードが必要です",
+      "wrong": "パスワードが違います。もう一度入力してください。"
+    },
+    "pickers": {
+      "app": "アプリを選択",
+      "files": "ファイルを選択",
+      "folders": "フォルダーを選択",
+      "openArchive": "アーカイブを開く",
+      "saveIn": "保存先"
+    },
+    "preset": {
+      "errors": {
+        "nameUsed": "{0}というプリセットは既にあります。",
+        "noName": "名前を入力してください。"
+      },
+      "heading": "新しいアーカイブの設定：",
+      "titleEdit": "プリセットを編集",
+      "titleNew": "新しいプリセット"
+    },
+    "preview": {
+      "buttons": {
+        "chooseApp": "別のアプリを選択…",
+        "copyText": "テキストをコピー",
+        "fit": "合わせる",
+        "next": "次のファイル",
+        "openIn": "{0}で開く",
+        "previous": "前のファイル",
+        "zoomIn": "拡大",
+        "zoomOut": "縮小"
+      },
+      "facts": {
+        "archive": "{0}アーカイブ、{1}、展開後{2}",
+        "image": "{0} × {1}ピクセル、{2}",
+        "truncated": "{0}、先頭部分のみ表示"
+      },
+      "labels": {
+        "files": "アーカイブ内のファイル",
+        "text": "テキスト"
+      },
+      "messages": {
+        "empty": "このファイルは空です",
+        "encryptedNames": "このアーカイブのファイル名は暗号化されています。開いてパスワードを入力してください。",
+        "failed": "このファイルは表示できません。",
+        "imageTooLarge": "この画像は大きすぎて表示できません（{0} × {1}ピクセル）"
+      },
+      "reading": "読み込み中",
+      "tips": {
+        "actualSize": "実際のサイズで表示（1）",
+        "copyText": "選択した行、またはすべての行をコピー",
+        "fit": "画像全体を表示（0）",
+        "next": "次のファイル（右矢印）",
+        "otherApps": "矢印から他のアプリを選べます",
+        "previous": "前のファイル（左矢印）",
+        "zoomIn": "拡大（+）",
+        "zoomOut": "縮小（−）"
+      }
+    },
+    "properties": {
+      "buttons": {
+        "copyAll": "すべてコピー"
+      },
+      "groups": {
+        "access": "アクセス",
+        "archive": "アーカイブ",
+        "compression": "圧縮",
+        "content": "内容",
+        "dates": "日時"
+      },
+      "labels": {
+        "created": "作成日時",
+        "encryptedFiles": "暗号化されたファイル",
+        "hidden": "隠しファイル",
+        "largestFile": "最大のファイル",
+        "linkTo": "リンク先",
+        "newestFile": "最も新しいファイル",
+        "oldestFile": "最も古いファイル"
+      },
+      "tips": {
+        "copyAll": "ここにある内容をすべてテキストとしてコピー"
+      },
+      "title": "プロパティ",
+      "values": {
+        "countOf": "{0:N0}/{1:N0}"
+      }
+    },
+    "recentGone": {
+      "message": "{0}は{1}にないか、ディスクが接続されていません。最近使った項目から削除しますか？",
+      "title": "アーカイブが見つかりません"
+    },
+    "removePassword": {
+      "message": "{0}のパスワードを削除します。この操作は取り消せません。",
+      "title": "パスワードを削除"
+    },
+    "removePresets": {
+      "message": "{0}を削除しますか？この操作は取り消せません。",
+      "title": "プリセットを削除"
+    },
+    "rename": {
+      "name": "新しい名前",
+      "nameUsed": {
+        "message": "このフォルダーには{0}という項目が既にあります。",
+        "title": "名前は既に使われています"
+      },
+      "rule": "名前は空にできません。スラッシュを含めたり、点だけにしたりすることもできません。"
+    },
+    "replace": {
+      "archive": {
+        "title": "アーカイブを置き換え"
+      },
+      "files": {
+        "message": "アーカイブ内の{0}が置き換えられます。この操作は取り消せません。",
+        "title": "ファイルを置き換え"
+      },
+      "message": "{0}は既に存在します。置き換えますか？"
+    },
+    "resetSettings": {
+      "button": "リセット",
+      "message": "すべての設定が初期値に戻ります。プリセット、プラグイン、保存したパスワードは残ります。この操作は取り消せません。",
+      "title": "設定をリセット"
+    },
+    "savePreset": {
+      "replace": "{0}というプリセットは既にあります。置き換えますか？",
+      "title": "プリセットを保存"
+    },
+    "trustPlugin": {
+      "button": "信頼する",
+      "madeByOthers": "プラグインは第三者が作成しています。",
+      "message": "{0}は、ファイルの読み取りや削除など、このコンピューターであなたができることをすべて実行できます。{1}入手元がわかる場合だけ信頼してください。",
+      "passwords": "暗号化のために入力したパスワードも受け取ります。",
+      "title": "プラグインを信頼"
+    }
+  },
+  "encryption": {
+    "aes256": "AES-256（強力）",
+    "zipCrypto": "ZipCrypto（弱い、古いプログラム向け）"
+  },
+  "errors": {
+    "batch": {
+      "damaged": "壊れています。一部の項目が欠けている可能性があります",
+      "needsPassword": "パスワードが必要なためスキップしました"
+    },
+    "checksums": {
+      "listTooLarge": "{0}はチェックサムの一覧としては大きすぎます。"
+    },
+    "copy": {
+      "intoItself": "フォルダーをそのフォルダー自身の中にコピーすることはできません。",
+      "linkSkipped": "{0}：リンクのためスキップ",
+      "message": "{0}をコピーできませんでした："
+    },
+    "create": {
+      "cannotEncrypt": {
+        "noPassword": "アーカイブを暗号化するパスワードを入力してください。",
+        "split": "この暗号化を使うアーカイブは分割できません。",
+        "title": "暗号化できません"
+      },
+      "nothingToAdd": {
+        "message": "どの項目も追加できません：",
+        "title": "追加するものがありません"
+      },
+      "unknownEncryption": {
+        "message": "暗号化{0}は利用できません。",
+        "title": "不明な暗号化"
+      },
+      "unknownFormat": {
+        "message": "形式{0}は利用できません。",
+        "title": "不明な形式"
+      }
+    },
+    "encryption": {
+      "checkFailed": "暗号化したアーカイブは検証に失敗したため破棄されました。",
+      "checkFailedBecause": "暗号化したアーカイブは検証に失敗したため破棄されました：{0}",
+      "damaged": "{0}は壊れているか、対応していません：{1}",
+      "noPassword": "パスワードを入力してください。"
+    },
+    "engine": {
+      "alreadyExists": "「{0}」は既に存在します。",
+      "changedOutside": "アーカイブが他のプログラムによって変更されました。先に開き直してください。",
+      "checkFailed": "新しいアーカイブは検証に失敗したため破棄されました。",
+      "createUnsupported": "{0}アーカイブの作成には対応していません。",
+      "detailsFailed": "アーカイブの詳細を読み込めません",
+      "duplicateName": "2つの項目が同じ名前です。",
+      "emptyTar": "tarアーカイブは空にできません。少なくとも1つの項目を残すか、ファイルを削除してください。",
+      "encryptionUnsupported": "{0}アーカイブでは暗号化「{1}」を使えません。",
+      "fileAndFolder": "ファイルとフォルダーが同じ名前になってしまいます。",
+      "foreignEntry": "このアーカイブに属さない項目があります。",
+      "formatNotWritable": "{0}は書き込めません。",
+      "invalidName": "「{0}」は有効な名前ではありません。",
+      "listFailed": "アーカイブの内容を一覧表示できません",
+      "methodUnsupported": "{0}は{1}アーカイブでは使えません。",
+      "nameInArchive": "「{0}」は既にアーカイブ内にあります。",
+      "noPasswords": "{0}アーカイブにはパスワードを設定できません。",
+      "notAParameter": "「{0}」はパラメーターではありません。名前=値の形で、空白で区切って入力してください。",
+      "notAnArchive": "「{0}」は対応していないアーカイブか、壊れています。",
+      "notEditable": "このアーカイブは編集できません。",
+      "oneFileOnly": "{0}に入れられるファイルは1つだけです。フォルダーや複数のファイルには別の形式を使ってください。",
+      "operationFailed": "処理に失敗しました",
+      "passwordRequired": "パスワードが必要です。",
+      "settingsRejected": "圧縮の設定が受け付けられませんでした",
+      "wholeDrive": "ドライブ全体を追加することはできません。",
+      "writeFailed": "アーカイブを書き込めませんでした",
+      "wrongPassword": "パスワードが違うか、アーカイブが壊れています。",
+      "zipPassword": "zipのパスワードには半角の英数字と記号だけを、{0}文字まで使えます。"
+    },
+    "extract": {
+      "nothing": {
+        "message": "パターンに合う名前のファイルはありません。",
+        "title": "展開するものがありません"
+      }
+    },
+    "items": {
+      "damagedData": "データが壊れています",
+      "exists": "既に存在するため、既存のファイルを残しました",
+      "link": "リンクのためスキップ",
+      "linkOnTheWay": "途中のフォルダーがリンクです。",
+      "message": "{0}は成功しました。{1}は失敗しました：",
+      "readFailed": "読み込めませんでした",
+      "special": "特殊な項目のためスキップ",
+      "unavailable": "データを利用できません",
+      "unexpectedEnd": "アーカイブが途中で終わっています",
+      "unknown": "不明な問題",
+      "unsafePath": "安全でないパスのためスキップ",
+      "unsupportedMethod": "対応していない圧縮方式または暗号化方式",
+      "writeFailed": "書き込めませんでした",
+      "wrongPassword": "パスワードが違うか、データが壊れています"
+    },
+    "open": {
+      "missing": "{0}は存在しません。",
+      "noApp": "このコンピューターには{0}を開けるアプリがありません。"
+    },
+    "title": "問題が発生しました"
+  },
+  "extracting": {
+    "overwrite": {
+      "ask": "ファイルごとに確認",
+      "renameNew": "両方残し、新しい方の名前を変える",
+      "renameOld": "両方残し、古い方の名前を変える",
+      "replace": "置き換える",
+      "skip": "既存のファイルを残す",
+      "title": "ファイルが既に存在する場合"
+    },
+    "showFolder": "完了後にフォルダーを表示",
+    "to": "展開先"
+  },
+  "formats": {
+    "bz2": "bz2（ファイル1つ）",
+    "gz": "gz（ファイル1つ）",
+    "sevenZip": "7z（最小）",
+    "tar": "tar（圧縮なし）",
+    "tarGz": "tar.gz（Linuxで一般的）",
+    "tarXz": "tar.xz（小さい、Linux向け）",
+    "wim": "wim（Windowsイメージ）",
+    "xz": "xz（ファイル1つ）",
+    "zip": "zip（どこでも開ける）"
+  },
+  "integration": {
+    "explorerMenu": {
+      "compress": "PituZipで圧縮…",
+      "extractHere": "PituZipでここに展開",
+      "extractToFolder": "PituZipで専用フォルダーに展開"
+    },
+    "obstacles": {
+      "linuxInstall": "先にダウンロードに含まれるinstall.shを実行して、デスクトップにPituZipを登録してください。",
+      "notInstalled": "これはインストールしたアプリでのみ使えます。開発用ビルドでは使えません。"
+    }
+  },
+  "levels": {
+    "advanced": "詳細",
+    "leastTip": "必要な項目だけ表示",
+    "less": "少なく",
+    "lessTip": "選択肢を減らす",
+    "more": "もっと",
+    "moreTip": "選択肢を増やす",
+    "mostTip": "すべての選択肢を表示",
+    "professional": "プロ",
+    "simple": "シンプル",
+    "title": "表示する項目の数"
+  },
+  "menu": {
+    "app": {
+      "about": "PituZipについて",
+      "settings": "設定…"
+    },
+    "archive": {
+      "addFiles": "ファイルを追加…",
+      "addFolders": "フォルダーを追加…",
+      "openInDefaultApp": "既定のアプリで開く",
+      "title": "アーカイブ"
+    },
+    "edit": {
+      "copyPath": "パスをコピー",
+      "find": "検索…",
+      "selectAll": "すべて選択",
+      "title": "編集"
+    },
+    "file": {
+      "checkFiles": "ファイルを照合…",
+      "clearRecent": "一覧を消去",
+      "closeArchive": "アーカイブを閉じる",
+      "createSha256": "SHA-256ファイルを作成",
+      "exit": "終了",
+      "newFromFiles": "ファイルから新しいアーカイブ…",
+      "newFromFolders": "フォルダーから新しいアーカイブ…",
+      "noRecent": "最近使ったアーカイブはありません",
+      "openRecent": "最近使った項目を開く",
+      "showInExplorer": "エクスプローラーで表示",
+      "showInFileManager": "ファイルマネージャーで表示",
+      "showInFinder": "Finderに表示",
+      "title": "ファイル"
+    },
+    "help": {
+      "title": "ヘルプ"
+    },
+    "view": {
+      "details": "詳細サイドバー",
+      "dialogControls": "ダイアログの項目",
+      "hiddenFiles": "隠しファイル",
+      "places": "場所サイドバー",
+      "plugins": "プラグイン…",
+      "showItemsAs": "項目の表示方法",
+      "startPage": "スタートページ",
+      "statusBar": "ステータスバー",
+      "themeSystem": "システムに合わせる",
+      "title": "表示"
+    }
+  },
+  "menuBar": {
+    "quit": "PituZipを終了",
+    "show": "PituZipを表示"
+  },
+  "pages": {
+    "explorer": {
+      "drop": {
+        "addTo": "{0}に追加",
+        "create": "新しいアーカイブを作成"
+      },
+      "empty": {
+        "denied": "このフォルダーにアクセスする権限がありません。",
+        "deniedMac": "macOSがこのフォルダーへのアクセスを許可していません。システム設定の「プライバシーとセキュリティ」、「ファイルとフォルダ」で変更できます。",
+        "folder": "このフォルダーは空です",
+        "search": "見つかりませんでした",
+        "unreadable": "このフォルダーを読み込めません。移動されたか、接続が切れている可能性があります。"
+      },
+      "menu": {
+        "addFiles": "ファイルを追加…",
+        "addFolders": "フォルダーを追加…",
+        "checksums": "チェックサム…",
+        "compressFolder": "このフォルダーを圧縮…",
+        "compressToNamed": "「{0}」に圧縮",
+        "compressWithPreset": "プリセットで圧縮",
+        "extractHere": "ここに展開",
+        "extractToNamed": "「{0}」に展開",
+        "extractToSeparate": "それぞれのフォルダーに展開",
+        "openAsArchive": "アーカイブとして開く",
+        "showHidden": "隠しファイルを表示"
+      },
+      "search": {
+        "placeholder": "このフォルダーを検索",
+        "tip": "名前の一部、または*.jpgのようなパターン。下のフォルダーも検索します。"
+      },
+      "tips": {
+        "openProgress": "進行状況ウィンドウを開く",
+        "up": "1つ上のフォルダーへ"
+      }
+    },
+    "start": {
+      "buttons": {
+        "create": "新しいアーカイブ",
+        "open": "アーカイブを開く…",
+        "showOpen": "表示する"
+      },
+      "descriptions": {
+        "create": "ファイルやフォルダーを圧縮",
+        "open": "中を見る、展開する、変更する"
+      },
+      "drop": "アーカイブをドロップすると開き、ファイルをドロップすると圧縮します",
+      "openArchive": "{0}を開いています",
+      "subtitle": "アーカイブを開く、作成する、展開する"
+    }
+  },
+  "passwords": {
+    "errors": {
+      "damaged": "保存されたパスワードが壊れています。",
+      "keychain": "キーチェーンがエラーを報告しました（{0}）。",
+      "keychainDenied": "PituZipにキーチェーンの使用が許可されませんでした。",
+      "keyring": "キーリングを使用できません：{0}",
+      "keyringMissing": "パスワードの保存には、libsecretと、GNOME KeyringやKWalletなどのキーリングが必要です。",
+      "notSaved": "パスワードは保存されませんでした",
+      "windowsDecrypt": "Windowsは保存されたパスワードを復号できませんでした。保存したユーザーだけが使えます。",
+      "windowsSave": "Windowsはパスワードを保存できませんでした。"
+    },
+    "labels": {
+      "names": "アーカイブ名"
+    },
+    "stores": {
+      "keychain": "キーチェーン",
+      "keyring": "キーリング",
+      "unknown": "不明",
+      "windows": "Windowsのデータ保護"
+    }
+  },
+  "places": {
+    "computer": "コンピューター",
+    "desktop": "デスクトップ",
+    "disks": "ディスク",
+    "documents": "書類",
+    "downloads": "ダウンロード",
+    "home": "ホーム",
+    "title": "場所"
+  },
+  "presets": {
+    "buttons": {
+      "duplicate": "複製",
+      "edit": "編集…",
+      "new": "新規…"
+    },
+    "columns": {
+      "more": "その他"
+    },
+    "empty": "プリセットはまだありません。プリセットは、新しいアーカイブの設定をまとめて名前を付けて保存します。",
+    "tips": {
+      "edit": "名前または設定を変更（ダブルクリック）"
+    },
+    "title": "プリセット",
+    "values": {
+      "dictionary": "辞書{0} MB",
+      "missingFormat": "{0}（見つかりません）",
+      "namesHidden": "ファイル名を隠す",
+      "notSolid": "ファイルを個別に圧縮",
+      "parts": "{0}ごとに分割",
+      "tested": "テスト済み"
+    }
+  },
+  "progress": {
+    "buttons": {
+      "background": "バックグラウンドで実行",
+      "continue": "再開",
+      "pause": "一時停止"
+    },
+    "labels": {
+      "currentFile": "現在のファイル",
+      "elapsed": "経過時間",
+      "remaining": "残り時間（目安）",
+      "speed": "速度",
+      "total": "全体"
+    },
+    "remaining": {
+      "fewSeconds": "数秒",
+      "hour": "1時間",
+      "hours": "{0}時間",
+      "minute": "1分",
+      "minutes": "{0:N0}分",
+      "seconds": "{0:N0}秒"
+    },
+    "states": {
+      "paused": "一時停止中",
+      "pausedAt": "{0}で一時停止中：{1}",
+      "pausedWith": "一時停止中：{0}"
+    },
+    "tips": {
+      "background": "PituZipを隠して続行します。メニューバーのアイコンに進行状況が表示されます。",
+      "pause": "処理を止めてCPUを解放します。ここまでの結果は残ります。"
+    },
+    "title": "進行状況"
+  },
+  "recent": {
+    "buttons": {
+      "clear": "消去"
+    },
+    "empty": "開いたアーカイブがここに表示されます。",
+    "tips": {
+      "clear": "この一覧を空にする",
+      "remove": "この一覧から削除"
+    },
+    "title": "最近使った項目"
+  },
+  "ribbon": {
+    "buttons": {
+      "analyze": "分析",
+      "checkFiles": "ファイルを照合…",
+      "compress": "圧縮…",
+      "compressSome": "圧縮（{0}）…",
+      "details": "詳細",
+      "extractAll": "すべて展開",
+      "extractAllAsk": "すべて展開…",
+      "extractSelected": "選択項目を展開（{0}）",
+      "extractSome": "展開（{0}）…",
+      "files": "ファイル…",
+      "folders": "フォルダー…",
+      "new": "新規",
+      "places": "場所",
+      "testAll": "すべてテスト",
+      "testSome": "テスト（{0}）",
+      "usualColumns": "標準の列"
+    },
+    "labels": {
+      "showItemsAs": "項目の表示方法"
+    },
+    "tabs": {
+      "archive": "アーカイブ",
+      "home": "ホーム",
+      "start": "スタート",
+      "view": "表示"
+    },
+    "tips": {
+      "add": "現在のフォルダーに追加",
+      "addEncrypted": "このアーカイブは暗号化されています。変更するには先に展開してください",
+      "addNested": "変更するには、先に外側のアーカイブから展開してください",
+      "addNothingOpen": "先にアーカイブを開くか作成してください",
+      "addReadOnly": "このアーカイブは読み取り専用です",
+      "analyze": "容量を占めているものと、圧縮の効果を表示します",
+      "checksum": "チェックサムの表示、書き出し、照合",
+      "closeArchive": "アーカイブを閉じて、そのフォルダーを表示",
+      "compress": "選択した項目を新しいアーカイブに入れます",
+      "copyFiles": "ファイルをコピー",
+      "create": "アーカイブを作成",
+      "darkMode": "ダークモードにする",
+      "delete": "選択した項目をアーカイブから削除",
+      "details": "選択した項目の詳細",
+      "hiddenFiles": "ディスク上のフォルダーの隠しファイル",
+      "lightMode": "ライトモードにする",
+      "menu": "メニュー",
+      "pasteFiles": "ファイルを貼り付け",
+      "places": "場所と最近使ったアーカイブ",
+      "preview": "選択したファイルを他のアプリなしで表示（スペース）",
+      "rename": "選択した項目の名前を変更（F2）",
+      "showInFileManager": "ファイルマネージャーで表示",
+      "showItemsAs": "アーカイブの一覧方法",
+      "start": "開く、圧縮、最近使ったアーカイブ",
+      "statusBar": "情報と進行状況を表示する下部のバー",
+      "test": "展開せずに、データが壊れていないか確認します"
+    }
+  },
+  "settings": {
+    "about": {
+      "data": "あなたのデータ",
+      "folder": {
+        "description": "設定、最近使ったアーカイブ、プラグインが入っています。",
+        "title": "設定フォルダー"
+      },
+      "guide": "ユーザーガイド",
+      "licence": "PolyForm Noncommercial License 1.0.0のもと、非商用利用は無料です。商用利用にはライセンスが必要です：{0}。ソースコード：{1}",
+      "licenceTexts": "ライセンスの全文はアプリの次のフォルダーにあります：{0}。",
+      "reset": {
+        "button": "リセット…",
+        "description": "すべての設定を初期化します。プリセット、プラグイン、保存したパスワードは残ります。",
+        "title": "初期設定に戻す"
+      },
+      "sevenZip": "7-Zipライブラリ（copyright © Igor Pavlov）を使用しています。GNU LGPLで提供され、RARコードにはunRARの制限があります。ソースコード：{0}。PituZipは7-Zipとは関係がありません。",
+      "source": "ソースコード",
+      "title": "情報"
+    },
+    "appearance": {
+      "language": {
+        "description": "言語はPituZipを再起動すると変わります。",
+        "title": "言語"
+      },
+      "sameAsSystem": "システムに合わせる",
+      "theme": {
+        "dark": "ダーク",
+        "description": "歯車の横のボタンでも、ライトとダークを切り替えられます。",
+        "light": "ライト"
+      },
+      "title": "外観"
+    },
+    "create": {
+      "description": "新しいアーカイブのダイアログの初期値です。そこで選んだ内容も記憶されます。",
+      "skipSystemFiles": {
+        "description": ".DS_Store、Thumbs.dbなどのファイル。"
+      },
+      "title": "新しいアーカイブ"
+    },
+    "explorer": {
+      "details": {
+        "description": "選択した項目の詳細を右側に表示します。",
+        "title": "詳細サイドバー"
+      },
+      "doubleClick": {
+        "description": "フォルダーとアーカイブは常にエクスプローラーで開きます。スペースキーは常にプレビューを表示します。",
+        "preview": "プレビューを表示",
+        "title": "ファイルのダブルクリック"
+      },
+      "groups": {
+        "list": "一覧",
+        "window": "ウィンドウ"
+      },
+      "hiddenFiles": {
+        "description": "ディスク上のフォルダーの隠しファイルも一覧に表示します。"
+      },
+      "places": {
+        "description": "よく使うフォルダーと最近使ったアーカイブを左側に表示します。",
+        "title": "場所サイドバー"
+      },
+      "showItemsAs": "アーカイブ内の項目の表示方法",
+      "statusBar": {
+        "description": "フォルダーやアーカイブの情報と結果を下部に表示します。オフでも、進行状況ウィンドウを使わない長い処理では表示されます。"
+      }
+    },
+    "extract": {
+      "avoidDouble": "同じ名前のフォルダーが重なるのを避ける",
+      "description": "展開のダイアログの初期値です。そこで選んだ内容も記憶されますが、既存のファイルの扱いは記憶されません。",
+      "folders": {
+        "all": "すべて作成",
+        "below": "開いているフォルダー以下を作成",
+        "none": "作成せず、すべてまとめる",
+        "title": "フォルダー"
+      },
+      "needsLevel": "ダイアログの項目が「詳細」または「プロ」のときに有効です。",
+      "title": "展開",
+      "to": {
+        "besideArchive": "アーカイブと同じ場所",
+        "lastUsed": "前回展開した場所"
+      }
+    },
+    "general": {
+      "controls": {
+        "description": "アーカイブの作成と展開のときに選べる項目の量です。",
+        "title": "ダイアログの項目"
+      },
+      "progressWindow": {
+        "description": "1秒以上かかる処理のときに開きます。オフの場合は、ステータスバーに進行状況が表示されます。",
+        "title": "進行状況ウィンドウ"
+      },
+      "recent": {
+        "description": "最近開いたアーカイブの一覧を保存します。オフにすると一覧は空になります。",
+        "title": "最近使ったアーカイブ"
+      },
+      "startup": {
+        "description": "ファイルを指定せずに起動したときの画面です。",
+        "lastUsed": "最後に使った画面",
+        "startPage": "スタートページ",
+        "title": "PituZipの起動時"
+      }
+    },
+    "integration": {
+      "explorer": {
+        "choose": "選択…",
+        "commands": "右クリックメニューのコマンド",
+        "commandsDescription": "ファイルとフォルダーの圧縮、アーカイブの展開。PituZipをアーカイブ用のアプリとしても登録します。PituZipを移動した場合は、もう一度オンにしてください。",
+        "defaultApp": "アーカイブの既定のアプリ",
+        "defaultAppDescription": "Windowsでは、設定画面でご自身が選択する必要があります。",
+        "title": "エクスプローラー"
+      },
+      "icon": {
+        "always": "起動中は常に",
+        "description": "進行状況を表示し、アーカイブを開く、一時停止、キャンセルのコマンドがあります。",
+        "menuBar": "メニューバー",
+        "never": "表示しない",
+        "notificationArea": "通知領域",
+        "title": "アイコン",
+        "whileWorking": "処理中のみ"
+      },
+      "title": "システム連携",
+      "types": {
+        "all": "すべてオンにする",
+        "description": "これらの種類のアーカイブは、ダブルクリックするとPituZipで開きます。オフにすると、以前のアプリに戻ります。",
+        "error": "システムが変更を受け付けませんでした。",
+        "noApp": "アプリ未設定",
+        "opensIn": "{0}で開きます",
+        "title": "PituZipで開く"
+      }
+    },
+    "pages": "ページ",
+    "passwords": {
+      "buttons": {
+        "hide": "隠す",
+        "retry": "再試行",
+        "show": "表示"
+      },
+      "empty": "保存されたパスワードはありません。",
+      "namesTip": "*は任意の文字列、?は任意の1文字を表します。複数の名前はセミコロンで区切ります。",
+      "save": {
+        "description": "確認する前に、アーカイブ名に合うパスワードを試します。保存先：{0}。オフにすると、下のパスワードは残りますが使われません。",
+        "title": "パスワードを保存"
+      },
+      "saved": "保存したパスワード",
+      "title": "パスワード"
+    },
+    "plugins": {
+      "author": "作者：{0}。",
+      "builtIn": {
+        "checksums": "チェックサム",
+        "columns": "列",
+        "encryption": "暗号化",
+        "formats": "形式",
+        "title": "内蔵"
+      },
+      "buttons": {
+        "folder": "プラグインフォルダーを開く",
+        "off": "オフにする",
+        "on": "オンにする",
+        "trust": "信頼する…"
+      },
+      "description": "プラグインは形式、列、表示、パネル、チェックサムを追加します。インストールするには、そのフォルダーをプラグインフォルダーに入れてPituZipを再起動してください。",
+      "empty": "プラグインはインストールされていません。",
+      "notice": {
+        "text": "PituZipプロジェクトはプラグインを所有、確認、推奨しておらず、いかなる権利も持たず、法律で認められる範囲で一切の責任を負いません。プラグインの動作と、必要な権利やライセンスの取得については、その作者が責任を負います。",
+        "title": "プラグインは第三者が作成しています"
+      },
+      "restart": "変更はPituZipを再起動すると有効になります。",
+      "states": {
+        "inUse": "使用中：{0}。",
+        "notLoaded": "読み込まれていません。{0}",
+        "notLoadedBy": "読み込まれていません。{0}{1}",
+        "notSupported": "読み込まれていません：このバージョンのPituZipはプラグインに対応していません。",
+        "off": "オフです。",
+        "willBeOn": "次回オンになります。",
+        "willLoad": "次回読み込まれます。"
+      },
+      "title": "プラグイン",
+      "unsupported": {
+        "text": "バージョン0.4から、PituZipはシステムごとにコンパイルされています。サイズは大幅に小さくなりましたが、後から追加したコードは実行できません。",
+        "title": "プラグインはインストールできなくなりました"
+      }
+    },
+    "savedAtOnce": "変更はすぐに保存されます。",
+    "title": "設定"
+  },
+  "status": {
+    "busy": {
+      "adding": "{0}に追加中…",
+      "analyzing": "{0}を分析中…",
+      "checking": "ファイルを照合中…",
+      "copying": "{0}をコピー中…",
+      "creating": "{0}を作成中…",
+      "deleting": "{0}から削除中…",
+      "encrypting": "（暗号化中）",
+      "extracting": "{0}を展開中…",
+      "opening": "{0}を開いています…",
+      "reading": "{0}を読み込み中…",
+      "readingFiles": "ファイルを読み込み中…",
+      "renaming": "{0}内の名前を変更中…",
+      "step": "{0}/{1}：",
+      "testing": "{0}をテスト中…",
+      "unpacking": "{0}から展開中…"
+    },
+    "cancelled": "キャンセルしました",
+    "cancelledWith": "キャンセルしました。{0}",
+    "cancelling": "キャンセル中…",
+    "clipboardEmpty": "クリップボードにファイルがありません",
+    "damagedArchive": "{0}。このアーカイブは壊れています。一部の項目が欠けている可能性があります。",
+    "done": {
+      "added": "{0}を追加しました",
+      "checksumsCreated": "{1}の{0}を作成しました",
+      "compressed": "{0}を圧縮しました",
+      "compressedInto": "{0}を{1}に圧縮しました",
+      "copied": "{0}をコピーしました",
+      "deleted": "{0}を削除しました",
+      "extracted": "{0}を展開しました",
+      "extractedHere": "{0}をここに展開しました",
+      "extractedTo": "{0}を{1}に展開しました",
+      "extractedToSeparate": "{0}をそれぞれのフォルダーに展開しました",
+      "opened": "{0}を開きました",
+      "partly": "{1}中{0}個（問題なし）",
+      "pasted": "{0}を貼り付けました",
+      "renamed": "{0}の名前を{1}に変更しました",
+      "tested": "{0}をテストしました",
+      "testedOk": "{0}をテストしました。問題はありません",
+      "unpacked": "{0}を展開しました"
+    },
+    "facts": {
+      "ofOriginalSize": "元のサイズの{0}",
+      "selected": "{0:N0}項目を選択",
+      "selectedWithSize": "{0:N0}項目を選択、{1}"
+    },
+    "failed": "失敗しました",
+    "finishedWithProblems": "完了しましたが、問題がありました",
+    "found": "{1}で{0}が見つかりました",
+    "problemsFollow": "{0}。問題：",
+    "readyToDrag": "展開しました。もう一度ドラッグしてドロップしてください"
+  },
+  "views": {
+    "allFiles": "すべてのファイル",
+    "folders": "フォルダー"
+  }
+}

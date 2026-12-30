@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/SevenZip.Engine/SevenZip.Engine.csproj" />
+    <ProjectReference Include="../../src/PituZip.Engine/PituZip.Engine.csproj" />
   </ItemGroup>
 
 </Project>
