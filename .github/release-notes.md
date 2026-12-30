@@ -7,11 +7,13 @@ PituZip now speaks five languages, is about a third of the size to download, and
 - New: Properties in the right-click menu, and commands that compress at once, also with a preset
 - New: a table to create, edit and remove presets
 - New: settings for the types of archives that open in PituZip, the icon in the menu bar or notification area, and the right-click menu of File Explorer on Windows
-- Changed: the app is compiled for each system, so it is much smaller
+- Changed: the app is compiled for each system, so it is much smaller. On a Mac with Apple silicon, the download is 24 MB
 - Changed: plugins made by others can no longer be installed or loaded. The settings list what is built in
 - Fixed: the buttons on the View tab work, and show whether they are on
 
 The Windows and Linux versions have been tested less than the Mac version. Keep a copy of archives you can't replace before you edit them.
+
+**Coming from 0.3.0?** Replace the old app with the new one. Your settings, recent archives and saved passwords stay. A Mac may ask once whether PituZip can use the passwords in the Keychain.
 
 **Which file?**
 
