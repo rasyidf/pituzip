@@ -38,7 +38,7 @@ In five languages, about a third of the download size, and easier to use from ot
 - The projects, assemblies and namespaces are called `PituZip.*` instead of `SevenZip.*`, and the program inside the Mac app is
   `PituZip`. Classes that wrap the 7-Zip library, such as `SevenZipLibrary`, keep their names
 - Texts are in `src/PituZip.App/Locales`, one JSON file for each language, and have keys such as `common.actions.copy`.
-  `src/Rasyidf.Localization` reads them. A test finds keys that are missing or not used
+  `src/Rasyidf.Localization.Core` reads them. A test finds keys that are missing or not used
 - `scripts/package-macos.sh` and `scripts/package-portable.sh` compile ahead of time (Native AOT). Linux needs clang for it
 - The plugin interfaces stay, as the built-in modules use them. Loading plugins from a folder is deprecated, and only works in
   builds with the .NET runtime, such as `dotnet run -p:PublishAot=false`

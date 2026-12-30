@@ -10,7 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Rasyidf.Localization/Rasyidf.Localization.csproj" />
+    <ProjectReference Include="../Rasyidf.Localization.Core/Rasyidf.Localization.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -15,7 +15,7 @@ licence of PituZip.
   [README](src/PituZip.Plugins/README.md) explains how to write a plugin
 - `src/PituZip.Modules.Formats`, `src/PituZip.Modules.Views` and `src/PituZip.Modules.Encryption` are the built-in formats,
   views and encryption. They use the same interfaces as plugins, so add new ones there and not in the app
-- `src/Rasyidf.Localization` finds the texts in the language of the user, and `src/Rasyidf.Localization.Avalonia` is its XAML
+- `src/Rasyidf.Localization.Core` finds the texts in the language of the user, and `src/Rasyidf.Localization.Avalonia` is its XAML
   part. The texts are in `src/PituZip.App/Locales`. Put a new one in every file, and use its key: `Tr.Get("status.found", …)`
   or `{l:Tr common.actions.copy}`. The tests list keys that are missing
 - `samples/PituZip.Sample.Plugin` is a small plugin. The app tests load it, but the released app cannot. See

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A copy of the package of the same name. It has no user interface. -->
+  <PropertyGroup>
+    <RootNamespace>Rasyidf.Localization</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+</Project>
