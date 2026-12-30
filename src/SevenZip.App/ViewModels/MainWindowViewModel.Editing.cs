@@ -288,11 +288,12 @@ public sealed partial class MainWindowViewModel
         string folder = CurrentFolder!.FullPath;
         bool? wrongPassword = archive is { IsEncrypted: true, Password: null } ? false : null;
         OperationSummary? summary = null;
+        PasswordFinder finder = FindPasswordFor(name);
         while (summary is null)
         {
             if (wrongPassword is { } wasWrong)
             {
-                if (await _dialogs.AskPasswordAsync(name, wasWrong) is not { } password)
+                if (await finder.NextAsync(wasWrong) is not { } password)
                 {
                     archive.Password = wasWrong ? null : archive.Password;
                     ShowFolderStatus();
@@ -317,6 +318,11 @@ public sealed partial class MainWindowViewModel
             {
                 break;
             }
+        }
+
+        if (summary is not null)
+        {
+            await finder.AcceptAsync();
         }
 
         // Also reopen if replacing the file failed at the very last step: the old archive is closed by then.

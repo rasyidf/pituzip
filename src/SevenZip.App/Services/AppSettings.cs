@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 
 using SevenZip.Engine;
@@ -31,6 +33,26 @@ public enum StartupView
     Explorer,
 }
 
+/// <summary>What a double-click does with a file that is not an archive.</summary>
+public enum FileAction
+{
+    /// <summary>Shows it in PituZip.</summary>
+    Preview,
+
+    /// <summary>Opens it with the app the system uses for it.</summary>
+    DefaultApp,
+}
+
+/// <summary>Which folder the dialog for extracting suggests.</summary>
+public enum ExtractTarget
+{
+    /// <summary>One beside the archive, with its name.</summary>
+    BesideArchive,
+
+    /// <summary>One with the name of the archive, where the user extracted last.</summary>
+    LastUsed,
+}
+
 /// <summary>Choices that are remembered. Every change is stored at once. Passwords are never part of this.</summary>
 public sealed partial class AppSettings : ObservableObject
 {
@@ -41,23 +63,7 @@ public sealed partial class AppSettings : ObservableObject
     public AppSettings(string filePath)
     {
         Values values = JsonFile.Load<Values>(filePath) ?? new Values();
-        ShowDetails = values.ShowDetails;
-        ShowPlaces = values.ShowPlaces;
-        ShowHidden = values.ShowHidden;
-        Startup = Enum.IsDefined(values.Startup) ? values.Startup : StartupView.LastUsed;
-        UsedExplorer = values.UsedExplorer;
-        Theme = Enum.IsDefined(values.Theme) ? values.Theme : AppTheme.System;
-        Format = values.Format ?? "7z";
-        Strength = Enum.IsDefined(values.Strength) ? values.Strength : CompressionStrength.Normal;
-        SkipSystemFiles = values.SkipSystemFiles;
-        TestAfterCreate = values.TestAfterCreate;
-        OpenAfterExtract = values.OpenAfterExtract;
-        Level = Enum.IsDefined(values.Level) ? values.Level : ControlLevel.Simple;
-        View = values.View ?? string.Empty;
-        Columns = values.Columns;
-        ExtractPaths = Enum.IsDefined(values.ExtractPaths) ? values.ExtractPaths : PathMode.Full;
-        AvoidDuplicateRoot = values.AvoidDuplicateRoot;
-        ShowProgressWindow = values.ShowProgressWindow;
+        Apply(values);
         Presets = [.. (values.Presets ?? []).OfType<CompressPreset>().Where(p => p is { Name.Length: > 0, Format: not null, Volumes: not null, Parameters: not null }
             && Enum.IsDefined(p.Level) && Enum.IsDefined(p.Strength) && Enum.IsDefined(p.Method))];
 
@@ -137,6 +143,34 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool ShowProgressWindow { get; set; }
 
+    /// <summary>Let the user save passwords, and use those that fit. The system keeps them, not this file.</summary>
+    [ObservableProperty]
+    public partial bool SavePasswords { get; set; }
+
+    /// <summary>Show the status bar.</summary>
+    [ObservableProperty]
+    public partial bool ShowStatusBar { get; set; }
+
+    /// <summary>What a double-click does with a file that is not an archive.</summary>
+    [ObservableProperty]
+    public partial FileAction OpenFilesWith { get; set; }
+
+    /// <summary>Keep a list of the archives that were opened last.</summary>
+    [ObservableProperty]
+    public partial bool RememberRecent { get; set; }
+
+    /// <summary>What the dialog for extracting starts with for files that exist. It does not change this.</summary>
+    [ObservableProperty]
+    public partial OverwriteMode Overwrite { get; set; }
+
+    /// <summary>Which folder the dialog for extracting suggests.</summary>
+    [ObservableProperty]
+    public partial ExtractTarget ExtractTo { get; set; }
+
+    /// <summary>The folder for <see cref="ExtractTarget.LastUsed"/>, if there is one.</summary>
+    [ObservableProperty]
+    public partial string? LastExtractFolder { get; set; }
+
     /// <summary>Named choices for new archives, by name.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<CompressPreset> Presets { get; set; }
@@ -150,6 +184,38 @@ public sealed partial class AppSettings : ObservableObject
     /// <param name="show">Whether to show it.</param>
     public void ShowColumn(IEnumerable<ListColumn> all, ListColumn column, bool show) =>
         Columns = [.. all.Where(c => c == column ? show : IsColumnShown(c)).Select(c => c.Id)];
+
+    /// <summary>Goes back to the defaults. Presets stay, as they are the user's own work.</summary>
+    public void Reset() => Apply(new Values());
+
+    [MemberNotNull(nameof(Format), nameof(View))]
+    private void Apply(Values values)
+    {
+        ShowDetails = values.ShowDetails;
+        ShowPlaces = values.ShowPlaces;
+        ShowHidden = values.ShowHidden;
+        Startup = Enum.IsDefined(values.Startup) ? values.Startup : StartupView.LastUsed;
+        UsedExplorer = values.UsedExplorer;
+        Theme = Enum.IsDefined(values.Theme) ? values.Theme : AppTheme.System;
+        Format = values.Format ?? "7z";
+        Strength = Enum.IsDefined(values.Strength) ? values.Strength : CompressionStrength.Normal;
+        SkipSystemFiles = values.SkipSystemFiles;
+        TestAfterCreate = values.TestAfterCreate;
+        OpenAfterExtract = values.OpenAfterExtract;
+        Level = Enum.IsDefined(values.Level) ? values.Level : ControlLevel.Simple;
+        View = values.View ?? string.Empty;
+        Columns = values.Columns;
+        ExtractPaths = Enum.IsDefined(values.ExtractPaths) ? values.ExtractPaths : PathMode.Full;
+        AvoidDuplicateRoot = values.AvoidDuplicateRoot;
+        ShowProgressWindow = values.ShowProgressWindow;
+        SavePasswords = values.SavePasswords;
+        ShowStatusBar = values.ShowStatusBar;
+        OpenFilesWith = Enum.IsDefined(values.OpenFilesWith) ? values.OpenFilesWith : FileAction.Preview;
+        RememberRecent = values.RememberRecent;
+        Overwrite = Enum.IsDefined(values.Overwrite) ? values.Overwrite : OverwriteMode.Skip;
+        ExtractTo = Enum.IsDefined(values.ExtractTo) ? values.ExtractTo : ExtractTarget.BesideArchive;
+        LastExtractFolder = values.LastExtractFolder;
+    }
 
     private void Save() => JsonFile.Save(_filePath, new Values
     {
@@ -170,6 +236,13 @@ public sealed partial class AppSettings : ObservableObject
         ExtractPaths = ExtractPaths,
         AvoidDuplicateRoot = AvoidDuplicateRoot,
         ShowProgressWindow = ShowProgressWindow,
+        SavePasswords = SavePasswords,
+        ShowStatusBar = ShowStatusBar,
+        OpenFilesWith = OpenFilesWith,
+        RememberRecent = RememberRecent,
+        Overwrite = Overwrite,
+        ExtractTo = ExtractTo,
+        LastExtractFolder = LastExtractFolder,
         Presets = Presets,
     });
 
@@ -209,6 +282,20 @@ public sealed partial class AppSettings : ObservableObject
         public bool AvoidDuplicateRoot { get; init; }
 
         public bool ShowProgressWindow { get; init; } = true;
+
+        public bool SavePasswords { get; init; }
+
+        public bool ShowStatusBar { get; init; } = true;
+
+        public FileAction OpenFilesWith { get; init; }
+
+        public bool RememberRecent { get; init; } = true;
+
+        public OverwriteMode Overwrite { get; init; }
+
+        public ExtractTarget ExtractTo { get; init; }
+
+        public string? LastExtractFolder { get; init; }
 
         public IReadOnlyList<CompressPreset?>? Presets { get; init; }
     }

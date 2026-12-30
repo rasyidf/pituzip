@@ -140,7 +140,14 @@ public sealed partial class MainWindowViewModel
 
     private async Task ExtractManyAsync(IReadOnlyList<string> paths)
     {
-        if (paths.Count == 0 || await _dialogs.AskExtractAsync(Path.GetDirectoryName(paths[0])!,
+        if (paths.Count == 0)
+        {
+            return;
+        }
+
+        string suggested = Settings.ExtractTo == ExtractTarget.LastUsed && Directory.Exists(Settings.LastExtractFolder)
+            ? Settings.LastExtractFolder : Path.GetDirectoryName(paths[0])!;
+        if (await _dialogs.AskExtractAsync(suggested,
             $"{Count(paths.Count, "archive")}, each in its own folder,", needsPassword: true) is not { } request)
         {
             return;
@@ -148,6 +155,7 @@ public sealed partial class MainWindowViewModel
 
         var questions = new OverwriteQuestions(_dialogs);
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        Settings.LastExtractFolder = request.Destination;
         bool completed = await RunBatchAsync(paths, request.Password, "Extracted", $" to {request.Destination}", () =>
         {
             string folder = Unused(Path.Combine(request.Destination, Path.GetFileName(SuggestDestination())), folders);

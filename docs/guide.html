@@ -89,7 +89,7 @@
       <h3>Downloaded archives</h3>
       <p>macOS and Windows mark files from the internet and check marked programs before they run. PituZip puts the mark of an archive on the files that come out of it.</p>
       <h3>Preview</h3>
-      <p>Double-click a file that isn’t an archive, or select any file and press Space. PituZip shows text, pictures and the list of files in an archive without another app, and everything else as bytes. Of a long text it shows the first 4 MB. If a file on your disk is an archive with an unusual name, right-click it and choose Open as archive.</p>
+      <p>Double-click a file that isn’t an archive, or select any file and press Space. In the settings you can make the double-click open the usual app instead. PituZip shows text, pictures and the list of files in an archive without another app, and everything else as bytes. Of a long text it shows the first 4 MB. If a file on your disk is an archive with an unusual name, right-click it and choose Open as archive.</p>
       <h3>Drag, copy and paste</h3>
       <p>Drag files and folders from the list to the desktop, a folder or another app. For files in an archive, PituZip unpacks a copy first. If you let go before it is ready, drag once more. Copy (<kbd>⌘C</kbd>) works the same way: paste in your file manager, before you quit PituZip.</p>
       <p>Paste (<kbd>⌘V</kbd>) adds files you copied elsewhere to the open 7z, zip or tar archive, or to the folder you are looking at. In a folder, a file with a name that is taken gets a new one, such as “photo (2).jpg”.</p>
@@ -158,13 +158,25 @@
       <p>Other formats, such as tar.gz, have no encryption of their own. At the Advanced level you can enter a password for them too, and PituZip encrypts the finished archive in the <a href="https://age-encryption.org">age</a> format. The file is then named <code>photos.tar.gz.age</code>, for example, and hides the file names as well. For 7z and zip, choose age under Encryption at the Professional level.</p>
       <p>The other person needs PituZip or another program for age files. You can’t split these files into parts, and to change one you have to extract it first. PituZip opens age files with a password, but not those made for a key.</p>
       <p>To show an age file, PituZip decrypts a copy to a temporary folder that only you can read. It deletes the copy when you close the archive. If the app crashes, it deletes the copy the next time you start it.</p>
+      <h3 id="saved-passwords">Saved passwords</h3>
+      <p>PituZip saves no passwords unless you turn it on: in the settings, choose Passwords &gt; Save passwords. Then the question for a password has a box to save it, with the names of the archives it is for. You can also add passwords in the settings.</p>
+      <p>In a name, <code>*</code> stands for any characters and <code>?</code> for one, such as <code>backup-*.7z</code>. Separate several names with a semicolon. When an archive needs a password, PituZip tries the saved ones that fit its name, the newest first, and only asks if none works. It doesn’t use them for new archives.</p>
+      <p>Your system keeps the passwords: the Keychain on macOS, a file that Windows encrypts for your account, or the keyring on Linux, such as GNOME Keyring or KWallet. They stay on this computer. Someone who can use your account while you are signed in can see them. After an update of PituZip, macOS may ask you once to allow it to use the Keychain, because the app has no paid certificate.</p>
       <h3>Lost passwords</h3>
-      <p>PituZip never stores passwords and can’t recover one you have lost.</p>
+      <p>PituZip can’t recover a password you have lost. It only knows those you <a href="#saved-passwords">saved</a>.</p>
     </section>
 
     <section id="settings">
       <h2>Settings</h2>
-      <p>Choose the gear at the top right, or press <kbd>⌘,</kbd>. You can set which view PituZip starts with, the theme, the sidebars and columns, and what the dialogs for new archives and for extracting start with. You can also remove presets and manage plugins there. Changes apply at once.</p>
+      <p>Choose the gear at the top right, or press <kbd>⌘,</kbd>. Changes apply at once. The pages are:</p>
+      <ul>
+        <li>General: the view PituZip starts with, the theme, how much the dialogs show, the progress window and the list of recent archives</li>
+        <li>Explorer: what a double-click does with a file, the sidebars, the status bar, hidden files and columns</li>
+        <li>New archives and Extracting: what these dialogs start with, such as the folder to extract to and what happens to files that already exist. Presets are there too</li>
+        <li>Passwords and Plugins</li>
+        <li>About: the version, the folder with your settings, and a button that resets all settings</li>
+      </ul>
+      <p>Buttons on the View tab also show and hide the sidebars, the status bar and hidden files. Without a status bar you see no short results, such as “Extracted 5 items”. Problems still open a message, and the bar comes back for long work without a progress window.</p>
       <p>The button beside the gear changes between light and dark mode. To follow your system again, set the theme to Same as system in the settings.</p>
     </section>
 
@@ -217,12 +229,14 @@
         <li>Start PituZip again, go back to Settings &gt; Plugins and choose Trust.</li>
         <li>Start PituZip once more.</li>
       </ol>
-      <p>A plugin can do everything you can do on your computer, including use the network, so only trust one if you know where it comes from. One that adds encryption also gets the passwords you enter for it. PituZip asks again if any file of a plugin changes. The <a href="https://github.com/rasyidf/pituzip/blob/main/src/SevenZip.Plugins/README.md">plugin guide</a> explains how to write one.</p>
+      <p>A plugin can do everything you can do on your computer, including use the network, so only trust one if you know where it comes from. One that adds encryption also gets the passwords you enter for it, and the saved ones it is tried with. PituZip asks again if any file of a plugin changes. The <a href="https://github.com/rasyidf/pituzip/blob/main/src/SevenZip.Plugins/README.md">plugin guide</a> explains how to write one.</p>
+      <h3>Plugins are made by others</h3>
+      <p>The PituZip project does not own, check or endorse plugins made by others, has no rights to them, and accepts no liability for them, as far as the law allows. The author of a plugin is responsible for what it does, and for having the rights and licences it needs, such as for a compression format that belongs to someone else.</p>
     </section>
 
     <section id="data">
       <h2>Your data</h2>
-      <p>PituZip makes no network connections. It keeps its files in <code>~/Library/Application Support/PituZip</code> on a Mac, <code>%APPDATA%\PituZip</code> on Windows and <code>~/.config/PituZip</code> on Linux: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and dialog choices and your presets. If you use plugins, they are in the <code>plugins</code> folder there, and <code>plugin-policy.json</code> says which ones you trust. Clear above the recent archives empties the recent list.</p>
+      <p>PituZip makes no network connections. It keeps its files in <code>~/Library/Application Support/PituZip</code> on a Mac, <code>%APPDATA%\PituZip</code> on Windows and <code>~/.config/PituZip</code> on Linux: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and dialog choices and your presets. If you use plugins, they are in the <code>plugins</code> folder there, and <code>plugin-policy.json</code> says which ones you trust. <a href="#saved-passwords">Saved passwords</a> are in the password store of your system; on Windows that is the encrypted file <code>passwords.dat</code> in this folder. Clear above the recent archives empties the recent list.</p>
     </section>
 
     <section id="problems">

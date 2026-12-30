@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
@@ -12,6 +14,7 @@ namespace SevenZip.App.Views;
 public sealed partial class SettingsDialog : Window
 {
     private readonly AppSettings? _settings;
+    private readonly List<Action> _refresh = [];
 
     /// <summary>Creates an empty dialog for the previewer.</summary>
     public SettingsDialog()
@@ -26,41 +29,65 @@ public sealed partial class SettingsDialog : Window
     /// <param name="plugins">The plugins, and what they add.</param>
     /// <param name="dialogs">Used by the plugins page.</param>
     /// <param name="page">The page to start on.</param>
-    public SettingsDialog(AppSettings settings, PluginHost plugins, IDialogService dialogs, SettingsPage page) : this()
+    /// <param name="passwords">The saved passwords, if the app can save them.</param>
+    public SettingsDialog(AppSettings settings, PluginHost plugins, IDialogService dialogs, SettingsPage page, PasswordBook? passwords = null) : this()
     {
         _settings = settings;
         DataContext = settings;
         ExtensionRegistry extensions = plugins.Extensions;
 
-        Connect(StartupBox, Enum.GetValues<StartupView>(), settings.Startup, v => settings.Startup = v);
-        Connect(ThemeBox, Enum.GetValues<AppTheme>(), settings.Theme, v => settings.Theme = v);
-        Connect(StrengthBox, Enum.GetValues<CompressionStrength>(), settings.Strength, v => settings.Strength = v);
-        Connect(PathsBox, [PathMode.Full, PathMode.Relative, PathMode.None], settings.ExtractPaths, v => settings.ExtractPaths = v);
-        LevelBox.Level = settings.Level;
-        LevelBox.LevelChanged += (_, _) => settings.Level = LevelBox.Level;
-
         // Both may name something of a plugin that is gone. The first one is used then.
         ViewBox.ItemsSource = extensions.Views.Select(v => v.Title).ToList();
-        Connect(ViewBox, [.. extensions.Views.Select(v => v.Id)], settings.View, v => settings.View = v);
         FormatBox.ItemsSource = extensions.Formats.Select(f => f.Name).ToList();
-        Connect(FormatBox, [.. extensions.Formats.Select(f => f.Id)], settings.Format, v => settings.Format = v);
 
+        Connect(StartupBox, Enum.GetValues<StartupView>(), () => settings.Startup, v => settings.Startup = v);
+        Connect(ThemeBox, Enum.GetValues<AppTheme>(), () => settings.Theme, v => settings.Theme = v);
+        Connect(OpenFilesBox, Enum.GetValues<FileAction>(), () => settings.OpenFilesWith, v => settings.OpenFilesWith = v);
+        Connect(ViewBox, [.. extensions.Views.Select(v => v.Id)], () => settings.View, v => settings.View = v);
+        Connect(FormatBox, [.. extensions.Formats.Select(f => f.Id)], () => settings.Format, v => settings.Format = v);
+        Connect(StrengthBox, Enum.GetValues<CompressionStrength>(), () => settings.Strength, v => settings.Strength = v);
+        Connect(ExtractToBox, Enum.GetValues<ExtractTarget>(), () => settings.ExtractTo, v => settings.ExtractTo = v);
+        Connect(OverwriteBox, [OverwriteMode.Skip, OverwriteMode.Overwrite, OverwriteMode.Rename, OverwriteMode.RenameExisting, OverwriteMode.Ask],
+            () => settings.Overwrite, v => settings.Overwrite = v);
+        Connect(PathsBox, [PathMode.Full, PathMode.Relative, PathMode.None], () => settings.ExtractPaths, v => settings.ExtractPaths = v);
+        _refresh.Add(() => LevelBox.Level = settings.Level);
+        LevelBox.LevelChanged += (_, _) => settings.Level = LevelBox.Level;
         foreach (ListColumn column in extensions.Columns)
         {
-            var box = new CheckBox { Content = column.Header, IsChecked = settings.IsColumnShown(column) };
-            box.IsCheckedChanged += (_, _) => settings.ShowColumn(extensions.Columns, column, box.IsChecked == true);
+            var box = new CheckBox { Content = column.Header };
+            _refresh.Add(() => box.IsChecked = settings.IsColumnShown(column));
+            box.IsCheckedChanged += (_, _) =>
+            {
+                if (box.IsChecked is { } show && show != settings.IsColumnShown(column))
+                {
+                    settings.ShowColumn(extensions.Columns, column, show);
+                }
+            };
             ColumnList.Children.Add(box);
         }
 
+        // A reset, or the menu, can change them while the dialog is open.
+        _refresh.ForEach(r => r());
+        void OnChanged(object? sender, PropertyChangedEventArgs e) => _refresh.ForEach(r => r());
+        settings.PropertyChanged += OnChanged;
+        Closed += (_, _) => settings.PropertyChanged -= OnChanged;
+
+        AboutView.Show(settings, dialogs);
         NoPresetsText.IsVisible = settings.Presets.Count == 0;
         PluginView.Show(plugins, dialogs);
+        if (passwords is not null)
+        {
+            PasswordView.Show(passwords, dialogs);
+        }
+
         PageList.SelectedIndex = (int)page;
     }
 
     /// <summary>Shows a value in a box, and stores what the user chooses.</summary>
-    private static void Connect<T>(ComboBox box, T[] values, T current, Action<T> store)
+    private void Connect<T>(ComboBox box, T[] values, Func<T> current, Action<T> store)
     {
-        box.SelectedIndex = Math.Max(0, Array.IndexOf(values, current));
+        _refresh.Add(Refresh);
+        Refresh();
         box.SelectionChanged += (_, _) =>
         {
             if (box.SelectedIndex >= 0)
@@ -68,6 +95,8 @@ public sealed partial class SettingsDialog : Window
                 store(values[box.SelectedIndex]);
             }
         };
+
+        void Refresh() => box.SelectedIndex = Math.Max(0, Array.IndexOf(values, current()));
     }
 
     private void ShowPage()
@@ -75,6 +104,12 @@ public sealed partial class SettingsDialog : Window
         foreach ((int index, Control page) in Pages.Children.Index())
         {
             page.IsVisible = index == PageList.SelectedIndex;
+        }
+
+        // Only now, because the system may ask the user to allow it.
+        if (PasswordScroll.IsVisible)
+        {
+            PasswordView.Load();
         }
     }
 

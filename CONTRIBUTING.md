@@ -26,7 +26,8 @@ shellcheck scripts/*.sh packaging/linux/install.sh
 ```
 
 The test archives in `tests/SevenZip.Engine.Tests/Fixtures` were made with `7zz`. The password for the encrypted ones is in
-`ArchiveTestBase`. `RarBuilder` writes the small RAR files for the tests.
+`ArchiveTestBase`. `RarBuilder` writes the small RAR files for the tests. Set `PITUZIP_TEST_SECRETS=1` to also
+try the real Keychain or keyring; that test deletes what it saves.
 
 ## Use the engine from code
 

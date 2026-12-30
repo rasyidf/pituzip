@@ -96,6 +96,9 @@ public sealed partial class MainWindowViewModel
     private void TogglePlaces() => Settings.ShowPlaces = !Settings.ShowPlaces;
 
     [RelayCommand]
+    private void ToggleStatusBar() => Settings.ShowStatusBar = !Settings.ShowStatusBar;
+
+    [RelayCommand]
     private void ToggleHidden() => Settings.ShowHidden = !Settings.ShowHidden;
 
     [RelayCommand]

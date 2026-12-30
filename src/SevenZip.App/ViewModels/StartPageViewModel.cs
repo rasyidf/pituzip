@@ -34,6 +34,10 @@ public sealed partial class StartPageViewModel : ObservableObject
             {
                 await RefreshAsync();
             }
+            else if (e.PropertyName == nameof(AppSettings.RememberRecent) && !settings.RememberRecent)
+            {
+                ClearRecent();
+            }
         };
     }
 
@@ -176,9 +180,14 @@ public sealed partial class StartPageViewModel : ObservableObject
     /// <summary>Reads the current folder again. The selection stays if nothing changed.</summary>
     public Task RefreshAsync() => LoadAsync();
 
-    /// <summary>Puts an archive at the top of the recent list.</summary>
+    /// <summary>Puts an archive at the top of the recent list, if the user wants one.</summary>
     public void AddRecent(string path)
     {
+        if (!_settings.RememberRecent)
+        {
+            return;
+        }
+
         _recentFiles.Add(path);
         ShowRecent();
     }

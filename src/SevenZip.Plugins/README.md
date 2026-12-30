@@ -5,6 +5,17 @@ encryption of whole archives to PituZip. It can't add formats to open; those com
 
 [`samples/PituZip.Sample.Plugin`](../../samples/PituZip.Sample.Plugin) adds one of each, except encryption. Copy it to start.
 
+## Your responsibility
+
+Plugins are the work of their authors. The PituZip project does not own, check or endorse plugins made by others, has no rights
+to them, and accepts no liability for them, as far as the law allows. As the author you are responsible for what your plugin
+does, for the licences of everything in it, and for following the law where you offer it.
+
+- Only include code and formats that you have the right to use and pass on
+- **Do not make a plugin that creates rar archives** without permission from the owner of RAR. The licence of the RAR code
+  in the 7-Zip library, which comes with PituZip, forbids using that code to develop a RAR (WinRAR) compatible archiver
+- Do not use names or logos in a way that suggests your plugin comes from PituZip, 7-Zip or WinRAR
+
 ## The class
 
 Reference `SevenZip.Plugins` and `SevenZip.Engine` without copying them to the output, as the sample does. The app supplies

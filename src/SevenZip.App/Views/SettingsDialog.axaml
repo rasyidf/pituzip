@@ -42,8 +42,20 @@
       </ListBoxItem>
       <ListBoxItem>
         <StackPanel Orientation="Horizontal" Spacing="10">
+          <ui:FASymbolIcon Symbol="Permissions" FontSize="15" VerticalAlignment="Center" />
+          <TextBlock Text="Passwords" VerticalAlignment="Center" />
+        </StackPanel>
+      </ListBoxItem>
+      <ListBoxItem>
+        <StackPanel Orientation="Horizontal" Spacing="10">
           <ui:FASymbolIcon Symbol="AllApps" FontSize="15" VerticalAlignment="Center" />
           <TextBlock Text="Plugins" VerticalAlignment="Center" />
+        </StackPanel>
+      </ListBoxItem>
+      <ListBoxItem>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <ui:FASymbolIcon Symbol="Help" FontSize="15" VerticalAlignment="Center" />
+          <TextBlock Text="About" VerticalAlignment="Center" />
         </StackPanel>
       </ListBoxItem>
     </ListBox>
@@ -68,20 +80,34 @@
           <views:SettingRow Header="Controls in dialogs" Description="How much you can choose when you create and extract archives.">
             <views:LevelPicker x:Name="LevelBox" />
           </views:SettingRow>
-          <views:SettingRow Header="Progress window" Description="Open it for work that takes longer than a second. The status bar always shows the progress.">
+          <views:SettingRow Header="Progress window" Description="Open it for work that takes longer than a second. Without it, the status bar shows the progress.">
             <ToggleSwitch IsChecked="{Binding ShowProgressWindow}" />
+          </views:SettingRow>
+          <views:SettingRow Header="Recent archives" Description="Keep a list of the archives you opened last. Turning this off empties the list.">
+            <ToggleSwitch x:Name="RecentSwitch" IsChecked="{Binding RememberRecent}" />
           </views:SettingRow>
         </StackPanel>
       </ScrollViewer>
       <ScrollViewer x:Name="ExplorerPage">
         <StackPanel Classes="page">
           <TextBlock Classes="title" Text="Explorer" Margin="0,0,0,6" />
+          <views:SettingRow Header="Double-click a file" Description="Folders and archives always open in the explorer. The space bar always shows the preview.">
+            <ComboBox x:Name="OpenFilesBox">
+              <ComboBoxItem Content="Show the preview" />
+              <ComboBoxItem Content="Open in default app" />
+            </ComboBox>
+          </views:SettingRow>
+          <TextBlock Classes="section" Text="Window" Margin="0,10,0,2" />
           <views:SettingRow Header="Places sidebar" Description="Common folders and recent archives, on the left.">
             <ToggleSwitch IsChecked="{Binding ShowPlaces}" />
           </views:SettingRow>
           <views:SettingRow Header="Details sidebar" Description="Details of what is selected, on the right.">
             <ToggleSwitch IsChecked="{Binding ShowDetails}" />
           </views:SettingRow>
+          <views:SettingRow Header="Status bar" Description="Facts about the folder or archive, and results, at the bottom. If it is off, it still appears for long work without a progress window.">
+            <ToggleSwitch x:Name="StatusSwitch" IsChecked="{Binding ShowStatusBar}" />
+          </views:SettingRow>
+          <TextBlock Classes="section" Text="List" Margin="0,10,0,2" />
           <views:SettingRow Header="Hidden files" Description="Also list hidden files in folders on disk.">
             <ToggleSwitch IsChecked="{Binding ShowHidden}" />
           </views:SettingRow>
@@ -139,7 +165,22 @@
       <ScrollViewer x:Name="ExtractPage">
         <StackPanel Classes="page">
           <TextBlock Classes="title" Text="Extracting" Margin="0,0,0,6" />
-          <TextBlock Classes="caption" Text="The dialog for extracting starts with these. It also remembers what you choose there." TextWrapping="Wrap" Margin="0,0,0,6" />
+          <TextBlock Classes="caption" Text="The dialog for extracting starts with these. It also remembers what you choose there, except for files that already exist." TextWrapping="Wrap" Margin="0,0,0,6" />
+          <views:SettingRow Header="Extract to">
+            <ComboBox x:Name="ExtractToBox">
+              <ComboBoxItem Content="Beside the archive" />
+              <ComboBoxItem Content="Where I extracted last" />
+            </ComboBox>
+          </views:SettingRow>
+          <views:SettingRow Header="If a file already exists">
+            <ComboBox x:Name="OverwriteBox">
+              <ComboBoxItem Content="Keep the existing file" />
+              <ComboBoxItem Content="Replace it" />
+              <ComboBoxItem Content="Keep both, rename new" />
+              <ComboBoxItem Content="Keep both, rename old" />
+              <ComboBoxItem Content="Ask for each file" />
+            </ComboBox>
+          </views:SettingRow>
           <views:SettingRow Header="Folders" Description="Has an effect if dialogs show Advanced or Professional controls.">
             <ComboBox x:Name="PathsBox">
               <ComboBoxItem Content="Create all" />
@@ -155,8 +196,14 @@
           </views:SettingRow>
         </StackPanel>
       </ScrollViewer>
+      <ScrollViewer x:Name="PasswordScroll">
+        <views:PasswordsPage x:Name="PasswordView" />
+      </ScrollViewer>
       <ScrollViewer x:Name="PluginScroll">
         <views:PluginsPage x:Name="PluginView" />
+      </ScrollViewer>
+      <ScrollViewer x:Name="AboutScroll">
+        <views:AboutPage x:Name="AboutView" />
       </ScrollViewer>
     </Panel>
   </DockPanel>

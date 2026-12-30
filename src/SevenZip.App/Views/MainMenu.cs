@@ -155,6 +155,7 @@ internal sealed class MainMenu
         [
             new("Details Sidebar", vm.ToggleDetailsCommand, Gesture: new KeyGesture(Key.I, command), IsChecked: settings.ShowDetails),
             new("Places Sidebar", vm.TogglePlacesCommand, IsChecked: settings.ShowPlaces),
+            new("Status Bar", vm.ToggleStatusBarCommand, IsChecked: settings.ShowStatusBar),
             new("Hidden Files", vm.ToggleHiddenCommand, Gesture: new KeyGesture(Key.OemPeriod, commandShift), IsChecked: settings.ShowHidden),
             Separator,
             new("Start Page", vm.ShowStartCommand, Gesture: new KeyGesture(Key.D1, command), IsChecked: !vm.IsExplorer),

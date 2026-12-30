@@ -41,7 +41,7 @@ Last checked on 30 December 2026: PituZip 0.2.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | Asks before using a lot of memory to extract | No | For rar above 4 GB | Yes\* | For rar, limit can be set |
 | Repairs damaged archives | No | No, only by hand | No\* | Yes, if the archive has recovery data |
 | Deletes leftover temporary files | At every start | Menu item | Menu item\* | Some, at a later start |
-| Saved passwords | Not yet | ? | ? | Yes |
+| Saved passwords | Option, kept by the system | ? | ? | Yes |
 
 ### Everyday use
 
@@ -93,6 +93,7 @@ Everything here is in 0.2.0, except the rows marked 0.3, which are not released 
 | 0.3: Archive comments, reading only | WinRAR |
 | 0.3: Preview of text, pictures and archives | WinRAR |
 | 0.3: Analysis of folders and archives, with charts | |
+| 0.3: Saved passwords, chosen by the name of the archive, kept by the system | WinRAR |
 | 0.3: Progress of the current file and of everything, work in the background with an icon | WinRAR |
 
 ### Before the release
@@ -106,7 +107,6 @@ In the suggested order: the most use for the least work first. None of these is 
 
 | Feature | Seen in | Size | Notes |
 | --- | --- | --- | --- |
-| Password manager | WinRAR | Medium | Saves passwords only if you want, and picks one by the name of the archive. To decide first: where they are kept |
 | Ask before using a lot of memory to extract | 7-Zip, WinRAR | Small | The create dialog has an estimate already |
 | Create zip files on several cores, also from one large file | | Medium | Works in the prototype. Still needs passwords, parts, progress and skipped files. See [Speed](#speed) |
 | Assembler code in the Linux x64 library | 7-Zip | Small | The build leaves it out, because it needs an extra tool. The gain is not measured |

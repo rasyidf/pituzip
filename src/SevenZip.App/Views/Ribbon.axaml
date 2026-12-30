@@ -231,6 +231,12 @@
               <TextBlock Text="Details" />
             </StackPanel>
           </ToggleButton>
+          <ToggleButton x:Name="StatusToggle" Classes="flat" IsChecked="{Binding Settings.ShowStatusBar}" ToolTip.Tip="The bar at the bottom, with facts and progress">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="DockBottom" />
+              <TextBlock Text="Status bar" />
+            </StackPanel>
+          </ToggleButton>
           <ToggleButton Classes="flat" IsChecked="{Binding Settings.ShowHidden}" ToolTip.Tip="Hidden files in folders on disk">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="View" />

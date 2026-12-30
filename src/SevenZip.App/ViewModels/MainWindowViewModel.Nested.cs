@@ -59,7 +59,7 @@ public sealed partial class MainWindowViewModel
     private bool IsOpen(string file) => _archive?.FilePath == file || _outer.Any(o => o.Archive.FilePath == file);
 
     /// <summary>
-    /// Opens an item of the list: folders and archives are shown in it, other files in a preview.
+    /// Opens an item of the list: folders and archives are shown in it, other files as the user chose.
     /// </summary>
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task OpenItemAsync(ArchiveNode? node)
@@ -72,7 +72,7 @@ public sealed partial class MainWindowViewModel
 
         if (!LooksLikeArchive(node))
         {
-            await PreviewAsync(node);
+            await (Settings.OpenFilesWith == FileAction.DefaultApp ? OpenInDefaultAppAsync(node) : PreviewAsync(node));
         }
         else if (await UnpackToTemporaryAsync(node.Entry!) is { } path)
         {
@@ -212,9 +212,10 @@ public sealed partial class MainWindowViewModel
         try
         {
             bool wasWrong = false;
+            PasswordFinder finder = FindPasswordFor(name);
             while (!_disposed)
             {
-                if ((password ??= await _dialogs.AskPasswordAsync(name, wasWrong)) is not { } key || _disposed)
+                if ((password ??= await finder.NextAsync(wasWrong)) is not { } key || _disposed)
                 {
                     break;
                 }
@@ -259,6 +260,7 @@ public sealed partial class MainWindowViewModel
                 if (!wrong)
                 {
                     decrypted = true;
+                    await finder.AcceptAsync();
                     return (target, source);
                 }
 

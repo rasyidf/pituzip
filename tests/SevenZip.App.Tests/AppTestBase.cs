@@ -132,10 +132,15 @@ public sealed class FakeDialogs : IDialogService
         return Task.CompletedTask;
     }
 
-    public Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong)
+    public string? RememberFor { get; set; }
+
+    public bool OfferedToRemember { get; private set; }
+
+    public Task<PasswordAnswer?> AskPasswordAsync(string archiveName, bool previousWasWrong, bool canRemember)
     {
         PasswordPrompts.Add(previousWasWrong);
-        return Task.FromResult(Passwords.Dequeue());
+        OfferedToRemember = canRemember;
+        return Task.FromResult(Passwords.Dequeue() is { } password ? new PasswordAnswer(password, RememberFor) : null);
     }
 
     public Task ShowMessageAsync(string title, string message, IReadOnlyList<string>? details = null)

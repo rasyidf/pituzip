@@ -38,6 +38,7 @@ public sealed partial class ExtractDialog : Window
         {
             LevelBox.Level = settings.Level;
             OpenFolderBox.IsChecked = settings.OpenAfterExtract;
+            OverwriteBox.SelectedIndex = Array.IndexOf(Modes, settings.Overwrite);
             PathsBox.SelectedIndex = Array.IndexOf(PathModes, settings.ExtractPaths);
             DuplicateRootBox.IsChecked = settings.AvoidDuplicateRoot;
         }

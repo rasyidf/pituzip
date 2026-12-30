@@ -80,8 +80,23 @@ public enum SettingsPage
     /// <summary>Choices for extracting.</summary>
     Extract,
 
+    /// <summary>Saved passwords.</summary>
+    Passwords,
+
     /// <summary>The installed plugins.</summary>
     Plugins,
+
+    /// <summary>Version, licences and data.</summary>
+    About,
+}
+
+/// <summary>The answer to the question for a password.</summary>
+/// <param name="Password">The password.</param>
+/// <param name="RememberFor">Names of the archives to save it for, or null to not save it.</param>
+public sealed record PasswordAnswer(string Password, string? RememberFor)
+{
+    /// <summary>Leaves out the password, so that it cannot end up in a log.</summary>
+    public override string ToString() => $"password for {RememberFor ?? "one use"}";
 }
 
 /// <summary>The answer to a question about an existing file.</summary>
@@ -151,7 +166,10 @@ public interface IDialogService
     Task ShowSettingsAsync(SettingsPage page);
 
     /// <summary>Asks for the archive password.</summary>
-    Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong);
+    /// <param name="archiveName">File name of the archive.</param>
+    /// <param name="previousWasWrong">True after a password that did not work.</param>
+    /// <param name="canRemember">Offer to save it.</param>
+    Task<PasswordAnswer?> AskPasswordAsync(string archiveName, bool previousWasWrong, bool canRemember);
 
     /// <summary>Shows a message, with optional detail lines.</summary>
     Task ShowMessageAsync(string title, string message, IReadOnlyList<string>? details = null);

@@ -34,7 +34,7 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    /// <summary>Shows a folder, checks the files of a checksum list, opens an archive, or previews any other file.</summary>
+    /// <summary>Shows a folder, checks the files of a checksum list, opens an archive, or shows any other file as the user chose.</summary>
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private Task OpenDiskItemAsync(DiskItem? item) => item switch
     {
@@ -42,6 +42,7 @@ public sealed partial class MainWindowViewModel
         { IsDirectory: true } => Start.NavigateAsync(item.Path),
         _ when ChecksumFile.HasUsualName(item.Path) => CheckAsync(item.Path),
         _ when StartPageViewModel.LooksLikeArchive(item) => OpenPathAsync(item.Path),
+        _ when Settings.OpenFilesWith == FileAction.DefaultApp => _dialogs.OpenFileAsync(item.Path),
         _ => PreviewAsync(item),
     };
 

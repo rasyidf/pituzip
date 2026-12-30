@@ -8,12 +8,14 @@ namespace SevenZip.App.ViewModels;
 internal sealed class OverwriteQuestions(IDialogService dialogs)
 {
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
+    private readonly Dictionary<ArchiveEntry, OverwriteMode> _answered = new(ReferenceEqualityComparer.Instance);
     private OverwriteMode? _forAll;
 
     /// <summary>Waits for the answer. Returns null if the user wants to stop.</summary>
     public OverwriteMode? Ask(OverwriteQuestion question, CancellationToken cancellationToken)
     {
-        if (_forAll is { } mode)
+        // After a wrong password the same item comes again.
+        if (_forAll is { } mode || _answered.TryGetValue(question.Entry, out mode))
         {
             return mode;
         }
@@ -31,6 +33,11 @@ internal sealed class OverwriteQuestions(IDialogService dialogs)
         // Closing the app cancels the run and then waits for this thread, so waiting has to end with it.
         answer.Task.Wait(cancellationToken);
         _forAll = answer.Task.Result is { ForAll: true } final ? final.Mode : null;
+        if (answer.Task.Result is { } given)
+        {
+            _answered[question.Entry] = given.Mode;
+        }
+
         return answer.Task.Result?.Mode;
 
         async void Show(object? state)

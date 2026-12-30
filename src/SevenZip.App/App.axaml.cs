@@ -1,5 +1,3 @@
-using System.Reflection;
-
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -8,6 +6,7 @@ using Avalonia.Styling;
 
 using SevenZip.App.Plugins;
 using SevenZip.App.Services;
+using SevenZip.App.Services.Secrets;
 using SevenZip.App.ViewModels;
 using SevenZip.App.Views;
 using SevenZip.Engine;
@@ -35,9 +34,10 @@ public sealed class App : Application
             settings.PropertyChanged += (_, _) => ApplyTheme(settings);
             var window = new MainWindow();
             var plugins = PluginHost.Load(Path.GetDirectoryName(AppSettings.DefaultPath)!);
-            _dialogs = new DialogService(window, settings, plugins);
+            var passwords = new PasswordBook(settings, SystemSecretStore.Create(Path.GetDirectoryName(AppSettings.DefaultPath)!));
+            _dialogs = new DialogService(window, settings, plugins, passwords);
             _viewModel = new MainWindowViewModel(_dialogs, new Lazy<SevenZipLibrary>(() => SevenZipLibrary.Load()),
-                new StartPageViewModel(new RecentFiles(RecentFiles.DefaultPath), settings), settings, plugins.Extensions);
+                new StartPageViewModel(new RecentFiles(RecentFiles.DefaultPath), settings), settings, plugins.Extensions, passwords: passwords);
             window.DataContext = _viewModel;
             desktop.MainWindow = window;
             _ = new ProgressPresenter(window, _viewModel);
@@ -92,17 +92,7 @@ public sealed class App : Application
             return;
         }
 
-        string version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "";
-        await _dialogs.ShowMessageAsync(
-            "About PituZip",
-            $"""
-            PituZip {version}
-            Free software under the GNU LGPL, version 2.1 or later. Source: github.com/rasyidf/pituzip
-
-            Uses the 7-Zip library, copyright © Igor Pavlov, under the GNU LGPL with the unRAR restriction for RAR code. Source: www.7-zip.org. PituZip is not affiliated with 7-Zip.
-
-            Full licence texts are in the {(OperatingSystem.IsMacOS() ? "app's Contents/Resources/licenses" : "licenses")} folder.
-            """);
+        await _dialogs.ShowMessageAsync("About PituZip", $"{AboutPage.Title}\n{AboutPage.Text}");
     }
 
     private async Task OpenPendingAsync()

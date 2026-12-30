@@ -88,15 +88,16 @@ public sealed class WindowTests : AppTestBase
         var owner = new Window();
         owner.Show();
         var dialog = new PasswordDialog("a.7z", previousWasWrong: true);
-        Task<string?> result = dialog.ShowDialog<string?>(owner);
+        Task<PasswordAnswer?> result = dialog.ShowDialog<PasswordAnswer?>(owner);
+        Assert.False(dialog.FindControl<Control>("RememberPanel")!.IsVisible);
         Assert.True(dialog.FindControl<Control>("WrongPassword")!.IsVisible);
         Assert.False(dialog.FindControl<Button>("OkButton")!.IsEnabled);
         dialog.KeyTextInput("secret");
         dialog.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
-        Assert.Equal("secret", await result);
+        Assert.Equal(new PasswordAnswer("secret", null), await result);
 
         dialog = new PasswordDialog("a.7z", previousWasWrong: false);
-        result = dialog.ShowDialog<string?>(owner);
+        result = dialog.ShowDialog<PasswordAnswer?>(owner);
         dialog.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         Assert.Null(await result);
         owner.Close();

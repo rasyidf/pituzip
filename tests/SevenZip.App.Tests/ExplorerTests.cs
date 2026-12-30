@@ -361,6 +361,85 @@ public sealed class ExplorerTests : AppTestBase
         dialog.Close();
     }
 
+    [AvaloniaFact]
+    public async Task The_settings_can_be_reset_while_they_are_open()
+    {
+        Settings.Presets = [new CompressPreset("Small", "7z")];
+        var dialog = new SettingsDialog(Settings, PluginHost.Load(Path.Combine(Root, "data")), Dialogs, SettingsPage.Extract);
+        dialog.Show();
+        ComboBox overwrite = dialog.FindControl<ComboBox>("OverwriteBox")!;
+        overwrite.SelectedIndex = 4;
+        dialog.FindControl<ComboBox>("ExtractToBox")!.SelectedIndex = 1;
+        dialog.FindControl<ComboBox>("OpenFilesBox")!.SelectedIndex = 1;
+        dialog.FindControl<ToggleSwitch>("StatusSwitch")!.IsChecked = false;
+        var stored = new AppSettings(SettingsPath);
+        Assert.Equal((OverwriteMode.Ask, ExtractTarget.LastUsed, FileAction.DefaultApp, false),
+            (stored.Overwrite, stored.ExtractTo, stored.OpenFilesWith, stored.ShowStatusBar));
+
+        Button reset = dialog.FindControl<AboutPage>("AboutView")!.FindControl<Button>("ResetButton")!;
+        Dialogs.Confirm = false;
+        reset.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(4, overwrite.SelectedIndex);
+        Dialogs.Confirm = true;
+        reset.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await Task.Yield();
+        Assert.Equal(0, overwrite.SelectedIndex);
+        stored = new AppSettings(SettingsPath);
+        Assert.Equal((OverwriteMode.Skip, ExtractTarget.BesideArchive, FileAction.Preview, true),
+            (stored.Overwrite, stored.ExtractTo, stored.OpenFilesWith, stored.ShowStatusBar));
+        Assert.Single(stored.Presets);
+        dialog.Close();
+    }
+
+    [Fact]
+    public async Task A_double_click_can_open_the_usual_app()
+    {
+        string file = Path.Combine(Home, "note.txt");
+        await File.WriteAllTextAsync(file, "x", TestContext.Current.CancellationToken);
+        await Start.NavigateAsync(Home);
+        Settings.OpenFilesWith = FileAction.DefaultApp;
+        await ViewModel.OpenDiskItemCommand.ExecuteAsync(Start.Items.Single(i => i.Path == file));
+        Assert.Equal([file], Dialogs.OpenedFiles);
+
+        await ViewModel.OpenPathAsync(CreateZip("a.zip", ("inner.txt", [1])));
+        await ViewModel.OpenItemCommand.ExecuteAsync(ViewModel.Items[0]);
+        Assert.Equal("inner.txt", Path.GetFileName(Dialogs.OpenedFiles[1]));
+    }
+
+    [Fact]
+    public async Task Extracting_can_go_where_it_went_last()
+    {
+        await ViewModel.OpenPathAsync(CreateZip("a.zip", ("a.txt", [1])));
+        Dialogs.Extract = new ExtractRequest(Path.Combine(Output, "a"), OverwriteMode.Skip);
+        await ViewModel.ExtractCommand.ExecuteAsync(null);
+        Assert.Equal(Output, Settings.LastExtractFolder);
+
+        await ViewModel.OpenPathAsync(CreateZip("b.zip", ("b.txt", [1])));
+        Dialogs.Extract = null;
+        await ViewModel.ExtractCommand.ExecuteAsync(null);
+        Assert.Equal(Path.Combine(Root, "b"), Dialogs.SuggestedDestination);
+        Settings.ExtractTo = ExtractTarget.LastUsed;
+        await ViewModel.ExtractCommand.ExecuteAsync(null);
+        Assert.Equal(Path.Combine(Output, "b"), Dialogs.SuggestedDestination);
+
+        // A folder that is gone is no suggestion.
+        Directory.Delete(Output, recursive: true);
+        await ViewModel.ExtractCommand.ExecuteAsync(null);
+        Assert.Equal(Path.Combine(Root, "b"), Dialogs.SuggestedDestination);
+    }
+
+    [Fact]
+    public async Task Recent_archives_can_be_turned_off()
+    {
+        string archive = CreateZip("a.zip", ("a.txt", [1]));
+        await ViewModel.OpenPathAsync(archive);
+        Assert.Single(Start.Recent);
+        Settings.RememberRecent = false;
+        Assert.Empty(Start.Recent);
+        await ViewModel.OpenPathAsync(archive);
+        Assert.Empty(Start.Recent);
+    }
+
     [Fact]
     public async Task Plugins_are_a_page_of_the_settings()
     {

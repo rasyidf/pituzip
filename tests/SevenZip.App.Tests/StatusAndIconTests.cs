@@ -4,7 +4,9 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 
 using SevenZip.App.Models;
+using SevenZip.App.ViewModels;
 using SevenZip.App.Views;
+using SevenZip.Engine;
 using SevenZip.Plugins;
 
 namespace SevenZip.App.Tests;
@@ -33,6 +35,26 @@ public sealed class StatusAndIconTests : AppTestBase
         ViewModel.ShowStartCommand.Execute(null);
         await ViewModel.CloseCommand.ExecuteAsync(null);
         Assert.False(ViewModel.IsStatusVisible);
+    }
+
+    [Fact]
+    public async Task The_status_bar_can_be_hidden_but_comes_back_for_long_work()
+    {
+        await ViewModel.OpenPathAsync(CreateZip("a.zip", ("a.txt", [1])));
+        var changes = new List<string?>();
+        ViewModel.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+        ViewModel.ToggleStatusBarCommand.Execute(null);
+        Assert.False(ViewModel.IsStatusVisible);
+        Assert.Contains(nameof(ViewModel.IsStatusVisible), changes);
+
+        ViewModel.Progress.Begin("Testing…");
+        Thread.Sleep(ProgressViewModel.WindowDelay);
+        ViewModel.Progress.Update(new OperationProgress(1, 2, null), openWindow: false);
+        Assert.True(ViewModel.IsStatusVisible);
+        ViewModel.Progress.IsWindowOpen = true;
+        Assert.False(ViewModel.IsStatusVisible);
+        ViewModel.ToggleStatusBarCommand.Execute(null);
+        Assert.True(ViewModel.IsStatusVisible);
     }
 
     [AvaloniaFact]

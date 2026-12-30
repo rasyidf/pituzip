@@ -156,6 +156,7 @@ public sealed class PluginTests : AppTestBase
 
         var manifest = new PluginManifest { Name = "Acme", Capabilities = [PluginCapabilities.Encryption] };
         Assert.Contains("passwords you enter for its encryption", PluginsPage.TrustQuestion(manifest));
+        Assert.EndsWith(PluginsPage.Notice, PluginsPage.TrustQuestion(manifest));
         Assert.DoesNotContain("password", PluginsPage.TrustQuestion(manifest with { Capabilities = [PluginCapabilities.Views] }));
     }
 

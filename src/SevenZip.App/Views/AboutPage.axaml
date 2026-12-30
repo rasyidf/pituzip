@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:SevenZip.App.Views"
+             x:Class="SevenZip.App.Views.AboutPage">
+  <StackPanel Classes="page">
+    <TextBlock Classes="title" Text="About" Margin="0,0,0,6" />
+    <Border Classes="card" Padding="16,14">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+        <Image Source="avares://SevenZip.App/Assets/logo.png" Width="48" Height="48" VerticalAlignment="Top" />
+        <StackPanel Grid.Column="1" Spacing="6">
+          <TextBlock x:Name="NameText" FontSize="16" FontWeight="SemiBold" />
+          <TextBlock x:Name="AboutText" Classes="caption" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+            <Button Content="User guide" Tag="https://pituzip.rasyid.dev/guide.html" Click="OnLink" />
+            <Button Content="Source code" Tag="https://github.com/rasyidf/pituzip" Click="OnLink" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <TextBlock Classes="section" Text="Your data" Margin="0,10,0,2" />
+    <views:SettingRow Header="Settings folder" Description="Has your settings, recent archives and plugins.">
+      <Button Content="Open" Click="OnOpenFolder" />
+    </views:SettingRow>
+    <views:SettingRow Header="Go back to the defaults" Description="Resets all settings. Presets, plugins and saved passwords stay.">
+      <Button x:Name="ResetButton" Content="Reset…" Click="OnReset" />
+    </views:SettingRow>
+  </StackPanel>
+</UserControl>

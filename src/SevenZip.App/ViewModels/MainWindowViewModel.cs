@@ -18,15 +18,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly IDialogService _dialogs;
     private readonly Lazy<SevenZipLibrary> _library;
     private SevenZipArchive? _archive;
+    private readonly PasswordBook? _passwords;
     private CancellationTokenSource? _cancellation;
     private bool _disposed;
 
     /// <summary>Creates the view model. The engine is loaded when it is first needed.</summary>
     public MainWindowViewModel(IDialogService dialogs, Lazy<SevenZipLibrary> library, StartPageViewModel start, AppSettings settings,
-        ExtensionRegistry? extensions = null, TimeProvider? time = null)
+        ExtensionRegistry? extensions = null, TimeProvider? time = null, PasswordBook? passwords = null)
     {
         _dialogs = dialogs;
         _library = library;
+        _passwords = passwords;
         Start = start;
         Settings = settings;
         Progress = new ProgressViewModel(time ?? TimeProvider.System);
@@ -50,6 +52,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             if (e.PropertyName == nameof(AppSettings.View) && FindView(settings.View) is { } view && view != CurrentView)
             {
                 SetView(view);
+            }
+            else if (e.PropertyName == nameof(AppSettings.ShowStatusBar))
+            {
+                OnPropertyChanged(nameof(IsStatusVisible));
+            }
+        };
+        Progress.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ProgressViewModel.CanOpenWindow))
+            {
+                OnPropertyChanged(nameof(IsStatusVisible));
             }
         };
     }
@@ -121,8 +134,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>What the built-in modules and plugins add to the app.</summary>
     public ExtensionRegistry Extensions { get; }
 
-    /// <summary>The start page only needs a status bar when there is something to say.</summary>
-    public bool IsStatusVisible => IsExplorer || HasArchive || IsBusy || Status.Length > 0;
+    /// <summary>
+    /// The start page only needs a status bar when there is something to say. If the user hides it, it still comes back for
+    /// long work without a window, as that could not be seen or cancelled otherwise.
+    /// </summary>
+    public bool IsStatusVisible => Settings.ShowStatusBar ? IsExplorer || HasArchive || IsBusy || Status.Length > 0 : Progress.CanOpenWindow;
 
     /// <summary>True while an archive is shown. Those of a batch are not.</summary>
     public bool HasArchive => CurrentFolder is not null && _batch is null;
@@ -207,6 +223,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         string previousStatus)
     {
         string name = Path.GetFileName(source?.Path ?? file);
+        PasswordFinder finder = FindPasswordFor(Path.GetFileName(file));
         while (!_disposed)
         {
             SevenZipArchive? opened = null;
@@ -254,13 +271,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             if (completed && opened is not null && !_disposed)
             {
                 Show(opened, root!, folder, nested, source);
+                await finder.AcceptAsync();
                 await OpenOnlyTarAsync();
                 return;
             }
 
             opened?.Dispose();
             if (passwordWasWrong is not { } wrong || _disposed
-                || (password = await _dialogs.AskPasswordAsync(Path.GetFileName(file), wrong)) is null)
+                || (password = await finder.NextAsync(wrong)) is null)
             {
                 Status = previousStatus;
                 return;
@@ -302,11 +320,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         SevenZipArchive archive = _archive!;
         ArchiveEntry[] entries = SelectedEntries(archive);
         string items = SelectedItems.Count == 0 ? "everything" : Count(SelectedItems.Count, "selected item");
-        if (await _dialogs.AskExtractAsync(SuggestDestination(), items, archive.Password is null && entries.Any(e => e.IsEncrypted)) is not { } request)
+        string suggested = SuggestDestination();
+        if (Settings.ExtractTo == ExtractTarget.LastUsed && Directory.Exists(Settings.LastExtractFolder))
+        {
+            suggested = Path.Combine(Settings.LastExtractFolder, Path.GetFileName(suggested));
+        }
+
+        if (await _dialogs.AskExtractAsync(suggested, items, archive.Password is null && entries.Any(e => e.IsEncrypted)) is not { } request)
         {
             return;
         }
 
+        // The folder for this archive is of no use for the next one, but the one around it is.
+        Settings.LastExtractFolder = Path.GetFileName(request.Destination) == Path.GetFileName(suggested)
+            ? Path.GetDirectoryName(request.Destination) : request.Destination;
         if (await ExtractToAsync(entries, request, new OverwriteQuestions(_dialogs)) && request.OpenFolder)
         {
             await _dialogs.OpenFolderAsync(request.Destination);
@@ -387,14 +414,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         // Ask up front: starting without a password would stop partway, after some files were written.
         bool needsPassword = archive.Password is null && entries.Any(e => e.IsEncrypted);
         bool wasWrong = false;
+        PasswordFinder finder = FindPasswordFor(Path.GetFileName(archive.FilePath));
+        int encrypted = entries.Count(e => e.IsEncrypted);
         while (true)
         {
             if (needsPassword)
             {
-                if (await _dialogs.AskPasswordAsync(Path.GetFileName(archive.FilePath), wasWrong) is not { } password)
+                if (await finder.NextAsync(wasWrong) is not { } password)
                 {
-                    if (!wasWrong)
+                    // Saved passwords that did not fit are no reason to list every item as a problem.
+                    if (!wasWrong || (!finder.UserWasWrong && entries.Length >= encrypted))
                     {
+                        Status = wasWrong ? "Cancelled" : Status;
                         return false;
                     }
 
@@ -434,6 +465,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             entries = [.. summary.Issues.Where(i => i.Status == EntryStatus.WrongPassword).Select(i => i.Entry!)];
             if (entries.Length == 0)
             {
+                await finder.AcceptAsync();
                 break;
             }
 
@@ -444,6 +476,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         await ShowResultAsync(pastVerb, succeeded, issues, successSuffix);
         return true;
     }
+
+    private PasswordFinder FindPasswordFor(string fileName) => new(_dialogs, _passwords, fileName);
 
     private async Task ShowResultAsync(string pastVerb, int succeeded, IReadOnlyList<EntryIssue> issues, string successSuffix)
     {

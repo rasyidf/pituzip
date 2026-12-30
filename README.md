@@ -22,6 +22,7 @@ A free archive manager for macOS, Windows and Linux. Browse, extract, create and
 - Has dialogs in three sizes: Simple, Advanced and Professional, up to word size, solid blocks and 7-Zip parameters, and saves choices as presets
 - Takes [plugins](src/SevenZip.Plugins/README.md) for more formats, columns, views, panels, checksums and encryption
 - Shows the progress of each file and of everything, and can work in the background
+- Saves passwords if you want, in the password store of your system, and uses the one that fits the name of an archive
 - Makes no network connections
 
 "Pitu" is Javanese for seven.
@@ -61,4 +62,8 @@ RAR (WinRAR) compatible archiver. Some parts of the library are under BSD licenc
 file, so you can replace it, and each release includes the library's source code. All licence texts are in the
 `licenses` folder (on macOS inside the app, in `Contents/Resources`).
 
-PituZip is not affiliated with 7-Zip.
+Plugins made by others are not part of PituZip. The project does not own, check or endorse them, has no rights to them, and
+accepts no liability for them, as far as the law allows. Their authors are
+[responsible](src/SevenZip.Plugins/README.md#your-responsibility) for what they do and for the rights and licences they need.
+
+PituZip is not affiliated with 7-Zip or WinRAR.

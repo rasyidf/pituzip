@@ -13,7 +13,7 @@ using SevenZip.Engine;
 namespace SevenZip.App.Services;
 
 /// <summary>Shows dialogs on top of the main window.</summary>
-public sealed class DialogService(Window owner, AppSettings settings, PluginHost plugins) : IDialogService
+public sealed class DialogService(Window owner, AppSettings settings, PluginHost plugins, PasswordBook? passwords = null) : IDialogService
 {
     /// <summary>The main window. A dialog needs it on the screen, even if the user sent the app to the background.</summary>
     private Window Owner
@@ -124,11 +124,11 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
         new OverwriteDialog(question).ShowDialog<OverwriteAnswer?>(Owner);
 
     /// <inheritdoc />
-    public Task ShowSettingsAsync(SettingsPage page) => new SettingsDialog(settings, plugins, this, page).ShowDialog(Owner);
+    public Task ShowSettingsAsync(SettingsPage page) => new SettingsDialog(settings, plugins, this, page, passwords).ShowDialog(Owner);
 
     /// <inheritdoc />
-    public Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong) =>
-        new PasswordDialog(archiveName, previousWasWrong).ShowDialog<string?>(Owner);
+    public Task<PasswordAnswer?> AskPasswordAsync(string archiveName, bool previousWasWrong, bool canRemember) =>
+        new PasswordDialog(archiveName, previousWasWrong, canRemember).ShowDialog<PasswordAnswer?>(Owner);
 
     /// <inheritdoc />
     public Task ShowMessageAsync(string title, string message, IReadOnlyList<string>? details = null) =>

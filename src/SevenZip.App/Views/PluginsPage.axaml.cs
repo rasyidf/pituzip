@@ -27,7 +27,15 @@ public sealed partial class PluginsPage : UserControl
     private IDialogService? _dialogs;
 
     /// <summary>Creates an empty page. <see cref="Show"/> fills it.</summary>
-    public PluginsPage() => InitializeComponent();
+    public PluginsPage()
+    {
+        InitializeComponent();
+        NoticeText.Text = Notice;
+    }
+
+    /// <summary>Who is responsible for plugins.</summary>
+    internal const string Notice = "The PituZip project does not own, check or endorse them, has no rights to them, and accepts no liability for "
+        + "them, as far as the law allows. The author of a plugin is responsible for what it does, and for having the rights and licences it needs.";
 
     /// <summary>Lists the plugins.</summary>
     /// <param name="host">Knows the plugins.</param>
@@ -73,7 +81,7 @@ public sealed partial class PluginsPage : UserControl
         string passwords = manifest.Capabilities.Contains(PluginCapabilities.Encryption)
             ? " It also gets the passwords you enter for its encryption."
             : string.Empty;
-        return $"{manifest.Name} can do everything you can do on this computer, such as reading and deleting your files.{passwords} Only trust it if you know where it comes from.";
+        return $"{manifest.Name} can do everything you can do on this computer, such as reading and deleting your files.{passwords} Only trust it if you know where it comes from.\n\nPlugins are made by others. {Notice}";
     }
 
     private async void OnAction(object? sender, RoutedEventArgs e)
