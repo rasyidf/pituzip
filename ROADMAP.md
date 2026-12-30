@@ -2,7 +2,7 @@
 
 How PituZip compares with 7-Zip, NanaZip and WinRAR, what it takes from each, and how far that is.
 
-Last checked on 30 December 2026: PituZip 0.2.0 (not released yet), 7-Zip 26.06, NanaZip 7.0.1935, WinRAR 7.30.
+Last checked on 30 December 2026: PituZip 0.2.0, 7-Zip 26.06, NanaZip 7.0.1935, WinRAR 7.30.
 
 ## The best of each
 
@@ -70,7 +70,7 @@ Last checked on 30 December 2026: PituZip 0.2.0 (not released yet), 7-Zip 26.06,
 
 ### Done
 
-Everything here is in 0.2.0 and not released yet.
+Everything here is in 0.2.0.
 
 | Feature | Seen in |
 | --- | --- |
