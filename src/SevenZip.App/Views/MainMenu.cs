@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using SevenZip.App.Models;
 using SevenZip.App.Services;
 using SevenZip.App.ViewModels;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.Views;
 
@@ -46,6 +47,13 @@ internal sealed class MainMenu
         }
 
         viewModel.Settings.PropertyChanged += (_, _) => menu.Rebuild();
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainWindowViewModel.CurrentView))
+            {
+                menu.Rebuild();
+            }
+        };
         viewModel.Start.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(StartPageViewModel.Recent))
@@ -60,7 +68,7 @@ internal sealed class MainMenu
     public bool HandleKey(KeyEventArgs e)
     {
         if (NativeMenu.GetIsNativeMenuExported(_window)
-            || _items.SelectMany(top => top.Children ?? []).FirstOrDefault(i => i.Gesture?.Matches(e) == true) is not { Command: { } command } item)
+            || _items.SelectMany(top => top.SelfAndChildren()).FirstOrDefault(i => i.Gesture?.Matches(e) == true) is not { Command: { } command } item)
         {
             return false;
         }
@@ -108,7 +116,12 @@ internal sealed class MainMenu
             new("New Archive from Folders…", vm.NewFromFoldersCommand, Gesture: new KeyGesture(Key.N, commandShift)),
             Separator,
             new(FileManagerLabel, vm.RevealCommand, Gesture: new KeyGesture(Key.R, commandShift)),
-            new("SHA-256 Checksum…", vm.ChecksumCommand),
+            new("Checksum", Children:
+            [
+                .. vm.Extensions.Checksums.Select(c => new Item(c.Name + "…", vm.ChecksumCommand, c)),
+                Separator,
+                new("All…", vm.AllChecksumsCommand),
+            ]),
             new("Close Archive", vm.CloseCommand, Gesture: new KeyGesture(Key.W, command)),
         ];
         List<Item> archive =
@@ -135,8 +148,17 @@ internal sealed class MainMenu
             new("Details Sidebar", vm.ToggleDetailsCommand, Gesture: new KeyGesture(Key.I, command), IsChecked: settings.ShowDetails),
             new("Hidden Files", vm.ToggleHiddenCommand, Gesture: new KeyGesture(Key.OemPeriod, commandShift), IsChecked: settings.ShowHidden),
             Separator,
+            new("Show Items As", Children: [.. vm.Extensions.Views.Select(v => v.Id == "flat"
+                ? new Item(v.Title, vm.ToggleFlatCommand, Gesture: new KeyGesture(Key.B, command), IsChecked: vm.CurrentView == v)
+                : new Item(v.Title, vm.SetViewCommand, v, IsChecked: vm.CurrentView == v))]),
+            new("Columns", Children: [.. vm.Extensions.Columns.Select(c =>
+                new Item(c.Header, vm.ToggleColumnCommand, c, IsChecked: vm.IsColumnShown(c)))]),
+            new("Dialog Controls", Children: [.. Enum.GetValues<ControlLevel>().Select(l =>
+                new Item(l.ToString(), vm.SetLevelCommand, l, IsChecked: settings.Level == l))]),
+            Separator,
             new("Theme", Children: [.. Enum.GetValues<AppTheme>().Select(t =>
                 new Item(t == AppTheme.System ? "Same as System" : t.ToString(), vm.SetThemeCommand, t, IsChecked: settings.Theme == t))]),
+            new("Plugins…", vm.ShowPluginsCommand),
         ];
 
         List<Item> items = [new("File", Children: file), new("Edit", Children: edit), new("Archive", Children: archive), new("View", Children: view)];
@@ -201,7 +223,10 @@ internal sealed class MainMenu
     };
 
     private sealed record Item(string Header, ICommand? Command = null, object? Parameter = null, KeyGesture? Gesture = null,
-        bool? IsChecked = null, IReadOnlyList<Item>? Children = null);
+        bool? IsChecked = null, IReadOnlyList<Item>? Children = null)
+    {
+        public IEnumerable<Item> SelfAndChildren() => [this, .. (Children ?? []).SelectMany(c => c.SelfAndChildren())];
+    }
 
     /// <summary>The system menu bar stays active while a dialog is open. This brings the dialog forward instead.</summary>
     private sealed class DialogGuard(Window window, ICommand command) : ICommand

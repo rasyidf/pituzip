@@ -1,6 +1,7 @@
 using System.Globalization;
 
 using SevenZip.Engine;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.Models;
 
@@ -49,14 +50,17 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
     /// <param name="root">Its root folder.</param>
     /// <param name="selection">The selected items.</param>
     /// <param name="container">The archive file it was unpacked from, if it was inside another one.</param>
-    public static ItemDetails Of(SevenZipArchive archive, ArchiveNode root, IReadOnlyList<ArchiveNode> selection, string? container = null) => selection switch
-    {
-        [] => OfArchive(archive, root, container),
-        [var node] => OfNode(node, HasOwnPackedSizes(archive)),
-        _ => new ItemDetails($"{selection.Count} items", "Selection", DetailIcon.Several, CreateRows(
-            ("Contains", Contents(selection)),
-            ("Size", Bytes(selection.Sum(n => n.Size ?? 0))))),
-    };
+    /// <param name="encryption">Name of the encryption around it, if it came out of an encrypted file.</param>
+    /// <param name="encryptedFile">The encrypted file, if the archive is its decrypted copy.</param>
+    public static ItemDetails Of(SevenZipArchive archive, ArchiveNode root, IReadOnlyList<ArchiveNode> selection, string? container = null,
+        string? encryption = null, string? encryptedFile = null) => selection switch
+        {
+            [] => OfArchive(archive, root, container, encryption, encryptedFile),
+            [var node] => OfNode(node, HasOwnPackedSizes(archive)),
+            _ => new ItemDetails($"{selection.Count} items", "Selection", DetailIcon.Several, CreateRows(
+                ("Contains", Contents(selection)),
+                ("Size", Bytes(selection.Sum(n => n.Size ?? 0))))),
+        };
 
     /// <summary>Describes the selected items on disk, or the shown folder if nothing is selected.</summary>
     public static ItemDetails Of(string folder, IReadOnlyList<DiskItem> items, IReadOnlyList<DiskItem> selection)
@@ -82,10 +86,11 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
             : new ItemDetails($"{selection.Count} items", "Selection", DetailIcon.Several, rows);
     }
 
-    private static ItemDetails OfArchive(SevenZipArchive archive, ArchiveNode root, string? container)
+    private static ItemDetails OfArchive(SevenZipArchive archive, ArchiveNode root, string? container, string? encryption,
+        string? encryptedFile)
     {
-        var file = new FileInfo(archive.FilePath);
-        long? packed = file.Exists ? file.Length : null;
+        var file = new FileInfo(encryptedFile ?? archive.FilePath);
+        long? packed = !file.Exists ? null : encryptedFile is null ? archive.FileSize : file.Length;
         string[] methods = [.. archive.Entries.Select(e => e.Method).OfType<string>()
             .Select(m => m.Split(' ')[0].Split(':')[0]).Where(m => m.Length > 0).Distinct().Take(4)];
         return new ItemDetails(root.Name, $"{archive.Format.Name} archive", DetailIcon.Archive, CreateRows(
@@ -94,11 +99,11 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
             ("Archive size", Bytes(packed)),
             ("Ratio", Ratio(packed, root.Size)),
             ("Method", string.Join(", ", methods)),
-            ("Encryption", archive.IsEncrypted ? "Encrypted" : "None"),
+            ("Encryption", encryption is not null ? $"Encrypted ({encryption})" : archive.IsEncrypted ? "Encrypted" : "None"),
             ("Modified", file.Exists && container is null ? Time(file.LastWriteTimeUtc) : null),
-            ("Editing", archive.CanEdit && container is null ? null : archive.HasErrors ? "Read-only, damaged" : "Read-only"),
+            ("Editing", archive.CanEdit && container is null && encryption is null ? null : archive.HasErrors ? "Read-only, damaged" : "Read-only"),
             ("Inside", container),
-            ("Location", container is null ? Path.GetDirectoryName(archive.FilePath) : null)));
+            ("Location", container is null ? Path.GetDirectoryName(file.FullName) : null)));
     }
 
     private static ItemDetails OfNode(ArchiveNode node, bool showPacked)
@@ -114,7 +119,7 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
             ("Method", node.IsDirectory ? null : entry?.Method),
             ("CRC-32", node.IsDirectory ? null : entry?.Crc?.ToString("X8", CultureInfo.InvariantCulture)),
             ("Encryption", node.IsEncrypted ? "Encrypted" : null),
-            ("Permissions", entry?.UnixMode is { } mode ? Permissions(mode) : null),
+            ("Permissions", entry?.UnixMode is { } mode ? UnixPermissions.Format(mode) : null),
             ("Path", node.FullPath)));
     }
 
@@ -169,11 +174,4 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
 
     private static string FileKind(string name) =>
         Path.GetExtension(name) is { Length: > 1 } extension ? extension[1..].ToUpperInvariant() + " file" : "File";
-
-    private static string Permissions(UnixFileMode mode)
-    {
-        const string letters = "rwxrwxrwx";
-        int bits = (int)mode;
-        return string.Concat(letters.Select((letter, i) => (bits & (1 << (8 - i))) != 0 ? letter : '-'));
-    }
 }

@@ -3,19 +3,93 @@ using CommunityToolkit.Mvvm.Input;
 
 using SevenZip.App.Models;
 using SevenZip.App.Services;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.ViewModels;
 
 // The details sidebar, view settings and small helpers for the menus.
 public sealed partial class MainWindowViewModel
 {
+    private IReadOnlyList<ArchiveNode> _listed = [];
+
+    /// <summary>The way the current folder is listed.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Items), nameof(IsFolderEmpty), nameof(EmptyText), nameof(ShowsSeveralFolders))]
+    public partial ItemsView CurrentView { get; private set; }
+
+    /// <summary>True while the list has items from several folders.</summary>
+    public bool ShowsSeveralFolders => IsSearching || CurrentView.HasSeveralFolders;
+
     /// <summary>What the details sidebar shows: the selection, or the open archive or folder.</summary>
     [ObservableProperty]
     public partial ItemDetails Details { get; private set; }
 
     partial void OnSelectedItemsChanged(IReadOnlyList<ArchiveNode> value) => UpdateDetails();
 
-    partial void OnCurrentFolderChanged(ArchiveNode? value) => UpdateDetails();
+    // Both run before the change is announced, so Items is up to date by then.
+    partial void OnCurrentFolderChanged(ArchiveNode? value)
+    {
+        ListItems();
+        UpdateDetails();
+    }
+
+    partial void OnCurrentViewChanged(ItemsView value) => ListItems();
+
+    /// <summary>Lists the archive in another way.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private void SetView(ItemsView view)
+    {
+        SelectedItems = [];
+        CurrentView = view;
+        Settings.View = view.Id;
+        if (HasArchive && !IsSearching)
+        {
+            ShowFolderStatus();
+        }
+    }
+
+    /// <summary>Switches between the folders and one list of all files.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private void ToggleFlat() => SetView(CurrentView.Id == "flat" ? Extensions.Views[0] : FindView("flat"));
+
+    /// <summary>Shows or hides a column.</summary>
+    [RelayCommand]
+    private void ToggleColumn(ListColumn column)
+    {
+        bool show = !IsColumnShown(column);
+        Settings.Columns = [.. Extensions.Columns.Where(c => c == column ? show : IsColumnShown(c)).Select(c => c.Id)];
+    }
+
+    /// <summary>True if the user wants to see a column.</summary>
+    public bool IsColumnShown(ListColumn column) => Settings.Columns?.Contains(column.Id) ?? column.IsDefault;
+
+    /// <summary>Sets how many controls the dialogs show.</summary>
+    [RelayCommand]
+    private void SetLevel(ControlLevel level) => Settings.Level = level;
+
+    [RelayCommand]
+    private Task ShowPluginsAsync() => _dialogs.ShowPluginsAsync();
+
+    private ItemsView FindView(string id) => Extensions.Views.FirstOrDefault(v => v.Id == id) ?? Extensions.Views[0];
+
+    private void ListItems()
+    {
+        if (CurrentFolder is not { } folder)
+        {
+            _listed = [];
+            return;
+        }
+
+        try
+        {
+            _listed = CurrentView == Extensions.Views[0] ? folder.Children : [.. CurrentView.Select(folder).OfType<ArchiveNode>().Order(Comparer<ArchiveNode>.Create(ArchiveNode.Compare))];
+        }
+        catch (Exception)
+        {
+            // A view from a plugin can fail in any way. The folder itself can always be shown.
+            _listed = folder.Children;
+        }
+    }
 
     [RelayCommand]
     private void ToggleDetails() => Settings.ShowDetails = !Settings.ShowDetails;
@@ -44,6 +118,7 @@ public sealed partial class MainWindowViewModel
     private void UpdateDetails() => Details = CreateDetails();
 
     private ItemDetails CreateDetails() => _archive is { } archive && CurrentFolder is not null
-        ? ItemDetails.Of(archive, CurrentFolder.PathFromRoot()[0], SelectedItems, IsNested ? OutermostPath : null)
+        ? ItemDetails.Of(archive, CurrentFolder.PathFromRoot()[0], SelectedItems, HasOuter ? OutermostPath : null,
+            EncryptionName, IsDecrypted && !HasOuter ? OutermostPath : null)
         : ItemDetails.Of(Start.CurrentPath, Start.Items, Start.SelectedItems);
 }

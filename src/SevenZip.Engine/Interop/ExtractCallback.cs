@@ -6,20 +6,21 @@ namespace SevenZip.Engine.Interop;
 /// <param name="context">State of the running operation.</param>
 /// <param name="entries">All items of the archive, by index.</param>
 /// <param name="destination">Full path of the target folder, or null to test without writing.</param>
-/// <param name="overwrite">What to do with existing files.</param>
+/// <param name="options">Folders to create, and what to do with existing files.</param>
 /// <param name="progress">Optional progress receiver.</param>
 [GeneratedComClass]
 internal sealed unsafe partial class ExtractCallback(
     OperationContext context,
     IReadOnlyList<ArchiveEntry> entries,
     string? destination,
-    OverwriteMode overwrite,
+    ExtractOptions options,
     IProgress<OperationProgress>? progress) : IArchiveExtractCallback, ICryptoGetTextPassword, IDisposable
 {
     private const int AskExtract = 0;
     private const int AskSkip = 2;
 
     private readonly List<EntryIssue> _issues = [];
+    private readonly string[] _base = FindBase(entries, destination, options);
     private int _succeeded;
     private ulong _total;
     private volatile ArchiveEntry? _current;
@@ -101,6 +102,13 @@ internal sealed unsafe partial class ExtractCallback(
             return null;
         }
 
+        if (Place(segments, entry.IsDirectory) is not { } placed)
+        {
+            _isPending = false;
+            return null;
+        }
+
+        segments = placed;
         int folderCount = entry.IsDirectory ? segments.Length : segments.Length - 1;
         if (SafePath.CrossesLink(destination!, segments.AsSpan(0, folderCount)))
         {
@@ -115,7 +123,15 @@ internal sealed unsafe partial class ExtractCallback(
             return null;
         }
 
-        if (overwrite == OverwriteMode.Skip && Path.Exists(target))
+        OverwriteMode overwrite = options.Overwrite;
+        if (overwrite == OverwriteMode.Ask)
+        {
+            overwrite = options.Ask is null || !Path.Exists(target)
+                ? OverwriteMode.Skip
+                : options.Ask(new OverwriteQuestion(target, entry)) ?? throw new OperationCanceledException();
+        }
+
+        if (overwrite is OverwriteMode.Skip or OverwriteMode.Ask && Path.Exists(target))
         {
             Reject(entry, EntryStatus.AlreadyExists);
             return null;
@@ -124,6 +140,41 @@ internal sealed unsafe partial class ExtractCallback(
         PendingFile? file = null;
         TryWrite(entry, () => file = PendingFile.Create(target, overwrite));
         return file;
+    }
+
+    /// <summary>Works out the path below the destination. Returns null for folders that are not wanted.</summary>
+    private string[]? Place(string[] segments, bool isDirectory)
+    {
+        if (options.Paths == PathMode.None)
+        {
+            return isDirectory ? null : [segments[^1]];
+        }
+
+        // Every item has the base above it, except the base itself, its parents, and items from elsewhere in the archive.
+        int shared = segments.Zip(_base).TakeWhile(p => p.First == p.Second).Count();
+        return shared == _base.Length && segments.Length > shared ? segments[shared..]
+            : shared == segments.Length && isDirectory && _base.Length > 0 ? null
+            : segments;
+    }
+
+    /// <summary>Finds the folder of the archive that becomes the destination.</summary>
+    private static string[] FindBase(IReadOnlyList<ArchiveEntry> entries, string? destination, ExtractOptions options)
+    {
+        bool windows = OperatingSystem.IsWindows();
+        if (options.Paths == PathMode.Relative)
+        {
+            return SafePath.Split(options.BaseFolder, windows) ?? [];
+        }
+
+        if (options.Paths != PathMode.Full || !options.AvoidDuplicateRoot || destination is null)
+        {
+            return [];
+        }
+
+        // Looks at the whole archive, so that a second run for items with another password uses the same place.
+        string name = Path.GetFileName(Path.TrimEndingDirectorySeparator(destination));
+        return entries.Count > 0 && entries.All(e => SafePath.Split(e.Path, windows) is { Length: > 0 } s
+            && s[0] == name && (s.Length > 1 || e.IsDirectory)) ? [name] : [];
     }
 
     /// <summary>Runs a disk operation; a failure is reported for this item and the run continues.</summary>

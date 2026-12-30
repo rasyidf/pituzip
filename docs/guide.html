@@ -32,6 +32,7 @@
     <li><a href="#passwords">Passwords</a></li>
     <li><a href="#shortcuts">Shortcuts</a></li>
     <li><a href="#formats">Formats</a></li>
+    <li><a href="#plugins">Plugins</a></li>
     <li><a href="#data">Your data</a></li>
     <li><a href="#problems">Problems</a></li>
   </ul></nav>
@@ -59,14 +60,15 @@
       <h3>Linux</h3>
       <p>You need a 64-bit desktop with glibc 2.35 or later, such as Ubuntu 22.04, Debian 12 or Fedora 36. Download PituZip for <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-linux-x64.tar.gz">Intel and AMD</a> or <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-linux-arm64.tar.gz">ARM</a>, unpack it and run <code>./install.sh</code> in the PituZip folder. It installs the app for you only and adds it to the app menu. You can also run <code>./pituzip</code> without installing.</p>
       <h3>Check and remove</h3>
-      <p>Each release has a <code>SHA256SUMS</code> file to compare your download with. Select the download in PituZip and choose File &gt; SHA-256 Checksum.</p>
+      <p>Each release has a <code>SHA256SUMS</code> file to compare your download with. Select the download in PituZip and choose File &gt; Checksum &gt; SHA-256.</p>
       <p>To remove PituZip, delete the app, or run <code>./install.sh --remove</code> on Linux. Then delete the folder under <a href="#data">Your data</a>.</p>
     </section>
 
     <section id="open">
       <h2>Open and extract</h2>
       <p>Double-click an archive in the file browser, drop it on the window, or choose Open With &gt; PituZip in your file manager.</p>
-      <p>Select the files and folders you want and choose Extract, or select nothing to extract everything. You choose the folder, and what happens to files that are already there: keep the existing file, replace it, or keep both.</p>
+      <p>Select the files and folders you want and choose Extract, or select nothing to extract everything. You choose the folder, and what happens to files that are already there: keep the existing file, replace it, keep both, or decide for each file.</p>
+      <p>The switch at the top of the dialog shows more choices. Advanced lets you leave out folders, avoid a folder inside a folder of the same name, and enter the password at once. Professional adds name patterns, such as <code>*.jpg; *.png</code>, for what to extract and what to leave out. A pattern also fits the name of a folder.</p>
       <p>Test checks that an archive is undamaged without writing any files.</p>
       <h3>Files in an archive</h3>
       <p>Double-click a file to open it with its usual app. PituZip unpacks a copy to a temporary folder and removes it when you quit, so save changes somewhere else. It asks first if the file looks like a program.</p>
@@ -76,24 +78,39 @@
       <p>Put all parts in one folder and open any of them. This works for rar (<code>.part1.rar</code>, <code>.r00</code>) and for files cut into numbered parts (<code>.001</code>).</p>
       <h3>Search</h3>
       <p>Type part of a name to find it in the current folder and all folders below. Use <code>*</code> and <code>?</code> for patterns, such as <code>*.jpg</code>.</p>
+      <h3>Columns and views</h3>
+      <p>View &gt; Columns adds the packed size, CRC-32, method, permissions and more to the list. View &gt; Show Items As lists the files of all folders together.</p>
     </section>
 
     <section id="create">
       <h2>Create</h2>
       <p>Select files in the file browser and choose Compress, use New archive, or drop files on the window.</p>
+      <p>The switch at the top of the dialog sets how much you can choose: Simple, Advanced or Professional. PituZip remembers it for this dialog and for Extract. A choice that you can’t see has no effect.</p>
       <div class="scroll"><table>
         <tr><th scope="row">7z</th><td>Usually the smallest. The other person needs an app that opens 7z.</td></tr>
         <tr><th scope="row">zip</th><td>Opens on nearly every computer without extra software.</td></tr>
         <tr><th scope="row">tar</th><td>Bundles files without compressing them.</td></tr>
+        <tr><th scope="row">tar.gz</th><td>A compressed tar, common on Linux.</td></tr>
+        <tr><th scope="row">tar.xz, tar.bz2</th><td>Advanced. Like tar.gz, but smaller and slower.</td></tr>
+        <tr><th scope="row">gz, xz, bz2</th><td>Advanced. For one file only.</td></tr>
+        <tr><th scope="row">wim</th><td>Professional. The format of Windows disk images.</td></tr>
       </table></div>
-      <h3>More options</h3>
+      <h3>Advanced</h3>
       <div class="scroll"><table>
         <tr><th scope="row">Method</th><td>LZMA2, LZMA, PPMd or BZip2 for 7z. Deflate, Deflate64, BZip2 or LZMA for zip. PPMd is good at plain text.</td></tr>
         <tr><th scope="row">Dictionary</th><td>Larger can make the archive smaller, but needs more memory to create and extract.</td></tr>
         <tr><th scope="row">CPU threads</th><td>Fewer threads leave more of the processor for other apps.</td></tr>
+        <tr><th scope="row">Split into parts of</th><td>Cuts the archive into files of this size, such as <code>100 MB</code>, with names that end in <code>.001</code>, <code>.002</code> and so on. The other person needs all parts. You can’t edit a split archive.</td></tr>
         <tr><th scope="row">Compress files together</th><td>7z only. Smaller, but slower when you extract or change single files.</td></tr>
-        <tr><th scope="row">Leave out system files</th><td>Skips <code>.DS_Store</code>, <code>Thumbs.db</code> and similar files.</td></tr>
       </table></div>
+      <h3>Professional</h3>
+      <div class="scroll"><table>
+        <tr><th scope="row">Word size</th><td>Larger can make the archive a little smaller, but takes longer.</td></tr>
+        <tr><th scope="row">Solid block size</th><td>7z only. How much is compressed together. Small blocks make it faster to extract single files.</td></tr>
+        <tr><th scope="row">Encryption</th><td>For zip, ZipCrypto opens in old programs, but is easy to break. For every format, age encrypts <a href="#passwords">the whole file</a>.</td></tr>
+        <tr><th scope="row">7-Zip parameters</th><td>What you would write after <code>-m</code> on the 7-Zip command line, such as <code>mc=1000 qs=on</code>. They replace the choices above them.</td></tr>
+      </table></div>
+      <p>At this level the dialog also shows how much memory it takes to create and extract the archive.</p>
     </section>
 
     <section id="edit">
@@ -104,7 +121,12 @@
 
     <section id="passwords">
       <h2>Passwords</h2>
-      <p>7z and zip archives can have a password, with AES-256 encryption. File names stay visible unless you choose “Hide file names too”, which works for 7z only. Some older programs, including the unzip tool in macOS, can’t open zip files with AES-256.</p>
+      <p>7z and zip archives can have a password, with AES-256 encryption. File names stay visible unless you choose “Hide file names too”, which works for 7z only. Some older programs, including the unzip tool in macOS, can’t open zip files with AES-256. For those, the Professional level has the weak ZipCrypto.</p>
+      <h3>Encrypt the whole file with age</h3>
+      <p>Other formats, such as tar.gz, have no encryption of their own. At the Advanced level you can enter a password for them too, and PituZip encrypts the finished archive in the <a href="https://age-encryption.org">age</a> format. The file is then named <code>photos.tar.gz.age</code>, for example, and hides the file names as well. For 7z and zip, choose age under Encryption at the Professional level.</p>
+      <p>The other person needs PituZip or another program for age files. You can’t split these files into parts, and to change one you have to extract it first. PituZip opens age files with a password, but not those made for a key.</p>
+      <p>To show an age file, PituZip decrypts a copy to a temporary folder that only you can read. It deletes the copy when you close the archive. If the app crashes, the copy can stay there until your system clears its temporary files.</p>
+      <h3>Lost passwords</h3>
       <p>PituZip never stores passwords and can’t recover one you have lost.</p>
     </section>
 
@@ -123,6 +145,7 @@
         <tr><th scope="row"><kbd>⌘⌫</kbd></th><td>Delete from the archive</td></tr>
         <tr><th scope="row"><kbd>⌘↑</kbd></th><td>Up one folder</td></tr>
         <tr><th scope="row"><kbd>⇧⌘R</kbd></th><td>Show in Finder, or your file manager</td></tr>
+        <tr><th scope="row"><kbd>⌘B</kbd></th><td>List folders, or all files together</td></tr>
         <tr><th scope="row"><kbd>⌘I</kbd></th><td>Show or hide details</td></tr>
         <tr><th scope="row"><kbd>⇧⌘.</kbd></th><td>Show or hide hidden files</td></tr>
         <tr><th scope="row"><kbd>⌘W</kbd></th><td>Close the archive</td></tr>
@@ -131,10 +154,11 @@
 
     <section id="formats">
       <h2>Formats</h2>
-      <p>PituZip opens what the 7-Zip 26.06 engine opens. It creates and edits 7z, zip and tar.</p>
+      <p>PituZip opens what the 7-Zip 26.06 engine opens. It creates the formats under <a href="#create">Create</a>, and edits 7z, zip and tar.</p>
       <div class="scroll"><table>
         <tr><th scope="row">Archives</th><td>7z, ar, arj, cab, cpio, lzh, rar, tar, wim, xar, zip</td></tr>
         <tr><th scope="row">Compressed files</th><td>bz2, gz, lzma, xz, Z, zst, also with a tar archive inside (tar.gz, tgz, tar.xz and so on)</td></tr>
+        <tr><th scope="row">Encrypted files</th><td>age, with a password and one of these archives inside</td></tr>
         <tr><th scope="row">Installers and packages</th><td>apk, deb, ipa, jar, msi, NSIS installers, pkg, rpm, xpi</td></tr>
         <tr><th scope="row">Disk images</th><td>dmg, img, iso, qcow2, udf, vdi, vhd, vhdx, vmdk</td></tr>
         <tr><th scope="row">File systems</th><td>APFS, CramFS, ext2 to ext4, FAT, HFS, NTFS, SquashFS</td></tr>
@@ -142,9 +166,20 @@
       </table></div>
     </section>
 
+    <section id="plugins">
+      <h2>Plugins</h2>
+      <p>Plugins add formats to create, columns, views, panels in the sidebar, checksums and encryption. To install one:</p>
+      <ol>
+        <li>Choose View &gt; Plugins, then Open plugins folder, and put the plugin’s folder in it.</li>
+        <li>Start PituZip again, go back to View &gt; Plugins and choose Trust.</li>
+        <li>Start PituZip once more.</li>
+      </ol>
+      <p>A plugin can do everything you can do on your computer, including use the network, so only trust one if you know where it comes from. One that adds encryption also gets the passwords you enter for it. PituZip asks again if any file of a plugin changes. The <a href="https://github.com/rasyidf/pituzip/blob/main/src/SevenZip.Plugins/README.md">plugin guide</a> explains how to write one.</p>
+    </section>
+
     <section id="data">
       <h2>Your data</h2>
-      <p>PituZip makes no network connections. It keeps two small files in <code>~/Library/Application Support/PituZip</code> on a Mac, <code>%APPDATA%\PituZip</code> on Windows and <code>~/.config/PituZip</code> on Linux: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and compression choices. Clear on the start page empties the recent list.</p>
+      <p>PituZip makes no network connections. It keeps its files in <code>~/Library/Application Support/PituZip</code> on a Mac, <code>%APPDATA%\PituZip</code> on Windows and <code>~/.config/PituZip</code> on Linux: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and dialog choices. If you use plugins, they are in the <code>plugins</code> folder there, and <code>plugin-policy.json</code> says which ones you trust. Clear on the start page empties the recent list.</p>
     </section>
 
     <section id="problems">

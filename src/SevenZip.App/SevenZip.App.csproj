@@ -12,6 +12,10 @@
 
   <ItemGroup>
     <ProjectReference Include="../SevenZip.Engine/SevenZip.Engine.csproj" />
+    <ProjectReference Include="../SevenZip.Modules.Encryption/SevenZip.Modules.Encryption.csproj" />
+    <ProjectReference Include="../SevenZip.Modules.Formats/SevenZip.Modules.Formats.csproj" />
+    <ProjectReference Include="../SevenZip.Modules.Views/SevenZip.Modules.Views.csproj" />
+    <ProjectReference Include="../SevenZip.Plugins/SevenZip.Plugins.csproj" />
   </ItemGroup>
 
   <ItemGroup>

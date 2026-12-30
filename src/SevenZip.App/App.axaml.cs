@@ -6,6 +6,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 
+using SevenZip.App.Plugins;
 using SevenZip.App.Services;
 using SevenZip.App.ViewModels;
 using SevenZip.App.Views;
@@ -33,9 +34,10 @@ public sealed class App : Application
             ApplyTheme(settings);
             settings.PropertyChanged += (_, _) => ApplyTheme(settings);
             var window = new MainWindow();
-            _dialogs = new DialogService(window, settings);
+            var plugins = PluginHost.Load(Path.GetDirectoryName(AppSettings.DefaultPath)!);
+            _dialogs = new DialogService(window, settings, plugins);
             _viewModel = new MainWindowViewModel(_dialogs, new Lazy<SevenZipLibrary>(() => SevenZipLibrary.Load()),
-                new StartPageViewModel(new RecentFiles(RecentFiles.DefaultPath), settings), settings);
+                new StartPageViewModel(new RecentFiles(RecentFiles.DefaultPath), settings), settings, plugins.Extensions);
             window.DataContext = _viewModel;
             desktop.MainWindow = window;
             desktop.Exit += (_, _) => _viewModel.Dispose();

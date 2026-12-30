@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -7,12 +9,14 @@ using Avalonia.VisualTree;
 
 using SevenZip.App.Models;
 using SevenZip.App.ViewModels;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.Views;
 
 /// <summary>The archive browser window.</summary>
 public sealed partial class MainWindow : Window
 {
+    private readonly List<(ListColumn Column, DataGridColumn Control)> _columns = [];
     private MainMenu? _menu;
 
     /// <summary>Creates the window. Set the data context to a <see cref="MainWindowViewModel"/>.</summary>
@@ -61,15 +65,73 @@ public sealed partial class MainWindow : Window
         if (ViewModel is { } viewModel && _menu is null)
         {
             _menu = MainMenu.Attach(this, viewModel, WindowMenu);
+            AddColumns(viewModel);
+            AddPanels(viewModel);
+        }
+    }
 
-            // Search results come from several folders. Columns cannot be bound, as they are not part of the window's tree.
-            viewModel.PropertyChanged += (_, e) =>
+    /// <summary>Adds the columns of the modules and plugins. They cannot be bound, as they are not part of the window's tree.</summary>
+    private void AddColumns(MainWindowViewModel viewModel)
+    {
+        foreach (ListColumn column in viewModel.Extensions.Columns)
+        {
+            string Text(ArchiveNode? node) => node is null ? string.Empty : Try(() => column.Text(node), string.Empty);
+            IComparable? Key(ArchiveNode node) => column.SortKey is null ? Text(node) : Try(() => column.SortKey(node), null);
+            var control = new DataGridTextColumn
             {
-                if (e.PropertyName == nameof(MainWindowViewModel.IsSearching))
-                {
-                    ItemsGrid.Columns[^1].IsVisible = viewModel.IsSearching;
-                }
+                Header = column.Header,
+                Width = new DataGridLength(column.Width),
+                // Without this, the grid squeezes its columns when many are shown. It scrolls instead.
+                MinWidth = column.Width,
+                Binding = new Binding { Converter = new FuncValueConverter<ArchiveNode, string>(Text), Mode = BindingMode.OneWay },
+                CanUserSort = true,
+                CustomSortComparer = Comparer<object>.Create((a, b) =>
+                    Comparer<IComparable?>.Default.Compare(Key((ArchiveNode)a), Key((ArchiveNode)b))),
             };
+            _columns.Add((column, control));
+            ItemsGrid.Columns.Add(control);
+        }
+
+        void Update() => _columns.ForEach(c => c.Control.IsVisible =
+            viewModel.IsColumnShown(c.Column) || (c.Column.ShowForSeveralFolders && viewModel.ShowsSeveralFolders));
+        viewModel.Settings.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(viewModel.Settings.Columns)) { Update(); } };
+        viewModel.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainWindowViewModel.ShowsSeveralFolders)) { Update(); } };
+        Update();
+    }
+
+    private void AddPanels(MainWindowViewModel viewModel)
+    {
+        var context = new PanelContext(viewModel);
+        foreach (SidePanel panel in viewModel.Extensions.Panels)
+        {
+            var title = new TextBlock { Text = panel.Title };
+            title.Classes.Add("section");
+            Control content = Try(() => panel.CreateContent(context), null) ?? new TextBlock { Text = "This panel does not work." };
+            var card = new Border
+            {
+                Margin = new Thickness(0, 0, 0, 12),
+                Child = new StackPanel
+                {
+                    Margin = new Thickness(16, 12),
+                    Spacing = 8,
+                    Children = { title, new ScrollViewer { MaxHeight = 220, Content = content } },
+                },
+            };
+            card.Classes.Add("card");
+            PanelList.Children.Add(card);
+        }
+    }
+
+    /// <summary>Runs code of a plugin, which can fail in any way.</summary>
+    private static T Try<T>(Func<T> work, T fallback)
+    {
+        try
+        {
+            return work();
+        }
+        catch (Exception)
+        {
+            return fallback;
         }
     }
 

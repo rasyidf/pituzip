@@ -5,7 +5,13 @@ PituZip now runs on Windows and Linux too, and opens more kinds of archives.
 - New: opens archives inside archives. A `.tar.gz` or similar file goes straight to its content
 - New: double-click a file in an archive to open it with its usual app
 - New: search by name in a folder and everything below it
-- New: SHA-256 checksum of a file, to compare with a published one
+- New: the create and extract dialogs have three levels, Simple, Advanced and Professional. The higher ones add word size, solid block size, splitting into parts, 7-Zip parameters, a memory estimate, name patterns and a choice of folders
+- New: creates tar.gz, tar.xz, tar.bz2, gz, xz, bz2 and wim
+- New: a password for every format. Choose age at the Advanced or Professional level to encrypt the whole file, such as `photos.tar.gz.age`
+- New: asks for each file that already exists, if you want
+- New: more columns, and a list of all files without their folders
+- New: CRC-32, MD5, SHA-1, SHA-256 and SHA-512 checksums, to compare with published ones
+- New: plugins can add formats, columns, views, panels, checksums and encryption. They only run after you trust them
 
 **Which file?**
 

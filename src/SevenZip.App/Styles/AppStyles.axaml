@@ -97,8 +97,32 @@
   <Style Selector="StackPanel.field">
     <Setter Property="Spacing" Value="4" />
   </Style>
-  <Style Selector="StackPanel.field ComboBox">
+  <Style Selector="StackPanel.field > ComboBox">
     <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <!-- Radio buttons that look like one control with parts. -->
+  <Style Selector="StackPanel.segments">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="4" />
+  </Style>
+  <Style Selector="StackPanel.segments RadioButton">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="Segment" Background="Transparent" CornerRadius="4" Padding="12,5" BorderThickness="1" BorderBrush="Transparent">
+          <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontSize="13" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="StackPanel.segments RadioButton:pointerover /template/ Border#Segment">
+    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+  </Style>
+  <Style Selector="StackPanel.segments RadioButton:checked">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="StackPanel.segments RadioButton:checked /template/ Border#Segment">
+    <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
   </Style>
   <Style Selector="Button.slim">
     <Setter Property="Padding" Value="8,0" />

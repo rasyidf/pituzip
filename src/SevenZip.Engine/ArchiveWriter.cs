@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using SevenZip.Engine.Interop;
 
 namespace SevenZip.Engine;
@@ -8,22 +10,28 @@ internal static unsafe class ArchiveWriter
     public static OperationSummary Create(SevenZipLibrary library, string path, IReadOnlyList<SourceItem> items,
         CreateOptions options, bool overwrite, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
-        if (!options.Format.CanEdit)
+        if (!options.Format.CanWrite)
         {
             throw new SevenZipException($"Creating {options.Format.Name} archives is not supported.");
         }
 
-        path = Path.GetFullPath(path);
-        if (!overwrite && Path.Exists(path))
+        if (options.Format.HoldsOneFile && items is not [{ IsDirectory: false }])
         {
-            throw new IOException($"'{path}' already exists.");
+            throw new SevenZipException($"{options.Format.Name} holds exactly one file. Use another format for folders or several files.");
+        }
+
+        path = Path.GetFullPath(path);
+        string first = options.VolumeBytes is null ? path : SplitFile.PartPath(path, 1);
+        if (!overwrite && Path.Exists(first))
+        {
+            throw new IOException($"'{first}' already exists.");
         }
 
         UpdatePlan plan = UpdatePlan.Create([], new ArchiveEdit { Add = items });
         IOutArchive native = library.CreateHandler<IOutArchive>(options.Format);
         try
         {
-            using var output = new TemporaryArchive(path);
+            using var output = new TemporaryArchive(path, options.VolumeBytes);
             OperationSummary summary = Write(library, native, null, plan, output, options, null, progress, cancellationToken);
             output.MoveIntoPlace(overwrite);
             return summary;
@@ -47,7 +55,7 @@ internal static unsafe class ArchiveWriter
 
         // Replace the real file, not a link that points to it.
         string target = File.ResolveLinkTarget(archive.FilePath, returnFinalTarget: true)?.FullName ?? archive.FilePath;
-        using var output = new TemporaryArchive(target);
+        using var output = new TemporaryArchive(target, null);
         OperationSummary summary;
         try
         {
@@ -73,29 +81,39 @@ internal static unsafe class ArchiveWriter
         TemporaryArchive output, CreateOptions options, Action<OperationContext?>? setReadContext,
         IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
-        if (options.Password is { } password && CreateOptions.CheckPassword(options.Format.Name, password) is { } problem)
+        // Only formats with a profile get here: creating checks CanWrite, and only those can be edited.
+        FormatProfile profile = options.Format.Profile!;
+        if (options.Password is { } password)
         {
-            throw new SevenZipException(problem);
+            if (profile.CheckPassword(password) is { } problem)
+            {
+                throw new SevenZipException(problem);
+            }
+
+            if (options.Encryption is { } id && !profile.Encryptions.Any(e => e.Id == id))
+            {
+                throw new SevenZipException($"{options.Format.Name} archives do not have '{id}' encryption.");
+            }
         }
 
-        if (!CreateOptions.MethodsFor(options.Format.Name).Contains(options.Method))
+        if (!profile.Methods.Contains(options.Method))
         {
             throw new SevenZipException($"{options.Method} does not work with {options.Format.Name} archives.");
         }
 
         // The engine writes an empty tar but cannot open it again.
-        if (plan.Items.Count == 0 && options.Format.Name == "tar")
+        if (plan.Items.Count == 0 && !profile.CanBeEmpty)
         {
             throw new SevenZipException("A tar archive cannot be empty. Keep at least one item, or delete the file.");
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        SetProperties(library, native, options);
+        SetProperties(library, native, profile, options);
 
         var context = new OperationContext(library, options.Password, cancellationToken);
         setReadContext?.Invoke(context);
         using var callback = new UpdateCallback(context, library, source, plan.Items, options.Password is not null, progress);
-        using (FileStream stream = output.Create())
+        using (Stream stream = output.Create())
         {
             int hr = native.UpdateItems(new SeekableOutStreamAdapter(context, stream), (uint)plan.Items.Count, callback);
             context.ThrowIfStopped();
@@ -104,7 +122,14 @@ internal static unsafe class ArchiveWriter
                 throw new SevenZipException("The archive could not be written", hr);
             }
 
-            stream.Flush(flushToDisk: true);
+            if (stream is FileStream file)
+            {
+                file.Flush(flushToDisk: true);
+            }
+            else
+            {
+                stream.Flush();
+            }
         }
 
         // Read the result back before it replaces anything.
@@ -119,20 +144,31 @@ internal static unsafe class ArchiveWriter
         return new OperationSummary(plan.ChangeCount - callback.Issues.Count, [.. plan.Issues, .. callback.Issues]);
     }
 
-    private static void SetProperties(SevenZipLibrary library, IOutArchive native, CreateOptions options)
+    private static void SetProperties(SevenZipLibrary library, IOutArchive native, FormatProfile profile, CreateOptions options)
     {
-        if (options.Format.Name == "tar")
+        var properties = new List<(string Name, object Value)>();
+        if (profile.Compresses)
+        {
+            properties.Add(("x", (uint)options.Strength));
+            if (options.Password is not null)
+            {
+                properties.Add(profile.EncryptionProperty!(options));
+            }
+
+            AddCompressionProperties(properties, profile, options);
+        }
+
+        if (CreateOptions.CheckParameters(options.Parameters) is { } problem)
+        {
+            throw new SevenZipException(problem);
+        }
+
+        properties.AddRange(CreateOptions.SplitParameters(options.Parameters).Select(ParseParameter));
+        if (properties.Count == 0)
         {
             return;
         }
 
-        var properties = new List<(string Name, object Value)> { ("x", (uint)options.Strength) };
-        if (options.Password is not null)
-        {
-            properties.Add(options.Format.Name == "zip" ? ("em", "AES256") : ("he", options.EncryptNames));
-        }
-
-        AddCompressionProperties(properties, options);
         nint* names = stackalloc nint[properties.Count];
         int stride = PropVariant.NativeSize;
         byte* values = stackalloc byte[properties.Count * stride];
@@ -173,17 +209,21 @@ internal static unsafe class ArchiveWriter
     }
 
     /// <summary>Adds the optional settings, under the names of 7-Zip's own -m switches.</summary>
-    private static void AddCompressionProperties(List<(string Name, object Value)> properties, CreateOptions options)
+    private static void AddCompressionProperties(List<(string Name, object Value)> properties, FormatProfile profile,
+        CreateOptions options)
     {
-        bool is7z = options.Format.Name == "7z";
         if (options.Threads is { } threads)
         {
             properties.Add(("mt", (uint)threads));
         }
 
-        if (is7z && !options.Solid)
+        if (profile.SupportsSolid && !options.Solid)
         {
             properties.Add(("s", false));
+        }
+        else if (profile.SupportsSolid && options.SolidBlockMegabytes is { } block)
+        {
+            properties.Add(("s", $"{block}m"));
         }
 
         // Naming a method would turn compression back on.
@@ -194,35 +234,91 @@ internal static unsafe class ArchiveWriter
 
         if (options.Method != CompressionMethod.Automatic)
         {
-            properties.Add((is7z ? "0" : "m", options.Method.ToString()));
+            properties.Add((profile.MethodProperty, options.Method.ToString()));
         }
 
-        if (options.DictionaryMegabytes is { } size && CreateOptions.UsesDictionary(options.Format.Name, options.Method))
+        if (options.DictionaryMegabytes is { } size && profile.UsesDictionary(options.Method))
         {
             properties.Add(("d", $"{size}m"));
         }
+
+        if (options.WordSize is { } word && profile.WordSizes(options.Method).Count > 0)
+        {
+            properties.Add((options.Method == CompressionMethod.Ppmd ? "o" : "fb", (uint)word));
+        }
+    }
+
+    /// <summary>Reads one parameter the way 7-Zip does: name=value, name=number, or name+ and name- for on and off.</summary>
+    private static (string Name, object Value) ParseParameter(string parameter)
+    {
+        if (parameter.Split('=', 2) is [var name, var value])
+        {
+            return (name, uint.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out uint number) ? number : value);
+        }
+
+        return parameter[^1] is '+' or '-' ? (parameter[..^1], parameter[^1] == '+') : (parameter, string.Empty);
     }
 
     /// <summary>The archive being written, beside its final place. Deleted unless it was moved there.</summary>
     private sealed class TemporaryArchive : IDisposable
     {
         private readonly string _target;
+        private readonly string _basePath;
+        private readonly long? _volumeBytes;
 
-        public TemporaryArchive(string target)
+        public TemporaryArchive(string target, long? volumeBytes)
         {
             _target = target;
+            _volumeBytes = volumeBytes;
 
             // Keeps the extension: an empty tar has no other sign of its format.
-            Path = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(target)!,
+            _basePath = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(target)!,
                 $".{Guid.NewGuid():N}.7zpart{System.IO.Path.GetExtension(target)}");
         }
 
-        public string Path { get; }
+        /// <summary>The file to open to read the archive back.</summary>
+        public string Path => _volumeBytes is null ? _basePath : SplitFile.PartPath(_basePath, 1);
 
-        public FileStream Create() => new(Path, FileMode.CreateNew, FileAccess.ReadWrite);
+        public Stream Create() => _volumeBytes is { } size
+            ? SplitFile.Create(_basePath, size)
+            : new FileStream(_basePath, FileMode.CreateNew, FileAccess.ReadWrite);
 
-        public void MoveIntoPlace(bool overwrite) => File.Move(Path, _target, overwrite);
+        public void MoveIntoPlace(bool overwrite)
+        {
+            if (_volumeBytes is null)
+            {
+                File.Move(_basePath, _target, overwrite);
+                return;
+            }
 
-        public void Dispose() => File.Delete(Path);
+            // A part left over from an older, longer set would look like the end of this one.
+            int count = SplitFile.FindParts(_basePath).Count;
+            if (!overwrite && Enumerable.Range(1, count + 1).Select(i => SplitFile.PartPath(_target, i)).FirstOrDefault(File.Exists) is { } taken)
+            {
+                throw new IOException($"'{taken}' already exists.");
+            }
+
+            for (int i = 1; i <= count; i++)
+            {
+                File.Move(SplitFile.PartPath(_basePath, i), SplitFile.PartPath(_target, i), overwrite);
+            }
+
+            for (int i = count + 1; File.Exists(SplitFile.PartPath(_target, i)); i++)
+            {
+                File.Delete(SplitFile.PartPath(_target, i));
+            }
+        }
+
+        public void Dispose()
+        {
+            File.Delete(_basePath);
+            if (_volumeBytes is not null)
+            {
+                foreach (string part in Directory.EnumerateFiles(System.IO.Path.GetDirectoryName(_basePath)!, System.IO.Path.GetFileName(_basePath) + ".*"))
+                {
+                    File.Delete(part);
+                }
+            }
+        }
     }
 }

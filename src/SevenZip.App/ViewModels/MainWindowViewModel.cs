@@ -2,8 +2,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using SevenZip.App.Models;
+using SevenZip.App.Plugins;
 using SevenZip.App.Services;
 using SevenZip.Engine;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.ViewModels;
 
@@ -20,12 +22,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private bool _disposed;
 
     /// <summary>Creates the view model. The engine is loaded when it is first needed.</summary>
-    public MainWindowViewModel(IDialogService dialogs, Lazy<SevenZipLibrary> library, StartPageViewModel start, AppSettings settings)
+    public MainWindowViewModel(IDialogService dialogs, Lazy<SevenZipLibrary> library, StartPageViewModel start, AppSettings settings,
+        ExtensionRegistry? extensions = null)
     {
         _dialogs = dialogs;
         _library = library;
         Start = start;
         Settings = settings;
+        Extensions = extensions ?? ExtensionRegistry.CreateBuiltIn();
+        _encryptionExtensions = [.. Extensions.Encryptions.Select(e => TryRead(() => e.Extension)).OfType<string>().Where(e => e.Length > 0)];
+        start.EncryptionExtensions = _encryptionExtensions;
+        CurrentView = FindView(settings.View);
         Details = CreateDetails();
         start.PropertyChanged += (_, e) =>
         {
@@ -53,7 +60,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanEdit), nameof(IsStatusVisible))]
     [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(OpenRecentCommand), nameof(OpenDiskItemCommand),
         nameof(CompressSelectedCommand), nameof(ExtractDiskItemCommand), nameof(OpenCommand), nameof(UpCommand), nameof(NavigateCommand), nameof(OpenItemCommand),
-        nameof(ChecksumCommand), nameof(ExtractCommand),
+        nameof(ChecksumCommand), nameof(AllChecksumsCommand), nameof(SetViewCommand), nameof(ToggleFlatCommand), nameof(ExtractCommand),
         nameof(TestCommand), nameof(CancelCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
         nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand))]
     public partial bool IsBusy { get; private set; }
@@ -77,6 +84,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>Remembered choices.</summary>
     public AppSettings Settings { get; }
 
+    /// <summary>What the built-in modules and plugins add to the app.</summary>
+    public ExtensionRegistry Extensions { get; }
+
     /// <summary>The start page only needs a status bar when there is something to say.</summary>
     public bool IsStatusVisible => HasArchive || IsBusy || Status.Length > 0;
 
@@ -87,7 +97,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     public bool IsIdle => !IsBusy;
 
     /// <summary>Content of the current folder, or what the search found.</summary>
-    public IReadOnlyList<ArchiveNode> Items => _found ?? CurrentFolder?.Children ?? [];
+    public IReadOnlyList<ArchiveNode> Items => _found ?? _listed;
 
     /// <summary>True if there is nothing to list in the open archive.</summary>
     public bool IsFolderEmpty => HasArchive && Items.Count == 0;
@@ -102,7 +112,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private bool CanWorkOnArchive => IsIdle && HasArchive;
 
-    private bool CanGoUp => IsIdle && (CurrentFolder?.Parent is not null || IsNested);
+    private bool CanGoUp => IsIdle && (CurrentFolder?.Parent is not null || HasOuter);
 
     /// <summary>Opens an archive and shows its root folder. On failure the current archive stays open.</summary>
     public Task OpenPathAsync(string path) => OpenPathAsync(path, password: null, folder: string.Empty);
@@ -120,34 +130,103 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
         string name = Path.GetFileName(path);
         string previousStatus = Status;
-        while (true)
+        IArchiveEncryption? encryption = null;
+        if (Extensions.Encryptions.Count > 0
+            && (!await RunAsync($"Opening {name}…", (_, token) => encryption = FindEncryption(path, token)) || _disposed))
+        {
+            Status = previousStatus;
+            return;
+        }
+
+        if (encryption is null)
+        {
+            await OpenArchiveAsync(path, source: null, password, folder, nested, previousStatus);
+            return;
+        }
+
+        if (await DecryptToTemporaryAsync(encryption, path, password, previousStatus) is not var (copy, source))
+        {
+            return;
+        }
+
+        try
+        {
+            // The password was for the encryption around the archive. One of the archive itself is asked separately.
+            await OpenArchiveAsync(copy, source, password: null, folder, nested, previousStatus);
+        }
+        finally
+        {
+            if (!IsOpen(copy))
+            {
+                DeleteQuietly(Path.GetDirectoryName(copy)!);
+            }
+        }
+    }
+
+    /// <param name="file">The archive file to read.</param>
+    /// <param name="source">The encrypted file that <paramref name="file"/> was decrypted from, if it was.</param>
+    /// <param name="password">Password, if known.</param>
+    /// <param name="folder">The folder in the archive to show.</param>
+    /// <param name="nested">The file comes from the open archive, which stays open around it.</param>
+    /// <param name="previousStatus">Shown again if the archive is not opened.</param>
+    private async Task OpenArchiveAsync(string file, EncryptedSource? source, string? password, string folder, bool nested,
+        string previousStatus)
+    {
+        string name = Path.GetFileName(source?.Path ?? file);
+        while (!_disposed)
         {
             SevenZipArchive? opened = null;
             ArchiveNode? root = null;
             bool? passwordWasWrong = null;
-            bool completed = await RunAsync($"Opening {name}…", (_, token) =>
+            void Read(CancellationToken token)
             {
                 try
                 {
-                    opened = _library.Value.Open(path, password, token);
+                    token.ThrowIfCancellationRequested();
+                    opened = _library.Value.Open(file, password, token);
                     root = ArchiveNode.Build(name, opened.Entries);
+                    if (source is not null && token.IsCancellationRequested)
+                    {
+                        opened.Dispose();
+                        token.ThrowIfCancellationRequested();
+                    }
                 }
                 catch (ArchivePasswordException e)
                 {
                     passwordWasWrong = e.WasProvided;
                 }
+                catch (UnsupportedArchiveException) when (source is not null)
+                {
+                    // Name the file the user knows, not the temporary copy.
+                    throw new UnsupportedArchiveException(nested ? name : source.Path);
+                }
+            }
+
+            bool completed = await RunAsync($"Opening {name}…", (_, token) =>
+            {
+                if (source is null)
+                {
+                    Read(token);
+                    return;
+                }
+
+                // Dispose waits for this, so that it can delete the decrypted copy.
+                lock (_copyLock)
+                {
+                    Read(token);
+                }
             });
 
             if (completed && opened is not null && !_disposed)
             {
-                Show(opened, root!, folder, nested);
+                Show(opened, root!, folder, nested, source);
                 await OpenOnlyTarAsync();
                 return;
             }
 
             opened?.Dispose();
             if (passwordWasWrong is not { } wrong || _disposed
-                || (password = await _dialogs.AskPasswordAsync(name, wrong)) is null)
+                || (password = await _dialogs.AskPasswordAsync(Path.GetFileName(file), wrong)) is null)
             {
                 Status = previousStatus;
                 return;
@@ -161,7 +240,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         if (node is { IsDirectory: true })
         {
-            while (IsNested && CurrentFolder!.PathFromRoot()[0] != node.PathFromRoot()[0])
+            while (HasOuter && CurrentFolder!.PathFromRoot()[0] != node.PathFromRoot()[0])
             {
                 LeaveNested();
             }
@@ -189,13 +268,29 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         SevenZipArchive archive = _archive!;
         ArchiveEntry[] entries = SelectedEntries(archive);
         string items = SelectedItems.Count == 0 ? "everything" : Count(SelectedItems.Count, "selected item");
-        if (await _dialogs.AskExtractAsync(SuggestDestination(), items) is not { } request)
+        if (await _dialogs.AskExtractAsync(SuggestDestination(), items, archive.Password is null && entries.Any(e => e.IsEncrypted)) is not { } request)
         {
             return;
         }
 
+        var filter = new NameFilter(request.Include, request.Exclude);
+        if (!filter.IsEmpty && (entries = [.. entries.Where(filter.Matches)]).Length == 0)
+        {
+            await _dialogs.ShowMessageAsync("Nothing to extract", "No file has a name that fits the patterns.");
+            return;
+        }
+
+        archive.Password = request.Password ?? archive.Password;
+        var options = new ExtractOptions
+        {
+            Overwrite = request.Overwrite,
+            Paths = request.Paths,
+            BaseFolder = CurrentFolder!.FullPath,
+            AvoidDuplicateRoot = request.AvoidDuplicateRoot,
+        };
+        var questions = new OverwriteQuestions(_dialogs);
         bool finished = await ProcessAsync(archive, entries, "Extracting", "Extracted", $" to {request.Destination}",
-            (batch, progress, token) => archive.Extract(request.Destination, batch, request.Overwrite, progress, token));
+            (batch, progress, token) => archive.Extract(request.Destination, options with { Ask = q => questions.Ask(q, token) }, batch, progress, token));
         if (finished && request.OpenFolder)
         {
             await _dialogs.OpenFolderAsync(request.Destination);
@@ -221,6 +316,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         _disposed = true;
         _cancellation?.Cancel();
+
+        // A decryption that is still running would keep its copy from being deleted.
+        if (_copyLock.TryEnter(TimeSpan.FromSeconds(10)))
+        {
+            _copyLock.Exit();
+        }
+
         _archive?.Dispose();
         _archive = null;
         CloseOuter();
@@ -237,7 +339,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private async Task<bool> ProcessAsync(SevenZipArchive archive, ArchiveEntry[] entries, string verb, string pastVerb,
         string successSuffix, Func<IEnumerable<ArchiveEntry>, IProgress<OperationProgress>, CancellationToken, OperationSummary> operation)
     {
-        string name = Path.GetFileName(archive.FilePath);
+        string name = NameOf(archive);
         var issues = new List<EntryIssue>();
         int succeeded = 0;
 
@@ -248,7 +350,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             if (needsPassword)
             {
-                if (await _dialogs.AskPasswordAsync(name, wasWrong) is not { } password)
+                if (await _dialogs.AskPasswordAsync(Path.GetFileName(archive.FilePath), wasWrong) is not { } password)
                 {
                     if (!wasWrong)
                     {
@@ -370,8 +472,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         return false;
     }
 
-    private void Show(SevenZipArchive archive, ArchiveNode root, string folder, bool nested)
+    private void Show(SevenZipArchive archive, ArchiveNode root, string folder, bool nested, EncryptedSource? source)
     {
+        if (source is not null)
+        {
+            _sources.Add(archive, source);
+        }
+
         if (nested)
         {
             _outer.Add((_archive!, CurrentFolder!));
@@ -379,7 +486,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         else
         {
             CloseCurrent();
-            Start.AddRecent(archive.FilePath);
+            Start.AddRecent(source?.Path ?? archive.FilePath);
         }
 
         _archive = archive;
@@ -402,20 +509,26 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>Closes the open archive and those around it.</summary>
     private void CloseCurrent()
     {
-        if (IsNested)
+        if (_archive is { } archive)
         {
-            CloseNested(_archive!);
-            CloseOuter();
+            if (HasOuter || IsDecrypted)
+            {
+                CloseTemporary(archive);
+            }
+            else
+            {
+                archive.Dispose();
+            }
         }
 
-        _archive?.Dispose();
+        CloseOuter();
         _archive = null;
     }
 
     private void ShowFolderStatus()
     {
         ArchiveNode folder = CurrentFolder!;
-        Status = $"{Count(folder.Children.Count, "item")}, {ArchiveNode.FormatSize(folder.Size ?? 0)}";
+        Status = $"{Count(_listed.Count, "item")}, {ArchiveNode.FormatSize(folder.Size ?? 0)}";
     }
 
     private ArchiveEntry[] SelectedEntries(SevenZipArchive archive) => SelectedItems.Count == 0
@@ -424,9 +537,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private string SuggestDestination()
     {
-        // The copy of a nested archive is in a temporary folder, so go by where the outermost one is.
-        string archivePath = Path.Combine(Path.GetDirectoryName(OutermostPath)!, Path.GetFileName(_archive!.FilePath));
+        // The copy of a nested or decrypted archive is in a temporary folder, so go by where the outermost one is.
+        string outermost = OutermostPath!;
+        string archivePath = Path.Combine(Path.GetDirectoryName(outermost)!, Path.GetFileName(_archive!.FilePath));
         string name = Path.GetFileNameWithoutExtension(archivePath);
+        if (SplitFile.WholePath(archivePath) is not null && DiskItem.HasArchiveExtension(name))
+        {
+            name = Path.GetFileNameWithoutExtension(name);
+        }
+
         if (name.EndsWith(".tar", StringComparison.OrdinalIgnoreCase))
         {
             name = name[..^4];
@@ -434,7 +553,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
         // Without an extension the folder would have the archive's own name.
         string path = Path.Combine(Path.GetDirectoryName(archivePath)!, name);
-        return path == archivePath ? path + " extracted" : path;
+        return path == (IsDecrypted ? outermost : archivePath) ? path + " extracted" : path;
     }
 
     private static string Count(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";

@@ -1,0 +1,10 @@
+{
+  "id": "pituzip.sample",
+  "name": "Sample plugin",
+  "version": "1.0.0",
+  "apiVersion": "1.0",
+  "entryAssembly": "PituZip.Sample.Plugin.dll",
+  "capabilities": ["formats", "views", "checksums"],
+  "author": "PituZip",
+  "description": "Adds one of everything a plugin can add: file lists as text, a path length column, a view, a panel and a checksum."
+}

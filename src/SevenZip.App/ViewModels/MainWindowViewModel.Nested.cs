@@ -1,11 +1,15 @@
+using System.Runtime.CompilerServices;
+
 using CommunityToolkit.Mvvm.Input;
 
 using SevenZip.App.Models;
+using SevenZip.App.Services;
 using SevenZip.Engine;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.ViewModels;
 
-// Opening files that are inside an archive, and going into and out of archives inside archives.
+// Opening files that are inside an archive, going into and out of archives inside archives, and encrypted archives.
 public sealed partial class MainWindowViewModel
 {
     // Formats that hold one file. If that is a tar archive, the user wants to see what is in it.
@@ -23,11 +27,36 @@ public sealed partial class MainWindowViewModel
     private readonly List<(SevenZipArchive Archive, ArchiveNode Folder)> _outer = [];
     private string? _temporaryFolder;
 
-    /// <summary>True while the shown archive comes from inside another one. It is a temporary copy, so it can only be read.</summary>
-    public bool IsNested => _outer.Count > 0;
+    // The archives that are a decrypted copy, with the file the user opened.
+    private readonly ConditionalWeakTable<SevenZipArchive, EncryptedSource> _sources = [];
 
-    /// <summary>The archive file on disk, also while an archive inside it is shown.</summary>
-    private string? OutermostPath => _outer.Count > 0 ? _outer[0].Archive.FilePath : _archive?.FilePath;
+    // Held while a decrypted copy is written or opened.
+    private readonly Lock _copyLock = new();
+    private readonly string[] _encryptionExtensions;
+
+    /// <summary>
+    /// True while the shown archive is a temporary copy, from inside another one or decrypted, so it can only be read.
+    /// </summary>
+    public bool IsNested => HasOuter || IsDecrypted;
+
+    private bool HasOuter => _outer.Count > 0;
+
+    private bool IsDecrypted => _archive is not null && SourceOf(_archive) is not null;
+
+    /// <summary>The archive file on disk, also while an archive inside it or its decrypted copy is shown.</summary>
+    private string? OutermostPath => (HasOuter ? _outer[0].Archive : _archive) is { } outermost
+        ? SourceOf(outermost)?.Path ?? outermost.FilePath
+        : null;
+
+    /// <summary>Name of the encryption around the shown archive or one around it, or null if there is none.</summary>
+    private string? EncryptionName => _outer.Select(o => o.Archive).Append(_archive!).Reverse()
+        .Select(SourceOf).FirstOrDefault(s => s is not null)?.Encryption;
+
+    private EncryptedSource? SourceOf(SevenZipArchive archive) => _sources.TryGetValue(archive, out EncryptedSource? source) ? source : null;
+
+    private string NameOf(SevenZipArchive archive) => Path.GetFileName(SourceOf(archive)?.Path ?? archive.FilePath);
+
+    private bool IsOpen(string file) => _archive?.FilePath == file || _outer.Any(o => o.Archive.FilePath == file);
 
     /// <summary>
     /// Opens an item of the list: folders and archives are shown here, other files are unpacked to a temporary
@@ -42,7 +71,7 @@ public sealed partial class MainWindowViewModel
             return;
         }
 
-        bool isArchive = DiskItem.HasArchiveExtension(node.Name);
+        bool isArchive = DiskItem.HasArchiveExtension(node.Name, _encryptionExtensions);
         if (!isArchive && CanRun(node) && !await _dialogs.ConfirmAsync("Open a program",
             $"{node.Name} may be a program or script. Only open it if you trust where the archive came from.", "Open"))
         {
@@ -56,7 +85,7 @@ public sealed partial class MainWindowViewModel
 
         if (isArchive)
         {
-            await OpenPathAsync(path, password: null, folder: string.Empty, nested: true);
+            await OpenNestedAsync(path);
             return;
         }
 
@@ -69,10 +98,26 @@ public sealed partial class MainWindowViewModel
     {
         if (_archive is { Entries: [{ IsDirectory: false } entry] } archive
             && ((SingleFileFormats.Contains(archive.Format.Name) && entry.Path.EndsWith(".tar", StringComparison.OrdinalIgnoreCase))
-                || (archive.Format.Name == "Split" && DiskItem.HasArchiveExtension(entry.Path)))
+                || (archive.Format.Name == "Split" && DiskItem.HasArchiveExtension(entry.Path, _encryptionExtensions)))
             && await UnpackToTemporaryAsync(entry) is { } path)
         {
+            await OpenNestedAsync(path);
+        }
+    }
+
+    /// <summary>Opens an unpacked archive inside the shown one, and removes the file if it is not kept open.</summary>
+    private async Task OpenNestedAsync(string path)
+    {
+        try
+        {
             await OpenPathAsync(path, password: null, folder: string.Empty, nested: true);
+        }
+        finally
+        {
+            if (!IsOpen(path))
+            {
+                DeleteQuietly(Path.GetDirectoryName(path)!);
+            }
         }
     }
 
@@ -83,8 +128,7 @@ public sealed partial class MainWindowViewModel
         string folder;
         try
         {
-            _temporaryFolder ??= Directory.CreateTempSubdirectory("pituzip-").FullName;
-            folder = Directory.CreateDirectory(Path.Combine(_temporaryFolder, Path.GetRandomFileName())).FullName;
+            folder = CreateTemporaryFolder();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -92,9 +136,9 @@ public sealed partial class MainWindowViewModel
             return null;
         }
 
-        await ProcessAsync(archive, [entry], "Opening", "Opened", string.Empty,
+        bool finished = await ProcessAsync(archive, [entry], "Opening", "Opened", string.Empty,
             (batch, progress, token) => archive.Extract(folder, batch, OverwriteMode.Overwrite, progress, token));
-        string? file = _disposed ? null : Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).FirstOrDefault();
+        string? file = !finished || _disposed ? null : Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).FirstOrDefault();
         if (file is null)
         {
             DeleteQuietly(folder);
@@ -103,13 +147,160 @@ public sealed partial class MainWindowViewModel
         return file;
     }
 
+    /// <summary>Creates an empty folder that only this user can read, removed when the app closes at the latest.</summary>
+    private string CreateTemporaryFolder()
+    {
+        // On Unix this is created with mode 0700, which also protects the folders in it.
+        _temporaryFolder ??= Directory.CreateTempSubdirectory("pituzip-").FullName;
+        return Directory.CreateDirectory(Path.Combine(_temporaryFolder, Path.GetRandomFileName())).FullName;
+    }
+
+    /// <summary>Finds the encryption around a file. One that fails on it counts as not recognising it.</summary>
+    private IArchiveEncryption? FindEncryption(string path, CancellationToken token)
+    {
+        foreach (IArchiveEncryption encryption in Extensions.Encryptions)
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                if (EncryptedFile.Find(path, [encryption]) is not null)
+                {
+                    return encryption;
+                }
+            }
+            catch (Exception)
+            {
+                // Code of a plugin can fail in any way. If the file cannot be read, opening it reports that.
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Decrypts a file to a new temporary folder, asking for the password until it is right. Returns null if that failed
+    /// or was cancelled, and leaves nothing behind then.
+    /// </summary>
+    private async Task<(string Copy, EncryptedSource Source)?> DecryptToTemporaryAsync(IArchiveEncryption encryption, string path,
+        string? password, string previousStatus)
+    {
+        string name = Path.GetFileName(path);
+        string folder;
+        try
+        {
+            folder = CreateTemporaryFolder();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            await _dialogs.ShowMessageAsync("Something went wrong", e.Message);
+            return null;
+        }
+
+        var source = new EncryptedSource(path, TryRead(() => encryption.Name) ?? "unknown");
+        string target = Path.Combine(folder, DecryptedName(name, TryRead(() => encryption.Extension)));
+        bool decrypted = false;
+        try
+        {
+            bool wasWrong = false;
+            while (!_disposed)
+            {
+                if ((password ??= await _dialogs.AskPasswordAsync(name, wasWrong)) is not { } key || _disposed)
+                {
+                    break;
+                }
+
+                bool wrong = false;
+                bool completed = await RunAsync($"Opening {name}…", (progress, token) =>
+                {
+                    // Dispose waits for this, so that it can delete the copy.
+                    lock (_copyLock)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        try
+                        {
+                            Guard(source.Encryption, () =>
+                            {
+                                EncryptedFile.Decrypt(encryption, path, target, key, progress, token);
+                                return true;
+                            });
+                        }
+                        catch (ArchivePasswordException)
+                        {
+                            wrong = true;
+                        }
+                        catch (Exception) when (token.IsCancellationRequested)
+                        {
+                            throw new OperationCanceledException(token);
+                        }
+
+                        // A plugin may have read everything before the user cancelled.
+                        if (token.IsCancellationRequested)
+                        {
+                            File.Delete(target);
+                            token.ThrowIfCancellationRequested();
+                        }
+                    }
+                });
+                if (!completed || _disposed)
+                {
+                    break;
+                }
+
+                if (!wrong)
+                {
+                    decrypted = true;
+                    return (target, source);
+                }
+
+                password = null;
+                wasWrong = true;
+            }
+
+            Status = previousStatus;
+            return null;
+        }
+        finally
+        {
+            if (!decrypted)
+            {
+                DeleteQuietly(folder);
+            }
+        }
+    }
+
+    /// <summary>The name of an encrypted file without the extension of the encryption, if it has that.</summary>
+    private static string DecryptedName(string name, string? extension)
+    {
+        if (string.IsNullOrEmpty(extension) || !name.EndsWith("." + extension, StringComparison.OrdinalIgnoreCase))
+        {
+            return name;
+        }
+
+        // A name of only dots would mean a folder.
+        string stripped = name[..^(extension.Length + 1)];
+        return stripped.Trim('.').Length == 0 ? name : stripped;
+    }
+
+    /// <summary>Reads a text from code that may come from a plugin, or returns null if that fails.</summary>
+    private static string? TryRead(Func<string> read)
+    {
+        try
+        {
+            return read();
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Closes the shown archive and goes back to the one around it.</summary>
     private void LeaveNested()
     {
         SevenZipArchive inner = _archive!;
         (_archive, ArchiveNode folder) = _outer[^1];
         _outer.RemoveAt(_outer.Count - 1);
-        CloseNested(inner);
+        CloseTemporary(inner);
         ShowFolder(folder);
     }
 
@@ -117,20 +308,21 @@ public sealed partial class MainWindowViewModel
     {
         for (int i = _outer.Count - 1; i >= 0; i--)
         {
-            if (i == 0)
+            if (i == 0 && SourceOf(_outer[i].Archive) is null)
             {
                 _outer[i].Archive.Dispose();
             }
             else
             {
-                CloseNested(_outer[i].Archive);
+                CloseTemporary(_outer[i].Archive);
             }
         }
 
         _outer.Clear();
     }
 
-    private static void CloseNested(SevenZipArchive archive)
+    /// <summary>Closes an archive that is a temporary copy, and deletes the copy.</summary>
+    private static void CloseTemporary(SevenZipArchive archive)
     {
         archive.Dispose();
         DeleteQuietly(Path.GetDirectoryName(archive.FilePath)!);
@@ -150,4 +342,9 @@ public sealed partial class MainWindowViewModel
         {
         }
     }
+
+    /// <summary>The encrypted file that an open archive was decrypted from.</summary>
+    /// <param name="Path">The file the user opened.</param>
+    /// <param name="Encryption">Name of the encryption.</param>
+    private sealed record EncryptedSource(string Path, string Encryption);
 }

@@ -45,12 +45,22 @@ internal sealed class PendingFile : IDisposable
             File.SetUnixFileMode(_temporary, (mode & allowed) | UnixFileMode.UserRead);
         }
 
-        if (_overwrite != OverwriteMode.Rename)
+        if (_overwrite == OverwriteMode.Rename)
         {
-            File.Move(_temporary, _target, _overwrite == OverwriteMode.Overwrite);
+            File.Move(_temporary, FindFreeName(), overwrite: false);
             return;
         }
 
+        if (_overwrite == OverwriteMode.RenameExisting && File.Exists(_target))
+        {
+            File.Move(_target, FindFreeName(), overwrite: false);
+        }
+
+        File.Move(_temporary, _target, _overwrite == OverwriteMode.Overwrite);
+    }
+
+    private string FindFreeName()
+    {
         string candidate = _target;
         for (int i = 1; Path.Exists(candidate); i++)
         {
@@ -58,7 +68,7 @@ internal sealed class PendingFile : IDisposable
             candidate = Path.Combine(Path.GetDirectoryName(_target)!, name);
         }
 
-        File.Move(_temporary, candidate, overwrite: false);
+        return candidate;
     }
 
     /// <summary>Closes the file and deletes the temporary copy if it was not moved into place.</summary>

@@ -36,6 +36,9 @@ public sealed partial class StartPageViewModel : ObservableObject
         };
     }
 
+    /// <summary>Extensions of the encryptions the app knows; files with them are marked as archives.</summary>
+    internal IReadOnlyList<string> EncryptionExtensions { get; set; } = [];
+
     /// <summary>Common folders for the sidebar.</summary>
     public IReadOnlyList<FolderLink> Places { get; }
 
@@ -162,11 +165,12 @@ public sealed partial class StartPageViewModel : ObservableObject
         int request = ++_request;
         string path = CurrentPath;
         bool showHidden = _settings.ShowHidden;
+        IReadOnlyList<string> encryptions = EncryptionExtensions;
         IReadOnlyList<DiskItem> items = [];
         string message;
         try
         {
-            items = await Task.Run(() => DiskItem.List(path, showHidden));
+            items = await Task.Run(() => DiskItem.List(path, showHidden, encryptions));
             message = items.Count == 0 ? "This folder is empty" : string.Empty;
         }
         catch (UnauthorizedAccessException)

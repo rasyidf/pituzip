@@ -2,6 +2,13 @@
   <Folder Name="/src/">
     <Project Path="src/SevenZip.App/SevenZip.App.csproj" />
     <Project Path="src/SevenZip.Engine/SevenZip.Engine.csproj" />
+    <Project Path="src/SevenZip.Modules.Encryption/SevenZip.Modules.Encryption.csproj" />
+    <Project Path="src/SevenZip.Modules.Formats/SevenZip.Modules.Formats.csproj" />
+    <Project Path="src/SevenZip.Modules.Views/SevenZip.Modules.Views.csproj" />
+    <Project Path="src/SevenZip.Plugins/SevenZip.Plugins.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/PituZip.Sample.Plugin/PituZip.Sample.Plugin.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SevenZip.App.Tests/SevenZip.App.Tests.csproj" />

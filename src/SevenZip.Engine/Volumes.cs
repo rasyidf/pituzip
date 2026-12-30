@@ -9,16 +9,37 @@ namespace SevenZip.Engine;
 internal sealed partial class Volumes : IDisposable
 {
     private readonly string _folder;
-    private readonly List<(FileStream Stream, InStreamAdapter Adapter)> _files = [];
+    private readonly List<(Stream Stream, InStreamAdapter Adapter)> _files = [];
 
     public Volumes(string path)
     {
         _folder = Path.GetDirectoryName(path)!;
-        First = Add(path);
+        FirstName = Path.GetFileName(path);
+        First = Add(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read));
+    }
+
+    /// <summary>Reads numbered parts (.001, .002, …) as the one file they were cut from.</summary>
+    /// <param name="wholePath">Path without the part number.</param>
+    /// <param name="parts">The parts, in order.</param>
+    public Volumes(string wholePath, IReadOnlyList<string> parts)
+    {
+        _folder = Path.GetDirectoryName(wholePath)!;
+        FirstName = Path.GetFileName(wholePath);
+        IsJoined = true;
+        First = Add(SplitFile.OpenRead(parts));
     }
 
     /// <summary>The file the archive was opened with.</summary>
-    public FileStream First { get; }
+    public Stream First { get; }
+
+    /// <summary>Its name. For numbered parts, without the number.</summary>
+    public string FirstName { get; }
+
+    /// <summary>True if numbered parts are read as one file.</summary>
+    public bool IsJoined { get; }
+
+    /// <summary>Size of all files together.</summary>
+    public long TotalLength => _files.Sum(f => f.Stream.Length);
 
     /// <summary>What the engine reads that file through.</summary>
     public InStreamAdapter FirstAdapter => _files[0].Adapter;
@@ -48,7 +69,7 @@ internal sealed partial class Volumes : IDisposable
             return null;
         }
 
-        Add(path);
+        Add(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read));
         _files[^1].Adapter.Context = Context;
         return _files[^1].Adapter;
     }
@@ -56,7 +77,7 @@ internal sealed partial class Volumes : IDisposable
     /// <summary>Closes the parts that were opened after the first one.</summary>
     public void CloseOthers()
     {
-        foreach ((FileStream stream, _) in _files.Skip(1))
+        foreach ((Stream stream, _) in _files.Skip(1))
         {
             stream.Dispose();
         }
@@ -92,9 +113,8 @@ internal sealed partial class Volumes : IDisposable
         return File.Exists(candidate) ? candidate : path;
     }
 
-    private FileStream Add(string path)
+    private Stream Add(Stream stream)
     {
-        var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         _files.Add((stream, new InStreamAdapter(stream)));
         return stream;
     }

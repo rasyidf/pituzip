@@ -37,8 +37,9 @@ public sealed unsafe class SevenZipArchive : IDisposable
         _namesEncrypted = namesEncrypted;
         _fileState = ReadFileState(path);
         Entries = ReadEntries();
+        FileSize = volumes.TotalLength;
         HasErrors = (ReadArchiveProperty(PropId.ErrorFlags, v => v.AsUInt64()) ?? 0) != 0;
-        CanEdit = format.CanEdit && !HasErrors && !volumes.AreSeveral
+        CanEdit = format.CanEdit && !HasErrors && !volumes.AreSeveral && !volumes.IsJoined
             && ReadArchiveProperty(PropId.ReadOnly, v => v.AsBool()) != true
             && (ReadArchiveProperty(PropId.Offset, v => v.AsUInt64()) ?? 0) == 0
             && !HasForeignTail(ReadArchiveProperty(PropId.PhySize, v => v.AsUInt64()));
@@ -46,6 +47,9 @@ public sealed unsafe class SevenZipArchive : IDisposable
 
     /// <summary>Full path of the archive file; for a split archive, of its first part.</summary>
     public string FilePath { get; }
+
+    /// <summary>Size of the archive on disk; for a split archive, of all parts together.</summary>
+    public long FileSize { get; }
 
     /// <summary>The detected format.</summary>
     public ArchiveFormat Format { get; }
@@ -84,11 +88,23 @@ public sealed unsafe class SevenZipArchive : IDisposable
     /// <exception cref="OperationCanceledException">The run was cancelled.</exception>
     public OperationSummary Extract(string destination, IEnumerable<ArchiveEntry>? entries = null,
         OverwriteMode overwrite = OverwriteMode.Skip, IProgress<OperationProgress>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        Extract(destination, new ExtractOptions { Overwrite = overwrite }, entries, progress, cancellationToken);
+
+    /// <summary>Extracts items into a folder, which is created if needed, with control over the folders inside it.</summary>
+    /// <param name="destination">Target folder.</param>
+    /// <param name="options">Folders and existing files.</param>
+    /// <param name="entries">Items to extract, or null for all of them.</param>
+    /// <param name="progress">Optional progress receiver, called on engine threads.</param>
+    /// <param name="cancellationToken">Stops the run. Files already finished stay on disk.</param>
+    /// <exception cref="ArchivePasswordException">An item is encrypted and <see cref="Password"/> is null.</exception>
+    /// <exception cref="OperationCanceledException">The run was cancelled, also from <see cref="ExtractOptions.Ask"/>.</exception>
+    public OperationSummary Extract(string destination, ExtractOptions options, IEnumerable<ArchiveEntry>? entries = null,
+        IProgress<OperationProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         destination = Path.GetFullPath(destination);
         Directory.CreateDirectory(destination);
-        return Run(destination, entries, overwrite, progress, cancellationToken);
+        return Run(destination, entries, options, progress, cancellationToken);
     }
 
     /// <summary>Unpacks items without writing them, to check that the data is intact.</summary>
@@ -99,7 +115,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
     /// <exception cref="OperationCanceledException">The run was cancelled.</exception>
     public OperationSummary Test(IEnumerable<ArchiveEntry>? entries = null,
         IProgress<OperationProgress>? progress = null, CancellationToken cancellationToken = default) =>
-        Run(null, entries, OverwriteMode.Skip, progress, cancellationToken);
+        Run(null, entries, new ExtractOptions(), progress, cancellationToken);
 
     /// <summary>
     /// Adds, renames and deletes items. The archive is rewritten to a temporary file, checked, and only then
@@ -159,10 +175,24 @@ public sealed unsafe class SevenZipArchive : IDisposable
         CancellationToken cancellationToken)
     {
         path = Volumes.FindFirst(Path.GetFullPath(path));
-        var volumes = new Volumes(path);
+
+        // Parts of a cut archive are read as one. If they are something else, the engine's own Split format shows what.
+        if (SplitFile.WholePath(path) is { } whole
+            && TryFormats(library, path, new Volumes(whole, SplitFile.FindParts(whole)), password, cancellationToken) is { } joined)
+        {
+            return joined;
+        }
+
+        return TryFormats(library, path, new Volumes(path), password, cancellationToken) ?? throw new UnsupportedArchiveException(path);
+    }
+
+    /// <summary>Tries every format that may fit. Closes the files if none does.</summary>
+    private static SevenZipArchive? TryFormats(SevenZipLibrary library, string path, Volumes volumes, string? password,
+        CancellationToken cancellationToken)
+    {
         try
         {
-            foreach (ArchiveFormat format in FindCandidates(library, path, volumes.First))
+            foreach (ArchiveFormat format in FindCandidates(library, volumes.FirstName, volumes.First))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (TryOpen(library, path, format, volumes, password, cancellationToken) is { } archive)
@@ -171,7 +201,8 @@ public sealed unsafe class SevenZipArchive : IDisposable
                 }
             }
 
-            throw new UnsupportedArchiveException(path);
+            volumes.Dispose();
+            return null;
         }
         catch
         {
@@ -180,7 +211,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
         }
     }
 
-    private static List<ArchiveFormat> FindCandidates(SevenZipLibrary library, string path, FileStream stream) =>
+    private static List<ArchiveFormat> FindCandidates(SevenZipLibrary library, string path, Stream stream) =>
         library.Formats
             .Select(format => (Format: format,
                 Score: (format.MatchesSignature(stream) ? 2 : 0) + (format.MatchesExtension(path) ? 1 : 0)))
@@ -223,7 +254,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
         }
     }
 
-    private OperationSummary Run(string? destination, IEnumerable<ArchiveEntry>? entries, OverwriteMode overwrite,
+    private OperationSummary Run(string? destination, IEnumerable<ArchiveEntry>? entries, ExtractOptions options,
         IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         // The engine requires ascending indices.
@@ -243,7 +274,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
             }
 
             var context = new OperationContext(_library, Password, cancellationToken);
-            using var callback = new ExtractCallback(context, Entries, destination, overwrite, progress);
+            using var callback = new ExtractCallback(context, Entries, destination, options, progress);
             _volumes.Context = context;
             try
             {
@@ -369,8 +400,8 @@ public sealed unsafe class SevenZipArchive : IDisposable
 
     private string DefaultName()
     {
-        string name = Path.GetFileNameWithoutExtension(FilePath);
-        bool isCompressedTar = Path.GetExtension(FilePath).ToLowerInvariant() is ".tgz" or ".txz" or ".tbz" or ".tbz2" or ".tzst";
+        string name = Path.GetFileNameWithoutExtension(_volumes.FirstName);
+        bool isCompressedTar = Path.GetExtension(_volumes.FirstName).ToLowerInvariant() is ".tgz" or ".txz" or ".tbz" or ".tbz2" or ".tzst";
         return isCompressedTar ? name + ".tar" : name;
     }
 

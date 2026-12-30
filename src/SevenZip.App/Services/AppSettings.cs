@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
 using SevenZip.Engine;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.Services;
 
@@ -30,11 +31,16 @@ public sealed partial class AppSettings : ObservableObject
         ShowDetails = values.ShowDetails;
         ShowHidden = values.ShowHidden;
         Theme = Enum.IsDefined(values.Theme) ? values.Theme : AppTheme.System;
-        Format = values.Format is "zip" or "tar" ? values.Format : "7z";
+        Format = values.Format ?? "7z";
         Strength = Enum.IsDefined(values.Strength) ? values.Strength : CompressionStrength.Normal;
         SkipSystemFiles = values.SkipSystemFiles;
         TestAfterCreate = values.TestAfterCreate;
         OpenAfterExtract = values.OpenAfterExtract;
+        Level = Enum.IsDefined(values.Level) ? values.Level : ControlLevel.Simple;
+        View = values.View ?? string.Empty;
+        Columns = values.Columns;
+        ExtractPaths = Enum.IsDefined(values.ExtractPaths) ? values.ExtractPaths : PathMode.Full;
+        AvoidDuplicateRoot = values.AvoidDuplicateRoot;
 
         // Set last, so that loading does not write the file again.
         _filePath = filePath;
@@ -56,7 +62,7 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial AppTheme Theme { get; set; }
 
-    /// <summary>Last used format for new archives.</summary>
+    /// <summary>Id of the last used format for new archives. It may belong to a plugin that is gone.</summary>
     [ObservableProperty]
     public partial string Format { get; set; }
 
@@ -76,6 +82,26 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool OpenAfterExtract { get; set; }
 
+    /// <summary>How many controls the dialogs show.</summary>
+    [ObservableProperty]
+    public partial ControlLevel Level { get; set; }
+
+    /// <summary>Id of the way archives are listed.</summary>
+    [ObservableProperty]
+    public partial string View { get; set; }
+
+    /// <summary>Ids of the shown columns, or null for the default ones.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string>? Columns { get; set; }
+
+    /// <summary>Last used choice of folders to create when extracting.</summary>
+    [ObservableProperty]
+    public partial PathMode ExtractPaths { get; set; }
+
+    /// <summary>Leave out a top folder that has the same name as the destination.</summary>
+    [ObservableProperty]
+    public partial bool AvoidDuplicateRoot { get; set; }
+
     private void Save() => JsonFile.Save(_filePath, new Values
     {
         ShowDetails = ShowDetails,
@@ -86,6 +112,11 @@ public sealed partial class AppSettings : ObservableObject
         SkipSystemFiles = SkipSystemFiles,
         TestAfterCreate = TestAfterCreate,
         OpenAfterExtract = OpenAfterExtract,
+        Level = Level,
+        View = View,
+        Columns = Columns,
+        ExtractPaths = ExtractPaths,
+        AvoidDuplicateRoot = AvoidDuplicateRoot,
     });
 
     // The stored form, with the defaults.
@@ -106,5 +137,15 @@ public sealed partial class AppSettings : ObservableObject
         public bool TestAfterCreate { get; init; }
 
         public bool OpenAfterExtract { get; init; }
+
+        public ControlLevel Level { get; init; }
+
+        public string? View { get; init; }
+
+        public IReadOnlyList<string>? Columns { get; init; }
+
+        public PathMode ExtractPaths { get; init; }
+
+        public bool AvoidDuplicateRoot { get; init; }
     }
 }

@@ -39,7 +39,7 @@ public sealed class EditingTests : AppTestBase
     {
         Dialogs.PathsToPick = [WriteFile("a.txt", "a"), WriteFile("b.txt", "b")];
         string path = Path.Combine(Root, "sub", "new.7z");
-        Dialogs.Compress = new CompressRequest(path, "7z", CompressionStrength.Fast, Password, EncryptNames: true);
+        Dialogs.Compress = new CompressRequest(path, "7z", CompressionStrength.Fast, Password, encryptNames: true);
         await ViewModel.NewFromFilesCommand.ExecuteAsync(null);
 
         Assert.Equal(Path.Combine(Root, "files", "files"), Dialogs.SuggestedArchive);

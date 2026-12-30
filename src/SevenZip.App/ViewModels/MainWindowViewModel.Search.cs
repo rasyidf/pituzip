@@ -5,6 +5,8 @@ using CommunityToolkit.Mvvm.Input;
 
 using SevenZip.App.Models;
 using SevenZip.App.Services;
+using SevenZip.Engine;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.ViewModels;
 
@@ -17,7 +19,7 @@ public sealed partial class MainWindowViewModel
     /// Part of a name to look for in the current folder and below. With * or ? it is a pattern for the whole name.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSearching), nameof(Items), nameof(IsFolderEmpty), nameof(EmptyText))]
+    [NotifyPropertyChangedFor(nameof(IsSearching), nameof(Items), nameof(IsFolderEmpty), nameof(EmptyText), nameof(ShowsSeveralFolders))]
     public partial string SearchText { get; set; } = string.Empty;
 
     /// <summary>True while the list shows search results.</summary>
@@ -52,29 +54,52 @@ public sealed partial class MainWindowViewModel
         return found;
     }
 
-    /// <summary>Shows the SHA-256 checksum of the open archive or the selected file, to compare with a published one.</summary>
+    /// <summary>Shows checksums of the open archive or the selected file, to compare with published ones.</summary>
+    /// <param name="algorithm">The algorithm, or null for SHA-256.</param>
     [RelayCommand(CanExecute = nameof(IsIdle))]
-    private async Task ChecksumAsync()
+    private Task ChecksumAsync(ChecksumAlgorithm? algorithm) => ShowChecksumsAsync([algorithm ?? Extensions.Checksums.Single(c => c.Id == "sha256")]);
+
+    /// <summary>Shows the checksums of all algorithms.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task AllChecksumsAsync() => ShowChecksumsAsync(Extensions.Checksums);
+
+    private async Task ShowChecksumsAsync(IReadOnlyList<ChecksumAlgorithm> algorithms)
     {
+        string title = algorithms is [var only] ? $"{only.Name} checksum" : "Checksums";
         if ((OutermostPath ?? (Start.SelectedItems is [{ IsDirectory: false } item] ? item.Path : null)) is not { } path)
         {
-            await _dialogs.ShowMessageAsync("SHA-256 checksum", "Select one file first.");
+            await _dialogs.ShowMessageAsync(title, "Select one file first.");
             return;
         }
 
         string previousStatus = Status;
         string name = Path.GetFileName(path);
-        string? checksum = null;
-        bool completed = await RunAsync($"Reading {name}…", (progress, token) => checksum = Checksum.Sha256(path, progress, token));
+        IReadOnlyList<string> values = [];
+        bool completed = await RunAsync($"Reading {name}…", (progress, token) =>
+            values = Guard(title, () => Checksum.Compute(path, algorithms, progress, token)));
         if (!completed || _disposed)
         {
             return;
         }
 
         Status = previousStatus;
-        if (await _dialogs.ConfirmAsync("SHA-256 checksum", $"{name}\n\n{checksum}", "Copy"))
+        string text = values is [var value] ? value : string.Join(Environment.NewLine, algorithms.Zip(values, (a, v) => $"{a.Name}: {v}"));
+        if (await _dialogs.ConfirmAsync(title, $"{name}\n\n{text}", "Copy"))
         {
-            await _dialogs.CopyTextAsync(checksum!);
+            await _dialogs.CopyTextAsync(text);
+        }
+    }
+
+    /// <summary>Runs code that may come from a plugin, and turns errors nobody expects into ones the app reports.</summary>
+    private static T Guard<T>(string name, Func<T> work)
+    {
+        try
+        {
+            return work();
+        }
+        catch (Exception e) when (e is not (OperationCanceledException or SevenZipException or IOException or UnauthorizedAccessException))
+        {
+            throw new SevenZipException($"{name}: {(e is AggregateException { InnerException: { } inner } ? inner : e).Message}");
         }
     }
 }

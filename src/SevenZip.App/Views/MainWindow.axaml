@@ -137,10 +137,15 @@
       </ScrollViewer>
     </DockPanel>
 
-    <views:DetailsPane x:Name="DetailsView" DockPanel.Dock="Right" Width="250"
-                       Classes.inArchive="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasArchive}"
-                       DataContext="{Binding Details}"
-                       IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ShowDetails}" />
+    <Grid DockPanel.Dock="Right" RowDefinitions="*,Auto">
+      <views:DetailsPane x:Name="DetailsView" Width="250"
+                         Classes.inArchive="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasArchive}"
+                         DataContext="{Binding Details}"
+                         IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ShowDetails}" />
+      <Panel Grid.Row="1" IsVisible="{Binding Settings.ShowDetails}">
+        <StackPanel x:Name="PanelList" Width="250" Margin="0,0,12,0" IsVisible="{Binding HasArchive}" />
+      </Panel>
+    </Grid>
 
     <Panel>
       <Border Classes="card" Margin="12,0,12,12" IsVisible="{Binding HasArchive}">
@@ -178,10 +183,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" SortMemberPath="Size" Width="90" />
-              <DataGridTextColumn Header="Modified" Binding="{Binding ModifiedText}" SortMemberPath="ModifiedUtc" Width="150" />
-              <DataGridTextColumn Header="Kind" Binding="{Binding KindText}" SortMemberPath="KindText" Width="100" />
-              <DataGridTextColumn Header="Folder" Binding="{Binding FolderText}" SortMemberPath="FolderText" Width="180" IsVisible="False" />
+              <!-- The other columns come from the modules and plugins. -->
             </DataGrid.Columns>
           </DataGrid>
 

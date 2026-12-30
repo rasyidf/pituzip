@@ -11,6 +11,55 @@ public enum OverwriteMode
 
     /// <summary>Keep both: extract to a free name such as "file (1).txt".</summary>
     Rename,
+
+    /// <summary>Keep both: give the existing file a free name, and extract under the original one.</summary>
+    RenameExisting,
+
+    /// <summary>Ask for each file, through <see cref="ExtractOptions.Ask"/>.</summary>
+    Ask,
+}
+
+/// <summary>Which folders of the archive are created when extracting.</summary>
+public enum PathMode
+{
+    /// <summary>All of them.</summary>
+    Full,
+
+    /// <summary>Those below <see cref="ExtractOptions.BaseFolder"/>.</summary>
+    Relative,
+
+    /// <summary>None: all files go straight into the destination.</summary>
+    None,
+}
+
+/// <summary>A file to extract that already exists.</summary>
+/// <param name="Path">The existing file.</param>
+/// <param name="Entry">The archive item that would take its place.</param>
+public sealed record OverwriteQuestion(string Path, ArchiveEntry Entry);
+
+/// <summary>How to extract.</summary>
+public sealed record ExtractOptions
+{
+    /// <summary>What to do with existing files.</summary>
+    public OverwriteMode Overwrite { get; init; }
+
+    /// <summary>
+    /// Answers <see cref="OverwriteMode.Ask"/> with any other mode, or null to stop. Called on an engine thread, which waits for it.
+    /// Without it, existing files are kept.
+    /// </summary>
+    public Func<OverwriteQuestion, OverwriteMode?>? Ask { get; init; }
+
+    /// <summary>Which folders to create.</summary>
+    public PathMode Paths { get; init; }
+
+    /// <summary>For <see cref="PathMode.Relative"/>: the folder in the archive whose content goes into the destination.</summary>
+    public string BaseFolder { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Leaves out the archive's top folder if everything is in it and it has the same name as the destination, so that
+    /// "photos" does not end up in "photos/photos". Only for <see cref="PathMode.Full"/>.
+    /// </summary>
+    public bool AvoidDuplicateRoot { get; init; }
 }
 
 /// <summary>Why an item was not extracted, or did not pass the test.</summary>

@@ -41,7 +41,7 @@ public sealed class FakeDialogs : IDialogService
 
     public Task<IReadOnlyList<string>> PickFoldersAsync() => Task.FromResult<IReadOnlyList<string>>(PathsToPick);
 
-    public Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText)
+    public Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText, string? singleFile)
     {
         SuggestedArchive = suggestedPath;
         return Task.FromResult(Compress);
@@ -81,11 +81,20 @@ public sealed class FakeDialogs : IDialogService
         return Task.FromResult(Confirm);
     }
 
-    public Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText)
+    public Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText, bool needsPassword)
     {
+        OfferedPassword = needsPassword;
         SuggestedDestination = suggestedDestination;
         return Task.FromResult(Extract);
     }
+
+    public bool OfferedPassword { get; private set; }
+
+    public Queue<OverwriteAnswer?> OverwriteAnswers { get; } = new();
+
+    public Task<OverwriteAnswer?> AskOverwriteAsync(OverwriteQuestion question) => Task.FromResult(OverwriteAnswers.Dequeue());
+
+    public Task ShowPluginsAsync() => Task.CompletedTask;
 
     public Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong)
     {
@@ -156,7 +165,7 @@ public abstract class AppTestBase : IDisposable
             .Select(f => Path.GetRelativePath(Output, f).Replace('\\', '/')).Order(StringComparer.Ordinal)]
         : [];
 
-    public void Dispose()
+    public virtual void Dispose()
     {
         ViewModel.Dispose();
         Directory.Delete(Root, recursive: true);
