@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:vm="using:SevenZip.App.ViewModels"
+             xmlns:m="using:SevenZip.App.Models"
+             xmlns:views="using:SevenZip.App.Views"
+             x:Class="SevenZip.App.Views.StartPage"
+             x:DataType="vm:MainWindowViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="16" MaxWidth="720" Margin="24,28,24,16">
+
+    <StackPanel Orientation="Horizontal" Spacing="12">
+      <Image Source="avares://SevenZip.App/Assets/logo.png" Width="44" Height="44" />
+      <StackPanel VerticalAlignment="Center" Spacing="1">
+        <TextBlock Classes="title" Text="PituZip" />
+        <TextBlock Classes="caption" Text="Open, create and extract archives" />
+      </StackPanel>
+    </StackPanel>
+
+    <!-- An archive stays open while this page is shown. -->
+    <Border x:Name="OpenCard" Grid.Row="1" Classes="card" Padding="14,10" IsVisible="{Binding HasArchive}">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+        <ui:FASymbolIcon Symbol="ZipFolderFilled" FontSize="18" Foreground="{DynamicResource ArchiveIconBrush}" />
+        <TextBlock Grid.Column="1" Text="{Binding OpenArchiveText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <Button x:Name="ReturnButton" Grid.Column="2" Content="Show it" Command="{Binding ShowExplorerCommand}" />
+        <Button Grid.Column="3" Classes="flat" Content="Close" Command="{Binding CloseCommand}" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12">
+      <Button x:Name="OpenAction" Classes="tile" Command="{Binding OpenCommand}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+          <ui:FASymbolIcon Symbol="OpenFolder" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+          <StackPanel Grid.Column="1" Spacing="2">
+            <TextBlock Text="Open archive…" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock Classes="caption" Text="Look inside, extract or change it" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+      </Button>
+      <Button x:Name="NewAction" Grid.Column="1" Classes="tile">
+        <Button.Flyout>
+          <MenuFlyout>
+            <MenuItem Header="From files…" Command="{Binding NewFromFilesCommand}" />
+            <MenuItem Header="From folders…" Command="{Binding NewFromFoldersCommand}" />
+          </MenuFlyout>
+        </Button.Flyout>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+          <ui:FASymbolIcon Symbol="ZipFolder" Foreground="{DynamicResource ArchiveIconBrush}" />
+          <StackPanel Grid.Column="1" Spacing="2">
+            <TextBlock Text="New archive" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock Classes="caption" Text="Compress files or folders" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+      </Button>
+    </Grid>
+
+    <Panel Grid.Row="3" Height="84">
+      <Rectangle Stroke="{DynamicResource ControlStrongStrokeColorDefaultBrush}" StrokeThickness="1" StrokeDashArray="4,4"
+                 RadiusX="6" RadiusY="6" />
+      <TextBlock Classes="caption" Text="Drop archives here to open them, or files to compress them" Margin="16" TextWrapping="Wrap"
+                 TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Panel>
+
+    <views:RecentList Grid.Row="4" Margin="-10,0" />
+  </Grid>
+</UserControl>

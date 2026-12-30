@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SevenZip.App.Views.RenameDialog"
+        Title="Rename" Width="400"
+        Classes="dialog" WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="footer">
+      <StackPanel>
+        <Button Content="Cancel" IsCancel="True" Click="OnCancel" />
+        <Button x:Name="OkButton" Content="Rename" Classes="accent" IsDefault="True" Click="OnOk" />
+      </StackPanel>
+    </Border>
+    <StackPanel Margin="20" Spacing="12">
+      <TextBox x:Name="NameBox" ClearSelectionOnLostFocus="False" AutomationProperties.Name="New name" />
+      <TextBlock x:Name="Problem" Classes="error" Text="A name cannot be empty, contain a slash, or be only dots." TextWrapping="Wrap" IsVisible="False" />
+    </StackPanel>
+  </DockPanel>
+</Window>

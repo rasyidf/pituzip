@@ -1,0 +1,157 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:SevenZip.App.Views"
+        x:Class="SevenZip.App.Views.AnalysisDialog"
+        x:DataType="views:AnalysisView"
+        Title="Analysis" Width="820"
+        Classes="dialog" WindowStartupLocation="CenterOwner">
+  <Window.Resources>
+    <DataTemplate x:Key="NumberHeader" x:DataType="x:String">
+      <TextBlock Text="{Binding}" HorizontalAlignment="Right" />
+    </DataTemplate>
+  </Window.Resources>
+  <Window.Styles>
+    <!-- In line with the title of the card. -->
+    <Style Selector="DataGrid.table">
+      <Setter Property="Margin" Value="-12,0" />
+    </Style>
+    <Style Selector="DataGrid.table DataGridColumnHeader">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Border.swatch">
+      <Setter Property="Width" Value="10" />
+      <Setter Property="Height" Value="10" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.number">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontFeatures" Value="+tnum" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </Window.Styles>
+  <Window.DataTemplates>
+    <DataTemplate x:DataType="views:LegendRow">
+      <Grid ColumnDefinitions="Auto,*,Auto,44" ColumnSpacing="8" Margin="0,3">
+        <Border Classes="swatch" views:ChartBrush.Key="{Binding BrushKey}" />
+        <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="2" Classes="number" Text="{Binding Value}" />
+        <TextBlock Grid.Column="3" Classes="number caption" Text="{Binding Share}" />
+      </Grid>
+    </DataTemplate>
+  </Window.DataTemplates>
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="footer">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <TextBlock x:Name="NoteText" Classes="caption" Text="{Binding Note}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Content="Close" Classes="accent" IsDefault="True" IsCancel="True" Click="OnClose" />
+      </Grid>
+    </Border>
+    <ScrollViewer MaxHeight="640">
+      <StackPanel Margin="20" Spacing="12">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="title" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+          <TextBlock x:Name="SummaryText" Classes="caption" Text="{Binding Summary}" />
+        </StackPanel>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <Border Classes="card" Padding="16,12">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="section" Text="{Binding RateTitle}" />
+              <Panel Width="148" Height="148">
+                <views:PieChart x:Name="RateChart" Slices="{Binding RateSlices}" AutomationProperties.Name="{Binding RateSummary}" />
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                  <TextBlock x:Name="RateText" Text="{Binding Rate}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                  <TextBlock Classes="caption" Text="{Binding RateCaption}" HorizontalAlignment="Center" />
+                </StackPanel>
+              </Panel>
+              <ItemsControl ItemsSource="{Binding RateLegend}" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Classes="card" Padding="16,12">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="section" Text="What takes the space" />
+              <Panel Width="148" Height="148">
+                <views:PieChart x:Name="TypeChart" Slices="{Binding TypeSlices}" AutomationProperties.Name="Share of each type of file" />
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                  <TextBlock Text="{Binding Size}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                  <TextBlock Classes="caption" Text="unpacked" HorizontalAlignment="Center" />
+                </StackPanel>
+              </Panel>
+              <ItemsControl x:Name="TypeLegend" ItemsSource="{Binding TypeLegend}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Border Classes="card" Padding="16,12">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="section" Text="By type of file" />
+            <DataGrid x:Name="TypeTable" Classes="table" ItemsSource="{Binding Types}" IsReadOnly="True" CanUserResizeColumns="False" CanUserReorderColumns="False"
+                      GridLinesVisibility="None" HeadersVisibility="Column"
+                      AutomationProperties.Name="Types of files">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Type" Binding="{Binding Name}" Width="150" />
+                <DataGridTemplateColumn Header="Files" HeaderTemplate="{StaticResource NumberHeader}" SortMemberPath="Files" Width="90">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="views:TypeRow">
+                      <TextBlock Classes="number" Text="{Binding FilesText}" Margin="12,0" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Size" HeaderTemplate="{StaticResource NumberHeader}" SortMemberPath="Size" Width="110">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="views:TypeRow">
+                      <TextBlock Classes="number" Text="{Binding SizeText}" Margin="12,0" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Compressed" HeaderTemplate="{StaticResource NumberHeader}" SortMemberPath="Packed" Width="130">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="views:TypeRow">
+                      <TextBlock Classes="number" Text="{Binding PackedText}" Margin="12,0" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Part of the original size" SortMemberPath="Rate" Width="*">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="views:TypeRow">
+                      <Grid ColumnDefinitions="*,48" ColumnSpacing="8" Margin="12,0" IsVisible="{Binding HasRate}">
+                        <ProgressBar Classes="rate" Value="{Binding Percent}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
+                        <TextBlock Grid.Column="1" Classes="number" Text="{Binding RateText}" />
+                      </Grid>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding HasLargest}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="section" Text="Largest files" />
+            <DataGrid x:Name="LargestTable" Classes="table" ItemsSource="{Binding Largest}" IsReadOnly="True" CanUserResizeColumns="False" CanUserReorderColumns="False"
+                      GridLinesVisibility="None" HeadersVisibility="Column"
+                      AutomationProperties.Name="Largest files">
+              <DataGrid.Columns>
+                <DataGridTemplateColumn Header="File" SortMemberPath="Path" Width="*">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="views:FileRow">
+                      <TextBlock Text="{Binding Path}" ToolTip.Tip="{Binding Path}" Margin="12,0" VerticalAlignment="Center"
+                                 TextTrimming="PathSegmentEllipsis" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Size" HeaderTemplate="{StaticResource NumberHeader}" SortMemberPath="Size" Width="120">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="views:FileRow">
+                      <TextBlock Classes="number" Text="{Binding SizeText}" Margin="12,0" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

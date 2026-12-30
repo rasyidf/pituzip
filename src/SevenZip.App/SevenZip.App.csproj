@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>../../packaging/windows/PituZip.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+    <!-- Only for "dotnet run" on a Mac. The packaged app has its icon in the bundle. -->
+    <AvaloniaResource Include="../../packaging/macos/AppIcon.icns" Link="Assets/AppIcon.icns" Condition="'$(Configuration)' == 'Debug'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SevenZip.Engine/SevenZip.Engine.csproj" />
+    <ProjectReference Include="../SevenZip.Modules.Encryption/SevenZip.Modules.Encryption.csproj" />
+    <ProjectReference Include="../SevenZip.Modules.Formats/SevenZip.Modules.Formats.csproj" />
+    <ProjectReference Include="../SevenZip.Modules.Views/SevenZip.Modules.Views.csproj" />
+    <ProjectReference Include="../SevenZip.Plugins/SevenZip.Plugins.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="FluentAvaloniaUI" Version="3.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SevenZip.App.Tests" />
+  </ItemGroup>
+
+</Project>

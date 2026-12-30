@@ -1,0 +1,250 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:vm="using:SevenZip.App.ViewModels"
+             xmlns:m="using:SevenZip.App.Models"
+             xmlns:views="using:SevenZip.App.Views"
+             x:Class="SevenZip.App.Views.Ribbon"
+             x:DataType="vm:MainWindowViewModel">
+  <UserControl.Styles>
+    <!-- Where not all labels fit, some buttons only keep their icon. -->
+    <Style Selector="views|Ribbon.narrow Button.short TextBlock">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel>
+    <!-- Tabs and title. The first tab is the start page, the others belong to the explorer. On macOS this is also the title bar. -->
+    <Border x:Name="TabRow" Height="38" Padding="8,0">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+        <Button x:Name="MenuButton" Classes="flat icon" IsVisible="False" ToolTip.Tip="Menu" AutomationProperties.Name="Menu">
+          <ui:FASymbolIcon Symbol="Navigation" FontSize="15" />
+        </Button>
+        <StackPanel Grid.Column="1" Classes="tabs" VerticalAlignment="Stretch">
+          <RadioButton x:Name="StartTab" GroupName="Ribbon" Content="Start" IsEnabled="{Binding IsIdle}"
+                       ToolTip.Tip="Open, compress and recent archives" />
+          <StackPanel x:Name="ExplorerTabs" Classes="tabs">
+            <!-- Work in progress keeps the view that it was started in. -->
+            <StackPanel.IsEnabled>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                <Binding Path="IsExplorer" />
+                <Binding Path="IsIdle" />
+              </MultiBinding>
+            </StackPanel.IsEnabled>
+            <RadioButton x:Name="HomeTab" GroupName="Ribbon" Content="Home" IsChecked="True" />
+            <RadioButton x:Name="ViewTab" GroupName="Ribbon" Content="View" />
+            <RadioButton x:Name="ArchiveTab" GroupName="Ribbon" Content="Archive" />
+          </StackPanel>
+        </StackPanel>
+        <TextBlock x:Name="TitleText" Grid.Column="2" Classes="caption" Text="{Binding Title}" TextTrimming="CharacterEllipsis" IsVisible="False"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+        <Button x:Name="ThemeButton" Grid.Column="3" Classes="flat icon">
+          <ui:FASymbolIcon x:Name="ThemeIcon" FontSize="15" />
+        </Button>
+        <Button x:Name="SettingsButton" Grid.Column="4" Classes="flat icon" Command="{Binding ShowSettingsCommand}"
+                ToolTip.Tip="Settings" AutomationProperties.Name="Settings">
+          <ui:FASymbolIcon Symbol="Settings" FontSize="15" />
+        </Button>
+      </Grid>
+    </Border>
+
+    <!-- One row of commands for the chosen tab -->
+    <Border x:Name="CommandRow" Classes="ribbon" IsVisible="{Binding IsExplorer}">
+      <Panel>
+        <!-- What is needed most, in folders on disk and in archives alike. -->
+        <StackPanel x:Name="HomeCommands" Classes="commands" IsVisible="{Binding #HomeTab.IsChecked}">
+          <Button x:Name="OpenButton" Classes="flat" Command="{Binding OpenCommand}">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="OpenFolder" />
+              <TextBlock Text="Open…" />
+            </StackPanel>
+          </Button>
+          <DropDownButton x:Name="NewButton" Classes="flat" IsEnabled="{Binding IsIdle}" ToolTip.Tip="Create an archive">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="ZipFolder" />
+              <TextBlock Text="New" />
+            </StackPanel>
+            <DropDownButton.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="From files…" Command="{Binding NewFromFilesCommand}" />
+                <MenuItem Header="From folders…" Command="{Binding NewFromFoldersCommand}" />
+              </MenuFlyout>
+            </DropDownButton.Flyout>
+          </DropDownButton>
+          <Border Classes="separator" />
+          <Button x:Name="ExtractButton" Classes="accent" Command="{Binding ExtractHereCommand}">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Import" />
+              <TextBlock x:Name="ExtractText" Text="{Binding ExtractHereLabel}" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="TestButton" Classes="flat" Command="{Binding TestHereCommand}"
+                  ToolTip.Tip="Check that the data is intact without extracting it">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Checkmark" />
+              <TextBlock Text="{Binding TestHereLabel}" />
+            </StackPanel>
+          </Button>
+          <Border Classes="separator" />
+          <Button x:Name="CompressButton" Classes="flat" Command="{Binding CompressSelectedCommand}" IsVisible="{Binding IsDiskShown}"
+                  IsEnabled="{Binding Start.HasSelection}" ToolTip.Tip="Put the selected items in a new archive">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Add" />
+              <TextBlock Text="{Binding Start.CompressLabel}" />
+            </StackPanel>
+          </Button>
+          <DropDownButton x:Name="AddButton" Classes="flat" IsEnabled="{Binding CanEdit}" IsVisible="{Binding IsArchiveShown}"
+                          ToolTip.Tip="{Binding EditTip}" ToolTip.ShowOnDisabled="True">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Add" />
+              <TextBlock Text="Add" />
+            </StackPanel>
+            <DropDownButton.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="Files…" Command="{Binding AddFilesCommand}" />
+                <MenuItem Header="Folders…" Command="{Binding AddFoldersCommand}" />
+              </MenuFlyout>
+            </DropDownButton.Flyout>
+          </DropDownButton>
+          <Border Classes="separator" />
+          <Button x:Name="PreviewButton" AutomationProperties.Name="Preview" Classes="flat short" Command="{Binding PreviewCommand}"
+                  ToolTip.Tip="Look into the selected file without another app (Space)">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="View" />
+              <TextBlock Text="Preview" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="AnalyzeButton" AutomationProperties.Name="Analyze" Classes="flat short" Command="{Binding AnalyzeCommand}"
+                  ToolTip.Tip="Show what takes the space, and how well it compresses">
+            <StackPanel Classes="label">
+              <!-- FASymbol has no chart. -->
+              <PathIcon Width="14" Height="14" Data="M7,1.5 A6.5,6.5 0 1 0 13.5,8 L7,8 Z M8.5,0 A6.5,6.5 0 0 1 15,6.5 L8.5,6.5 Z" />
+              <TextBlock Text="Analyze" />
+            </StackPanel>
+          </Button>
+          <Border Classes="separator" />
+          <Button Classes="flat icon" Command="{Binding CopyCommand}" ToolTip.Tip="Copy files" AutomationProperties.Name="Copy files">
+            <ui:FASymbolIcon Symbol="Copy" FontSize="15" />
+          </Button>
+          <Button Classes="flat icon" Command="{Binding PasteCommand}" ToolTip.Tip="Paste files" AutomationProperties.Name="Paste files">
+            <ui:FASymbolIcon Symbol="Paste" FontSize="15" />
+          </Button>
+        </StackPanel>
+
+        <!-- Everything for the open archive. This tab shows by itself when one opens. -->
+        <StackPanel x:Name="ArchiveCommands" Classes="commands" IsVisible="{Binding #ArchiveTab.IsChecked}">
+          <Button x:Name="ArchiveExtractButton" Classes="accent" Command="{Binding ExtractHereCommand}">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Import" />
+              <TextBlock Text="{Binding ExtractHereLabel}" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="ArchiveTestButton" Classes="flat" Command="{Binding TestHereCommand}"
+                  ToolTip.Tip="Check that the data is intact without extracting it">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Checkmark" />
+              <TextBlock Text="{Binding TestHereLabel}" />
+            </StackPanel>
+          </Button>
+          <Border Classes="separator" />
+          <DropDownButton x:Name="ArchiveAddButton" Classes="flat" IsEnabled="{Binding CanEdit}"
+                          ToolTip.Tip="{Binding EditTip}" ToolTip.ShowOnDisabled="True">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Add" />
+              <TextBlock Text="Add" />
+            </StackPanel>
+            <DropDownButton.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="Files…" Command="{Binding AddFilesCommand}" />
+                <MenuItem Header="Folders…" Command="{Binding AddFoldersCommand}" />
+              </MenuFlyout>
+            </DropDownButton.Flyout>
+          </DropDownButton>
+          <Button x:Name="RenameButton" AutomationProperties.Name="Rename" Classes="flat short" Command="{Binding RenameCommand}"
+                  ToolTip.Tip="Rename the selected item (F2)">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Rename" />
+              <TextBlock Text="Rename…" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="DeleteButton" AutomationProperties.Name="Delete" Classes="flat short" Command="{Binding DeleteCommand}"
+                  ToolTip.Tip="Delete the selected items from the archive">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Delete" />
+              <TextBlock Text="Delete…" />
+            </StackPanel>
+          </Button>
+          <Border Classes="separator" />
+          <Button x:Name="ArchiveAnalyzeButton" AutomationProperties.Name="Analyze" Classes="flat short" Command="{Binding AnalyzeCommand}"
+                  ToolTip.Tip="Show what takes the space, and how well it compresses">
+            <StackPanel Classes="label">
+              <!-- FASymbol has no chart. -->
+              <PathIcon Width="14" Height="14" Data="M7,1.5 A6.5,6.5 0 1 0 13.5,8 L7,8 Z M8.5,0 A6.5,6.5 0 0 1 15,6.5 L8.5,6.5 Z" />
+              <TextBlock Text="Analyze" />
+            </StackPanel>
+          </Button>
+          <DropDownButton x:Name="ChecksumButton" Classes="flat" IsEnabled="{Binding IsIdle}"
+                          ToolTip.Tip="Show, write and check checksums">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Calculator" />
+              <TextBlock Text="Checksum" />
+            </StackPanel>
+          </DropDownButton>
+          <Border Classes="separator" />
+          <Button Classes="flat icon" Command="{Binding CopyPathCommand}" ToolTip.Tip="Copy path" AutomationProperties.Name="Copy path">
+            <ui:FASymbolIcon Symbol="Link" FontSize="15" />
+          </Button>
+          <Button x:Name="RevealButton" Classes="flat icon" Command="{Binding RevealCommand}" ToolTip.Tip="Show in file manager" AutomationProperties.Name="Show in file manager">
+            <ui:FASymbolIcon Symbol="OpenLocal" FontSize="15" />
+          </Button>
+          <Border Classes="separator" />
+          <Button x:Name="CloseButton" AutomationProperties.Name="Close archive" Classes="flat short" Command="{Binding CloseCommand}" ToolTip.Tip="Close the archive and show its folder">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Dismiss" />
+              <TextBlock Text="Close archive" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <StackPanel x:Name="ViewCommands" Classes="commands" IsVisible="{Binding #ViewTab.IsChecked}">
+          <DropDownButton x:Name="ListButton" Classes="flat" IsEnabled="{Binding IsIdle}" ToolTip.Tip="How archives are listed">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="List" />
+              <TextBlock Text="Show items as" />
+            </StackPanel>
+          </DropDownButton>
+          <DropDownButton x:Name="ColumnsButton" Classes="flat" ToolTip.Tip="Columns in the list of an archive">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="TwoPage" />
+              <TextBlock Text="Columns" />
+            </StackPanel>
+          </DropDownButton>
+          <Border Classes="separator" />
+          <ToggleButton x:Name="PlacesToggle" Classes="flat" IsChecked="{Binding Settings.ShowPlaces}" ToolTip.Tip="Places and recent archives">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="DockLeft" />
+              <TextBlock Text="Places" />
+            </StackPanel>
+          </ToggleButton>
+          <ToggleButton x:Name="DetailsToggle" Classes="flat" IsChecked="{Binding Settings.ShowDetails}" ToolTip.Tip="Details of what is selected">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="DockRight" />
+              <TextBlock Text="Details" />
+            </StackPanel>
+          </ToggleButton>
+          <ToggleButton x:Name="StatusToggle" Classes="flat" IsChecked="{Binding Settings.ShowStatusBar}" ToolTip.Tip="The bar at the bottom, with facts and progress">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="DockBottom" />
+              <TextBlock Text="Status bar" />
+            </StackPanel>
+          </ToggleButton>
+          <ToggleButton Classes="flat" IsChecked="{Binding Settings.ShowHidden}" ToolTip.Tip="Hidden files in folders on disk">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="View" />
+              <TextBlock Text="Hidden files" />
+            </StackPanel>
+          </ToggleButton>
+        </StackPanel>
+      </Panel>
+    </Border>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,227 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:FluentAvalonia.UI.Controls"
+        xmlns:s="using:SevenZip.App.Services"
+        xmlns:views="using:SevenZip.App.Views"
+        x:Class="SevenZip.App.Views.SettingsDialog"
+        x:DataType="s:AppSettings"
+        Title="Settings" Width="740" Height="540" SizeToContent="Manual"
+        Classes="dialog" WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="footer">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="caption" Text="Changes are saved at once." VerticalAlignment="Center" />
+        <Button Grid.Column="1" Content="Close" Classes="accent" IsDefault="True" IsCancel="True" Click="OnClose" />
+      </Grid>
+    </Border>
+    <ListBox x:Name="PageList" DockPanel.Dock="Left" Classes="compact" Width="180" Padding="8,16" SelectedIndex="0"
+             Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" AutomationProperties.Name="Pages">
+      <ListBoxItem>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <ui:FASymbolIcon Symbol="Settings" FontSize="15" VerticalAlignment="Center" />
+          <TextBlock Text="General" VerticalAlignment="Center" />
+        </StackPanel>
+      </ListBoxItem>
+      <ListBoxItem>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <ui:FASymbolIcon Symbol="ColorBackground" FontSize="15" VerticalAlignment="Center" />
+          <TextBlock Text="Appearance" VerticalAlignment="Center" />
+        </StackPanel>
+      </ListBoxItem>
+      <ListBoxItem>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <ui:FASymbolIcon Symbol="Folder" FontSize="15" VerticalAlignment="Center" />
+          <TextBlock Text="Explorer" VerticalAlignment="Center" />
+        </StackPanel>
+      </ListBoxItem>
+      <ListBoxItem>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <ui:FASymbolIcon Symbol="ZipFolder" FontSize="15" VerticalAlignment="Center" />
+          <TextBlock Text="New archives" VerticalAlignment="Center" />
+        </StackPanel>
+      </ListBoxItem>
+      <ListBoxItem>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <ui:FASymbolIcon Symbol="Import" FontSize="15" VerticalAlignment="Center" />
+          <TextBlock Text="Extracting" VerticalAlignment="Center" />
+        </StackPanel>
+      </ListBoxItem>
+      <ListBoxItem>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <ui:FASymbolIcon Symbol="Permissions" FontSize="15" VerticalAlignment="Center" />
+          <TextBlock Text="Passwords" VerticalAlignment="Center" />
+        </StackPanel>
+      </ListBoxItem>
+      <ListBoxItem>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <ui:FASymbolIcon Symbol="AllApps" FontSize="15" VerticalAlignment="Center" />
+          <TextBlock Text="Plugins" VerticalAlignment="Center" />
+        </StackPanel>
+      </ListBoxItem>
+      <ListBoxItem>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <ui:FASymbolIcon Symbol="Help" FontSize="15" VerticalAlignment="Center" />
+          <TextBlock Text="About" VerticalAlignment="Center" />
+        </StackPanel>
+      </ListBoxItem>
+    </ListBox>
+    <Panel x:Name="Pages">
+      <ScrollViewer x:Name="GeneralPage">
+        <StackPanel Classes="page">
+          <TextBlock Classes="title" Text="General" Margin="0,0,0,6" />
+          <views:SettingRow Header="When PituZip starts" Description="What to show if you start it without a file.">
+            <ComboBox x:Name="StartupBox">
+              <ComboBoxItem Content="What I used last" />
+              <ComboBoxItem Content="Start page" />
+              <ComboBoxItem Content="Explorer" />
+            </ComboBox>
+          </views:SettingRow>
+          <views:SettingRow Header="Controls in dialogs" Description="How much you can choose when you create and extract archives.">
+            <views:LevelPicker x:Name="LevelBox" />
+          </views:SettingRow>
+          <views:SettingRow Header="Progress window" Description="Open it for work that takes longer than a second. Without it, the status bar shows the progress.">
+            <ToggleSwitch IsChecked="{Binding ShowProgressWindow}" />
+          </views:SettingRow>
+          <views:SettingRow Header="Recent archives" Description="Keep a list of the archives you opened last. Turning this off empties the list.">
+            <ToggleSwitch x:Name="RecentSwitch" IsChecked="{Binding RememberRecent}" />
+          </views:SettingRow>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="AppearancePage">
+        <StackPanel Classes="page">
+          <TextBlock Classes="title" Text="Appearance" Margin="0,0,0,6" />
+          <views:SettingRow Header="Theme" Description="The button beside the gear also changes between light and dark.">
+            <ComboBox x:Name="ThemeBox">
+              <ComboBoxItem Content="Same as system" />
+              <ComboBoxItem Content="Light" />
+              <ComboBoxItem Content="Dark" />
+            </ComboBox>
+          </views:SettingRow>
+          <!-- Nothing to store until there is a second language. -->
+          <views:SettingRow Header="Language" Description="PituZip is only in English so far.">
+            <ComboBox x:Name="LanguageBox" SelectedIndex="0">
+              <ComboBoxItem Content="English" />
+            </ComboBox>
+          </views:SettingRow>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="ExplorerPage">
+        <StackPanel Classes="page">
+          <TextBlock Classes="title" Text="Explorer" Margin="0,0,0,6" />
+          <views:SettingRow Header="Double-click a file" Description="Folders and archives always open in the explorer. The space bar always shows the preview.">
+            <ComboBox x:Name="OpenFilesBox">
+              <ComboBoxItem Content="Show the preview" />
+              <ComboBoxItem Content="Open in default app" />
+            </ComboBox>
+          </views:SettingRow>
+          <TextBlock Classes="section" Text="Window" Margin="0,10,0,2" />
+          <views:SettingRow Header="Places sidebar" Description="Common folders and recent archives, on the left.">
+            <ToggleSwitch IsChecked="{Binding ShowPlaces}" />
+          </views:SettingRow>
+          <views:SettingRow Header="Details sidebar" Description="Details of what is selected, on the right.">
+            <ToggleSwitch IsChecked="{Binding ShowDetails}" />
+          </views:SettingRow>
+          <views:SettingRow Header="Status bar" Description="Facts about the folder or archive, and results, at the bottom. If it is off, it still appears for long work without a progress window.">
+            <ToggleSwitch x:Name="StatusSwitch" IsChecked="{Binding ShowStatusBar}" />
+          </views:SettingRow>
+          <TextBlock Classes="section" Text="List" Margin="0,10,0,2" />
+          <views:SettingRow Header="Hidden files" Description="Also list hidden files in folders on disk.">
+            <ToggleSwitch IsChecked="{Binding ShowHidden}" />
+          </views:SettingRow>
+          <views:SettingRow Header="Show items in archives as">
+            <ComboBox x:Name="ViewBox" />
+          </views:SettingRow>
+          <TextBlock Classes="section" Text="Columns in the list of an archive" Margin="0,10,0,2" />
+          <Border Classes="card" Padding="16,8">
+            <WrapPanel x:Name="ColumnList" ItemWidth="150" />
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="CreatePage">
+        <StackPanel Classes="page">
+          <TextBlock Classes="title" Text="New archives" Margin="0,0,0,6" />
+          <TextBlock Classes="caption" Text="The dialog for a new archive starts with these. It also remembers what you choose there." TextWrapping="Wrap" Margin="0,0,0,6" />
+          <views:SettingRow Header="Format">
+            <ComboBox x:Name="FormatBox" />
+          </views:SettingRow>
+          <views:SettingRow Header="Compression">
+            <ComboBox x:Name="StrengthBox">
+              <ComboBoxItem Content="None" />
+              <ComboBoxItem Content="Fastest" />
+              <ComboBoxItem Content="Fast" />
+              <ComboBoxItem Content="Normal" />
+              <ComboBoxItem Content="Maximum" />
+              <ComboBoxItem Content="Ultra" />
+            </ComboBox>
+          </views:SettingRow>
+          <views:SettingRow Header="Leave out system files" Description=".DS_Store, Thumbs.db and similar files.">
+            <ToggleSwitch IsChecked="{Binding SkipSystemFiles}" />
+          </views:SettingRow>
+          <views:SettingRow Header="Test the archive when done">
+            <ToggleSwitch IsChecked="{Binding TestAfterCreate}" />
+          </views:SettingRow>
+          <TextBlock Classes="section" Text="Presets" Margin="0,10,0,2" />
+          <TextBlock x:Name="NoPresetsText" Classes="caption" TextWrapping="Wrap"
+                     Text="You have no presets. To save one, choose Presets in the dialog for a new archive, from Advanced on." />
+          <ItemsControl x:Name="PresetList" ItemsSource="{Binding Presets}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="6" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="s:CompressPreset">
+                <views:SettingRow Header="{Binding Name}" Description="{Binding Format}">
+                  <Button Content="Remove" Click="OnRemovePreset" />
+                </views:SettingRow>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="ExtractPage">
+        <StackPanel Classes="page">
+          <TextBlock Classes="title" Text="Extracting" Margin="0,0,0,6" />
+          <TextBlock Classes="caption" Text="The dialog for extracting starts with these. It also remembers what you choose there, except for files that already exist." TextWrapping="Wrap" Margin="0,0,0,6" />
+          <views:SettingRow Header="Extract to">
+            <ComboBox x:Name="ExtractToBox">
+              <ComboBoxItem Content="Beside the archive" />
+              <ComboBoxItem Content="Where I extracted last" />
+            </ComboBox>
+          </views:SettingRow>
+          <views:SettingRow Header="If a file already exists">
+            <ComboBox x:Name="OverwriteBox">
+              <ComboBoxItem Content="Keep the existing file" />
+              <ComboBoxItem Content="Replace it" />
+              <ComboBoxItem Content="Keep both, rename new" />
+              <ComboBoxItem Content="Keep both, rename old" />
+              <ComboBoxItem Content="Ask for each file" />
+            </ComboBox>
+          </views:SettingRow>
+          <views:SettingRow Header="Folders" Description="Has an effect if dialogs show Advanced or Professional controls.">
+            <ComboBox x:Name="PathsBox">
+              <ComboBoxItem Content="Create all" />
+              <ComboBoxItem Content="Create those below the open one" />
+              <ComboBoxItem Content="None, all files together" />
+            </ComboBox>
+          </views:SettingRow>
+          <views:SettingRow Header="Avoid a folder inside a folder of the same name" Description="Has an effect if dialogs show Advanced or Professional controls.">
+            <ToggleSwitch IsChecked="{Binding AvoidDuplicateRoot}" />
+          </views:SettingRow>
+          <views:SettingRow Header="Show the folder when done">
+            <ToggleSwitch IsChecked="{Binding OpenAfterExtract}" />
+          </views:SettingRow>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="PasswordScroll">
+        <views:PasswordsPage x:Name="PasswordView" />
+      </ScrollViewer>
+      <ScrollViewer x:Name="PluginScroll">
+        <views:PluginsPage x:Name="PluginView" />
+      </ScrollViewer>
+      <ScrollViewer x:Name="AboutScroll">
+        <views:AboutPage x:Name="AboutView" />
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</Window>

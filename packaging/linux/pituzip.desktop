@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PituZip
+GenericName=Archive Manager
+Comment=Open, create and extract archives
+Exec=pituzip %f
+Icon=pituzip
+Categories=Utility;Archiving;Compression;
+Keywords=7z;zip;rar;tar;archive;extract;
+MimeType=application/x-7z-compressed;application/zip;application/vnd.rar;application/x-rar;application/x-tar;application/gzip;application/x-compressed-tar;application/x-bzip2;application/x-bzip-compressed-tar;application/x-xz;application/x-xz-compressed-tar;application/zstd;application/x-zstd-compressed-tar;application/vnd.ms-cab-compressed;application/x-cd-image;
