@@ -15,7 +15,18 @@ permissions:
   contents: read
 
 jobs:
+  # First and only once: it takes a minute, needs no engine, and gives the same result on every system.
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet format --verify-no-changes
+
   build:
+    needs: format
     strategy:
       fail-fast: false
       matrix:
@@ -44,7 +55,6 @@ jobs:
         run: scripts/build-engine.ps1
       - run: dotnet build
       - run: dotnet test --no-build
-      - run: dotnet format --verify-no-changes --no-restore
       - if: runner.os == 'macOS'
         run: scripts/package-macos.sh
       - if: runner.os != 'macOS'
