@@ -19,7 +19,11 @@
     </StackPanel>
     <ScrollViewer MaxHeight="640">
       <StackPanel Margin="20,20,20,8" Spacing="12">
-        <views:LevelPicker x:Name="LevelBox" />
+        <Panel>
+          <views:LevelPicker x:Name="LevelBox" HorizontalAlignment="Left" />
+          <DropDownButton x:Name="PresetButton" Content="Presets" HorizontalAlignment="Right"
+                          ToolTip.Tip="Use or save choices under a name" />
+        </Panel>
         <TextBlock x:Name="Prompt" TextWrapping="Wrap" />
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
           <TextBox x:Name="PathBox" AutomationProperties.Name="Archive file" />

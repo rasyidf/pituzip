@@ -58,7 +58,7 @@ public sealed class OpenEncryptedTests : AppTestBase
     /// <summary>The app's temporary folder, found by where the fake wrote to.</summary>
     private string Temporary => Path.GetDirectoryName(Path.GetDirectoryName(_xor.Decrypted[0]))!;
 
-    private string[] Leftovers() => Directory.Exists(Temporary) ? Directory.GetFileSystemEntries(Temporary) : [];
+    private string[] Leftovers() => Directory.Exists(Temporary) ? Directory.GetDirectories(Temporary) : [];
 
     private string Detail(string label) => Assert.Single(_app.Details.Rows, r => r.Label == label).Value;
 
@@ -194,7 +194,7 @@ public sealed class OpenEncryptedTests : AppTestBase
         Assert.StartsWith("first.zip.fake", _app.Title);
         Assert.Equal(status, _app.Status);
         Assert.Equal([open], Start.Recent.Select(r => r.Path));
-        Assert.Single(Directory.GetFileSystemEntries(temporary));
+        Assert.Single(Directory.GetDirectories(temporary));
     }
 
     [Theory]

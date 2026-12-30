@@ -11,7 +11,11 @@ PituZip now runs on Windows and Linux too, and opens more kinds of archives.
 - New: asks for each file that already exists, if you want
 - New: more columns, and a list of all files without their folders
 - New: CRC-32, MD5, SHA-1, SHA-256 and SHA-512 checksums, to compare with published ones
+- New: creates `.sha256` files, and checks files against lists such as `SHA256SUMS`
+- New: extracts or tests several archives at once, each to its own folder
+- New: saves the choices of the create dialog as named presets
 - New: plugins can add formats, columns, views, panels, checksums and encryption. They only run after you trust them
+- Fixed: files from a downloaded archive keep the mark that they came from the internet, so macOS and Windows check programs before they run
 
 **Which file?**
 

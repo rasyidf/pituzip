@@ -121,6 +121,9 @@ internal sealed class MainMenu
                 .. vm.Extensions.Checksums.Select(c => new Item(c.Name + "…", vm.ChecksumCommand, c)),
                 Separator,
                 new("All…", vm.AllChecksumsCommand),
+                Separator,
+                new("Create SHA-256 File", vm.CreateChecksumFileCommand),
+                new("Check Files…", vm.CheckChecksumFileCommand),
             ]),
             new("Close Archive", vm.CloseCommand, Gesture: new KeyGesture(Key.W, command)),
         ];

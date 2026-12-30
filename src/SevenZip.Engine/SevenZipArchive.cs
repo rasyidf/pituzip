@@ -75,9 +75,16 @@ public sealed unsafe class SevenZipArchive : IDisposable
     /// <summary>Password used for encrypted items. Set it before extracting or testing.</summary>
     public string? Password { get; set; }
 
+    /// <summary>
+    /// For a later part of a split archive, returns the first part if it is there. Any other path is returned as it is.
+    /// </summary>
+    /// <param name="path">Full path of a file.</param>
+    public static string FindFirstPart(string path) => Volumes.FindFirst(path);
+
     /// <summary>Extracts items into a folder, which is created if needed.</summary>
     /// <remarks>
     /// Problems with single items are listed in the result. Items with unsafe paths and all links are never written.
+    /// If the archive is marked as downloaded, so is what comes out of it; see <see cref="DownloadMark"/>.
     /// </remarks>
     /// <param name="destination">Target folder.</param>
     /// <param name="entries">Items to extract, or null for all of them.</param>
@@ -103,7 +110,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
         IProgress<OperationProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         destination = Path.GetFullPath(destination);
-        Directory.CreateDirectory(destination);
+        DownloadMark.CreateDirectory(destination, DownloadMark.Read(FilePath));
         return Run(destination, entries, options, progress, cancellationToken);
     }
 
@@ -274,7 +281,8 @@ public sealed unsafe class SevenZipArchive : IDisposable
             }
 
             var context = new OperationContext(_library, Password, cancellationToken);
-            using var callback = new ExtractCallback(context, Entries, destination, options, progress);
+            using var callback = new ExtractCallback(context, Entries, destination, options,
+                destination is null ? null : DownloadMark.Read(FilePath), progress);
             _volumes.Context = context;
             try
             {

@@ -41,6 +41,8 @@ public sealed partial class AppSettings : ObservableObject
         Columns = values.Columns;
         ExtractPaths = Enum.IsDefined(values.ExtractPaths) ? values.ExtractPaths : PathMode.Full;
         AvoidDuplicateRoot = values.AvoidDuplicateRoot;
+        Presets = [.. (values.Presets ?? []).OfType<CompressPreset>().Where(p => p is { Name.Length: > 0, Format: not null, Volumes: not null, Parameters: not null }
+            && Enum.IsDefined(p.Level) && Enum.IsDefined(p.Strength) && Enum.IsDefined(p.Method))];
 
         // Set last, so that loading does not write the file again.
         _filePath = filePath;
@@ -102,6 +104,10 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool AvoidDuplicateRoot { get; set; }
 
+    /// <summary>Named choices for new archives, by name.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<CompressPreset> Presets { get; set; }
+
     private void Save() => JsonFile.Save(_filePath, new Values
     {
         ShowDetails = ShowDetails,
@@ -117,6 +123,7 @@ public sealed partial class AppSettings : ObservableObject
         Columns = Columns,
         ExtractPaths = ExtractPaths,
         AvoidDuplicateRoot = AvoidDuplicateRoot,
+        Presets = Presets,
     });
 
     // The stored form, with the defaults.
@@ -147,5 +154,7 @@ public sealed partial class AppSettings : ObservableObject
         public PathMode ExtractPaths { get; init; }
 
         public bool AvoidDuplicateRoot { get; init; }
+
+        public IReadOnlyList<CompressPreset?>? Presets { get; init; }
     }
 }

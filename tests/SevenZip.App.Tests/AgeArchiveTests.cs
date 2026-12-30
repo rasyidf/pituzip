@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 using SevenZip.App.Services;
 using SevenZip.App.ViewModels;
 using SevenZip.Engine;
@@ -58,6 +60,31 @@ public sealed class AgeArchiveTests : AppTestBase
         await app.ExtractCommand.ExecuteAsync(null);
         Assert.Equal("secret text", File.ReadAllText(Path.Combine(target, "photos", "a.txt")));
         Assert.Empty(Dialogs.Messages);
+    }
+
+    [Fact]
+    public async Task The_mark_of_a_download_goes_through_all_layers()
+    {
+        Assert.SkipUnless(OperatingSystem.IsMacOS(), "Reads the mark with a tool of macOS.");
+        string source = Directory.CreateDirectory(Path.Combine(Root, "photos")).FullName;
+        File.WriteAllText(Path.Combine(source, "a.command"), "echo");
+        string path = await Create("photos.tar.gz", "tar.gz", source);
+        await Xattr("-w", "com.apple.quarantine", "0083;65000000;Safari;", path);
+
+        using MainWindowViewModel app = CreateApp();
+        Dialogs.Passwords.Enqueue(AgePassword);
+        await app.OpenPathAsync(path);
+        app.NavigateCommand.Execute(app.Items[0]);
+        await app.OpenItemCommand.ExecuteAsync(app.Items[0]);
+        Assert.Equal("0083;65000000;Safari;", await Xattr("-p", "com.apple.quarantine", Assert.Single(Dialogs.OpenedFiles)));
+    }
+
+    private static async Task<string> Xattr(params string[] arguments)
+    {
+        using Process process = Process.Start(new ProcessStartInfo("/usr/bin/xattr", arguments) { RedirectStandardOutput = true })!;
+        string output = await process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
+        await process.WaitForExitAsync(TestContext.Current.CancellationToken);
+        return output.Trim();
     }
 
     [Fact]

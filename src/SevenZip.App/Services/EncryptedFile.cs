@@ -71,6 +71,7 @@ public static class EncryptedFile
         bool completed = false;
         try
         {
+            DownloadMark.Copy(source, target);
             encryption.Decrypt(new CountingStream(input, progress, cancellationToken), output, password);
             completed = true;
         }

@@ -126,7 +126,8 @@ public sealed class DetailsAndOptionsTests : AppTestBase
         await Start.NavigateAsync(Home);
         string path = Path.Combine(Home, "a.zip");
         File.Move(CreateZip("a.zip", ("x.txt", [1])), path);
-        await ViewModel.ExtractDiskItemCommand.ExecuteAsync(DiskItem.List(Home).Single());
+        Start.SelectedItems = DiskItem.List(Home);
+        await ViewModel.ExtractSelectedCommand.ExecuteAsync(null);
         Assert.Equal(["x.txt"], OutputFiles());
         Assert.Equal([Output], Dialogs.Revealed);
     }

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 
 using SevenZip.App.Models;
+using SevenZip.App.Services;
 
 namespace SevenZip.App.ViewModels;
 
@@ -30,30 +31,15 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    /// <summary>Shows a folder, or tries to open a file as an archive.</summary>
+    /// <summary>Shows a folder, checks the files of a checksum list, or tries to open any other file as an archive.</summary>
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private Task OpenDiskItemAsync(DiskItem? item) => item switch
     {
         null => Task.CompletedTask,
         { IsDirectory: true } => Start.NavigateAsync(item.Path),
+        _ when ChecksumFile.HasUsualName(item.Path) => CheckAsync(item.Path),
         _ => OpenPathAsync(item.Path),
     };
-
-    /// <summary>Opens an archive from the file browser and goes straight to extracting it.</summary>
-    [RelayCommand(CanExecute = nameof(IsIdle))]
-    private async Task ExtractDiskItemAsync(DiskItem? item)
-    {
-        if (item is not { IsDirectory: false })
-        {
-            return;
-        }
-
-        await OpenPathAsync(item.Path);
-        if (OutermostPath == item.Path && ExtractCommand.CanExecute(null))
-        {
-            await ExtractCommand.ExecuteAsync(null);
-        }
-    }
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private Task CompressSelectedAsync() => CompressAsync([.. Start.SelectedItems.Select(i => i.Path)]);

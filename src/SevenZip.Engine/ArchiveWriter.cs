@@ -71,6 +71,8 @@ internal static unsafe class ArchiveWriter
             File.SetUnixFileMode(output.Path, File.GetUnixFileMode(target));
         }
 
+        DownloadMark.Copy(target, output.Path);
+
         // Windows cannot replace an open file.
         archive.Dispose();
         output.MoveIntoPlace(overwrite: true);

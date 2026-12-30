@@ -59,8 +59,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanEdit), nameof(IsStatusVisible))]
     [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(OpenRecentCommand), nameof(OpenDiskItemCommand),
-        nameof(CompressSelectedCommand), nameof(ExtractDiskItemCommand), nameof(OpenCommand), nameof(UpCommand), nameof(NavigateCommand), nameof(OpenItemCommand),
-        nameof(ChecksumCommand), nameof(AllChecksumsCommand), nameof(SetViewCommand), nameof(ToggleFlatCommand), nameof(ExtractCommand),
+        nameof(CompressSelectedCommand), nameof(ExtractSelectedCommand), nameof(TestSelectedCommand), nameof(OpenCommand), nameof(UpCommand), nameof(NavigateCommand), nameof(OpenItemCommand),
+        nameof(ChecksumCommand), nameof(AllChecksumsCommand), nameof(CreateChecksumFileCommand), nameof(CheckChecksumFileCommand), nameof(SetViewCommand), nameof(ToggleFlatCommand), nameof(ExtractCommand),
         nameof(TestCommand), nameof(CancelCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
         nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand))]
     public partial bool IsBusy { get; private set; }
@@ -90,8 +90,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>The start page only needs a status bar when there is something to say.</summary>
     public bool IsStatusVisible => HasArchive || IsBusy || Status.Length > 0;
 
-    /// <summary>True while an archive is open.</summary>
-    public bool HasArchive => CurrentFolder is not null;
+    /// <summary>True while an archive is shown. Those of a batch are not.</summary>
+    public bool HasArchive => CurrentFolder is not null && _batch is null;
 
     /// <summary>True when no operation is running.</summary>
     public bool IsIdle => !IsBusy;
@@ -115,7 +115,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private bool CanGoUp => IsIdle && (CurrentFolder?.Parent is not null || HasOuter);
 
     /// <summary>Opens an archive and shows its root folder. On failure the current archive stays open.</summary>
-    public Task OpenPathAsync(string path) => OpenPathAsync(path, password: null, folder: string.Empty);
+    public Task OpenPathAsync(string path) => _batch is null ? OpenPathAsync(path, password: null, folder: string.Empty) : Task.CompletedTask;
 
     /// <param name="path">The archive.</param>
     /// <param name="password">Password, if known.</param>
@@ -158,7 +158,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             if (!IsOpen(copy))
             {
-                DeleteQuietly(Path.GetDirectoryName(copy)!);
+                TemporaryFolder.DeleteQuietly(Path.GetDirectoryName(copy)!);
             }
         }
     }
@@ -273,11 +273,21 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             return;
         }
 
+        if (await ExtractToAsync(entries, request, new OverwriteQuestions(_dialogs)) && request.OpenFolder)
+        {
+            await _dialogs.OpenFolderAsync(request.Destination);
+        }
+    }
+
+    /// <summary>Extracts items of the open archive as the user chose. Returns false if there was nothing to do or it was stopped.</summary>
+    private async Task<bool> ExtractToAsync(ArchiveEntry[] entries, ExtractRequest request, OverwriteQuestions questions)
+    {
+        SevenZipArchive archive = _archive!;
         var filter = new NameFilter(request.Include, request.Exclude);
         if (!filter.IsEmpty && (entries = [.. entries.Where(filter.Matches)]).Length == 0)
         {
-            await _dialogs.ShowMessageAsync("Nothing to extract", "No file has a name that fits the patterns.");
-            return;
+            await ReportAsync("Nothing to extract", "No file has a name that fits the patterns.");
+            return false;
         }
 
         archive.Password = request.Password ?? archive.Password;
@@ -288,13 +298,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             BaseFolder = CurrentFolder!.FullPath,
             AvoidDuplicateRoot = request.AvoidDuplicateRoot,
         };
-        var questions = new OverwriteQuestions(_dialogs);
-        bool finished = await ProcessAsync(archive, entries, "Extracting", "Extracted", $" to {request.Destination}",
+        return await ProcessAsync(archive, entries, "Extracting", "Extracted", $" to {request.Destination}",
             (batch, progress, token) => archive.Extract(request.Destination, options with { Ask = q => questions.Ask(q, token) }, batch, progress, token));
-        if (finished && request.OpenFolder)
-        {
-            await _dialogs.OpenFolderAsync(request.Destination);
-        }
     }
 
     [RelayCommand(CanExecute = nameof(CanWorkOnArchive))]
@@ -326,10 +331,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         _archive?.Dispose();
         _archive = null;
         CloseOuter();
-        if (_temporaryFolder is not null)
-        {
-            DeleteQuietly(_temporaryFolder);
-        }
+        _temporary?.Dispose();
     }
 
     /// <summary>
@@ -413,7 +415,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
 
         Status = $"{pastVerb} {Count(succeeded, "item")}, {Count(issues.Count, "problem")}";
-        await _dialogs.ShowMessageAsync(
+        await ReportAsync(
             $"{pastVerb} with problems",
             $"{Count(succeeded, "item")} succeeded. {Count(issues.Count, "item")} did not:",
             [.. issues.Select(Describe)]);
@@ -425,6 +427,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         using var cancellation = new CancellationTokenSource();
         var progress = new LatestProgress();
         _cancellation = cancellation;
+        status = _batch?.Prefix + status;
         Status = status;
         ProgressPercent = 0;
         IsProgressUnknown = true;
@@ -451,6 +454,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         catch (OperationCanceledException)
         {
             Status = "Cancelled";
+            if (_batch is not null)
+            {
+                _batch.IsCancelled = true;
+            }
+
             return false;
         }
         catch (Exception) when (_disposed)
@@ -468,7 +476,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             IsBusy = false;
         }
 
-        await _dialogs.ShowMessageAsync("Something went wrong", error);
+        await ReportAsync("Something went wrong", error);
         return false;
     }
 
@@ -486,7 +494,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         else
         {
             CloseCurrent();
-            Start.AddRecent(source?.Path ?? archive.FilePath);
+            if (_batch is null)
+            {
+                Start.AddRecent(source?.Path ?? archive.FilePath);
+            }
         }
 
         _archive = archive;

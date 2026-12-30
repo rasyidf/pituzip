@@ -48,14 +48,6 @@ public sealed partial class StartPage : UserControl
 
     private void OnOpenSelected(object? sender, RoutedEventArgs e) => Open(DiskGrid.SelectedItem as DiskItem);
 
-    private void OnExtractSelected(object? sender, RoutedEventArgs e)
-    {
-        if (ViewModel is { } viewModel && viewModel.ExtractDiskItemCommand.CanExecute(null))
-        {
-            viewModel.ExtractDiskItemCommand.Execute(DiskGrid.SelectedItem as DiskItem);
-        }
-    }
-
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
         KeyModifiers command = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;

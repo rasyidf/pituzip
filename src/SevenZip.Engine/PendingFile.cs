@@ -20,12 +20,16 @@ internal sealed class PendingFile : IDisposable
 
     public FileStream Stream { get; }
 
-    public static PendingFile Create(string target, OverwriteMode overwrite)
+    public static PendingFile Create(string target, OverwriteMode overwrite, string? downloadMark)
     {
         string folder = Path.GetDirectoryName(target)!;
-        Directory.CreateDirectory(folder);
+        DownloadMark.CreateDirectory(folder, downloadMark);
         string temporary = Path.Combine(folder, $".{Guid.NewGuid():N}.7zpart");
-        return new PendingFile(target, temporary, overwrite, new FileStream(temporary, FileMode.CreateNew, FileAccess.Write));
+        var file = new PendingFile(target, temporary, overwrite, new FileStream(temporary, FileMode.CreateNew, FileAccess.Write));
+
+        // Now, because the item's permissions may make it read-only later.
+        DownloadMark.Write(temporary, downloadMark);
+        return file;
     }
 
     /// <summary>Applies the item's time and permissions and moves the file to its final name.</summary>

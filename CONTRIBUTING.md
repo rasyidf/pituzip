@@ -46,6 +46,12 @@ archive.Update(new ArchiveEdit { Delete = [archive.Entries[0]] }); // closes the
 and free-text parameters. `ExtractOptions` sets which folders to create and what to do with existing files. Edits use the engine's
 defaults for added files, because an archive does not record how it was made. Calls block, so run them off the UI thread.
 
+If the archive is marked as downloaded, `Extract` marks the files too: `com.apple.quarantine` on macOS, `Zone.Identifier` on
+Windows. Code that copies the content of an archive in another way has to call `DownloadMark.Copy`.
+
+The app unpacks and decrypts to a `TemporaryFolder`. It holds an open lock file, so the next start can delete what a crash left
+behind without touching the folder of another running app.
+
 ## Encryption
 
 There are two kinds. A format can have its own, listed in its `FormatProfile`; the 7-Zip library does the work. An

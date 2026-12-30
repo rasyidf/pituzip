@@ -72,7 +72,8 @@ public sealed partial class CompressDialog : Window
         Fill(DictionaryBox, DictionarySizes, Megabytes);
         Fill(BlockBox, BlockSizes, Megabytes);
         Fill(ThreadsBox, ThreadCounts, n => n.ToString(CultureInfo.CurrentCulture));
-        VolumePresets.Flyout = CreatePresets();
+        VolumePresets.Flyout = CreateVolumeSizes();
+        ShowPresets();
         ShowFormats();
         ShowMethods();
         ShowEncryptions();
@@ -119,7 +120,7 @@ public sealed partial class CompressDialog : Window
         box.SelectedIndex = 0;
     }
 
-    private MenuFlyout CreatePresets()
+    private MenuFlyout CreateVolumeSizes()
     {
         var menu = new MenuFlyout();
         foreach (string size in VolumeSize.Presets.Prepend("Not split"))
@@ -204,10 +205,12 @@ public sealed partial class CompressDialog : Window
         Update(ShowFormats);
     }
 
-    private void OnFormatChanged() => Update(() =>
+    private void OnFormatChanged() => Update(() => SetFormat(_formats[FormatBox.SelectedIndex]));
+
+    private void SetFormat(IOutputFormat format)
     {
         IOutputFormat old = _format;
-        _format = _formats[FormatBox.SelectedIndex];
+        _format = format;
         ShowMethods();
         ShowEncryptions();
 
@@ -215,7 +218,124 @@ public sealed partial class CompressDialog : Window
         string path = PathBox.Text ?? string.Empty;
         string stem = path.EndsWith("." + old.Extension, StringComparison.OrdinalIgnoreCase) ? path[..^(old.Extension.Length + 1)] : path;
         PathBox.Text = $"{(stem == BasePath(old) ? BasePath(_format) : stem)}.{_format.Extension}";
-    });
+    }
+
+    private void ShowPresets()
+    {
+        IReadOnlyList<CompressPreset> presets = _settings?.Presets ?? [];
+        var menu = new MenuFlyout();
+        var remove = new MenuItem { Header = "Remove" };
+        foreach (CompressPreset preset in presets)
+        {
+            // An underscore would mark the next letter as a shortcut key.
+            string header = preset.Name.Replace("_", "__");
+            var use = new MenuItem { Header = header, IsEnabled = _allFormats.Any(f => f.Id == preset.Format) };
+            use.Click += (_, _) => Apply(preset);
+            menu.Items.Add(use);
+            var delete = new MenuItem { Header = header };
+            delete.Click += (_, _) => StorePresets(presets.Where(p => p != preset));
+            remove.Items.Add(delete);
+        }
+
+        if (presets.Count > 0)
+        {
+            menu.Items.Add(new Separator());
+        }
+
+        var save = new MenuItem { Header = "Save these choices…" };
+        save.Click += OnSavePreset;
+        menu.Items.Add(save);
+        if (presets.Count > 0)
+        {
+            menu.Items.Add(remove);
+        }
+
+        PresetButton.Flyout = menu;
+    }
+
+    private async void OnSavePreset(object? sender, RoutedEventArgs e)
+    {
+        string? name = (await new RenameDialog(string.Empty, "Save preset", "Save").ShowDialog<string?>(this))?.Trim();
+        if (name is null)
+        {
+            return;
+        }
+
+        bool IsSame(CompressPreset preset) => preset.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase);
+        if (_settings?.Presets.Any(IsSame) != true
+            || await new ConfirmDialog("Save preset", $"There is a preset called {name} already. Replace it?", "Replace").ShowDialog<bool>(this))
+        {
+            StorePresets([.. (_settings?.Presets ?? []).Where(p => !IsSame(p)), CreatePreset(name)]);
+        }
+    }
+
+    private void StorePresets(IEnumerable<CompressPreset> presets)
+    {
+        if (_settings is not null)
+        {
+            _settings.Presets = [.. presets.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)];
+            ShowPresets();
+        }
+    }
+
+    /// <summary>Takes the choices that are visible, also those for a password that is not entered yet.</summary>
+    internal CompressPreset CreatePreset(string name)
+    {
+        CompressRequest request = CreateRequest();
+        return new CompressPreset(name, _format.Id)
+        {
+            Level = Level,
+            Strength = request.Strength,
+            Method = request.Method,
+            DictionaryMegabytes = request.DictionaryMegabytes,
+            WordSize = request.WordSize,
+            Solid = request.Solid,
+            SolidBlockMegabytes = request.SolidBlockMegabytes,
+            Threads = request.Threads,
+            Volumes = request.VolumeBytes is null ? string.Empty : VolumeBox.Text ?? string.Empty,
+            Encryption = request.Encryption,
+            OuterEncryption = OuterEncryption?.Id,
+            EncryptNames = EncryptNamesBox.IsVisible && EncryptNamesBox.IsChecked == true,
+            Parameters = request.Parameters,
+            SkipSystemFiles = request.SkipSystemFiles,
+            TestAfterCreate = request.TestAfterCreate,
+        };
+    }
+
+    /// <summary>Sets the controls. What this computer or version does not offer becomes automatic.</summary>
+    internal void Apply(CompressPreset preset)
+    {
+        if (_allFormats.FirstOrDefault(f => f.Id == preset.Format) is not { } format)
+        {
+            return;
+        }
+
+        // Before the rest: changing it stores it and updates the controls.
+        LevelBox.Level = preset.Level > Level ? preset.Level : Level;
+        Update(() =>
+        {
+            SetFormat(format);
+            ShowFormats();
+            StrengthBox.SelectedIndex = Array.IndexOf(Strengths, preset.Strength);
+            MethodBox.SelectedIndex = _methods.Count > 0 ? Math.Max(0, _methods.ToList().IndexOf(preset.Method)) : -1;
+            ShowWordSizes();
+            Choose(DictionaryBox, DictionarySizes, preset.DictionaryMegabytes);
+            Choose(WordBox, _wordSizes, preset.WordSize);
+            Choose(BlockBox, BlockSizes, preset.SolidBlockMegabytes);
+            Choose(ThreadsBox, ThreadCounts, preset.Threads);
+            SolidBox.IsChecked = preset.Solid;
+            VolumeBox.Text = preset.Volumes;
+            ParametersBox.Text = preset.Parameters;
+            EncryptNamesBox.IsChecked = preset.EncryptNames;
+            SkipSystemFilesBox.IsChecked = preset.SkipSystemFiles;
+            TestBox.IsChecked = preset.TestAfterCreate;
+            _pickedEncryption = _encryptions.FirstOrDefault(e => preset.OuterEncryption is { } outer ? e.Outer?.Id == outer
+                : preset.Encryption is { } own && e.Own?.Id == own);
+            ShowEncryptions();
+        });
+
+        static void Choose(ComboBox box, int?[] values, int? value) => box.SelectedIndex = Math.Max(0, Array.IndexOf(values, value));
+    }
 
     /// <summary>Formats that hold one file add their extension to its full name, as others would lose track of it: notes.txt.gz.</summary>
     private string BasePath(IOutputFormat format) => format.HoldsOneFile && _singleFile is not null ? _singleFile : _suggestedPath;
@@ -234,6 +354,8 @@ public sealed partial class CompressDialog : Window
         DictionaryBox.IsEnabled = compresses && _format.UsesDictionary(Method);
         WordField.IsVisible = professional && _methods.Prepend(CompressionMethod.Automatic).Any(m => _format.WordSizes(m).Count > 0);
         WordBox.IsEnabled = compresses && _wordSizes.Length > 1;
+        // Those who see few controls have few choices to save, but may want to use what they saved before.
+        PresetButton.IsVisible = _settings is not null && (advanced || _settings.Presets.Count > 0);
         SolidBox.IsVisible = advanced && Has(FormatOptions.Solid);
         BlockField.IsVisible = professional && Has(FormatOptions.Solid);
         BlockBox.IsEnabled = SolidBox.IsChecked == true;

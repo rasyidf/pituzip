@@ -7,6 +7,7 @@ namespace SevenZip.Engine.Interop;
 /// <param name="entries">All items of the archive, by index.</param>
 /// <param name="destination">Full path of the target folder, or null to test without writing.</param>
 /// <param name="options">Folders to create, and what to do with existing files.</param>
+/// <param name="downloadMark">Mark for everything that is written, if the archive has one.</param>
 /// <param name="progress">Optional progress receiver.</param>
 [GeneratedComClass]
 internal sealed unsafe partial class ExtractCallback(
@@ -14,6 +15,7 @@ internal sealed unsafe partial class ExtractCallback(
     IReadOnlyList<ArchiveEntry> entries,
     string? destination,
     ExtractOptions options,
+    string? downloadMark,
     IProgress<OperationProgress>? progress) : IArchiveExtractCallback, ICryptoGetTextPassword, IDisposable
 {
     private const int AskExtract = 0;
@@ -119,7 +121,7 @@ internal sealed unsafe partial class ExtractCallback(
         string target = Path.Combine([destination!, .. segments]);
         if (entry.IsDirectory)
         {
-            TryWrite(entry, () => Directory.CreateDirectory(target));
+            TryWrite(entry, () => DownloadMark.CreateDirectory(target, downloadMark));
             return null;
         }
 
@@ -138,7 +140,7 @@ internal sealed unsafe partial class ExtractCallback(
         }
 
         PendingFile? file = null;
-        TryWrite(entry, () => file = PendingFile.Create(target, overwrite));
+        TryWrite(entry, () => file = PendingFile.Create(target, overwrite, downloadMark));
         return file;
     }
 

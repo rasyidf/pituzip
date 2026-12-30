@@ -200,7 +200,7 @@
         <Border x:Name="DropOpen" Classes="drop">
           <StackPanel>
             <ui:FASymbolIcon Symbol="OpenFolder" />
-            <TextBlock Text="Open" />
+            <TextBlock x:Name="DropOpenText" Text="Open" />
           </StackPanel>
         </Border>
         <Border x:Name="DropAdd" Grid.Column="1" Classes="drop">

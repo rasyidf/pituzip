@@ -25,7 +25,7 @@ public sealed partial class MainWindowViewModel
 
     // The archives around the current one, outermost first, each with the folder to go back to.
     private readonly List<(SevenZipArchive Archive, ArchiveNode Folder)> _outer = [];
-    private string? _temporaryFolder;
+    private TemporaryFolder? _temporary;
 
     // The archives that are a decrypted copy, with the file the user opened.
     private readonly ConditionalWeakTable<SevenZipArchive, EncryptedSource> _sources = [];
@@ -73,12 +73,14 @@ public sealed partial class MainWindowViewModel
 
         bool isArchive = DiskItem.HasArchiveExtension(node.Name, _encryptionExtensions);
         if (!isArchive && CanRun(node) && !await _dialogs.ConfirmAsync("Open a program",
-            $"{node.Name} may be a program or script. Only open it if you trust where the archive came from.", "Open"))
+            $"{node.Name} may be a program or script. Only open it if you trust where the archive came from. "
+                + "The whole archive is unpacked to a temporary folder first, so that it finds its files.", "Open"))
         {
             return;
         }
 
-        if (await UnpackToTemporaryAsync(node.Entry!) is not { } path)
+        // A program often needs the files around it.
+        if (await UnpackToTemporaryAsync(node.Entry!, withOthers: !isArchive && CanRun(node)) is not { } path)
         {
             return;
         }
@@ -116,13 +118,15 @@ public sealed partial class MainWindowViewModel
         {
             if (!IsOpen(path))
             {
-                DeleteQuietly(Path.GetDirectoryName(path)!);
+                TemporaryFolder.DeleteQuietly(Path.GetDirectoryName(path)!);
             }
         }
     }
 
-    /// <summary>Unpacks one file to a new temporary folder. Returns null if that failed or was cancelled.</summary>
-    private async Task<string?> UnpackToTemporaryAsync(ArchiveEntry entry)
+    /// <summary>Unpacks a file to a new temporary folder. Returns null if that failed or was cancelled.</summary>
+    /// <param name="entry">The file.</param>
+    /// <param name="withOthers">Also unpack everything else in the archive.</param>
+    private async Task<string?> UnpackToTemporaryAsync(ArchiveEntry entry, bool withOthers = false)
     {
         SevenZipArchive archive = _archive!;
         string folder;
@@ -132,28 +136,28 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            await _dialogs.ShowMessageAsync("Something went wrong", e.Message);
+            await ReportAsync("Something went wrong", e.Message);
             return null;
         }
 
-        bool finished = await ProcessAsync(archive, [entry], "Opening", "Opened", string.Empty,
+        bool finished = await ProcessAsync(archive, withOthers ? [.. archive.Entries] : [entry], "Opening", "Opened", string.Empty,
             (batch, progress, token) => archive.Extract(folder, batch, OverwriteMode.Overwrite, progress, token));
-        string? file = !finished || _disposed ? null : Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).FirstOrDefault();
-        if (file is null)
+        string? file = !finished || _disposed ? null
+            : withOthers ? Path.GetFullPath(entry.Path, folder)
+            : Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).FirstOrDefault();
+
+        // An item with an unsafe path is not unpacked, and that path may lead to a file elsewhere.
+        if (!File.Exists(file) || !file.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.Ordinal))
         {
-            DeleteQuietly(folder);
+            TemporaryFolder.DeleteQuietly(folder);
+            return null;
         }
 
         return file;
     }
 
     /// <summary>Creates an empty folder that only this user can read, removed when the app closes at the latest.</summary>
-    private string CreateTemporaryFolder()
-    {
-        // On Unix this is created with mode 0700, which also protects the folders in it.
-        _temporaryFolder ??= Directory.CreateTempSubdirectory("pituzip-").FullName;
-        return Directory.CreateDirectory(Path.Combine(_temporaryFolder, Path.GetRandomFileName())).FullName;
-    }
+    private string CreateTemporaryFolder() => (_temporary ??= new TemporaryFolder()).CreateSubfolder();
 
     /// <summary>Finds the encryption around a file. One that fails on it counts as not recognising it.</summary>
     private IArchiveEncryption? FindEncryption(string path, CancellationToken token)
@@ -192,7 +196,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            await _dialogs.ShowMessageAsync("Something went wrong", e.Message);
+            await ReportAsync("Something went wrong", e.Message);
             return null;
         }
 
@@ -263,7 +267,7 @@ public sealed partial class MainWindowViewModel
         {
             if (!decrypted)
             {
-                DeleteQuietly(folder);
+                TemporaryFolder.DeleteQuietly(folder);
             }
         }
     }
@@ -325,23 +329,11 @@ public sealed partial class MainWindowViewModel
     private static void CloseTemporary(SevenZipArchive archive)
     {
         archive.Dispose();
-        DeleteQuietly(Path.GetDirectoryName(archive.FilePath)!);
+        TemporaryFolder.DeleteQuietly(Path.GetDirectoryName(archive.FilePath)!);
     }
 
     private static bool CanRun(ArchiveNode node) => RunnableExtensions.Contains(Path.GetExtension(node.Name))
         || (node.Entry?.UnixMode & (UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute)) > 0;
-
-    /// <summary>Removes temporary files. One that another program still uses is left for the system to clean up.</summary>
-    private static void DeleteQuietly(string folder)
-    {
-        try
-        {
-            Directory.Delete(folder, recursive: true);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-        }
-    }
 
     /// <summary>The encrypted file that an open archive was decrypted from.</summary>
     /// <param name="Path">The file the user opened.</param>

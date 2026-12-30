@@ -57,7 +57,8 @@ public sealed partial class StartPageViewModel : ObservableObject
     public partial IReadOnlyList<DiskItem> Items { get; private set; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(HasOneSelected), nameof(HasOneFileSelected), nameof(CompressLabel))]
+    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(HasOneSelected), nameof(HasOneFileSelected), nameof(HasOnlyFilesSelected),
+        nameof(CompressLabel), nameof(ExtractLabel), nameof(TestLabel))]
     public partial IReadOnlyList<DiskItem> SelectedItems { get; set; } = [];
 
     /// <summary>The sidebar folder that is shown, or null while browsing elsewhere.</summary>
@@ -83,6 +84,15 @@ public sealed partial class StartPageViewModel : ObservableObject
 
     /// <summary>True if exactly one file is selected.</summary>
     public bool HasOneFileSelected => SelectedItems is [{ IsDirectory: false }];
+
+    /// <summary>True if one or more files are selected, and no folder.</summary>
+    public bool HasOnlyFilesSelected => HasSelection && !SelectedItems.Any(i => i.IsDirectory);
+
+    /// <summary>Label of the extract command.</summary>
+    public string ExtractLabel => SelectedItems.Count > 1 ? $"Extract ({SelectedItems.Count})…" : "Extract…";
+
+    /// <summary>Label of the test command.</summary>
+    public string TestLabel => SelectedItems.Count > 1 ? $"Test ({SelectedItems.Count})" : "Test";
 
     /// <summary>Label of the compress button.</summary>
     public string CompressLabel => SelectedItems.Count > 1 ? $"Compress ({SelectedItems.Count})…" : "Compress…";

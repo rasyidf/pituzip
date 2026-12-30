@@ -11,9 +11,12 @@ A free archive manager for macOS, Windows and Linux. Browse, extract, create and
 - Creates 7z, zip, tar, tar.gz, tar.xz, tar.bz2, gz, xz, bz2 and wim archives, with AES-256 passwords for 7z and zip
 - Encrypts any of these as a whole with [age](https://age-encryption.org), such as `photos.tar.gz.age`, and opens such files
 - Splits archives into parts
+- Extracts or tests several archives at once
 - Adds, renames and deletes files inside 7z, zip and tar archives
 - Searches names in all folders of an archive, and shows CRC-32, MD5, SHA-1, SHA-256 and SHA-512 checksums
-- Has dialogs in three sizes: Simple, Advanced and Professional, up to word size, solid blocks and 7-Zip parameters
+- Creates and checks `.sha256` files
+- Keeps the mark of downloaded archives on extracted files, so macOS and Windows can check programs
+- Has dialogs in three sizes: Simple, Advanced and Professional, up to word size, solid blocks and 7-Zip parameters, and saves choices as presets
 - Takes [plugins](src/SevenZip.Plugins/README.md) for more formats, columns, views, panels, checksums and encryption
 - Makes no network connections
 

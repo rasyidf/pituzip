@@ -251,6 +251,7 @@ public sealed partial class MainWindow : Window
         bool accept = ViewModel is { IsBusy: false } && e.DataTransfer.Contains(DataFormat.File);
         bool open = IsOverOpen(e);
         DropOpen.IsEnabled = CanOpen(e);
+        DropOpenText.Text = DropOpen.IsEnabled && LocalPaths(e).Length > 1 ? "Extract all" : "Open";
         DropOpen.Classes.Set("target", open);
         DropAdd.Classes.Set("target", !open);
         DropHint.IsVisible = accept;
@@ -270,7 +271,7 @@ public sealed partial class MainWindow : Window
 
         if (IsOverOpen(e))
         {
-            await viewModel.OpenPathAsync(paths[0]);
+            await viewModel.OpenPathsAsync(paths);
         }
         else
         {
@@ -278,8 +279,8 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    /// <summary>Only a single file can be an archive to open; anything else is always added.</summary>
-    private static bool CanOpen(DragEventArgs e) => LocalPaths(e) is [var path] && !Directory.Exists(path);
+    /// <summary>Any single file can be an archive to open. Folders and mixed files are always added.</summary>
+    private bool CanOpen(DragEventArgs e) => ViewModel?.CanOpen(LocalPaths(e)) == true;
 
     private bool IsOverOpen(DragEventArgs e) => CanOpen(e) && e.GetPosition(this).X < Bounds.Width / 2;
 

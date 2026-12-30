@@ -130,12 +130,17 @@
               <DataGrid.ContextMenu>
                 <ContextMenu>
                   <MenuItem Header="Open" Click="OnOpenSelected" IsEnabled="{Binding Start.HasOneSelected}" />
-                  <MenuItem x:Name="ExtractItem" Header="Extract…" Click="OnExtractSelected" IsEnabled="{Binding Start.HasOneFileSelected}" />
+                  <MenuItem x:Name="ExtractItem" Header="{Binding Start.ExtractLabel}" Command="{Binding ExtractSelectedCommand}"
+                            IsEnabled="{Binding Start.HasOnlyFilesSelected}" />
+                  <MenuItem x:Name="TestItem" Header="{Binding Start.TestLabel}" Command="{Binding TestSelectedCommand}"
+                            IsEnabled="{Binding Start.HasOnlyFilesSelected}" />
                   <MenuItem Header="{Binding Start.CompressLabel}" Command="{Binding CompressSelectedCommand}"
                             IsEnabled="{Binding Start.HasSelection}" />
                   <Separator />
                   <MenuItem x:Name="RevealItem" Command="{Binding RevealCommand}" />
                   <MenuItem Header="Checksums…" Command="{Binding AllChecksumsCommand}" IsEnabled="{Binding Start.HasOneFileSelected}" />
+                  <MenuItem x:Name="ChecksumFileItem" Header="Create SHA-256 file" Command="{Binding CreateChecksumFileCommand}"
+                            IsEnabled="{Binding Start.HasOnlyFilesSelected}" />
                   <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
                 </ContextMenu>
               </DataGrid.ContextMenu>

@@ -20,7 +20,7 @@ public sealed class App : Application
     private MainWindowViewModel? _viewModel;
     private DialogService? _dialogs;
     private bool _isWindowOpen;
-    private string? _pendingPath;
+    private IReadOnlyList<string> _pendingPaths = [];
 
     /// <inheritdoc />
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -41,21 +41,24 @@ public sealed class App : Application
             window.DataContext = _viewModel;
             desktop.MainWindow = window;
             desktop.Exit += (_, _) => _viewModel.Dispose();
-            _pendingPath = desktop.Args is [var path, ..] ? Path.GetFullPath(path) : null;
+            _pendingPaths = [.. (desktop.Args ?? []).Select(Path.GetFullPath)];
             window.Opened += async (_, _) =>
             {
                 _isWindowOpen = true;
                 await OpenPendingAsync();
             };
 
+            // Copies that a crash left behind can be from encrypted archives.
+            _ = Task.Run(() => TemporaryFolder.DeleteLeftovers());
+
             // macOS sends files as events, not as arguments, and may do so before the window exists.
             if (this.TryGetFeature<IActivatableLifetime>() is { } activation)
             {
                 activation.Activated += async (_, e) =>
                 {
-                    if (e is FileActivatedEventArgs { Files: [var file, ..] } && file.TryGetLocalPath() is { } opened)
+                    if (e is FileActivatedEventArgs files && files.Files.Select(f => f.TryGetLocalPath()).OfType<string>().ToArray() is { Length: > 0 } opened)
                     {
-                        _pendingPath = opened;
+                        _pendingPaths = opened;
                         window.Activate();
                         await OpenPendingAsync();
                     }
@@ -96,10 +99,10 @@ public sealed class App : Application
 
     private async Task OpenPendingAsync()
     {
-        if (_isWindowOpen && _pendingPath is { } path)
+        if (_isWindowOpen && _pendingPaths is { Count: > 0 } paths)
         {
-            _pendingPath = null;
-            await _viewModel!.OpenPathAsync(path);
+            _pendingPaths = [];
+            await _viewModel!.OpenPathsAsync(paths);
         }
     }
 
