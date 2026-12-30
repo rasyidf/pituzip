@@ -242,12 +242,8 @@
   <Style Selector="StackPanel.tabs RadioButton:checked /template/ Border#Mark">
     <Setter Property="IsVisible" Value="True" />
   </Style>
-  <Style Selector="Border.switch">
-    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="CornerRadius" Value="5" />
-  </Style>
-  <Style Selector="StackPanel.segments.slim RadioButton /template/ Border#Segment">
-    <Setter Property="Padding" Value="10,2" />
+  <Style Selector="StackPanel.tabs RadioButton:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
   </Style>
   <Style Selector="ToggleButton.flat">
     <Setter Property="FontSize" Value="13" />

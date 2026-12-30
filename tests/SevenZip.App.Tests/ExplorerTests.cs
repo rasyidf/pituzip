@@ -4,6 +4,8 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Styling;
 using Avalonia.Threading;
 
 using SevenZip.App.Plugins;
@@ -134,7 +136,7 @@ public sealed class ExplorerTests : AppTestBase
 
         ViewModel.ShowExplorerCommand.Execute(null);
         Assert.Equal((false, true, false), (start.IsEffectivelyVisible, disk.IsEffectivelyVisible, items.IsEffectivelyVisible));
-        Assert.True(Find<RadioButton>("ExplorerSwitch").IsChecked);
+        Assert.True(Find<RadioButton>("HomeTab").IsChecked);
         Assert.True(Find<Control>("CompressButton").IsEffectivelyVisible);
 
         await ViewModel.OpenPathAsync(CopyToHome());
@@ -149,6 +151,58 @@ public sealed class ExplorerTests : AppTestBase
         Find<ToggleButton>("PlacesToggle").IsChecked = false;
         Assert.False(window.FindControl<Control>("PlacesView")!.IsVisible);
         Assert.False(new AppSettings(SettingsPath).ShowPlaces);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task The_start_tab_shows_the_start_page_and_the_others_the_explorer()
+    {
+        var window = new MainWindow { DataContext = ViewModel };
+        window.Show();
+        Ribbon ribbon = window.FindControl<Ribbon>("RibbonView")!;
+        void Click(string name)
+        {
+            RadioButton tab = ribbon.FindControl<RadioButton>(name)!;
+            window.UpdateLayout();
+            Point center = tab.TranslatePoint(new Point(tab.Bounds.Width / 2, tab.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(center, MouseButton.Left);
+            window.MouseUp(center, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        string Checked() => Assert.Single(new[] { "StartTab", "HomeTab", "ArchiveTab", "ViewTab" },
+            n => ribbon.FindControl<RadioButton>(n)!.IsChecked == true);
+
+        Assert.Equal("StartTab", Checked());
+        Click("ViewTab");
+        Assert.Equal(("ViewTab", true), (Checked(), ViewModel.IsExplorer));
+        Click("StartTab");
+        Assert.Equal(("StartTab", false), (Checked(), ViewModel.IsExplorer));
+        Assert.False(ribbon.FindControl<Control>("CommandRow")!.IsVisible);
+
+        // Opening an archive leaves the start page by itself, and comes back to the last tab.
+        await ViewModel.OpenPathAsync(CopyToHome());
+        Assert.Equal(("ViewTab", true), (Checked(), ViewModel.IsExplorer));
+        ViewModel.ShowStartCommand.Execute(null);
+        Assert.Equal("StartTab", Checked());
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void The_theme_button_changes_between_light_and_dark()
+    {
+        var window = new MainWindow { DataContext = ViewModel, RequestedThemeVariant = ThemeVariant.Light };
+        window.Show();
+        Button button = window.FindControl<Ribbon>("RibbonView")!.FindControl<Button>("ThemeButton")!;
+        Assert.Equal("Use dark mode", ToolTip.GetTip(button));
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(AppTheme.Dark, new AppSettings(SettingsPath).Theme);
+
+        // The app applies the setting; here the test does.
+        window.RequestedThemeVariant = ThemeVariant.Dark;
+        Assert.Equal("Use light mode", ToolTip.GetTip(button));
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(AppTheme.Light, new AppSettings(SettingsPath).Theme);
         window.Close();
     }
 

@@ -7,27 +7,33 @@
              x:Class="SevenZip.App.Views.Ribbon"
              x:DataType="vm:MainWindowViewModel">
   <StackPanel>
-    <!-- Tabs, title and the view switch. On macOS this is also the title bar. -->
+    <!-- Tabs and title. The first tab is the start page, the others belong to the explorer. On macOS this is also the title bar. -->
     <Border x:Name="TabRow" Height="38" Padding="8,0">
       <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
         <Button x:Name="MenuButton" Classes="flat icon" IsVisible="False" ToolTip.Tip="Menu" AutomationProperties.Name="Menu">
           <ui:FASymbolIcon Symbol="Navigation" FontSize="15" />
         </Button>
-        <StackPanel Grid.Column="1" Classes="tabs" VerticalAlignment="Stretch" IsVisible="{Binding IsExplorer}">
-          <RadioButton x:Name="HomeTab" GroupName="Ribbon" Content="Home" IsChecked="True" />
-          <RadioButton x:Name="ArchiveTab" GroupName="Ribbon" Content="Archive" />
-          <RadioButton x:Name="ViewTab" GroupName="Ribbon" Content="View" />
+        <StackPanel Grid.Column="1" Classes="tabs" VerticalAlignment="Stretch">
+          <RadioButton x:Name="StartTab" GroupName="Ribbon" Content="Start" IsEnabled="{Binding IsIdle}"
+                       ToolTip.Tip="Open, compress and recent archives" />
+          <StackPanel x:Name="ExplorerTabs" Classes="tabs">
+            <!-- Work in progress keeps the view that it was started in. -->
+            <StackPanel.IsEnabled>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                <Binding Path="IsExplorer" />
+                <Binding Path="IsIdle" />
+              </MultiBinding>
+            </StackPanel.IsEnabled>
+            <RadioButton x:Name="HomeTab" GroupName="Ribbon" Content="Home" IsChecked="True" />
+            <RadioButton x:Name="ArchiveTab" GroupName="Ribbon" Content="Archive" />
+            <RadioButton x:Name="ViewTab" GroupName="Ribbon" Content="View" />
+          </StackPanel>
         </StackPanel>
         <TextBlock x:Name="TitleText" Grid.Column="2" Classes="caption" Text="{Binding Title}" TextTrimming="CharacterEllipsis" IsVisible="False"
                    HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
-        <Border Grid.Column="3" Classes="switch" VerticalAlignment="Center">
-          <StackPanel Classes="segments slim" Spacing="0" AutomationProperties.Name="View">
-            <RadioButton x:Name="StartSwitch" GroupName="Mode" Content="Start" IsChecked="{Binding !IsExplorer, Mode=OneWay}"
-                         Command="{Binding ShowStartCommand}" ToolTip.Tip="Open, compress and recent archives" />
-            <RadioButton x:Name="ExplorerSwitch" GroupName="Mode" Content="Explorer" IsChecked="{Binding IsExplorer, Mode=OneWay}"
-                         Command="{Binding ShowExplorerCommand}" ToolTip.Tip="Browse folders and archives" />
-          </StackPanel>
-        </Border>
+        <Button x:Name="ThemeButton" Grid.Column="3" Classes="flat icon">
+          <ui:FASymbolIcon x:Name="ThemeIcon" FontSize="15" />
+        </Button>
         <Button x:Name="SettingsButton" Grid.Column="4" Classes="flat icon" Command="{Binding ShowSettingsCommand}"
                 ToolTip.Tip="Settings" AutomationProperties.Name="Settings">
           <ui:FASymbolIcon Symbol="Settings" FontSize="15" />

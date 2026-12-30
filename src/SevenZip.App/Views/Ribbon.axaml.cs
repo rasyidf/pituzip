@@ -1,9 +1,14 @@
 using System.Windows.Input;
 
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Styling;
 using Avalonia.Threading;
 
+using FluentAvalonia.UI.Controls;
+
+using SevenZip.App.Services;
 using SevenZip.App.ViewModels;
 
 namespace SevenZip.App.Views;
@@ -13,6 +18,9 @@ public sealed partial class Ribbon : UserControl
 {
     private bool _isConnected;
 
+    // The tab to come back to from the start page.
+    private RadioButton _explorerTab;
+
     /// <summary>Creates the ribbon.</summary>
     public Ribbon()
     {
@@ -21,10 +29,23 @@ public sealed partial class Ribbon : UserControl
         ChecksumButton.Flyout = new MenuFlyout();
         ListButton.Flyout = new MenuFlyout();
         ColumnsButton.Flyout = new MenuFlyout();
+        _explorerTab = HomeTab;
+        foreach (RadioButton tab in new[] { StartTab, HomeTab, ArchiveTab, ViewTab })
+        {
+            tab.IsCheckedChanged += (_, _) => OnTabChanged(tab);
+        }
+
+        ThemeButton.Click += (_, _) => ViewModel?.SetThemeCommand.Execute(IsDark ? AppTheme.Light : AppTheme.Dark);
+        ActualThemeVariantChanged += (_, _) => UpdateThemeButton();
+        UpdateThemeButton();
     }
 
     /// <summary>Height of the title bar of macOS. The system puts the window buttons in the middle of that, whatever the app asks for.</summary>
     internal const double TitleBarHeight = 28;
+
+    private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
+
+    private bool IsDark => ActualThemeVariant == ThemeVariant.Dark;
 
     /// <summary>The button for the menu, where there is no system menu bar.</summary>
     internal Button Menu => MenuButton;
@@ -58,6 +79,7 @@ public sealed partial class Ribbon : UserControl
         ]);
         FillViews(viewModel);
         FillColumns(viewModel);
+        ShowTab(viewModel);
 
         // Later, as the item that caused the change is still handling its click.
         viewModel.PropertyChanged += (_, change) =>
@@ -65,6 +87,10 @@ public sealed partial class Ribbon : UserControl
             if (change.PropertyName == nameof(MainWindowViewModel.CurrentView))
             {
                 Dispatcher.UIThread.Post(() => FillViews(viewModel));
+            }
+            else if (change.PropertyName == nameof(MainWindowViewModel.IsExplorer))
+            {
+                ShowTab(viewModel);
             }
         };
         viewModel.Settings.PropertyChanged += (_, change) =>
@@ -74,6 +100,36 @@ public sealed partial class Ribbon : UserControl
                 Dispatcher.UIThread.Post(() => FillColumns(viewModel));
             }
         };
+    }
+
+    /// <summary>Selects the tab of the view, which also changes without the ribbon, such as when an archive opens.</summary>
+    private void ShowTab(MainWindowViewModel viewModel) => (viewModel.IsExplorer ? _explorerTab : StartTab).IsChecked = true;
+
+    private void OnTabChanged(RadioButton tab)
+    {
+        if (tab.IsChecked != true || ViewModel is not { } viewModel)
+        {
+            return;
+        }
+
+        bool isStart = tab == StartTab;
+        if (!isStart)
+        {
+            _explorerTab = tab;
+        }
+
+        if (viewModel.IsExplorer == isStart)
+        {
+            (isStart ? viewModel.ShowStartCommand : viewModel.ShowExplorerCommand).Execute(null);
+        }
+    }
+
+    private void UpdateThemeButton()
+    {
+        ThemeIcon.Symbol = IsDark ? FASymbol.WeatherSunny : FASymbol.WeatherMoon;
+        string label = IsDark ? "Use light mode" : "Use dark mode";
+        ToolTip.SetTip(ThemeButton, label);
+        AutomationProperties.SetName(ThemeButton, label);
     }
 
     private void FillViews(MainWindowViewModel viewModel) => Fill(ListButton,
