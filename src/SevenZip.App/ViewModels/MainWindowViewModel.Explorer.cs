@@ -11,9 +11,10 @@ public sealed partial class MainWindowViewModel
     /// <summary>True for the explorer, false for the start page. An open archive stays open on the start page.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsArchiveShown), nameof(IsDiskShown), nameof(CanEdit), nameof(EditTip), nameof(DropActionText),
-        nameof(ExtractHereLabel), nameof(TestHereLabel))]
+        nameof(ExtractHereLabel), nameof(TestHereLabel), nameof(IsStatusVisible), nameof(StatusText), nameof(StatusFacts))]
     [NotifyCanExecuteChangedFor(nameof(GoUpCommand), nameof(ExtractHereCommand), nameof(TestHereCommand), nameof(ExtractCommand),
-        nameof(TestCommand), nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand))]
+        nameof(TestCommand), nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
+        nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand))]
     public partial bool IsExplorer { get; private set; }
 
     /// <summary>True while the explorer lists an archive.</summary>
@@ -109,6 +110,9 @@ public sealed partial class MainWindowViewModel
                 OnPropertyChanged(nameof(ExtractToFolderLabel));
                 ExtractHereCommand.NotifyCanExecuteChanged();
                 TestHereCommand.NotifyCanExecuteChanged();
+                PreviewCommand.NotifyCanExecuteChanged();
+                OpenInDefaultAppCommand.NotifyCanExecuteChanged();
+                CopyCommand.NotifyCanExecuteChanged();
                 break;
             case nameof(StartPageViewModel.CurrentPath):
                 OnPropertyChanged(nameof(Address));

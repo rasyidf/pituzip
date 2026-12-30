@@ -23,6 +23,7 @@ public sealed class CancelTests : ArchiveTestBase
 
         Assert.Contains(reports, p => p.CurrentPath == "large.bin" && p.Completed > 0 && p.Completed < p.Total);
         Assert.Equal(32ul * 1024 * 1024, reports[^1].Total);
+        Assert.Contains(reports, p => p.CurrentTotal == 32ul * 1024 * 1024 && p.CurrentCompleted > 0 && p.CurrentCompleted < p.CurrentTotal);
     }
 
     [Fact]

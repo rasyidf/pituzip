@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets/**" />
+    <!-- Only for "dotnet run" on a Mac. The packaged app has its icon in the bundle. -->
+    <AvaloniaResource Include="../../packaging/macos/AppIcon.icns" Link="Assets/AppIcon.icns" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>
 
   <ItemGroup>

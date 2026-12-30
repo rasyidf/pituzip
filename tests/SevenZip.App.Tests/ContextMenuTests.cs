@@ -85,19 +85,19 @@ public sealed class ContextMenuTests : AppTestBase
         FlyoutBase menu = list.Grid.ContextFlyout!;
         string[] Click(string name) => RightClick(window, menu, RowOf(window, list.Grid, i => ((DiskItem)i).Name == name));
 
-        Assert.Equal(["Open", "Extract…", "Extract here", "Extract to “photos”", "Test", "Compress…", "Checksums…", "Create SHA-256 file",
-            FileManager, "Copy path"], Click("photos.7z"));
+        Assert.Equal(["Open", "Preview", "Extract…", "Extract here", "Extract to “photos”", "Test", "Compress…", "Checksums…", "Create SHA-256 file",
+            "Copy", "Analyze…", FileManager, "Copy path"], Click("photos.7z"));
         Assert.Equal("photos.7z", Assert.Single(Start.SelectedItems).Name);
-        Assert.Equal(["Open", "Compress…", FileManager, "Copy path"], Click("folder"));
-        Assert.Equal(["Open as archive", "Open in default app", "Compress…", "Checksums…", "Create SHA-256 file", FileManager, "Copy path"],
-            Click("notes.txt"));
+        Assert.Equal(["Open", "Compress…", "Copy", "Analyze…", FileManager, "Copy path"], Click("folder"));
+        Assert.Equal(["Preview", "Open in default app", "Open as archive", "Compress…", "Checksums…", "Create SHA-256 file", "Copy", "Analyze…", FileManager,
+            "Copy path"], Click("notes.txt"));
 
         // Clicking one of several selected items keeps them all.
         list.Grid.SelectAll();
-        Assert.Equal(["Compress (3)…", FileManager, "Copy path"], Click("folder"));
+        Assert.Equal(["Compress (3)…", "Copy", "Analyze…", FileManager, "Copy path"], Click("folder"));
         Assert.Equal(3, Start.SelectedItems.Count);
 
-        Assert.Equal(["Compress this folder…", FileManager, "Copy path", "Show hidden files"],
+        Assert.Equal(["Compress this folder…", "Paste", "Analyze…", FileManager, "Copy path", "Show hidden files"],
             RightClick(window, menu, EmptyPart(window, list.Grid)));
         Assert.Empty(Start.SelectedItems);
 
@@ -125,12 +125,24 @@ public sealed class ContextMenuTests : AppTestBase
         await ViewModel.OpenPathAsync(AddHome("photos.7z"));
         MainWindow window = ShowWindow();
         DataGrid grid = window.FindControl<DataGrid>("ItemsGrid")!;
-        Assert.Equal(["Open", "Extract…", "Test", "Rename…", "Delete…", "Copy path"],
+        Assert.Equal(["Open", "Extract…", "Test", "Rename…", "Delete…", "Copy", "Analyze…", "Copy path"],
             RightClick(window, grid.ContextFlyout!, RowOf(window, grid, _ => true)));
         Assert.Single(ViewModel.SelectedItems);
-        Assert.Equal(["Extract all…", "Test all", "Add files…", "Add folders…", FileManager, "Copy path", "Close archive"],
+        Assert.Equal(["Extract all…", "Test all", "Add files…", "Add folders…", "Paste", "Analyze…", FileManager, "Copy path", "Close archive"],
             RightClick(window, grid.ContextFlyout!, EmptyPart(window, grid)));
         Assert.Empty(ViewModel.SelectedItems);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Files_in_an_archive_are_previewed_or_opened_in_another_app()
+    {
+        await ViewModel.OpenPathAsync(CreateZip("a.zip", ("a.txt", [65]), ("b.zip", [66])));
+        MainWindow window = ShowWindow();
+        DataGrid grid = window.FindControl<DataGrid>("ItemsGrid")!;
+        string[] Click(string name) => RightClick(window, grid.ContextFlyout!, RowOf(window, grid, i => ((ArchiveNode)i).Name == name));
+        Assert.Equal(["Preview", "Open in default app", "Extract…"], Click("a.txt").Take(3));
+        Assert.Equal(["Open", "Preview", "Open in default app"], Click("b.zip").Take(3));
         window.Close();
     }
 

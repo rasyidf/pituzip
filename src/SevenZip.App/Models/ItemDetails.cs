@@ -33,6 +33,24 @@ public enum DetailIcon
 /// <param name="Rows">The details; lines without a value are left out.</param>
 public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IReadOnlyList<DetailRow> Rows)
 {
+    // A comment can be as long as its author likes, and the whole text would be laid out at once.
+    private const int MaxComment = 10_000;
+
+    /// <summary>The comment stored in the archive or with the item, or null.</summary>
+    public string? Comment { get; init; }
+
+    /// <summary>True if there is a comment to show.</summary>
+    public bool HasComment => Comment is not null;
+
+    /// <summary>Kind of item, for the picture.</summary>
+    public FileKind FileKind => Icon switch
+    {
+        DetailIcon.Folder => FileKind.Folder,
+        DetailIcon.Archive => FileKind.Archive,
+        DetailIcon.Several => FileKind.Several,
+        _ => FileKinds.Of(Name),
+    };
+
     /// <summary>True for a folder.</summary>
     public bool IsFolder => Icon == DetailIcon.Folder;
 
@@ -67,7 +85,7 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
     {
         if (selection is [var item])
         {
-            return new ItemDetails(item.Name, item.IsDirectory ? "Folder" : item.IsArchive ? "Archive" : FileKind(item.Name),
+            return new ItemDetails(item.Name, item.IsDirectory ? "Folder" : item.IsArchive ? "Archive" : FileKindText(item.Name),
                 item.IsDirectory ? DetailIcon.Folder : item.IsArchive ? DetailIcon.Archive : DetailIcon.File, CreateRows(
                     ("Size", Bytes(item.Size)),
                     ("Modified", Time(item.ModifiedUtc)),
@@ -103,7 +121,10 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
             ("Modified", file.Exists && container is null ? Time(file.LastWriteTimeUtc) : null),
             ("Editing", archive.CanEdit && container is null && encryption is null ? null : archive.HasErrors ? "Read-only, damaged" : "Read-only"),
             ("Inside", container),
-            ("Location", container is null ? Path.GetDirectoryName(file.FullName) : null)));
+            ("Location", container is null ? Path.GetDirectoryName(file.FullName) : null)))
+        {
+            Comment = ShortComment(archive.Comment),
+        };
     }
 
     private static ItemDetails OfNode(ArchiveNode node, bool showPacked)
@@ -120,13 +141,19 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
             ("CRC-32", node.IsDirectory ? null : entry?.Crc?.ToString("X8", CultureInfo.InvariantCulture)),
             ("Encryption", node.IsEncrypted ? "Encrypted" : null),
             ("Permissions", entry?.UnixMode is { } mode ? UnixPermissions.Format(mode) : null),
-            ("Path", node.FullPath)));
+            ("Path", node.FullPath)))
+        {
+            Comment = ShortComment(entry?.Comment),
+        };
     }
+
+    private static string? ShortComment(string? comment) => string.IsNullOrWhiteSpace(comment) ? null
+        : comment.Trim() is var text && text.Length > MaxComment ? text[..MaxComment] + "…" : text;
 
     /// <summary>
     /// In a solid archive one item carries the packed size of its whole block, which would be misleading.
     /// </summary>
-    private static bool HasOwnPackedSizes(SevenZipArchive archive) =>
+    internal static bool HasOwnPackedSizes(SevenZipArchive archive) =>
         archive.Entries.All(e => e.IsDirectory || e.Size is null or 0 || e.PackedSize is not null);
 
     private static DetailRow[] CreateRows(params ReadOnlySpan<(string Label, string? Value)> rows)
@@ -172,6 +199,6 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
 
     private static string Time(DateTime utc) => utc.ToLocalTime().ToString("G", CultureInfo.CurrentCulture);
 
-    private static string FileKind(string name) =>
+    private static string FileKindText(string name) =>
         Path.GetExtension(name) is { Length: > 1 } extension ? extension[1..].ToUpperInvariant() + " file" : "File";
 }

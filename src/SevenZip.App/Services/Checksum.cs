@@ -27,7 +27,7 @@ public static class Checksum
                 cancellationToken.ThrowIfCancellationRequested();
                 Parallel.ForEach(hashes, h => h.TransformBlock(buffer, 0, read, null, 0));
                 completed += (ulong)read;
-                progress?.Report(new OperationProgress(completed, (ulong)stream.Length, null));
+                progress?.Report(new OperationProgress(completed, (ulong)stream.Length, null) { CurrentCompleted = completed, CurrentTotal = (ulong)stream.Length });
             }
 
             return [.. hashes.Select(h =>

@@ -1,0 +1,82 @@
+# Changelog
+
+What changed in each version of PituZip, newest first. The files are on the
+[releases page](https://github.com/rasyidf/pituzip/releases).
+
+## 0.3.0 (not released yet)
+
+Shows more before you extract, and works with the clipboard and other apps.
+
+### New
+
+- A progress window with two bars, one for the current file and one for everything, and with the speed and the time that is
+  left. It opens for work that takes longer than a second, and can be turned off in the settings
+- Run in background: PituZip hides, and an icon in the menu bar (macOS) or notification area (Windows) fills up while it
+  works. The icon has a menu to show PituZip again or to cancel. On Linux the window is minimized instead
+- Preview of text, pictures, the list of files in an archive, and the bytes of everything else. Double-click a file that is
+  not an archive, or press Space. Open in default app is in the preview and in the right-click menu
+- Analyze, for a folder, an archive or a selection: which types of files take the space, the largest files, and how well they
+  compress, with charts and tables that can be sorted
+- Drag files out of an archive, copy them, and paste files into archives and folders
+- Comments of archives and files in the details. They cannot be changed yet
+- Icons in colors for the types of files
+- Open as archive in the right-click menu, for archives with an unusual name
+- A button for dark mode beside the settings
+
+### Changed
+
+- The dialogs for new archives and for extracting are sorted into groups. More and Less take the place of the three tabs, and
+  the wider levels use two or four columns
+- The ribbon has Start first, then Home, and Archive last. PituZip goes to Archive when you open one, and back to Home when
+  you close it
+- Home has the commands for folders and archives that you need most, and Archive has everything for the open archive. In a
+  narrow window some buttons show only their icon
+- The explorer always has its status bar, with facts about the folder or archive
+- A double-click on a file shows the preview. In 0.2.0 it opened the usual app
+
+### Fixed
+
+- Zip comments with accents or other scripts are read correctly
+
+### For developers
+
+- `OperationProgress` also tells how far the current item is. Output formats of plugins can fill in `CurrentCompleted` and
+  `CurrentTotal`; without them, the first bar only shows that something happens
+- The workflow checks the format of the code once, before the long builds
+- `dotnet run` shows the icon of the app in the Dock
+
+## 0.2.0 (30 December 2026)
+
+PituZip now runs on Windows and Linux too, has a new window, and opens more kinds of archives.
+
+- New: versions for Windows and Linux
+- New: one window with two views. Start has large buttons and your recent archives. Explorer lists folders and archives in one place, and an archive opens like a folder
+- New: a compact ribbon with the tabs Home, Archive and View
+- New: a settings window, for the theme, the explorer, new archives, extracting and plugins
+- New: right-click menus that fit what you click, with Extract here, Extract to a folder with the archive's name, Open in default app and Compress this folder
+- New: opens RAR archives in several parts (`.part1.rar`, `.r00`), and files cut into numbered parts (`.001`), from any of the parts
+- New: opens archives inside archives. A `.tar.gz` or similar file goes straight to its content
+- New: double-click a file in an archive to open it with its usual app
+- New: search by name in a folder and everything below it
+- New: the create and extract dialogs have three levels, Simple, Advanced and Professional. The higher ones add word size, solid block size, splitting into parts, 7-Zip parameters, a memory estimate, name patterns and a choice of folders
+- New: creates tar.gz, tar.xz, tar.bz2, gz, xz, bz2 and wim
+- New: a password for every format. Choose age at the Advanced or Professional level to encrypt the whole file, such as `photos.tar.gz.age`
+- New: asks for each file that already exists, if you want
+- New: more columns, and a list of all files without their folders
+- New: CRC-32, MD5, SHA-1, SHA-256 and SHA-512 checksums, to compare with published ones
+- New: creates `.sha256` files, and checks files against lists such as `SHA256SUMS`
+- New: extracts or tests several archives at once, each to its own folder
+- New: saves the choices of the create dialog as named presets
+- New: plugins can add formats, columns, views, panels, checksums and encryption. They only run after you trust them
+- Faster: extracts and tests zip files on up to 8 processor cores
+- New: sorts files by type in 7z archives, which can make them smaller
+- Changed: closing an archive shows the folder it is in
+- Fixed: files from a downloaded archive keep the mark that they came from the internet, so macOS and Windows check programs before they run
+
+## 0.1.0
+
+The first release, for macOS.
+
+- Opens 7z, zip, rar, tar, gz, xz, zst, iso, dmg, cab and about 40 more formats
+- Creates 7z, zip and tar archives, with AES-256 passwords for 7z and zip
+- Adds, renames and deletes files inside 7z, zip and tar archives

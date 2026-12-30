@@ -116,7 +116,11 @@ public sealed partial class MainWindowViewModel
         return _dialogs.CopyTextAsync(text.Length > 0 ? text : OutermostPath ?? Start.CurrentPath);
     }
 
-    private void UpdateDetails() => Details = CreateDetails();
+    private void UpdateDetails()
+    {
+        Details = CreateDetails();
+        UpdateStatusFacts();
+    }
 
     private ItemDetails CreateDetails() => _archive is { } archive && CurrentFolder is not null
         ? ItemDetails.Of(archive, CurrentFolder.PathFromRoot()[0], SelectedItems, HasOuter ? OutermostPath : null,

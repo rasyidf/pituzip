@@ -57,6 +57,9 @@ public sealed class ArchiveNode : IArchiveItem
     /// <summary>Local modified time for display.</summary>
     public string ModifiedText => ModifiedUtc?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty;
 
+    /// <summary>Kind of item, for the icon.</summary>
+    public FileKind Kind => FileKinds.Of(Name, IsDirectory);
+
     /// <summary>Short type label for display.</summary>
     public string KindText => IsDirectory
         ? "Folder"

@@ -27,6 +27,7 @@ internal sealed unsafe partial class ExtractCallback(
     private int _succeeded;
     private ulong _total;
     private volatile ArchiveEntry? _current;
+    private volatile OutStreamAdapter? _output;
     private bool _isPending;
     private PendingFile? _file;
 
@@ -42,8 +43,13 @@ internal sealed unsafe partial class ExtractCallback(
     public int SetCompleted(ulong* completeValue)
     {
         ulong completed = completeValue == null ? 0 : *completeValue;
-        return context.Run(() =>
-            progress?.Report(new OperationProgress(completed, Interlocked.Read(ref _total), _current?.Path)));
+        ArchiveEntry? current = _current;
+        OutStreamAdapter? output = _output;
+        return context.Run(() => progress?.Report(new OperationProgress(completed, Interlocked.Read(ref _total), current?.Path)
+        {
+            CurrentCompleted = output?.Written ?? 0,
+            CurrentTotal = output is null ? 0 : (ulong)(current?.Size ?? 0),
+        }));
     }
 
     public int GetStream(uint index, out ISequentialOutStream? outStream, int askExtractMode)
@@ -52,12 +58,18 @@ internal sealed unsafe partial class ExtractCallback(
         int hr = context.Run(() =>
         {
             DiscardFile();
+            _output = null;
             _current = entries[(int)index];
             _isPending = askExtractMode != AskSkip;
             if (askExtractMode == AskExtract && destination is not null && Prepare(_current) is { } file)
             {
                 _file = file;
-                result = new OutStreamAdapter(context, file.Stream);
+                result = _output = new OutStreamAdapter(context, file.Stream);
+            }
+            else if (destination is null && _isPending && !_current.IsDirectory)
+            {
+                // The engine can test without it, but only this tells how far the item is.
+                result = _output = new OutStreamAdapter(context, Stream.Null);
             }
         });
         outStream = result;

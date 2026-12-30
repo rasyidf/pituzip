@@ -68,6 +68,9 @@
           <views:SettingRow Header="Controls in dialogs" Description="How much you can choose when you create and extract archives.">
             <views:LevelPicker x:Name="LevelBox" />
           </views:SettingRow>
+          <views:SettingRow Header="Progress window" Description="Open it for work that takes longer than a second. The status bar always shows the progress.">
+            <ToggleSwitch IsChecked="{Binding ShowProgressWindow}" />
+          </views:SettingRow>
         </StackPanel>
       </ScrollViewer>
       <ScrollViewer x:Name="ExplorerPage">

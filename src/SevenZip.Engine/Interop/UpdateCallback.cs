@@ -21,7 +21,8 @@ internal sealed unsafe partial class UpdateCallback(
     private readonly ConcurrentQueue<EntryIssue> _issues = new();
     private readonly ConcurrentQueue<SourceFileStream> _streams = new();
     private ulong _total;
-    private volatile string? _currentPath;
+    private readonly Queue<Current> _unread = new();
+    private Current? _current;
 
     public IReadOnlyCollection<EntryIssue> Issues => _issues;
 
@@ -34,8 +35,12 @@ internal sealed unsafe partial class UpdateCallback(
     public int SetCompleted(ulong* completeValue)
     {
         ulong completed = completeValue == null ? 0 : *completeValue;
-        return context.Run(() =>
-            progress?.Report(new OperationProgress(completed, Interlocked.Read(ref _total), _currentPath)));
+        Current? current = FindCurrent();
+        return context.Run(() => progress?.Report(new OperationProgress(completed, Interlocked.Read(ref _total), current?.Path)
+        {
+            CurrentCompleted = (ulong)(current?.Stream.Position ?? 0),
+            CurrentTotal = (ulong)(current?.Stream.Length ?? 0),
+        }));
     }
 
     public int GetUpdateItemInfo(uint index, int* newData, int* newProps, uint* indexInArchive)
@@ -89,7 +94,6 @@ internal sealed unsafe partial class UpdateCallback(
         int hr = context.Run(() =>
         {
             SourceItem file = items[(int)index].Source!;
-            _currentPath = file.ArchivePath;
             if (file.IsDirectory)
             {
                 return;
@@ -99,6 +103,11 @@ internal sealed unsafe partial class UpdateCallback(
             {
                 var stream = new SourceFileStream(file.DiskPath, file.Size);
                 _streams.Enqueue(stream);
+                lock (_unread)
+                {
+                    _unread.Enqueue(new Current(file.ArchivePath, stream));
+                }
+
                 result = new InStreamAdapter(stream) { Context = context };
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -135,6 +144,32 @@ internal sealed unsafe partial class UpdateCallback(
             stream.Dispose();
         }
     }
+
+    /// <summary>
+    /// The first file that was not read to the end, or the last one that was. The engine can read several at once, and those
+    /// that it opened later would only show up at their start.
+    /// </summary>
+    private Current? FindCurrent()
+    {
+        lock (_unread)
+        {
+            while (_unread.TryPeek(out Current? first))
+            {
+                _current = first;
+                if (first.Stream.Position < first.Stream.Length)
+                {
+                    break;
+                }
+
+                _unread.Dequeue();
+            }
+
+            return _current;
+        }
+    }
+
+    /// <summary>A file that the engine reads. How much of it was read says how far it is.</summary>
+    private sealed record Current(string Path, SourceFileStream Stream);
 
     private static void Describe(SourceItem file, PropId propId, PropVariant* value)
     {

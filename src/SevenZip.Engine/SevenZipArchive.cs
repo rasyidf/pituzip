@@ -1,4 +1,7 @@
+using System.Buffers.Binary;
 using System.Runtime.ExceptionServices;
+using System.Text;
+using System.Text.Unicode;
 
 using SevenZip.Engine.Interop;
 
@@ -40,6 +43,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
         _fileState = ReadFileState(path);
         Entries = ReadEntries();
         FileSize = volumes.TotalLength;
+        Comment = ReadComment();
         HasErrors = (ReadArchiveProperty(PropId.ErrorFlags, v => v.AsUInt64()) ?? 0) != 0;
         CanEdit = format.CanEdit && !HasErrors && !volumes.AreSeveral && !volumes.IsJoined
             && ReadArchiveProperty(PropId.ReadOnly, v => v.AsBool()) != true
@@ -55,6 +59,9 @@ public sealed unsafe class SevenZipArchive : IDisposable
 
     /// <summary>The detected format.</summary>
     public ArchiveFormat Format { get; }
+
+    /// <summary>The comment stored in the archive, or null. Some formats, such as zip and rar, can have one.</summary>
+    public string? Comment { get; }
 
     /// <summary>All items in the archive, ordered by index.</summary>
     public IReadOnlyList<ArchiveEntry> Entries { get; }
@@ -334,7 +341,8 @@ public sealed unsafe class SevenZipArchive : IDisposable
             {
                 // The engine requires ascending indices.
                 uint[] indices = [.. shares[number].Select(e => (uint)e.Index).Order()];
-                summaries[number] = RunOne(archive, volumes, indices, destination, options, placement, downloadMark, shared?.AddPart(), stop.Token);
+                using SharedProgress.Part? part = shared?.AddPart();
+                summaries[number] = RunOne(archive, volumes, indices, destination, options, placement, downloadMark, part, stop.Token);
             }
             catch (Exception e)
             {
@@ -460,6 +468,37 @@ public sealed unsafe class SevenZipArchive : IDisposable
         return buffer.AsSpan().ContainsAnyExcept((byte)0);
     }
 
+    private string? ReadComment()
+    {
+        if (ReadArchiveProperty(PropId.Comment, v => v.AsString()) is not { Length: > 0 } comment)
+        {
+            return null;
+        }
+
+        // A zip file does not say how its comment is encoded. The engine assumes an old code page, but most are UTF-8 today.
+        return Format.Name == "zip" && !Ascii.IsValid(comment) && ReadZipComment(_volumes.First) is { } bytes && Utf8.IsValid(bytes)
+            ? Encoding.UTF8.GetString(bytes) : comment;
+    }
+
+    /// <summary>Finds the comment at the end of a zip file, or returns null.</summary>
+    private static byte[]? ReadZipComment(Stream file)
+    {
+        const int recordLength = 22;
+        var end = new byte[Math.Min(file.Length, recordLength + ushort.MaxValue)];
+        file.Position = file.Length - end.Length;
+        file.ReadExactly(end);
+        for (int start = end.Length - recordLength; start >= 0; start--)
+        {
+            ReadOnlySpan<byte> record = end.AsSpan(start);
+            if (record.StartsWith("PK\x05\x06"u8) && BinaryPrimitives.ReadUInt16LittleEndian(record[20..]) == record.Length - recordLength)
+            {
+                return record[recordLength..].ToArray();
+            }
+        }
+
+        return null;
+    }
+
     private T ReadArchiveProperty<T>(PropId id, Func<PropVariant, T> convert) =>
         Read(p => _archive.GetArchiveProperty(id, (PropVariant*)p), convert);
 
@@ -510,6 +549,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
             isLink,
             (UnixFileMode?)(unixMode & 0xFFF))
         {
+            Comment = Get(PropId.Comment, v => v.AsString()) is { Length: > 0 } comment ? comment : null,
             IsSpecial = (Get(PropId.IsAltStream, v => v.AsBool()) ?? false) || (Get(PropId.IsAnti, v => v.AsBool()) ?? false),
         };
     }

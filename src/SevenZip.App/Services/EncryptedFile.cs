@@ -108,7 +108,11 @@ public static class EncryptedFile
         {
             cancellationToken.ThrowIfCancellationRequested();
             int read = inner.Read(buffer);
-            progress?.Report(new OperationProgress((ulong)inner.Position, (ulong)inner.Length, null));
+            progress?.Report(new OperationProgress((ulong)inner.Position, (ulong)inner.Length, null)
+            {
+                CurrentCompleted = (ulong)inner.Position,
+                CurrentTotal = (ulong)inner.Length,
+            });
             return read;
         }
 

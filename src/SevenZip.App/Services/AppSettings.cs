@@ -57,6 +57,7 @@ public sealed partial class AppSettings : ObservableObject
         Columns = values.Columns;
         ExtractPaths = Enum.IsDefined(values.ExtractPaths) ? values.ExtractPaths : PathMode.Full;
         AvoidDuplicateRoot = values.AvoidDuplicateRoot;
+        ShowProgressWindow = values.ShowProgressWindow;
         Presets = [.. (values.Presets ?? []).OfType<CompressPreset>().Where(p => p is { Name.Length: > 0, Format: not null, Volumes: not null, Parameters: not null }
             && Enum.IsDefined(p.Level) && Enum.IsDefined(p.Strength) && Enum.IsDefined(p.Method))];
 
@@ -132,6 +133,10 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool AvoidDuplicateRoot { get; set; }
 
+    /// <summary>Open the progress window for work that takes a while.</summary>
+    [ObservableProperty]
+    public partial bool ShowProgressWindow { get; set; }
+
     /// <summary>Named choices for new archives, by name.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<CompressPreset> Presets { get; set; }
@@ -164,6 +169,7 @@ public sealed partial class AppSettings : ObservableObject
         Columns = Columns,
         ExtractPaths = ExtractPaths,
         AvoidDuplicateRoot = AvoidDuplicateRoot,
+        ShowProgressWindow = ShowProgressWindow,
         Presets = Presets,
     });
 
@@ -201,6 +207,8 @@ public sealed partial class AppSettings : ObservableObject
         public PathMode ExtractPaths { get; init; }
 
         public bool AvoidDuplicateRoot { get; init; }
+
+        public bool ShowProgressWindow { get; init; } = true;
 
         public IReadOnlyList<CompressPreset?>? Presets { get; init; }
     }

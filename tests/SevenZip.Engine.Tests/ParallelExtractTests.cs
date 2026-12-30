@@ -72,6 +72,7 @@ public sealed class ParallelExtractTests : WriteTestBase
         Assert.All(reports, p => Assert.Equal(40ul * 50_000, p.Total));
         Assert.Equal(reports.Select(p => p.Completed).Order(), reports.Select(p => p.Completed));
         Assert.Equal(reports[^1].Total, reports[^1].Completed);
+        Assert.All(reports, p => Assert.True(p.CurrentCompleted <= 50_000));
     }
 
     [Fact]

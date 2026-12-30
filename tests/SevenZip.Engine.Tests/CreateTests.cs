@@ -204,6 +204,24 @@ public sealed class CreateTests : WriteTestBase
     [Theory]
     [InlineData("7z")]
     [InlineData("zip")]
+    public void Reports_progress_of_each_file(string format)
+    {
+        var data = new byte[12 * 1024 * 1024];
+        new Random(1).NextBytes(data);
+        string[] files = [WriteSource("a.bin", ""), WriteSource("b.bin", "")];
+        Array.ForEach(files, f => File.WriteAllBytes(f, data));
+        var reports = new List<OperationProgress>();
+        Library.Create(Archive(format), SourceScan.Run(files).Items, new CreateOptions(Format(format)),
+            progress: new Reporter(p => { lock (reports) { reports.Add(p); } }));
+
+        Assert.All(["a.bin", "b.bin"], name => Assert.Contains(reports, p => p.CurrentPath == name && p.CurrentCompleted > 0));
+        Assert.All(reports, p => Assert.True(p.CurrentCompleted <= p.CurrentTotal));
+        Assert.Contains(reports, p => p.CurrentTotal == (ulong)data.Length && p.Total >= 2 * (ulong)data.Length);
+    }
+
+    [Theory]
+    [InlineData("7z")]
+    [InlineData("zip")]
     public void Cancelling_leaves_nothing_behind(string format)
     {
         var data = new byte[24 * 1024 * 1024];

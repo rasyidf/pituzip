@@ -122,7 +122,8 @@ public sealed class StartPageTests : AppTestBase
 
         await ViewModel.CloseCommand.ExecuteAsync(null);
         Assert.False(ViewModel.HasArchive);
-        Assert.False(ViewModel.IsStatusVisible);
+        Assert.Equal(("", "1 item"), (ViewModel.Status, ViewModel.StatusText));
+        Assert.Empty(ViewModel.StatusFacts);
         Assert.Equal("PituZip", ViewModel.Title);
         RecentArchive recent = Assert.Single(CreateStartPage().Recent);
         Assert.Equal(("photos.7z", "~"), (recent.Name, recent.Folder));

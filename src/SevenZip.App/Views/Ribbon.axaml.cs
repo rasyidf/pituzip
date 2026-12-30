@@ -17,6 +17,7 @@ namespace SevenZip.App.Views;
 public sealed partial class Ribbon : UserControl
 {
     private bool _isConnected;
+    private bool _hadArchive;
 
     // The tab to come back to from the start page.
     private RadioButton _explorerTab;
@@ -25,7 +26,8 @@ public sealed partial class Ribbon : UserControl
     public Ribbon()
     {
         InitializeComponent();
-        RevealText.Text = MainMenu.FileManagerLabel;
+        ToolTip.SetTip(RevealButton, MainMenu.FileManagerLabel);
+        AutomationProperties.SetName(RevealButton, MainMenu.FileManagerLabel);
         ChecksumButton.Flyout = new MenuFlyout();
         ListButton.Flyout = new MenuFlyout();
         ColumnsButton.Flyout = new MenuFlyout();
@@ -38,7 +40,11 @@ public sealed partial class Ribbon : UserControl
         ThemeButton.Click += (_, _) => ViewModel?.SetThemeCommand.Execute(IsDark ? AppTheme.Light : AppTheme.Dark);
         ActualThemeVariantChanged += (_, _) => UpdateThemeButton();
         UpdateThemeButton();
+        SizeChanged += (_, e) => Classes.Set("narrow", e.NewSize.Width < WidthForAllLabels);
     }
+
+    // The Archive tab is the widest, more so with a number of selected items.
+    private const double WidthForAllLabels = 1020;
 
     /// <summary>Height of the title bar of macOS. The system puts the window buttons in the middle of that, whatever the app asks for.</summary>
     internal const double TitleBarHeight = 28;
@@ -76,10 +82,15 @@ public sealed partial class Ribbon : UserControl
             .. viewModel.Extensions.Checksums.Select(c => Item(c.Name + "…", viewModel.ChecksumCommand, c)),
             new Separator(),
             Item("All…", viewModel.AllChecksumsCommand, null),
+            new Separator(),
+            Item("Create SHA-256 file", viewModel.CreateChecksumFileCommand, null),
+            Item("Check files…", viewModel.CheckChecksumFileCommand, null),
         ]);
         FillViews(viewModel);
         FillColumns(viewModel);
         ShowTab(viewModel);
+
+        viewModel.ArchiveOpened += (_, _) => ArchiveTab.IsChecked = true;
 
         // Later, as the item that caused the change is still handling its click.
         viewModel.PropertyChanged += (_, change) =>
@@ -91,6 +102,16 @@ public sealed partial class Ribbon : UserControl
             else if (change.PropertyName == nameof(MainWindowViewModel.IsExplorer))
             {
                 ShowTab(viewModel);
+            }
+            else if (change.PropertyName == nameof(MainWindowViewModel.HasArchive) && _hadArchive != viewModel.HasArchive)
+            {
+                _hadArchive = viewModel.HasArchive;
+                if (!_hadArchive && _explorerTab == ArchiveTab)
+                {
+                    // The folder on disk is shown again. On the start page, this is for later.
+                    _explorerTab = HomeTab;
+                    ShowTab(viewModel);
+                }
             }
         };
         viewModel.Settings.PropertyChanged += (_, change) =>

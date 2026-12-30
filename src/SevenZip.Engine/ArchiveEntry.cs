@@ -25,6 +25,9 @@ public sealed record ArchiveEntry(
     bool IsLink,
     UnixFileMode? UnixMode)
 {
+    /// <summary>The comment stored with the item, or null.</summary>
+    public string? Comment { get; init; }
+
     /// <summary>True for alternate streams and delete markers, which are not real files.</summary>
     internal bool IsSpecial { get; init; }
 }

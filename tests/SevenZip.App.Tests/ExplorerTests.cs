@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 using SevenZip.App.Plugins;
 using SevenZip.App.Services;
@@ -143,6 +144,8 @@ public sealed class ExplorerTests : AppTestBase
         Dispatcher.UIThread.RunJobs();
         Assert.Equal((false, false, true), (start.IsEffectivelyVisible, disk.IsEffectivelyVisible, items.IsEffectivelyVisible));
         Assert.False(Find<Control>("CompressButton").IsEffectivelyVisible);
+        Assert.True(Find<Control>("ArchiveAddButton").IsEffectivelyVisible);
+        Find<RadioButton>("HomeTab").IsChecked = true;
         Assert.True(Find<Control>("AddButton").IsEffectivelyVisible);
 
         Find<RadioButton>("ViewTab").IsChecked = true;
@@ -180,11 +183,56 @@ public sealed class ExplorerTests : AppTestBase
         Assert.Equal(("StartTab", false), (Checked(), ViewModel.IsExplorer));
         Assert.False(ribbon.FindControl<Control>("CommandRow")!.IsVisible);
 
-        // Opening an archive leaves the start page by itself, and comes back to the last tab.
-        await ViewModel.OpenPathAsync(CopyToHome());
-        Assert.Equal(("ViewTab", true), (Checked(), ViewModel.IsExplorer));
+        // Opening an archive leaves the start page by itself, for the tab of the archive.
+        string archive = CopyToHome();
+        await ViewModel.OpenPathAsync(archive);
+        Assert.Equal(("ArchiveTab", true), (Checked(), ViewModel.IsExplorer));
         ViewModel.ShowStartCommand.Execute(null);
         Assert.Equal("StartTab", Checked());
+        ViewModel.ShowExplorerCommand.Execute(null);
+        Assert.Equal("ArchiveTab", Checked());
+
+        // The user's choice stays while going through folders and after an edit.
+        Click("HomeTab");
+        ViewModel.NavigateCommand.Execute(ViewModel.Items.First(i => i.IsDirectory));
+        Assert.Equal("HomeTab", Checked());
+        string added = Path.Combine(Root, "added.txt");
+        File.WriteAllText(added, "x");
+        await ViewModel.AddOrCompressAsync([added]);
+        Assert.Contains(ViewModel.Items, i => i.Name == "added.txt");
+        Assert.Equal("HomeTab", Checked());
+
+        // Without an archive, its tab makes way for Home. Another tab stays.
+        Click("ArchiveTab");
+        await ViewModel.CloseCommand.ExecuteAsync(null);
+        Assert.Equal("HomeTab", Checked());
+        await ViewModel.OpenPathAsync(archive);
+        Click("ViewTab");
+        await ViewModel.CloseCommand.ExecuteAsync(null);
+        Assert.Equal("ViewTab", Checked());
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Some_buttons_lose_their_label_in_a_small_window()
+    {
+        var window = new MainWindow { DataContext = ViewModel };
+        window.Show();
+        await ViewModel.OpenPathAsync(CopyToHome());
+        Ribbon ribbon = window.FindControl<Ribbon>("RibbonView")!;
+        bool HasLabel(string name)
+        {
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            return ribbon.FindControl<Button>(name)!.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text?.Length > 2);
+        }
+
+        Assert.True(HasLabel("RenameButton"));
+        window.Width = window.MinWidth;
+        Assert.False(HasLabel("RenameButton"));
+        Assert.True(HasLabel("ArchiveExtractButton"));
+        window.Width = 1060;
+        Assert.True(HasLabel("RenameButton"));
         window.Close();
     }
 

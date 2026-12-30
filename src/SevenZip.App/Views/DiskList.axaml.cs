@@ -21,6 +21,7 @@ public sealed partial class DiskList : UserControl
         DiskGrid.SelectionChanged += (_, _) => UpdateSelection();
         DiskGrid.DoubleTapped += OnGridDoubleTapped;
         ListMenu.Attach(DiskGrid);
+        DragOut.Attach(DiskGrid, () => ViewModel);
 
         // Tunnel, because the grid itself uses Enter to move to the next row.
         DiskGrid.AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);

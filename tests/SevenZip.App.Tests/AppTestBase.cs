@@ -1,5 +1,6 @@
 using System.IO.Compression;
 
+using SevenZip.App.Models;
 using SevenZip.App.Services;
 using SevenZip.App.ViewModels;
 using SevenZip.Engine;
@@ -70,6 +71,35 @@ public sealed class FakeDialogs : IDialogService
     public Task CopyTextAsync(string text)
     {
         Copied = text;
+        return Task.CompletedTask;
+    }
+
+    public IReadOnlyList<string> CopiedFiles { get; set; } = [];
+
+    public Task CopyFilesAsync(IReadOnlyList<string> paths)
+    {
+        CopiedFiles = paths;
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<string>> GetCopiedFilesAsync() => Task.FromResult(CopiedFiles);
+
+    public FilePreview? Preview { get; private set; }
+
+    /// <summary>Whether the user goes on to the usual app from the preview.</summary>
+    public bool OpenFromPreview { get; set; }
+
+    public Task<bool> ShowPreviewAsync(FilePreview preview)
+    {
+        Preview = preview;
+        return Task.FromResult(OpenFromPreview);
+    }
+
+    public SizeAnalysis? Analysis { get; private set; }
+
+    public Task ShowAnalysisAsync(SizeAnalysis analysis)
+    {
+        Analysis = analysis;
         return Task.CompletedTask;
     }
 

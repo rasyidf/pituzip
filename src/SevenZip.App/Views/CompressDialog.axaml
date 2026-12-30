@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="using:SevenZip.App.Views"
         x:Class="SevenZip.App.Views.CompressDialog"
-        Title="New archive" Width="540"
+        Title="New archive" Width="460"
         Classes="dialog" WindowStartupLocation="CenterOwner">
   <DockPanel>
     <Border DockPanel.Dock="Bottom" Classes="footer">
@@ -19,22 +19,24 @@
     </StackPanel>
     <ScrollViewer MaxHeight="640">
       <StackPanel Margin="20,20,20,8" Spacing="12">
-        <Panel>
-          <views:LevelPicker x:Name="LevelBox" HorizontalAlignment="Left" />
-          <DropDownButton x:Name="PresetButton" Content="Presets" HorizontalAlignment="Right"
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+          <TextBlock x:Name="Prompt" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <DropDownButton x:Name="PresetButton" Grid.Column="1" Classes="flat" Content="Presets"
                           ToolTip.Tip="Use or save choices under a name" />
-        </Panel>
-        <TextBlock x:Name="Prompt" TextWrapping="Wrap" />
+          <views:LevelSwitch x:Name="LevelBox" Grid.Column="2" />
+        </Grid>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
           <TextBox x:Name="PathBox" AutomationProperties.Name="Archive file" />
           <Button Grid.Column="1" Content="Browse…" Click="OnBrowse" ToolTip.Tip="Choose the folder" />
         </Grid>
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+        <!-- Fields that do not apply are left out, and the next one moves up. The level sets the number of columns. -->
+        <TextBlock x:Name="FormatHeader" Classes="section" Text="Format and compression" />
+        <views:FieldGrid x:Name="Fields">
           <StackPanel Classes="field">
             <TextBlock Text="Format" />
             <ComboBox x:Name="FormatBox" AutomationProperties.Name="Format" />
           </StackPanel>
-          <StackPanel Grid.Column="1" Classes="field">
+          <StackPanel Classes="field">
             <TextBlock Text="Compression" />
             <ComboBox x:Name="StrengthBox" SelectedIndex="3" AutomationProperties.Name="Compression">
               <ComboBoxItem Content="None" />
@@ -45,10 +47,6 @@
               <ComboBoxItem Content="Ultra (slow, much memory)" />
             </ComboBox>
           </StackPanel>
-        </Grid>
-
-        <!-- Two per row, in order. Fields that do not apply are left out, and the next one moves up. -->
-        <views:FieldGrid x:Name="Fields">
           <StackPanel x:Name="MethodField" Classes="field">
             <TextBlock Text="Method" />
             <ComboBox x:Name="MethodBox" AutomationProperties.Name="Method" />
@@ -83,38 +81,45 @@
           </StackPanel>
         </views:FieldGrid>
 
-        <StackPanel x:Name="PasswordPanel" Spacing="8">
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+        <StackPanel x:Name="PasswordPanel" Spacing="12">
+          <TextBlock x:Name="PasswordHeader" Classes="section" Text="Protection" />
+          <views:FieldGrid x:Name="PasswordFields">
             <StackPanel Classes="field">
               <TextBlock Text="Password (optional)" />
               <TextBox x:Name="PasswordBox" PasswordChar="•" AutomationProperties.Name="Password" />
             </StackPanel>
-            <StackPanel Grid.Column="1" Classes="field">
+            <StackPanel Classes="field">
               <TextBlock Text="Repeat password" />
               <TextBox x:Name="RepeatBox" PasswordChar="•" RevealPassword="{Binding #PasswordBox.RevealPassword}"
                        AutomationProperties.Name="Repeat password" />
             </StackPanel>
-          </Grid>
-          <CheckBox Content="Show password" IsChecked="{Binding #PasswordBox.RevealPassword}" />
-          <CheckBox x:Name="EncryptNamesBox" Content="Hide file names too" />
-          <StackPanel x:Name="EncryptionField" Classes="field">
-            <TextBlock Text="Encryption" />
-            <ComboBox x:Name="EncryptionBox" AutomationProperties.Name="Encryption" />
-          </StackPanel>
+            <StackPanel x:Name="EncryptionField" Classes="field">
+              <TextBlock Text="Encryption" />
+              <ComboBox x:Name="EncryptionBox" AutomationProperties.Name="Encryption" />
+            </StackPanel>
+            <StackPanel VerticalAlignment="Bottom">
+              <CheckBox Content="Show password" IsChecked="{Binding #PasswordBox.RevealPassword}" />
+              <CheckBox x:Name="EncryptNamesBox" Content="Hide file names too" />
+            </StackPanel>
+          </views:FieldGrid>
         </StackPanel>
 
-        <StackPanel x:Name="ParametersField" Classes="field">
-          <TextBlock Text="7-Zip parameters" />
-          <TextBox x:Name="ParametersBox" PlaceholderText="Such as mc=1000" AutomationProperties.Name="7-Zip parameters"
-                   ToolTip.Tip="The same as in 7-Zip's Parameters box or after its -m switch. They replace the choices above" />
-        </StackPanel>
-        <StackPanel>
-          <CheckBox x:Name="SolidBox" Content="Compress files together" IsChecked="True"
-                    ToolTip.Tip="Smaller, but slower to extract or change single files" />
-          <CheckBox x:Name="SortBox" Content="Sort files by type"
-                    ToolTip.Tip="Often smaller for several versions of the same files, but sometimes larger" />
-          <CheckBox x:Name="SkipSystemFilesBox" Content="Leave out .DS_Store, Thumbs.db and similar files" />
-          <CheckBox x:Name="TestBox" Content="Test the archive when done" />
+        <StackPanel x:Name="OptionsPanel" Spacing="8">
+          <TextBlock Classes="section" Text="Options" />
+          <views:FieldGrid x:Name="OptionFields">
+            <CheckBox x:Name="SolidBox" Content="Compress files together" IsChecked="True"
+                      ToolTip.Tip="Smaller, but slower to extract or change single files" />
+            <CheckBox x:Name="SortBox" Content="Sort files by type"
+                      ToolTip.Tip="Often smaller for several versions of the same files, but sometimes larger" />
+            <CheckBox x:Name="SkipSystemFilesBox" Content="Leave out system files"
+                      ToolTip.Tip=".DS_Store, Thumbs.db and similar files" />
+            <CheckBox x:Name="TestBox" Content="Test the archive when done" />
+          </views:FieldGrid>
+          <StackPanel x:Name="ParametersField" Classes="field">
+            <TextBlock Text="7-Zip parameters" />
+            <TextBox x:Name="ParametersBox" PlaceholderText="Such as mc=1000" AutomationProperties.Name="7-Zip parameters"
+                     ToolTip.Tip="The same as in 7-Zip's Parameters box or after its -m switch. They replace the choices above" />
+          </StackPanel>
         </StackPanel>
       </StackPanel>
     </ScrollViewer>

@@ -59,7 +59,7 @@ public sealed partial class StartPageViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection), nameof(HasOneSelected), nameof(HasOneFileSelected), nameof(HasOnlyFilesSelected),
-        nameof(HasOnePlainFileSelected), nameof(HasOnlyArchivesSelected), nameof(OpenLabel),
+        nameof(HasOnePlainFileSelected), nameof(HasOnlyArchivesSelected), nameof(OpenLabel), nameof(CanOpenSelected), nameof(CanOpenAsArchive),
         nameof(CompressLabel), nameof(ExtractLabel), nameof(TestLabel))]
     public partial IReadOnlyList<DiskItem> SelectedItems { get; set; } = [];
 
@@ -94,11 +94,18 @@ public sealed partial class StartPageViewModel : ObservableObject
     public bool HasOnePlainFileSelected => HasOneFileSelected && !HasOnlyArchivesSelected;
 
     /// <summary>True if one or more archives are selected, or parts of them, and nothing else.</summary>
-    public bool HasOnlyArchivesSelected => HasOnlyFilesSelected && SelectedItems.All(i => i.IsArchive || IsArchivePart(i.Path));
+    public bool HasOnlyArchivesSelected => HasOnlyFilesSelected && SelectedItems.All(LooksLikeArchive);
 
     /// <summary>Says what opening the selected item does.</summary>
-    public string OpenLabel => SelectedItems is [var item] && ChecksumFile.HasUsualName(item.Path) && !item.IsDirectory ? "Check files"
-        : HasOnePlainFileSelected ? "Open as archive" : "Open";
+    public string OpenLabel => IsChecksumFileSelected ? "Check files" : "Open";
+
+    /// <summary>True if the selected item opens in this window. Other files are only previewed.</summary>
+    public bool CanOpenSelected => HasOneSelected && (!HasOnePlainFileSelected || IsChecksumFileSelected);
+
+    /// <summary>True if the selected file can be tried as an archive, although it does not look like one.</summary>
+    public bool CanOpenAsArchive => HasOnePlainFileSelected && !IsChecksumFileSelected;
+
+    private bool IsChecksumFileSelected => HasOneFileSelected && ChecksumFile.HasUsualName(SelectedItems[0].Path);
 
     /// <summary>Label of the extract command.</summary>
     public string ExtractLabel => SelectedItems.Count > 1 ? $"Extract ({SelectedItems.Count})…" : "Extract…";
@@ -137,6 +144,9 @@ public sealed partial class StartPageViewModel : ObservableObject
     }
 
     /// <summary>True for a.7z.002 and the like. The first part has the extension of an archive itself.</summary>
+    /// <summary>True for archives, encrypted ones and parts of them, going by the name.</summary>
+    internal static bool LooksLikeArchive(DiskItem item) => item.IsArchive || (!item.IsDirectory && IsArchivePart(item.Path));
+
     private static bool IsArchivePart(string path) =>
         Path.ChangeExtension(path, null) is var whole && DiskItem.HasArchiveExtension(whole) && SplitFile.IsPartOf(path, whole);
 

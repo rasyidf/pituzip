@@ -23,12 +23,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     /// <summary>Creates the view model. The engine is loaded when it is first needed.</summary>
     public MainWindowViewModel(IDialogService dialogs, Lazy<SevenZipLibrary> library, StartPageViewModel start, AppSettings settings,
-        ExtensionRegistry? extensions = null)
+        ExtensionRegistry? extensions = null, TimeProvider? time = null)
     {
         _dialogs = dialogs;
         _library = library;
         Start = start;
         Settings = settings;
+        Progress = new ProgressViewModel(time ?? TimeProvider.System);
         Extensions = extensions ?? ExtensionRegistry.CreateBuiltIn();
         _encryptionExtensions = [.. Extensions.Encryptions.Select(e => TryRead(() => e.Extension)).OfType<string>().Where(e => e.Length > 0)];
         start.EncryptionExtensions = _encryptionExtensions;
@@ -60,14 +61,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         nameof(ExtractHereLabel), nameof(TestHereLabel))]
     [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(UpCommand), nameof(GoUpCommand), nameof(ExtractHereCommand),
         nameof(TestHereCommand), nameof(ExtractCommand), nameof(TestCommand), nameof(AddFilesCommand),
-        nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand))]
+        nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand), nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand))]
     public partial ArchiveNode? CurrentFolder { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ExtractLabel), nameof(ExtractHereLabel))]
-    [NotifyCanExecuteChangedFor(nameof(RenameCommand), nameof(DeleteCommand))]
-    [NotifyPropertyChangedFor(nameof(HasItemsSelected), nameof(HasOneItemSelected), nameof(ExtractItemsLabel), nameof(TestItemsLabel))]
+    [NotifyCanExecuteChangedFor(nameof(RenameCommand), nameof(DeleteCommand), nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand))]
+    [NotifyPropertyChangedFor(nameof(CanPreview), nameof(CanOpenInDefaultApp), nameof(CanOpenSelected), nameof(HasItemsSelected), nameof(HasOneItemSelected), nameof(ExtractItemsLabel), nameof(TestItemsLabel))]
     public partial IReadOnlyList<ArchiveNode> SelectedItems { get; set; } = [];
+
+    /// <summary>Raised when another archive from the disk is shown, but not for archives inside it or after an edit.</summary>
+    public event EventHandler? ArchiveOpened;
 
     /// <summary>True if something in the archive is selected.</summary>
     public bool HasItemsSelected => SelectedItems.Count > 0;
@@ -82,20 +86,21 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     public string TestItemsLabel => SelectedItems.Count switch { 0 => "Test all", 1 => "Test", int n => $"Test ({n})" };
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanEdit), nameof(IsStatusVisible))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanEdit), nameof(IsStatusVisible), nameof(StatusFacts))]
     [NotifyCanExecuteChangedFor(nameof(ShowStartCommand), nameof(ShowExplorerCommand), nameof(GoUpCommand), nameof(GoToCommand),
         nameof(ExtractHereCommand), nameof(TestHereCommand), nameof(CloseCommand), nameof(OpenRecentCommand), nameof(OpenDiskItemCommand),
-        nameof(CompressSelectedCommand), nameof(ExtractSelectedCommand), nameof(TestSelectedCommand), nameof(OpenCommand), nameof(UpCommand), nameof(NavigateCommand), nameof(OpenItemCommand),
+        nameof(CompressSelectedCommand), nameof(ExtractSelectedCommand), nameof(TestSelectedCommand), nameof(OpenCommand), nameof(UpCommand), nameof(NavigateCommand), nameof(OpenItemCommand), nameof(OpenAsArchiveCommand),
         nameof(ChecksumCommand), nameof(AllChecksumsCommand), nameof(CreateChecksumFileCommand), nameof(CheckChecksumFileCommand), nameof(SetViewCommand), nameof(ToggleFlatCommand), nameof(ExtractCommand),
         nameof(TestCommand), nameof(CancelCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
-        nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand))]
+        nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
+        nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
     public partial string Title { get; private set; } = AppName;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsStatusVisible))]
+    [NotifyPropertyChangedFor(nameof(IsStatusVisible), nameof(StatusText))]
     public partial string Status { get; private set; } = string.Empty;
 
     [ObservableProperty]
@@ -103,6 +108,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     public partial bool IsProgressUnknown { get; private set; } = true;
+
+    /// <summary>Details of running work, for the progress window.</summary>
+    public ProgressViewModel Progress { get; }
 
     /// <summary>Folders and files on disk, places and recent archives.</summary>
     public StartPageViewModel Start { get; }
@@ -114,7 +122,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     public ExtensionRegistry Extensions { get; }
 
     /// <summary>The start page only needs a status bar when there is something to say.</summary>
-    public bool IsStatusVisible => HasArchive || IsBusy || Status.Length > 0;
+    public bool IsStatusVisible => IsExplorer || HasArchive || IsBusy || Status.Length > 0;
 
     /// <summary>True while an archive is shown. Those of a batch are not.</summary>
     public bool HasArchive => CurrentFolder is not null && _batch is null;
@@ -339,8 +347,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private void Cancel()
     {
         Status = "Cancelling…";
+        Progress.ShowCancelling();
         _cancellation?.Cancel();
     }
+
+    /// <summary>Opens the progress window again after the user closed it.</summary>
+    [RelayCommand]
+    private void ShowProgress() => Progress.IsWindowOpen = true;
 
     /// <summary>Cancels any running operation, waits for it to clean up, and closes the archive.</summary>
     public void Dispose()
@@ -448,7 +461,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Runs work off the UI thread with progress and cancel. Returns false if it failed or was cancelled.</summary>
-    private async Task<bool> RunAsync(string status, Action<IProgress<OperationProgress>, CancellationToken> work)
+    /// <param name="status">What it does.</param>
+    /// <param name="work">The work.</param>
+    /// <param name="countsBytes">False if the progress is in other units. Then only the status bar shows it.</param>
+    private async Task<bool> RunAsync(string status, Action<IProgress<OperationProgress>, CancellationToken> work, bool countsBytes = true)
     {
         using var cancellation = new CancellationTokenSource();
         var progress = new LatestProgress();
@@ -457,6 +473,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         Status = status;
         ProgressPercent = 0;
         IsProgressUnknown = true;
+        Progress.Begin(status);
         IsBusy = true;
         string error;
         try
@@ -471,6 +488,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                     IsProgressUnknown = false;
                     ProgressPercent = Math.Min(100, 100.0 * value.Completed / value.Total);
                     Status = value.CurrentPath is null ? status : $"{status} {value.CurrentPath}";
+                    if (countsBytes)
+                    {
+                        Progress.Update(value, Settings.ShowProgressWindow);
+                    }
                 }
             }
 
@@ -500,6 +521,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             _cancellation = null;
             IsBusy = false;
+            _ = Progress.EndAsync();
         }
 
         await ReportAsync("Something went wrong", error);
@@ -508,6 +530,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private void Show(SevenZipArchive archive, ArchiveNode root, string folder, bool nested, EncryptedSource? source)
     {
+        // After an edit, the same archive is only read again.
+        bool isNew = !nested && _batch is null && (!IsExplorer || OutermostPath != (source?.Path ?? archive.FilePath));
         if (source is not null)
         {
             _sources.Add(archive, source);
@@ -533,6 +557,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         if (archive.HasErrors)
         {
             Status += ". This archive is damaged; some items may be missing.";
+        }
+
+        if (isNew)
+        {
+            ArchiveOpened?.Invoke(this, EventArgs.Empty);
         }
     }
 

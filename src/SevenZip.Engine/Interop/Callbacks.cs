@@ -117,6 +117,11 @@ internal sealed unsafe partial class InStreamAdapter(Stream stream) : IInStream
 [GeneratedComClass]
 internal sealed unsafe partial class OutStreamAdapter(OperationContext context, Stream stream) : ISequentialOutStream
 {
+    private ulong _written;
+
+    /// <summary>Bytes written so far. Can be read from any thread.</summary>
+    public ulong Written => Interlocked.Read(ref _written);
+
     public int Write(byte* data, uint size, uint* processedSize)
     {
         uint count = Math.Min(size, int.MaxValue);
@@ -126,6 +131,7 @@ internal sealed unsafe partial class OutStreamAdapter(OperationContext context, 
             *processedSize = hr == HResult.Ok ? count : 0;
         }
 
+        Interlocked.Add(ref _written, hr == HResult.Ok ? count : 0);
         return hr;
     }
 }

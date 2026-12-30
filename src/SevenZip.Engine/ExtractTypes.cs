@@ -143,4 +143,11 @@ public sealed record OperationSummary(int SucceededCount, IReadOnlyList<EntryIss
 /// <param name="Completed">Units done so far, usually bytes.</param>
 /// <param name="Total">Total units, or 0 while unknown.</param>
 /// <param name="CurrentPath">Path of the item being processed.</param>
-public readonly record struct OperationProgress(ulong Completed, ulong Total, string? CurrentPath);
+public readonly record struct OperationProgress(ulong Completed, ulong Total, string? CurrentPath)
+{
+    /// <summary>Bytes of the current item done so far.</summary>
+    public ulong CurrentCompleted { get; init; }
+
+    /// <summary>Size of the current item in bytes, or 0 if it is unknown.</summary>
+    public ulong CurrentTotal { get; init; }
+}

@@ -16,6 +16,7 @@ internal enum PropId : uint
     Crc = 19,
     IsAnti = 21,
     Method = 22,
+    Comment = 28,
     Offset = 36,
     PhySize = 44,
     PosixAttrib = 53,

@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="SevenZip.App.Views.LevelSwitch">
+  <StackPanel Orientation="Horizontal" Spacing="4" AutomationProperties.Name="Number of controls">
+    <Button x:Name="LessButton" Classes="flat">
+      <StackPanel Classes="label">
+        <ui:FASymbolIcon Symbol="ChevronUp" />
+        <TextBlock Text="Less" />
+      </StackPanel>
+    </Button>
+    <Button x:Name="MoreButton" Classes="flat">
+      <StackPanel Classes="label">
+        <ui:FASymbolIcon Symbol="ChevronDown" />
+        <TextBlock Text="More" />
+      </StackPanel>
+    </Button>
+  </StackPanel>
+</UserControl>

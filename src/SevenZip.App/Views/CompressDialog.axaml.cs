@@ -12,7 +12,8 @@ using SevenZip.Plugins;
 namespace SevenZip.App.Views;
 
 /// <summary>Asks for the settings of a new archive. Closes with a <see cref="CompressRequest"/>, or null when cancelled.</summary>
-/// <remarks>Only what is visible counts: a setting that the level or the format hides has its default value in the result.</remarks>
+/// <remarks>Only what is visible counts: a setting that the level or the format hides has its default value in the result. The two
+/// that are also in the settings, leaving out system files and testing, are used from there.</remarks>
 public sealed partial class CompressDialog : Window
 {
     // Same order as the items of StrengthBox.
@@ -347,6 +348,11 @@ public sealed partial class CompressDialog : Window
         bool Has(FormatOptions option) => _format.Options.HasFlag(option);
         bool advanced = Level >= ControlLevel.Advanced;
         bool professional = Level == ControlLevel.Professional;
+        LevelSwitch.Resize(this, Level);
+        Fields.Columns = PasswordFields.Columns = OptionFields.Columns = LevelSwitch.Columns(Level);
+        FormatHeader.IsVisible = advanced;
+        PasswordHeader.IsVisible = advanced;
+        OptionsPanel.IsVisible = advanced;
         bool compresses = _format.Compresses && Strength != CompressionStrength.Store;
 
         StrengthBox.IsEnabled = _format.Compresses;
@@ -464,7 +470,7 @@ public sealed partial class CompressDialog : Window
             OuterEncryption = Password is null ? null : OuterEncryption?.Id,
             Parameters = ParametersField.IsVisible ? ParametersBox.Text?.Trim() ?? string.Empty : string.Empty,
             SkipSystemFiles = SkipSystemFilesBox.IsChecked == true,
-            TestAfterCreate = TestBox.IsVisible && TestBox.IsChecked == true,
+            TestAfterCreate = _format.CanOpen && TestBox.IsChecked == true,
         };
     }
 

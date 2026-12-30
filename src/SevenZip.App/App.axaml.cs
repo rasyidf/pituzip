@@ -40,11 +40,13 @@ public sealed class App : Application
                 new StartPageViewModel(new RecentFiles(RecentFiles.DefaultPath), settings), settings, plugins.Extensions);
             window.DataContext = _viewModel;
             desktop.MainWindow = window;
+            _ = new ProgressPresenter(window, _viewModel);
             desktop.Exit += (_, _) => _viewModel.Dispose();
             _pendingPaths = [.. (desktop.Args ?? []).Select(Path.GetFullPath)];
             window.Opened += async (_, _) =>
             {
                 _isWindowOpen = true;
+                DockIcon.Apply();
                 await OpenPendingAsync();
             };
 
@@ -59,8 +61,14 @@ public sealed class App : Application
                     if (e is FileActivatedEventArgs files && files.Files.Select(f => f.TryGetLocalPath()).OfType<string>().ToArray() is { Length: > 0 } opened)
                     {
                         _pendingPaths = opened;
+                        ProgressPresenter.BringBack(window);
                         window.Activate();
                         await OpenPendingAsync();
+                    }
+                    else if (e.Kind == ActivationKind.Reopen && _isWindowOpen)
+                    {
+                        // A click on the icon in the Dock.
+                        ProgressPresenter.BringBack(window);
                     }
                 };
             }
@@ -114,7 +122,7 @@ public sealed class App : Application
             return;
         }
 
-        if (window.OwnedWindows is [.., var dialog])
+        if (window.OwnedWindows.LastOrDefault(w => w is not ProgressWindow) is { } dialog)
         {
             dialog.Activate();
         }

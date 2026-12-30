@@ -34,14 +34,15 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    /// <summary>Shows a folder, checks the files of a checksum list, or tries to open any other file as an archive.</summary>
+    /// <summary>Shows a folder, checks the files of a checksum list, opens an archive, or previews any other file.</summary>
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private Task OpenDiskItemAsync(DiskItem? item) => item switch
     {
         null => Task.CompletedTask,
         { IsDirectory: true } => Start.NavigateAsync(item.Path),
         _ when ChecksumFile.HasUsualName(item.Path) => CheckAsync(item.Path),
-        _ => OpenPathAsync(item.Path),
+        _ when StartPageViewModel.LooksLikeArchive(item) => OpenPathAsync(item.Path),
+        _ => PreviewAsync(item),
     };
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
@@ -52,6 +53,10 @@ public sealed partial class MainWindowViewModel
     private Task CompressFolderAsync() => CompressAsync([Start.CurrentPath]);
 
     /// <summary>Opens the selected file with the app the system uses for it.</summary>
+    [RelayCommand(CanExecute = nameof(CanOpenInDefaultApp))]
+    private Task OpenInDefaultAppAsync() => IsArchiveShown ? OpenInDefaultAppAsync(SelectedItems[0]) : _dialogs.OpenFileAsync(Start.SelectedItems[0].Path);
+
+    /// <summary>Tries to open the selected file as an archive, whatever its name says.</summary>
     [RelayCommand(CanExecute = nameof(IsIdle))]
-    private Task OpenInDefaultAppAsync() => Start.SelectedItems is [{ IsDirectory: false } item] ? _dialogs.OpenFileAsync(item.Path) : Task.CompletedTask;
+    private Task OpenAsArchiveAsync() => Start.SelectedItems is [{ IsDirectory: false } item] ? OpenPathAsync(item.Path) : Task.CompletedTask;
 }

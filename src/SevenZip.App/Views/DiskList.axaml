@@ -1,6 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ui="using:FluentAvalonia.UI.Controls"
              xmlns:vm="using:SevenZip.App.ViewModels"
              xmlns:m="using:SevenZip.App.Models"
              xmlns:views="using:SevenZip.App.Views"
@@ -13,8 +12,10 @@
       <DataGrid.ContextFlyout>
         <!-- A flyout, as macOS shows an empty window for a ContextMenu. Only what fits the selection. Without one, the items are for the folder. -->
         <MenuFlyout>
-          <MenuItem Header="{Binding Start.OpenLabel}" Click="OnOpenSelected" IsVisible="{Binding Start.HasOneSelected}" />
+          <MenuItem Header="{Binding Start.OpenLabel}" Click="OnOpenSelected" IsVisible="{Binding Start.CanOpenSelected}" />
+          <MenuItem Header="Preview" InputGesture="Space" Command="{Binding PreviewCommand}" IsVisible="{Binding Start.HasOneFileSelected}" />
           <MenuItem Header="Open in default app" Command="{Binding OpenInDefaultAppCommand}" IsVisible="{Binding Start.HasOnePlainFileSelected}" />
+          <MenuItem Header="Open as archive" Command="{Binding OpenAsArchiveCommand}" IsVisible="{Binding Start.CanOpenAsArchive}" />
           <Separator IsVisible="{Binding Start.HasOneSelected}" />
           <MenuItem Header="{Binding Start.ExtractLabel}" Command="{Binding ExtractSelectedCommand}"
                     IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
@@ -31,6 +32,9 @@
           <MenuItem Header="Create SHA-256 file" Command="{Binding CreateChecksumFileCommand}"
                     IsVisible="{Binding Start.HasOnlyFilesSelected}" />
           <Separator />
+          <MenuItem Header="Copy" Command="{Binding CopyCommand}" IsVisible="{Binding Start.HasSelection}" />
+          <MenuItem Header="Paste" Command="{Binding PasteCommand}" IsVisible="{Binding !Start.HasSelection}" />
+          <MenuItem Header="Analyze…" Command="{Binding AnalyzeCommand}" />
           <MenuItem x:Name="RevealItem" Command="{Binding RevealCommand}" />
           <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
           <Separator IsVisible="{Binding !Start.HasSelection}" />
@@ -43,14 +47,7 @@
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="m:DiskItem">
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="12,0">
-                <Panel>
-                  <ui:FASymbolIcon Symbol="FolderFilled" FontSize="16" IsVisible="{Binding IsDirectory}"
-                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-                  <ui:FASymbolIcon Symbol="ZipFolderFilled" FontSize="16" IsVisible="{Binding IsArchive}"
-                                   Foreground="{DynamicResource ArchiveIconBrush}" />
-                  <ui:FASymbolIcon Symbol="Document" FontSize="16" IsVisible="{Binding IsPlainFile}"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                </Panel>
+                <views:ItemIcon Kind="{Binding Kind}" />
                 <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip.Tip="{Binding Name}"
                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
               </Grid>

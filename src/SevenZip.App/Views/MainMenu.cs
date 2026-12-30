@@ -131,6 +131,9 @@ internal sealed class MainMenu
         [
             new("Extract…", vm.ExtractHereCommand, Gesture: new KeyGesture(Key.E, command)),
             new("Test", vm.TestHereCommand, Gesture: new KeyGesture(Key.T, command)),
+            new("Preview", vm.PreviewCommand),
+            new("Open in Default App", vm.OpenInDefaultAppCommand),
+            new("Analyze…", vm.AnalyzeCommand, Gesture: new KeyGesture(Key.L, command)),
             Separator,
             new("Add Files…", vm.AddFilesCommand, Gesture: new KeyGesture(Key.A, commandShift)),
             new("Add Folders…", vm.AddFoldersCommand),
@@ -141,6 +144,8 @@ internal sealed class MainMenu
         [
             new("Find…", new RelayCommand(_window.FocusSearch), Gesture: new KeyGesture(Key.F, command)),
             new("Select All", new RelayCommand(_window.SelectAll)),
+            new("Copy", vm.CopyCommand),
+            new("Paste", vm.PasteCommand),
             new("Copy Path", vm.CopyPathCommand),
             Separator,
             new("Rename…", vm.RenameCommand),
@@ -248,7 +253,7 @@ internal sealed class MainMenu
 
         public void Execute(object? parameter)
         {
-            if (window.OwnedWindows is [.., var dialog])
+            if (window.OwnedWindows.LastOrDefault(w => w is not ProgressWindow) is { } dialog)
             {
                 dialog.Activate();
             }

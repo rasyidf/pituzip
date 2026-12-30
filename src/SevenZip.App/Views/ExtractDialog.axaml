@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="using:SevenZip.App.Views"
         x:Class="SevenZip.App.Views.ExtractDialog"
-        Title="Extract" Width="520"
+        Title="Extract" Width="460"
         Classes="dialog" WindowStartupLocation="CenterOwner">
   <DockPanel>
     <Border DockPanel.Dock="Bottom" Classes="footer">
@@ -12,52 +12,62 @@
       </StackPanel>
     </Border>
     <StackPanel Margin="20" Spacing="12">
-      <views:LevelPicker x:Name="LevelBox" />
-      <TextBlock x:Name="Prompt" TextWrapping="Wrap" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+        <TextBlock x:Name="Prompt" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <views:LevelSwitch x:Name="LevelBox" Grid.Column="1" />
+      </Grid>
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
         <TextBox x:Name="DestinationBox" AutomationProperties.Name="Destination folder" />
         <Button Grid.Column="1" Content="Browse…" Click="OnBrowse" />
       </Grid>
-      <StackPanel Classes="field">
-        <TextBlock Text="If a file already exists" />
-        <ComboBox x:Name="OverwriteBox" SelectedIndex="0" AutomationProperties.Name="If a file already exists">
-          <ComboBoxItem Content="Keep the existing file" />
-          <ComboBoxItem Content="Replace it" />
-          <ComboBoxItem Content="Keep both, rename the new one" />
-          <ComboBoxItem Content="Keep both, rename the existing one" />
-          <ComboBoxItem Content="Ask for each file" />
-        </ComboBox>
-      </StackPanel>
-      <StackPanel x:Name="PathsField" Classes="field">
-        <TextBlock Text="Folders" />
-        <ComboBox x:Name="PathsBox" SelectedIndex="0" AutomationProperties.Name="Folders">
-          <ComboBoxItem Content="Create all folders of the archive" />
-          <ComboBoxItem Content="Create folders below the one that is open" />
-          <ComboBoxItem Content="No folders, put all files together" />
-        </ComboBox>
-      </StackPanel>
-      <StackPanel x:Name="PasswordField" Classes="field">
-        <TextBlock Text="Password" />
-        <TextBox x:Name="PasswordBox" PasswordChar="•" PlaceholderText="Asked for later if you leave this empty"
-                 AutomationProperties.Name="Password" />
-        <CheckBox Content="Show password" IsChecked="{Binding #PasswordBox.RevealPassword}" />
-      </StackPanel>
-      <Grid x:Name="FilterField" ColumnDefinitions="*,*" ColumnSpacing="12">
+      <TextBlock x:Name="FilesHeader" Classes="section" Text="Files and folders" />
+      <views:FieldGrid x:Name="Fields">
         <StackPanel Classes="field">
+          <TextBlock Text="If a file already exists" />
+          <ComboBox x:Name="OverwriteBox" SelectedIndex="0" AutomationProperties.Name="If a file already exists">
+            <ComboBoxItem Content="Keep the existing file" />
+            <ComboBoxItem Content="Replace it" />
+            <ComboBoxItem Content="Keep both, rename new" />
+            <ComboBoxItem Content="Keep both, rename old" />
+            <ComboBoxItem Content="Ask for each file" />
+          </ComboBox>
+        </StackPanel>
+        <StackPanel x:Name="PathsField" Classes="field">
+          <TextBlock Text="Folders" />
+          <ComboBox x:Name="PathsBox" SelectedIndex="0" AutomationProperties.Name="Folders">
+            <ComboBoxItem Content="Create all folders" ToolTip.Tip="As they are in the archive" />
+            <ComboBoxItem Content="Only below the open one" ToolTip.Tip="Create the folders below the one that is open" />
+            <ComboBoxItem Content="No folders" ToolTip.Tip="Put all files together" />
+          </ComboBox>
+        </StackPanel>
+        <StackPanel x:Name="IncludeField" Classes="field">
           <TextBlock Text="Only these names" />
           <TextBox x:Name="IncludeBox" PlaceholderText="Such as *.jpg; *.png" AutomationProperties.Name="Only these names"
                    ToolTip.Tip="Patterns for files or folders, separated by semicolons" />
         </StackPanel>
-        <StackPanel Grid.Column="1" Classes="field">
+        <StackPanel x:Name="ExcludeField" Classes="field">
           <TextBlock Text="Leave out" />
           <TextBox x:Name="ExcludeBox" PlaceholderText="Such as *.tmp; cache" AutomationProperties.Name="Leave out"
                    ToolTip.Tip="Patterns for files or folders, separated by semicolons" />
         </StackPanel>
-      </Grid>
-      <StackPanel>
-        <CheckBox x:Name="DuplicateRootBox" Content="Avoid a folder inside a folder of the same name"
-                  ToolTip.Tip="If everything in the archive is in one folder with the name of the destination, that folder is not created again" />
-        <CheckBox x:Name="OpenFolderBox" Content="Show the folder when done" />
+      </views:FieldGrid>
+      <StackPanel x:Name="PasswordField" Spacing="12">
+        <TextBlock Classes="section" Text="Protection" />
+        <views:FieldGrid x:Name="PasswordFields">
+          <StackPanel Classes="field">
+            <TextBlock Text="Password" />
+            <TextBox x:Name="PasswordBox" PasswordChar="•" PlaceholderText="Empty: ask later" AutomationProperties.Name="Password" />
+          </StackPanel>
+          <CheckBox Content="Show password" IsChecked="{Binding #PasswordBox.RevealPassword}" VerticalAlignment="Bottom" />
+        </views:FieldGrid>
+      </StackPanel>
+      <StackPanel Spacing="8">
+        <TextBlock x:Name="OptionsHeader" Classes="section" Text="Options" />
+        <views:FieldGrid x:Name="OptionFields">
+          <CheckBox x:Name="OpenFolderBox" Content="Show the folder when done" />
+          <CheckBox x:Name="DuplicateRootBox" Content="Avoid a doubled folder"
+                    ToolTip.Tip="If everything in the archive is in one folder with the name of the destination, that folder is not created again" />
+        </views:FieldGrid>
       </StackPanel>
     </StackPanel>
   </DockPanel>

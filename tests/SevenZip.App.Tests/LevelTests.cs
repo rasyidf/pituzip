@@ -101,7 +101,7 @@ public sealed class LevelTests : AppTestBase
         request = (await Accept<CompressRequest>(dialog, "CreateButton", () =>
         {
             Choose();
-            Find<LevelPicker>(dialog, "LevelBox").Level = ControlLevel.Simple;
+            Find<LevelSwitch>(dialog, "LevelBox").Level = ControlLevel.Simple;
         }))!;
         Assert.Equal(new CompressRequest(path + ".7z", "7z", CompressionStrength.Normal, null, false), request);
         Assert.Equal(ControlLevel.Simple, new AppSettings(SettingsPath).Level);
@@ -114,7 +114,7 @@ public sealed class LevelTests : AppTestBase
         var dialog = new CompressDialog(Path.Combine(Root, "notes"), "x", Settings, null, file);
         dialog.Show();
         Assert.Equal(4, Formats(dialog).Length);
-        Find<LevelPicker>(dialog, "LevelBox").Level = ControlLevel.Professional;
+        Find<LevelSwitch>(dialog, "LevelBox").Level = ControlLevel.Professional;
         Assert.Equal(ViewModel.Extensions.Formats.Select(f => f.Name), Formats(dialog));
 
         ComboBox format = Find<ComboBox>(dialog, "FormatBox");
@@ -128,14 +128,14 @@ public sealed class LevelTests : AppTestBase
 
         // The chosen format stays when the level no longer offers it.
         format.SelectedIndex = Array.IndexOf(ids, "wim");
-        Find<LevelPicker>(dialog, "LevelBox").Level = ControlLevel.Simple;
+        Find<LevelSwitch>(dialog, "LevelBox").Level = ControlLevel.Simple;
         Assert.Equal(5, Formats(dialog).Length);
         Assert.EndsWith(".wim", path.Text);
         dialog.Close();
 
         dialog = new CompressDialog(Path.Combine(Root, "x"), "2 items", Settings);
         dialog.Show();
-        Find<LevelPicker>(dialog, "LevelBox").Level = ControlLevel.Professional;
+        Find<LevelSwitch>(dialog, "LevelBox").Level = ControlLevel.Professional;
         Assert.Equal(ViewModel.Extensions.Formats.Count(f => !f.HoldsOneFile), Formats(dialog).Length);
         dialog.Close();
     }
@@ -159,7 +159,7 @@ public sealed class LevelTests : AppTestBase
         Assert.True(Find<Control>(dialog, "Problem").IsVisible);
 
         // What is hidden cannot stop the user.
-        Find<LevelPicker>(dialog, "LevelBox").Level = ControlLevel.Simple;
+        Find<LevelSwitch>(dialog, "LevelBox").Level = ControlLevel.Simple;
         Dispatcher.UIThread.RunJobs();
         Assert.True(create.IsEnabled);
         dialog.Close();
@@ -195,7 +195,7 @@ public sealed class LevelTests : AppTestBase
         {
             Choose();
             Find<ComboBox>(dialog, "OverwriteBox").SelectedIndex = 2;
-            Find<LevelPicker>(dialog, "LevelBox").Level = ControlLevel.Simple;
+            Find<LevelSwitch>(dialog, "LevelBox").Level = ControlLevel.Simple;
         });
         Assert.Equal(new ExtractRequest(Output, OverwriteMode.Rename), request);
     }

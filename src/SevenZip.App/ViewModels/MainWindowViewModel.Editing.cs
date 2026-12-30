@@ -364,6 +364,6 @@ public sealed partial class MainWindowViewModel
     /// <summary>Says in the status that the second pass of the bar is the encryption.</summary>
     private sealed class EncryptingProgress(IProgress<OperationProgress> progress) : IProgress<OperationProgress>
     {
-        public void Report(OperationProgress value) => progress.Report(value with { CurrentPath = "(encrypting)" });
+        public void Report(OperationProgress value) => progress.Report(value with { CurrentPath = "(encrypting)", CurrentCompleted = value.Completed, CurrentTotal = value.Total });
     }
 }

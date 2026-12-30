@@ -16,8 +16,12 @@ A free archive manager for macOS, Windows and Linux. Browse, extract, create and
 - Searches names in all folders of an archive, and shows CRC-32, MD5, SHA-1, SHA-256 and SHA-512 checksums
 - Creates and checks `.sha256` files
 - Keeps the mark of downloaded archives on extracted files, so macOS and Windows can check programs
+- Shows text, pictures and archives without another app, and archive comments
+- Drags and copies files out of archives, and pastes files into them
+- Shows what takes the space in a folder or archive, and how well it compresses
 - Has dialogs in three sizes: Simple, Advanced and Professional, up to word size, solid blocks and 7-Zip parameters, and saves choices as presets
 - Takes [plugins](src/SevenZip.Plugins/README.md) for more formats, columns, views, panels, checksums and encryption
+- Shows the progress of each file and of everything, and can work in the background
 - Makes no network connections
 
 "Pitu" is Javanese for seven.
@@ -46,7 +50,7 @@ scripts/package-macos.sh       # writes dist/PituZip.app and a disk image
 scripts/package-portable.sh    # the same for Linux, and for Windows in Git Bash
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is organised.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is organised, and [CHANGELOG.md](CHANGELOG.md) lists what changed.
 
 ## Licence
 

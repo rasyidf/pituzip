@@ -17,14 +17,30 @@
 
     <Border DockPanel.Dock="Bottom" Padding="16,4" IsVisible="{Binding IsStatusVisible}"
             BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
-      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" MinHeight="22">
-        <TextBlock x:Name="StatusText" Classes="caption" Text="{Binding Status}" ToolTip.Tip="{Binding Status}"
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="12" MinHeight="22">
+        <TextBlock x:Name="StatusText" Classes="caption" Text="{Binding StatusText}" ToolTip.Tip="{Binding StatusText}"
                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         <ProgressBar Grid.Column="1" Width="180" VerticalAlignment="Center" IsVisible="{Binding IsBusy}"
                      Value="{Binding ProgressPercent}" IsIndeterminate="{Binding IsProgressUnknown}"
                      AutomationProperties.Name="Progress" />
-        <Button x:Name="CancelButton" Grid.Column="2" Content="Cancel" Classes="slim" IsVisible="{Binding IsBusy}"
+        <Button x:Name="ProgressButton" Grid.Column="2" Content="Details" Classes="slim" IsVisible="{Binding Progress.CanOpenWindow}"
+                Command="{Binding ShowProgressCommand}" ToolTip.Tip="Open the progress window" />
+        <Button x:Name="CancelButton" Grid.Column="3" Content="Cancel" Classes="slim" IsVisible="{Binding IsBusy}"
                 Command="{Binding CancelCommand}" />
+        <ItemsControl x:Name="StatusFacts" Grid.Column="4" ItemsSource="{Binding StatusFacts}" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Border BorderThickness="1,0,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Padding="10,0">
+                <TextBlock Classes="caption" Text="{Binding}" />
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
       </Grid>
     </Border>
 
@@ -84,7 +100,9 @@
             <DataGrid.ContextFlyout>
               <!-- A flyout, as macOS shows an empty window for a ContextMenu. Only what fits the selection. Without one, the items are for the archive. -->
               <MenuFlyout>
-                <MenuItem Header="Open" Click="OnOpenSelected" IsVisible="{Binding HasOneItemSelected}" />
+                <MenuItem Header="Open" Click="OnOpenSelected" IsVisible="{Binding CanOpenSelected}" />
+                <MenuItem Header="Preview" InputGesture="Space" Command="{Binding PreviewCommand}" IsVisible="{Binding CanPreview}" />
+                <MenuItem Header="Open in default app" Command="{Binding OpenInDefaultAppCommand}" IsVisible="{Binding CanOpenInDefaultApp}" />
                 <Separator IsVisible="{Binding HasOneItemSelected}" />
                 <MenuItem Header="{Binding ExtractItemsLabel}" Command="{Binding ExtractCommand}" />
                 <MenuItem Header="{Binding TestItemsLabel}" Command="{Binding TestCommand}" />
@@ -94,6 +112,9 @@
                 <MenuItem Header="Rename…" Command="{Binding RenameCommand}" IsVisible="{Binding HasOneItemSelected}" />
                 <MenuItem Header="Delete…" Command="{Binding DeleteCommand}" IsVisible="{Binding HasItemsSelected}" />
                 <Separator />
+                <MenuItem Header="Copy" Command="{Binding CopyCommand}" IsVisible="{Binding HasItemsSelected}" />
+                <MenuItem Header="Paste" Command="{Binding PasteCommand}" IsVisible="{Binding !HasItemsSelected}" />
+                <MenuItem Header="Analyze…" Command="{Binding AnalyzeCommand}" />
                 <MenuItem x:Name="RevealItem" Command="{Binding RevealCommand}" IsVisible="{Binding !HasItemsSelected}" />
                 <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
                 <Separator IsVisible="{Binding !HasItemsSelected}" />
@@ -105,12 +126,7 @@
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="m:ArchiveNode">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="12,0">
-                      <Panel>
-                        <ui:FASymbolIcon Symbol="FolderFilled" FontSize="16" IsVisible="{Binding IsDirectory}"
-                                         Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-                        <ui:FASymbolIcon Symbol="Document" FontSize="16" IsVisible="{Binding !IsDirectory}"
-                                         Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                      </Panel>
+                      <views:ItemIcon Kind="{Binding Kind}" />
                       <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip.Tip="{Binding Name}"
                                  TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     </Grid>

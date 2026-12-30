@@ -7,14 +7,18 @@ internal sealed class SharedProgress(IProgress<OperationProgress> progress, ulon
 {
     private readonly Lock _lock = new();
     private ulong _completed;
+    private Part? _shown;
+    private OperationProgress _item;
 
-    /// <summary>Creates the receiver for one thread.</summary>
-    public IProgress<OperationProgress> AddPart() => new Part(this);
+    /// <summary>Creates the receiver for one thread. Dispose it when the thread is done.</summary>
+    public Part AddPart() => new(this);
 
-    private sealed class Part(SharedProgress owner) : IProgress<OperationProgress>
+    /// <summary>Receives the progress of one thread.</summary>
+    internal sealed class Part(SharedProgress owner) : IProgress<OperationProgress>, IDisposable
     {
         private ulong _last;
 
+        /// <inheritdoc />
         public void Report(OperationProgress value)
         {
             lock (owner._lock)
@@ -26,10 +30,29 @@ internal sealed class SharedProgress(IProgress<OperationProgress> progress, ulon
                     _last = value.Completed;
                 }
 
-                owner.Report(value.CurrentPath);
+                // Only the items of one thread are shown, as they would otherwise change back and forth.
+                owner._shown ??= this;
+                if (owner._shown == this)
+                {
+                    owner._item = value;
+                }
+
+                owner.Report();
+            }
+        }
+
+        /// <summary>Lets another thread show its items.</summary>
+        public void Dispose()
+        {
+            lock (owner._lock)
+            {
+                if (owner._shown == this)
+                {
+                    owner._shown = null;
+                }
             }
         }
     }
 
-    private void Report(string? path) => progress.Report(new OperationProgress(_completed, total, path));
+    private void Report() => progress.Report(_item with { Completed = _completed, Total = total });
 }

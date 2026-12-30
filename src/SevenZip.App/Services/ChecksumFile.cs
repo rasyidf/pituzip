@@ -220,7 +220,7 @@ public static partial class ChecksumFile
         public void Report(OperationProgress value)
         {
             _current = value.Completed;
-            target?.Report(new OperationProgress(_before + _current, _total, _name));
+            target?.Report(value with { Completed = _before + _current, Total = _total, CurrentPath = _name });
         }
     }
 }

@@ -105,7 +105,8 @@ public sealed class NestedAndSearchTests : AppTestBase
     public async Task Opens_a_file_with_its_app_and_removes_the_copy_at_the_end()
     {
         await ViewModel.OpenPathAsync(CreateZip("a.zip", ("docs/note.txt", Text("hello"))));
-        await ViewModel.OpenItemCommand.ExecuteAsync(ViewModel.Items[0].Children[0]);
+        ViewModel.SelectedItems = [ViewModel.Items[0].Children[0]];
+        await ViewModel.OpenInDefaultAppCommand.ExecuteAsync(null);
 
         string opened = Assert.Single(Dialogs.OpenedFiles);
         Assert.Equal("note.txt", Path.GetFileName(opened));
@@ -120,7 +121,8 @@ public sealed class NestedAndSearchTests : AppTestBase
     {
         Dialogs.Confirm = false;
         await ViewModel.OpenPathAsync(CreateZip("a.zip", ("setup.EXE", Text("MZ"))));
-        await ViewModel.OpenItemCommand.ExecuteAsync(ViewModel.Items[0]);
+        ViewModel.SelectedItems = [ViewModel.Items[0]];
+        await ViewModel.OpenInDefaultAppCommand.ExecuteAsync(null);
         Assert.Single(Dialogs.Confirmations);
         Assert.Empty(Dialogs.OpenedFiles);
     }

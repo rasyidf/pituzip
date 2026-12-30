@@ -75,7 +75,8 @@ public sealed class AgeArchiveTests : AppTestBase
         Dialogs.Passwords.Enqueue(AgePassword);
         await app.OpenPathAsync(path);
         app.NavigateCommand.Execute(app.Items[0]);
-        await app.OpenItemCommand.ExecuteAsync(app.Items[0]);
+        app.SelectedItems = [app.Items[0]];
+        await app.OpenInDefaultAppCommand.ExecuteAsync(null);
         Assert.Equal("0083;65000000;Safari;", await Xattr("-p", "com.apple.quarantine", Assert.Single(Dialogs.OpenedFiles)));
     }
 

@@ -10,7 +10,7 @@ Last checked on 30 December 2026: PituZip 0.2.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | --- | --- | --- |
 | 7-Zip | Small 7z archives, many formats, exact control | Its library does the packing. Same methods and parameters, `.sha256` files, flat view |
 | NanaZip | Safe defaults and a modern look on Windows | Marks all files from downloads, unpacks everything around a program, stays with standard 7z |
-| WinRAR | Repair of damaged archives, and time savers | Named presets, a folder for each of several archives. Still to come: comments, converting, dates in names |
+| WinRAR | Repair of damaged archives, and time savers | Named presets, a folder for each of several archives. Shows comments. Still to come: converting, dates in names |
 | PituZip | The same app on macOS, Windows and Linux; three dialog levels; age encryption for every format | |
 
 ## Comparison
@@ -41,7 +41,7 @@ Last checked on 30 December 2026: PituZip 0.2.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | Asks before using a lot of memory to extract | No | For rar above 4 GB | Yes\* | For rar, limit can be set |
 | Repairs damaged archives | No | No, only by hand | No\* | Yes, if the archive has recovery data |
 | Deletes leftover temporary files | At every start | Menu item | Menu item\* | Some, at a later start |
-| Saved passwords | Never | ? | ? | Yes |
+| Saved passwords | Not yet | ? | ? | Yes |
 
 ### Everyday use
 
@@ -58,8 +58,8 @@ Last checked on 30 December 2026: PituZip 0.2.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | Creates and checks `.sha256` files | Yes | Yes | Yes\* | ? |
 | Searches | Names | ? | ? | Names and content |
 | Right-click menu of the file manager | No | Windows | Windows, also the new menu of Windows 11 | Windows |
-| Drag files out | No | Yes | Yes\* | ? |
-| Archive comments | No | ? | ? | Yes |
+| Drag files out | Yes | Yes | Yes\* | ? |
+| Archive comments | Shows them | ? | ? | Yes |
 | Converts archives | No | ? | ? | Yes |
 | Date in the archive name | No | ? | ? | Yes |
 | Deletes the originals after packing | No | Option | Option\* | Option |
@@ -70,7 +70,7 @@ Last checked on 30 December 2026: PituZip 0.2.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 
 ### Done
 
-Everything here is in 0.2.0.
+Everything here is in 0.2.0, except the rows marked 0.3, which are not released yet.
 
 | Feature | Seen in |
 | --- | --- |
@@ -89,6 +89,11 @@ Everything here is in 0.2.0.
 | Named presets | WinRAR |
 | Zip files are extracted on several cores. See [Speed](#speed) | |
 | Everything is unpacked when you open a program | NanaZip |
+| 0.3: Drag and copy files out, paste files in | 7-Zip |
+| 0.3: Archive comments, reading only | WinRAR |
+| 0.3: Preview of text, pictures and archives | WinRAR |
+| 0.3: Analysis of folders and archives, with charts | |
+| 0.3: Progress of the current file and of everything, work in the background with an icon | WinRAR |
 
 ### Before the release
 
@@ -101,12 +106,12 @@ In the suggested order: the most use for the least work first. None of these is 
 
 | Feature | Seen in | Size | Notes |
 | --- | --- | --- | --- |
+| Password manager | WinRAR | Medium | Saves passwords only if you want, and picks one by the name of the archive. To decide first: where they are kept |
 | Ask before using a lot of memory to extract | 7-Zip, WinRAR | Small | The create dialog has an estimate already |
 | Create zip files on several cores, also from one large file | | Medium | Works in the prototype. Still needs passwords, parts, progress and skipped files. See [Speed](#speed) |
 | Assembler code in the Linux x64 library | 7-Zip | Small | The build leaves it out, because it needs an extra tool. The gain is not measured |
 | Date in the archive name | WinRAR | Small | Fits into presets |
-| Show archive comments | WinRAR | Small | Reading only at first |
-| Drag files out of the window | 7-Zip | Medium | Files have to be unpacked before the drop |
+| Change archive comments | WinRAR | Medium | Showing them works already |
 | Convert archives | WinRAR | Medium | Unpack and pack again, for several at once |
 | Right-click menu in Finder and Explorer | all three | Large | Separate work for each system |
 | Create tar.zst | NanaZip (Zstandard) | Medium | The 7-Zip library only unpacks Zstandard, so this needs another library |
@@ -126,7 +131,6 @@ In the suggested order: the most use for the least work first. None of these is 
 | PZip, a format of our own | Shelved after a [prototype](specs/pzip-format.md): 7z that sorts by type and has a larger dictionary is as small or smaller, and other programs can open it |
 | Creating rar | The licence of the RAR code in 7-Zip does not allow it |
 | Extra compression and encryption inside 7z | Other programs could not open the files. NanaZip stopped offering these in 7.0 |
-| Saved passwords | PituZip never stores passwords |
 | Compressing on the graphics card (GPU) or NPU | LZMA2 decodes one bit after another, which does not fit a GPU. Deflate could, but needs separate code for each brand. An NPU only does the maths of neural networks. More processor cores bring more for less work |
 | Self-extracting files, benchmark, dozens of checksums | Little use for most people |
 

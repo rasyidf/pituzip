@@ -64,7 +64,12 @@ public sealed partial class ExtractDialog : Window
         bool advanced = LevelBox.Level >= ControlLevel.Advanced;
         PathsField.IsVisible = advanced;
         PasswordField.IsVisible = advanced && _needsPassword;
-        FilterField.IsVisible = LevelBox.Level == ControlLevel.Professional;
+        IncludeField.IsVisible = LevelBox.Level == ControlLevel.Professional;
+        ExcludeField.IsVisible = IncludeField.IsVisible;
+        FilesHeader.IsVisible = advanced;
+        OptionsHeader.IsVisible = advanced;
+        LevelSwitch.Resize(this, LevelBox.Level);
+        Fields.Columns = PasswordFields.Columns = OptionFields.Columns = LevelSwitch.Columns(LevelBox.Level);
         DuplicateRootBox.IsVisible = advanced;
         DuplicateRootBox.IsEnabled = PathModes[PathsBox.SelectedIndex] == PathMode.Full;
     }
@@ -102,8 +107,8 @@ public sealed partial class ExtractDialog : Window
             Paths = advanced ? PathModes[PathsBox.SelectedIndex] : PathMode.Full,
             AvoidDuplicateRoot = advanced && DuplicateRootBox is { IsEnabled: true, IsChecked: true },
             Password = PasswordField.IsVisible && !string.IsNullOrEmpty(PasswordBox.Text) ? PasswordBox.Text : null,
-            Include = FilterField.IsVisible ? IncludeBox.Text ?? string.Empty : string.Empty,
-            Exclude = FilterField.IsVisible ? ExcludeBox.Text ?? string.Empty : string.Empty,
+            Include = IncludeField.IsVisible ? IncludeBox.Text ?? string.Empty : string.Empty,
+            Exclude = ExcludeField.IsVisible ? ExcludeBox.Text ?? string.Empty : string.Empty,
         });
     }
 

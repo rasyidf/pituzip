@@ -23,6 +23,9 @@ public sealed record DiskItem(string Path, bool IsDirectory, long? Size, DateTim
     /// <summary>True if the extension is that of a common archive format or of an encryption.</summary>
     public bool IsArchive => !IsDirectory && (IsEncryptedArchive || HasArchiveExtension(Path));
 
+    /// <summary>Kind of item, for the icon.</summary>
+    public FileKind Kind => IsArchive ? FileKind.Archive : FileKinds.Of(Name, IsDirectory);
+
     /// <summary>True for files that do not look like archives.</summary>
     public bool IsPlainFile => !IsDirectory && !IsArchive;
 

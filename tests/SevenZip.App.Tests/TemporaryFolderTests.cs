@@ -61,7 +61,8 @@ public sealed class TemporaryFolderTests : AppTestBase
         await ViewModel.OpenPathAsync(CreateZip("tool.zip",
             ("tool/run.exe", Encoding.UTF8.GetBytes("x")), ("tool/lib/data.txt", Encoding.UTF8.GetBytes("d")), ("notes.txt", Encoding.UTF8.GetBytes("n"))));
         ViewModel.NavigateCommand.Execute(ViewModel.Items.Single(i => i.Name == "tool"));
-        await ViewModel.OpenItemCommand.ExecuteAsync(ViewModel.Items.Single(i => i.Name == "run.exe"));
+        ViewModel.SelectedItems = [ViewModel.Items.Single(i => i.Name == "run.exe")];
+        await ViewModel.OpenInDefaultAppCommand.ExecuteAsync(null);
 
         string opened = Assert.Single(Dialogs.OpenedFiles);
         Assert.Equal("run.exe", Path.GetFileName(opened));
@@ -82,7 +83,8 @@ public sealed class TemporaryFolderTests : AppTestBase
         string path = absolute ? victim : "../" + string.Concat(Enumerable.Repeat("../", 20)) + victim.TrimStart('/');
         await ViewModel.OpenPathAsync(CreateZip("bad.zip", (path, Encoding.UTF8.GetBytes("bad")), ("a.txt", Encoding.UTF8.GetBytes("a"))));
         ViewModel.ToggleFlatCommand.Execute(null);
-        await ViewModel.OpenItemCommand.ExecuteAsync(ViewModel.Items.Single(i => i.Name == "victim.exe"));
+        ViewModel.SelectedItems = [ViewModel.Items.Single(i => i.Name == "victim.exe")];
+        await ViewModel.OpenInDefaultAppCommand.ExecuteAsync(null);
 
         Assert.Single(Dialogs.Confirmations);
         Assert.Empty(Dialogs.OpenedFiles);

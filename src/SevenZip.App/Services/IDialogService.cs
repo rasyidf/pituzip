@@ -1,3 +1,4 @@
+using SevenZip.App.Models;
 using SevenZip.Engine;
 using SevenZip.Plugins;
 
@@ -117,6 +118,18 @@ public interface IDialogService
 
     /// <summary>Puts text on the clipboard.</summary>
     Task CopyTextAsync(string text);
+
+    /// <summary>Puts files and folders on the clipboard, as the file manager does.</summary>
+    Task CopyFilesAsync(IReadOnlyList<string> paths);
+
+    /// <summary>The files and folders on the clipboard, or none.</summary>
+    Task<IReadOnlyList<string>> GetCopiedFilesAsync();
+
+    /// <summary>Shows a file in a window of this app. Returns true if the user wants to open it with its usual app.</summary>
+    Task<bool> ShowPreviewAsync(FilePreview preview);
+
+    /// <summary>Shows what takes the space in a folder or archive.</summary>
+    Task ShowAnalysisAsync(SizeAnalysis analysis);
 
     /// <summary>Asks for a new name.</summary>
     Task<string?> AskNameAsync(string currentName);

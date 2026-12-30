@@ -59,8 +59,7 @@ public sealed partial class MainWindowViewModel
     private bool IsOpen(string file) => _archive?.FilePath == file || _outer.Any(o => o.Archive.FilePath == file);
 
     /// <summary>
-    /// Opens an item of the list: folders and archives are shown here, other files are unpacked to a temporary
-    /// folder and opened with their usual app.
+    /// Opens an item of the list: folders and archives are shown in it, other files in a preview.
     /// </summary>
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task OpenItemAsync(ArchiveNode? node)
@@ -71,8 +70,23 @@ public sealed partial class MainWindowViewModel
             return;
         }
 
-        bool isArchive = DiskItem.HasArchiveExtension(node.Name, _encryptionExtensions);
-        if (!isArchive && CanRun(node) && !await _dialogs.ConfirmAsync("Open a program",
+        if (!LooksLikeArchive(node))
+        {
+            await PreviewAsync(node);
+        }
+        else if (await UnpackToTemporaryAsync(node.Entry!) is { } path)
+        {
+            await OpenNestedAsync(path);
+        }
+    }
+
+    private bool LooksLikeArchive(ArchiveNode node) => !node.IsDirectory && DiskItem.HasArchiveExtension(node.Name, _encryptionExtensions);
+
+    /// <summary>Unpacks a file to a temporary folder and opens it with its usual app. Asks first if it may be a program.</summary>
+    private async Task OpenInDefaultAppAsync(ArchiveNode node)
+    {
+        bool isProgram = CanRun(node);
+        if (isProgram && !await _dialogs.ConfirmAsync("Open a program",
             $"{node.Name} may be a program or script. Only open it if you trust where the archive came from. "
                 + "The whole archive is unpacked to a temporary folder first, so that it finds its files.", "Open"))
         {
@@ -80,19 +94,11 @@ public sealed partial class MainWindowViewModel
         }
 
         // A program often needs the files around it.
-        if (await UnpackToTemporaryAsync(node.Entry!, withOthers: !isArchive && CanRun(node)) is not { } path)
+        if (await UnpackToTemporaryAsync(node.Entry!, withOthers: isProgram) is { } path)
         {
-            return;
+            ShowFolderStatus();
+            await _dialogs.OpenFileAsync(path);
         }
-
-        if (isArchive)
-        {
-            await OpenNestedAsync(path);
-            return;
-        }
-
-        ShowFolderStatus();
-        await _dialogs.OpenFileAsync(path);
     }
 
     /// <summary>Goes straight to the content of files such as .tar.gz, which are one archive inside another.</summary>

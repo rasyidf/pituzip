@@ -38,6 +38,7 @@ public sealed partial class MainWindow : Window
         ItemsGrid.SelectionChanged += (_, _) => UpdateSelection();
         ItemsGrid.DoubleTapped += OnGridDoubleTapped;
         ListMenu.Attach(ItemsGrid);
+        DragOut.Attach(ItemsGrid, () => ViewModel);
         RevealItem.Header = MainMenu.FileManagerLabel;
 
         // Tunnel, because the grid itself uses Enter to move to the next row.
@@ -229,6 +230,10 @@ public sealed partial class MainWindow : Window
             ItemsGrid.Focus();
             e.Handled = true;
         }
+        else if ((ItemsGrid.IsKeyboardFocusWithin || DiskView.Grid.IsKeyboardFocusWithin) && FindListCommand(viewModel, e, command) is { } listCommand)
+        {
+            Execute(listCommand, null, e);
+        }
         else if (ItemsGrid.IsKeyboardFocusWithin)
         {
             if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && ItemsGrid.SelectedItem is ArchiveNode node)
@@ -250,6 +255,16 @@ public sealed partial class MainWindow : Window
             }
         }
     }
+
+    /// <summary>Keys that do the same in both lists.</summary>
+    private static System.Windows.Input.ICommand? FindListCommand(MainWindowViewModel viewModel, KeyEventArgs e, KeyModifiers command) =>
+        (e.Key, e.KeyModifiers) switch
+        {
+            (Key.Space, KeyModifiers.None) => viewModel.PreviewCommand,
+            (Key.C, var keys) when keys == command => viewModel.CopyCommand,
+            (Key.V, var keys) when keys == command => viewModel.PasteCommand,
+            _ => null,
+        };
 
     private void Open(ArchiveNode node)
     {
@@ -280,7 +295,7 @@ public sealed partial class MainWindow : Window
 
     private void OnDragOver(object? sender, DragEventArgs e)
     {
-        bool accept = ViewModel is { IsBusy: false } && e.DataTransfer.Contains(DataFormat.File);
+        bool accept = !DragOut.IsActive && ViewModel is { IsBusy: false } && e.DataTransfer.Contains(DataFormat.File);
         bool open = IsOverOpen(e);
         DropOpen.IsEnabled = CanOpen(e);
         DropOpenText.Text = DropOpen.IsEnabled && LocalPaths(e).Length > 1 ? "Extract all" : "Open";
@@ -296,7 +311,7 @@ public sealed partial class MainWindow : Window
         DropHint.IsVisible = false;
         e.Handled = true;
         string[] paths = LocalPaths(e);
-        if (paths.Length == 0 || ViewModel is not { } viewModel)
+        if (DragOut.IsActive || paths.Length == 0 || ViewModel is not { } viewModel)
         {
             return;
         }
