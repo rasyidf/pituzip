@@ -71,8 +71,11 @@ The built-in one is [age](https://age-encryption.org) with a password. It uses
 
 1. Set the version in `Directory.Build.props`. Put the date in [CHANGELOG.md](CHANGELOG.md), and write its main points into
    `.github/release-notes.md`, which becomes the text of the release. Set `softwareVersion` in `docs/index.html` too.
-2. Push a tag such as `v0.2.0`. The workflow builds, tests and packages the app on macOS, Linux and Windows, then publishes
-   all files.
+2. Push a tag such as `v0.2.0`. The workflow builds, tests and packages the app on Macs with Intel, Linux and Windows, then
+   makes a draft release with all files.
+3. On a Mac with Apple silicon, check out the tag and run `scripts/release-macos.sh`. It tests and packages the app there, and
+   adds the disk image and its checksum to the draft. GitHub often has no such Mac free, so the workflow leaves it out.
+4. Look at the draft, then publish it with `gh release edit v0.2.0 --draft=false --latest`.
 
 `packaging/macos/icon.swift` draws the app icon:
 

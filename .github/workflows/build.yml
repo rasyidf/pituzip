@@ -31,7 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: macos-15, name: macos-arm64 }
+          # Apple silicon is built with scripts/release-macos.sh: GitHub often has no such machine free.
           - { runner: macos-15-intel, name: macos-x64 }
           # The oldest Ubuntu there is, so the engine also loads on older distributions.
           - { runner: ubuntu-22.04, name: linux-x64 }
@@ -81,7 +81,8 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: artifacts
-      - name: Publish the release
+      # A draft, because the file for Apple silicon is still missing.
+      - name: Draft the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -91,4 +92,4 @@ jobs:
           find artifacts -name '7z2606-src.7z' -exec cp {} release/ \;
           cd release
           sha256sum -- * > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --title "PituZip ${GITHUB_REF_NAME#v}" --notes-file ../.github/release-notes.md -- *
+          gh release create "$GITHUB_REF_NAME" --draft --title "PituZip ${GITHUB_REF_NAME#v}" --notes-file ../.github/release-notes.md -- *
