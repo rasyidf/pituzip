@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:vm="using:SevenZip.App.ViewModels"
+             xmlns:m="using:SevenZip.App.Models"
+             xmlns:views="using:SevenZip.App.Views"
+             x:Class="SevenZip.App.Views.DiskList"
+             x:DataType="vm:MainWindowViewModel">
+  <Panel>
+    <DataGrid x:Name="DiskGrid" ItemsSource="{Binding Start.Items}" IsReadOnly="True" SelectionMode="Extended"
+              CanUserResizeColumns="True" CanUserReorderColumns="False" GridLinesVisibility="None"
+              HeadersVisibility="Column">
+      <DataGrid.ContextFlyout>
+        <!-- A flyout, as macOS shows an empty window for a ContextMenu. Only what fits the selection. Without one, the items are for the folder. -->
+        <MenuFlyout>
+          <MenuItem Header="{Binding Start.OpenLabel}" Click="OnOpenSelected" IsVisible="{Binding Start.HasOneSelected}" />
+          <MenuItem Header="Open in default app" Command="{Binding OpenInDefaultAppCommand}" IsVisible="{Binding Start.HasOnePlainFileSelected}" />
+          <Separator IsVisible="{Binding Start.HasOneSelected}" />
+          <MenuItem Header="{Binding Start.ExtractLabel}" Command="{Binding ExtractSelectedCommand}"
+                    IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
+          <MenuItem Header="Extract here" Command="{Binding ExtractBesideCommand}" IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
+          <MenuItem Header="{Binding ExtractToFolderLabel}" Command="{Binding ExtractToFolderCommand}"
+                    IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
+          <MenuItem Header="{Binding Start.TestLabel}" Command="{Binding TestSelectedCommand}"
+                    IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
+          <MenuItem Header="{Binding Start.CompressLabel}" Command="{Binding CompressSelectedCommand}"
+                    IsVisible="{Binding Start.HasSelection}" />
+          <MenuItem Header="Compress this folder…" Command="{Binding CompressFolderCommand}" IsVisible="{Binding !Start.HasSelection}" />
+          <Separator IsVisible="{Binding Start.HasOnlyFilesSelected}" />
+          <MenuItem Header="Checksums…" Command="{Binding AllChecksumsCommand}" IsVisible="{Binding Start.HasOneFileSelected}" />
+          <MenuItem Header="Create SHA-256 file" Command="{Binding CreateChecksumFileCommand}"
+                    IsVisible="{Binding Start.HasOnlyFilesSelected}" />
+          <Separator />
+          <MenuItem x:Name="RevealItem" Command="{Binding RevealCommand}" />
+          <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
+          <Separator IsVisible="{Binding !Start.HasSelection}" />
+          <MenuItem Header="Show hidden files" ToggleType="CheckBox" IsChecked="{Binding Settings.ShowHidden, Mode=OneWay}"
+                    Command="{Binding ToggleHiddenCommand}" IsVisible="{Binding !Start.HasSelection}" />
+        </MenuFlyout>
+      </DataGrid.ContextFlyout>
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="Name" Width="*" SortMemberPath="Name" MinWidth="160">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="m:DiskItem">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="12,0">
+                <Panel>
+                  <ui:FASymbolIcon Symbol="FolderFilled" FontSize="16" IsVisible="{Binding IsDirectory}"
+                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                  <ui:FASymbolIcon Symbol="ZipFolderFilled" FontSize="16" IsVisible="{Binding IsArchive}"
+                                   Foreground="{DynamicResource ArchiveIconBrush}" />
+                  <ui:FASymbolIcon Symbol="Document" FontSize="16" IsVisible="{Binding IsPlainFile}"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </Panel>
+                <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip.Tip="{Binding Name}"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" SortMemberPath="Size" Width="90" />
+        <DataGridTextColumn Header="Modified" Binding="{Binding ModifiedText}" SortMemberPath="ModifiedUtc" Width="140" />
+      </DataGrid.Columns>
+    </DataGrid>
+    <TextBlock Classes="caption" Text="{Binding Start.Message}" IsVisible="{Binding Start.HasMessage}" MaxWidth="360" IsHitTestVisible="False"
+               TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" />
+  </Panel>
+</UserControl>

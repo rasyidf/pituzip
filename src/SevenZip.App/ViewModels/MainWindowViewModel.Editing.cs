@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using SevenZip.App.Models;
 using SevenZip.App.Services;
 using SevenZip.Engine;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.ViewModels;
 
@@ -13,14 +14,15 @@ public sealed partial class MainWindowViewModel
     public bool CanEdit => IsIdle && IsEditable;
 
     /// <summary>Explains the Add button, or why it is off.</summary>
-    public string EditTip => !HasArchive ? "Open or create an archive first"
+    public string EditTip => !IsArchiveShown ? "Open or create an archive first"
+        : IsDecrypted && !HasOuter ? "This archive is encrypted. Extract it first to change it"
         : IsNested ? "Extract this archive from the other one first to change it"
         : IsEditable ? "Add to the current folder" : "This archive can only be read";
 
     /// <summary>What dropping files on the right half of the window does.</summary>
     public string DropActionText => IsEditable ? $"Add to {CurrentFolder?.Name}" : "Create a new archive";
 
-    private bool IsEditable => _archive is { CanEdit: true } && !IsNested;
+    private bool IsEditable => IsExplorer && _archive is { CanEdit: true } && !IsNested;
 
     private bool CanRename => CanEdit && SelectedItems.Count == 1;
 
@@ -118,49 +120,115 @@ public sealed partial class MainWindowViewModel
         }
 
         string items = paths.Count == 1 ? Path.GetFileName(Path.TrimEndingDirectorySeparator(paths[0])) : $"{paths.Count} items";
-        if (await _dialogs.AskCompressAsync(SuggestArchivePath(paths), items) is not { } request)
+        if (await _dialogs.AskCompressAsync(SuggestArchivePath(paths), items, paths is [var only] && File.Exists(only) ? only : null) is not { } request)
         {
             return;
         }
 
-        string name = Path.GetFileName(request.Path);
-        bool exists = File.Exists(request.Path);
+        if (Extensions.Formats.FirstOrDefault(f => f.Id == request.Format) is not { } format)
+        {
+            await _dialogs.ShowMessageAsync("Unknown format", $"The format {request.Format} is not available.");
+            return;
+        }
+
+        IArchiveEncryption? outer = null;
+        if (request.OuterEncryption is { } id)
+        {
+            outer = Extensions.Encryptions.FirstOrDefault(e => e.Id == id);
+            if (outer is null)
+            {
+                await _dialogs.ShowMessageAsync("Unknown encryption", $"The encryption {id} is not available.");
+                return;
+            }
+
+            if (request.VolumeBytes is not null || string.IsNullOrEmpty(request.Password))
+            {
+                await _dialogs.ShowMessageAsync("Cannot encrypt", request.VolumeBytes is not null
+                    ? "An archive with this encryption cannot be split into parts."
+                    : "Enter a password to encrypt the archive.");
+                return;
+            }
+        }
+
+        // The file to open afterwards: a split archive has no file with the plain name, and an outer encryption adds to it.
+        string target = Path.GetFullPath(request.VolumeBytes is not null ? SplitFile.PartPath(request.Path, 1)
+            : outer is null ? request.Path : $"{request.Path}.{outer.Extension}");
+        string name = Path.GetFileName(target);
+        bool exists = File.Exists(target);
         if (exists && !await _dialogs.ConfirmAsync("Replace archive", $"{name} already exists. Replace it?", "Replace"))
         {
             return;
         }
 
-        if (await ScanAsync(paths, string.Empty, request.Path) is not { } scan)
+        if (await ScanAsync(paths, string.Empty, target) is not { } scan)
         {
             return;
         }
 
-        IReadOnlyList<SourceItem> sources = request.SkipSystemFiles ? [.. scan.Items.Where(i => !IsSystemFile(i))] : scan.Items;
+        string whole = Path.GetFullPath(request.Path);
+        IReadOnlyList<SourceItem> sources = [.. scan.Items.Where(i => !(request.SkipSystemFiles && IsSystemFile(i))
+            && !(request.VolumeBytes is not null && SplitFile.IsPartOf(i.DiskPath, whole)))];
         OperationSummary? summary = null;
         bool completed = await RunAsync($"Creating {name}…", (progress, token) =>
         {
-            SevenZipLibrary engine = _library.Value;
-            var options = new CreateOptions(engine.Formats.Single(f => f.Name == request.Format))
-            {
-                Strength = request.Strength,
-                Password = request.Password,
-                EncryptNames = request.EncryptNames,
-                Method = request.Method,
-                DictionaryMegabytes = request.DictionaryMegabytes,
-                Solid = request.Solid,
-                Threads = request.Threads,
-            };
-            Directory.CreateDirectory(Path.GetDirectoryName(request.Path)!);
-            summary = engine.Create(request.Path, sources, options, exists, progress, token);
+            Directory.CreateDirectory(Path.GetDirectoryName(whole)!);
+            var job = new OutputJob(_library.Value, whole, sources, request, exists, progress, token);
+            summary = outer is null ? Guard(format.Name, () => format.Create(job)) : CreateEncrypted(format, outer, job, target);
         });
-        if (completed && !_disposed)
+        if (!completed || _disposed)
         {
-            await OpenPathAsync(request.Path, request.Password, string.Empty);
-            await ShowResultAsync("Compressed", summary!.SucceededCount, [.. scan.Issues, .. summary.Issues], $" into {name}");
-            if (request.TestAfterCreate && _archive?.FilePath == Path.GetFullPath(request.Path))
+            return;
+        }
+
+        if (format.CanOpen)
+        {
+            await OpenPathAsync(target, request.Password, string.Empty);
+        }
+        else
+        {
+            await Start.RefreshAsync();
+        }
+
+        await ShowResultAsync("Compressed", summary!.SucceededCount, [.. scan.Issues, .. summary.Issues], $" into {name}");
+        if (request.TestAfterCreate && format.CanOpen && OutermostPath == target)
+        {
+            await TestAsync();
+        }
+    }
+
+    /// <summary>
+    /// Writes the archive into a hidden folder beside the target and encrypts it from there. The plain archive never stays.
+    /// </summary>
+    private static OperationSummary CreateEncrypted(IOutputFormat format, IArchiveEncryption encryption, OutputJob job, string target)
+    {
+        // A folder, so the archive keeps its name: formats such as tar.gz name what is inside after it.
+        string folder = Path.Combine(Path.GetDirectoryName(target)!, $".{Guid.NewGuid():N}.7zpart");
+        if (OperatingSystem.IsWindows())
+        {
+            Directory.CreateDirectory(folder);
+        }
+        else
+        {
+            // Others who can read the target's folder must not see the plain archive in the meantime.
+            Directory.CreateDirectory(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        try
+        {
+            string plain = Path.Combine(folder, Path.GetFileName(job.Path));
+            OutputJob inside = job with { Path = plain, Settings = job.Settings with { Password = null }, Overwrite = false };
+            OperationSummary summary = Guard(format.Name, () => format.Create(inside));
+            Guard(encryption.Name, () =>
             {
-                await TestAsync();
-            }
+                EncryptedFile.Encrypt(encryption, plain, target, job.Settings.Password!, job.Overwrite,
+                    job.Progress is null ? null : new EncryptingProgress(job.Progress), job.CancellationToken);
+                return true;
+            });
+            return summary;
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
         }
     }
 
@@ -263,5 +331,11 @@ public sealed partial class MainWindowViewModel
         string name = paths.Count > 1 ? Path.GetFileName(folder)
             : Directory.Exists(first) ? Path.GetFileName(first) : Path.GetFileNameWithoutExtension(first);
         return Path.Combine(folder, name.Length == 0 ? "Archive" : name);
+    }
+
+    /// <summary>Says in the status that the second pass of the bar is the encryption.</summary>
+    private sealed class EncryptingProgress(IProgress<OperationProgress> progress) : IProgress<OperationProgress>
+    {
+        public void Report(OperationProgress value) => progress.Report(value with { CurrentPath = "(encrypting)" });
     }
 }

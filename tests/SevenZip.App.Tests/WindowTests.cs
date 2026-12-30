@@ -57,7 +57,7 @@ public sealed class WindowTests : AppTestBase
         grid.SelectedItems.Add(ViewModel.Items[1]);
         grid.SelectedItems.Add(ViewModel.Items[2]);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal("Extract selected (2)", window.FindControl<TextBlock>("ExtractText")!.Text);
+        Assert.Equal("Extract selected (2)", window.FindControl<Ribbon>("RibbonView")!.FindControl<TextBlock>("ExtractText")!.Text);
         window.Close();
     }
 

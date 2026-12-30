@@ -8,6 +8,7 @@ using SevenZip.App.Models;
 using SevenZip.App.Services;
 using SevenZip.App.Views;
 using SevenZip.Engine;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.Tests;
 
@@ -41,7 +42,7 @@ public sealed class DetailsAndOptionsTests : AppTestBase
         Assert.Equal("2 items", ViewModel.Details.Name);
 
         ViewModel.CloseCommand.Execute(null);
-        Assert.Equal("home", ViewModel.Details.Name);
+        Assert.Equal(Path.GetFileName(Root), ViewModel.Details.Name);
     }
 
     [Fact]
@@ -73,7 +74,7 @@ public sealed class DetailsAndOptionsTests : AppTestBase
         Assert.Equal(AppTheme.Dark, loaded.Theme);
         Assert.Equal("zip", loaded.Format);
 
-        File.WriteAllText(SettingsPath, """{"Theme":99,"Strength":4,"Format":"rar"}""");
+        File.WriteAllText(SettingsPath, """{"Theme":99,"Strength":4,"Format":null,"Level":9}""");
         loaded = new AppSettings(SettingsPath);
         Assert.Equal((AppTheme.System, CompressionStrength.Normal, "7z"), (loaded.Theme, loaded.Strength, loaded.Format));
         File.WriteAllText(SettingsPath, "{");
@@ -125,7 +126,8 @@ public sealed class DetailsAndOptionsTests : AppTestBase
         await Start.NavigateAsync(Home);
         string path = Path.Combine(Home, "a.zip");
         File.Move(CreateZip("a.zip", ("x.txt", [1])), path);
-        await ViewModel.ExtractDiskItemCommand.ExecuteAsync(DiskItem.List(Home).Single());
+        Start.SelectedItems = DiskItem.List(Home);
+        await ViewModel.ExtractSelectedCommand.ExecuteAsync(null);
         Assert.Equal(["x.txt"], OutputFiles());
         Assert.Equal([Output], Dialogs.Revealed);
     }
@@ -133,6 +135,7 @@ public sealed class DetailsAndOptionsTests : AppTestBase
     [AvaloniaFact]
     public async Task Compress_dialog_offers_matching_methods_and_remembers_choices()
     {
+        Settings.Level = ControlLevel.Advanced;
         var owner = new Window();
         owner.Show();
         var dialog = new CompressDialog(Path.Combine(Root, "x"), "x", Settings);
@@ -148,7 +151,7 @@ public sealed class DetailsAndOptionsTests : AppTestBase
         Assert.Equal(0, method.SelectedIndex);
         Assert.False(dialog.FindControl<Control>("SolidBox")!.IsVisible);
         method.SelectedIndex = 4;
-        dictionary.SelectedIndex = 2;
+        dictionary.SelectedIndex = 3;
         dialog.FindControl<CheckBox>("SkipSystemFilesBox")!.IsChecked = true;
         Dispatcher.UIThread.RunJobs();
         dialog.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
@@ -169,12 +172,12 @@ public sealed class DetailsAndOptionsTests : AppTestBase
         await ViewModel.OpenPathAsync(Fixture("plain.7z"));
         Dispatcher.UIThread.RunJobs();
         Control details = window.FindControl<Control>("DetailsView")!;
-        Assert.True(details.IsVisible);
+        Assert.True(details.IsEffectivelyVisible);
 
         RawInputModifiers command = OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control;
         window.KeyPressQwerty(PhysicalKey.I, command);
         Dispatcher.UIThread.RunJobs();
-        Assert.False(details.IsVisible);
+        Assert.False(details.IsEffectivelyVisible);
 
         window.SelectAll();
         Dispatcher.UIThread.RunJobs();

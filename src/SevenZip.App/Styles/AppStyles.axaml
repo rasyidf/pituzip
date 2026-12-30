@@ -97,8 +97,32 @@
   <Style Selector="StackPanel.field">
     <Setter Property="Spacing" Value="4" />
   </Style>
-  <Style Selector="StackPanel.field ComboBox">
+  <Style Selector="StackPanel.field > ComboBox">
     <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <!-- Radio buttons that look like one control with parts. -->
+  <Style Selector="StackPanel.segments">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="4" />
+  </Style>
+  <Style Selector="StackPanel.segments RadioButton">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="Segment" Background="Transparent" CornerRadius="4" Padding="12,5" BorderThickness="1" BorderBrush="Transparent">
+          <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontSize="13" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="StackPanel.segments RadioButton:pointerover /template/ Border#Segment">
+    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+  </Style>
+  <Style Selector="StackPanel.segments RadioButton:checked">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="StackPanel.segments RadioButton:checked /template/ Border#Segment">
+    <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
   </Style>
   <Style Selector="Button.slim">
     <Setter Property="Padding" Value="8,0" />
@@ -113,6 +137,8 @@
   <Style Selector="DataGrid">
     <Setter Property="RowHeight" Value="28" />
     <Setter Property="ColumnHeaderHeight" Value="28" />
+    <!-- Without a background, clicks below the last row go through the list. -->
+    <Setter Property="Background" Value="Transparent" />
   </Style>
   <Style Selector="DataGridCell">
     <Setter Property="FontSize" Value="13" />
@@ -177,11 +203,118 @@
     <Setter Property="TextAlignment" Value="Center" />
   </Style>
 
-  <!-- Lines up with the list: the start page keeps a margin above it, the archive view does not. -->
-  <Style Selector="views|DetailsPane">
-    <Setter Property="Margin" Value="0,12,12,12" />
+  <!-- The compact ribbon -->
+  <Style Selector="Border.ribbon">
+    <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
+    <Setter Property="BorderThickness" Value="0,1" />
+    <Setter Property="Padding" Value="12,5" />
   </Style>
-  <Style Selector="views|DetailsPane.inArchive">
-    <Setter Property="Margin" Value="0,0,12,12" />
+  <Style Selector="StackPanel.commands">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="4" />
+  </Style>
+  <Style Selector="Border.separator">
+    <Setter Property="Width" Value="1" />
+    <Setter Property="Margin" Value="6,5" />
+    <Setter Property="Background" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
+  </Style>
+  <Style Selector="StackPanel.tabs">
+    <Setter Property="Orientation" Value="Horizontal" />
+  </Style>
+  <Style Selector="StackPanel.tabs RadioButton">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="Transparent">
+          <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontSize="13"
+                            Margin="12,0" VerticalAlignment="Center" />
+          <Border x:Name="Mark" Height="2" Margin="12,0" CornerRadius="1" VerticalAlignment="Bottom"
+                  Background="{DynamicResource AccentFillColorDefaultBrush}" IsVisible="False" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+  </Style>
+  <Style Selector="StackPanel.tabs RadioButton:pointerover, StackPanel.tabs RadioButton:checked">
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+  </Style>
+  <Style Selector="StackPanel.tabs RadioButton:checked /template/ Border#Mark">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="Border.switch">
+    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+    <Setter Property="CornerRadius" Value="5" />
+  </Style>
+  <Style Selector="StackPanel.segments.slim RadioButton /template/ Border#Segment">
+    <Setter Property="Padding" Value="10,2" />
+  </Style>
+  <Style Selector="ToggleButton.flat">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Padding" Value="11,4" />
+    <Setter Property="MinHeight" Value="28" />
+  </Style>
+  <Style Selector="ToggleButton.flat StackPanel.label">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="6" />
+  </Style>
+  <Style Selector="ToggleButton.flat:not(:checked)">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="ToggleButton.flat:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+  </Style>
+  <Style Selector="Border.address">
+    <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="4,0" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Button.tile">
+    <Setter Property="Padding" Value="18,16" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="Button.tile ui|FASymbolIcon">
+    <Setter Property="FontSize" Value="28" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- A line of the settings: name and explanation on the left, control on the right -->
+  <Style Selector="views|SettingRow">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Classes="card" Padding="16,10" MinHeight="52">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="{TemplateBinding Header}" FontSize="13" TextWrapping="Wrap" />
+              <TextBlock Classes="caption" Text="{TemplateBinding Description}" TextWrapping="Wrap"
+                         IsVisible="{TemplateBinding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+            <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="views|SettingRow ToggleSwitch">
+    <Setter Property="OnContent" Value="{x:Null}" />
+    <Setter Property="OffContent" Value="{x:Null}" />
+    <Setter Property="MinWidth" Value="0" />
+    <!-- The template keeps room for the texts, and is taller than the switch. -->
+    <Setter Property="Margin" Value="0,-6,-12,-6" />
+  </Style>
+  <Style Selector="views|SettingRow ComboBox">
+    <Setter Property="MinWidth" Value="210" />
+  </Style>
+  <Style Selector="StackPanel.page">
+    <Setter Property="Spacing" Value="6" />
+    <Setter Property="Margin" Value="20" />
   </Style>
 </Styles>

@@ -165,7 +165,7 @@ internal sealed unsafe partial class OpenCallback(OperationContext context, Volu
     {
         if (propId == PropId.Name)
         {
-            PropVariant.SetString(value, context.AllocateString(Path.GetFileName(volumes.First.Name)));
+            PropVariant.SetString(value, context.AllocateString(volumes.FirstName));
         }
     });
 

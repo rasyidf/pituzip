@@ -6,6 +6,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 
+using SevenZip.App.Plugins;
 using SevenZip.App.Services;
 using SevenZip.App.ViewModels;
 using SevenZip.App.Views;
@@ -19,7 +20,7 @@ public sealed class App : Application
     private MainWindowViewModel? _viewModel;
     private DialogService? _dialogs;
     private bool _isWindowOpen;
-    private string? _pendingPath;
+    private IReadOnlyList<string> _pendingPaths = [];
 
     /// <inheritdoc />
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -33,27 +34,31 @@ public sealed class App : Application
             ApplyTheme(settings);
             settings.PropertyChanged += (_, _) => ApplyTheme(settings);
             var window = new MainWindow();
-            _dialogs = new DialogService(window, settings);
+            var plugins = PluginHost.Load(Path.GetDirectoryName(AppSettings.DefaultPath)!);
+            _dialogs = new DialogService(window, settings, plugins);
             _viewModel = new MainWindowViewModel(_dialogs, new Lazy<SevenZipLibrary>(() => SevenZipLibrary.Load()),
-                new StartPageViewModel(new RecentFiles(RecentFiles.DefaultPath), settings), settings);
+                new StartPageViewModel(new RecentFiles(RecentFiles.DefaultPath), settings), settings, plugins.Extensions);
             window.DataContext = _viewModel;
             desktop.MainWindow = window;
             desktop.Exit += (_, _) => _viewModel.Dispose();
-            _pendingPath = desktop.Args is [var path, ..] ? Path.GetFullPath(path) : null;
+            _pendingPaths = [.. (desktop.Args ?? []).Select(Path.GetFullPath)];
             window.Opened += async (_, _) =>
             {
                 _isWindowOpen = true;
                 await OpenPendingAsync();
             };
 
+            // Copies that a crash left behind can be from encrypted archives.
+            _ = Task.Run(() => TemporaryFolder.DeleteLeftovers());
+
             // macOS sends files as events, not as arguments, and may do so before the window exists.
             if (this.TryGetFeature<IActivatableLifetime>() is { } activation)
             {
                 activation.Activated += async (_, e) =>
                 {
-                    if (e is FileActivatedEventArgs { Files: [var file, ..] } && file.TryGetLocalPath() is { } opened)
+                    if (e is FileActivatedEventArgs files && files.Files.Select(f => f.TryGetLocalPath()).OfType<string>().ToArray() is { Length: > 0 } opened)
                     {
-                        _pendingPath = opened;
+                        _pendingPaths = opened;
                         window.Activate();
                         await OpenPendingAsync();
                     }
@@ -94,10 +99,28 @@ public sealed class App : Application
 
     private async Task OpenPendingAsync()
     {
-        if (_isWindowOpen && _pendingPath is { } path)
+        if (_isWindowOpen && _pendingPaths is { Count: > 0 } paths)
         {
-            _pendingPath = null;
-            await _viewModel!.OpenPathAsync(path);
+            _pendingPaths = [];
+            await _viewModel!.OpenPathsAsync(paths);
+        }
+    }
+
+    private void OnSettingsClick(object? sender, EventArgs e)
+    {
+        // The menu stays active while a dialog is open.
+        if (!_isWindowOpen || (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow is not { } window)
+        {
+            return;
+        }
+
+        if (window.OwnedWindows is [.., var dialog])
+        {
+            dialog.Activate();
+        }
+        else
+        {
+            _viewModel?.ShowSettingsCommand.Execute(null);
         }
     }
 

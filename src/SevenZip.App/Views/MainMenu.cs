@@ -9,11 +9,12 @@ using CommunityToolkit.Mvvm.Input;
 using SevenZip.App.Models;
 using SevenZip.App.Services;
 using SevenZip.App.ViewModels;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.Views;
 
 /// <summary>
-/// The application menu, from one definition: the system menu bar on macOS, a menu in the window elsewhere.
+/// The application menu, from one definition: the system menu bar on macOS, a button in the window elsewhere.
 /// </summary>
 internal sealed class MainMenu
 {
@@ -21,24 +22,24 @@ internal sealed class MainMenu
 
     private readonly MainWindow _window;
     private readonly MainWindowViewModel _viewModel;
-    private readonly Menu _windowMenu;
+    private readonly Button _menuButton;
     private readonly NativeMenu _nativeMenu = [];
     private IReadOnlyList<Item> _items = [];
 
-    private MainMenu(MainWindow window, MainWindowViewModel viewModel, Menu windowMenu)
+    private MainMenu(MainWindow window, MainWindowViewModel viewModel, Button menuButton)
     {
         _window = window;
         _viewModel = viewModel;
-        _windowMenu = windowMenu;
+        _menuButton = menuButton;
     }
 
     /// <summary>Adds the menu to a window and keeps it up to date.</summary>
     /// <param name="window">The main window.</param>
     /// <param name="viewModel">Its view model.</param>
-    /// <param name="windowMenu">Filled and shown where there is no system menu bar.</param>
-    public static MainMenu Attach(MainWindow window, MainWindowViewModel viewModel, Menu windowMenu)
+    /// <param name="menuButton">Gets the menu and is shown where there is no system menu bar.</param>
+    public static MainMenu Attach(MainWindow window, MainWindowViewModel viewModel, Button menuButton)
     {
-        var menu = new MainMenu(window, viewModel, windowMenu);
+        var menu = new MainMenu(window, viewModel, menuButton);
         menu.Rebuild();
         if (OperatingSystem.IsMacOS())
         {
@@ -46,6 +47,13 @@ internal sealed class MainMenu
         }
 
         viewModel.Settings.PropertyChanged += (_, _) => menu.Rebuild();
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(MainWindowViewModel.CurrentView) or nameof(MainWindowViewModel.IsExplorer))
+            {
+                menu.Rebuild();
+            }
+        };
         viewModel.Start.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(StartPageViewModel.Recent))
@@ -60,7 +68,7 @@ internal sealed class MainMenu
     public bool HandleKey(KeyEventArgs e)
     {
         if (NativeMenu.GetIsNativeMenuExported(_window)
-            || _items.SelectMany(top => top.Children ?? []).FirstOrDefault(i => i.Gesture?.Matches(e) == true) is not { Command: { } command } item)
+            || _items.SelectMany(top => top.SelfAndChildren()).FirstOrDefault(i => i.Gesture?.Matches(e) == true) is not { Command: { } command } item)
         {
             return false;
         }
@@ -84,8 +92,8 @@ internal sealed class MainMenu
         }
         else
         {
-            _windowMenu.ItemsSource = _items.Select(ToMenuItem).ToList();
-            _windowMenu.IsVisible = true;
+            _menuButton.Flyout = new MenuFlyout { ItemsSource = _items.Select(ToMenuItem).ToList() };
+            _menuButton.IsVisible = true;
         }
     }
 
@@ -108,13 +116,21 @@ internal sealed class MainMenu
             new("New Archive from Folders…", vm.NewFromFoldersCommand, Gesture: new KeyGesture(Key.N, commandShift)),
             Separator,
             new(FileManagerLabel, vm.RevealCommand, Gesture: new KeyGesture(Key.R, commandShift)),
-            new("SHA-256 Checksum…", vm.ChecksumCommand),
+            new("Checksum", Children:
+            [
+                .. vm.Extensions.Checksums.Select(c => new Item(c.Name + "…", vm.ChecksumCommand, c)),
+                Separator,
+                new("All…", vm.AllChecksumsCommand),
+                Separator,
+                new("Create SHA-256 File", vm.CreateChecksumFileCommand),
+                new("Check Files…", vm.CheckChecksumFileCommand),
+            ]),
             new("Close Archive", vm.CloseCommand, Gesture: new KeyGesture(Key.W, command)),
         ];
         List<Item> archive =
         [
-            new("Extract…", vm.ExtractCommand, Gesture: new KeyGesture(Key.E, command)),
-            new("Test", vm.TestCommand, Gesture: new KeyGesture(Key.T, command)),
+            new("Extract…", vm.ExtractHereCommand, Gesture: new KeyGesture(Key.E, command)),
+            new("Test", vm.TestHereCommand, Gesture: new KeyGesture(Key.T, command)),
             Separator,
             new("Add Files…", vm.AddFilesCommand, Gesture: new KeyGesture(Key.A, commandShift)),
             new("Add Folders…", vm.AddFoldersCommand),
@@ -133,17 +149,30 @@ internal sealed class MainMenu
         List<Item> view =
         [
             new("Details Sidebar", vm.ToggleDetailsCommand, Gesture: new KeyGesture(Key.I, command), IsChecked: settings.ShowDetails),
+            new("Places Sidebar", vm.TogglePlacesCommand, IsChecked: settings.ShowPlaces),
             new("Hidden Files", vm.ToggleHiddenCommand, Gesture: new KeyGesture(Key.OemPeriod, commandShift), IsChecked: settings.ShowHidden),
+            Separator,
+            new("Start Page", vm.ShowStartCommand, Gesture: new KeyGesture(Key.D1, command), IsChecked: !vm.IsExplorer),
+            new("Explorer", vm.ShowExplorerCommand, Gesture: new KeyGesture(Key.D2, command), IsChecked: vm.IsExplorer),
+            Separator,
+            new("Show Items As", Children: [.. vm.Extensions.Views.Select(v => v.Id == "flat"
+                ? new Item(v.Title, vm.ToggleFlatCommand, Gesture: new KeyGesture(Key.B, command), IsChecked: vm.CurrentView == v)
+                : new Item(v.Title, vm.SetViewCommand, v, IsChecked: vm.CurrentView == v))]),
+            new("Columns", Children: [.. vm.Extensions.Columns.Select(c =>
+                new Item(c.Header, vm.ToggleColumnCommand, c, IsChecked: vm.IsColumnShown(c)))]),
+            new("Dialog Controls", Children: [.. Enum.GetValues<ControlLevel>().Select(l =>
+                new Item(l.ToString(), vm.SetLevelCommand, l, IsChecked: settings.Level == l))]),
             Separator,
             new("Theme", Children: [.. Enum.GetValues<AppTheme>().Select(t =>
                 new Item(t == AppTheme.System ? "Same as System" : t.ToString(), vm.SetThemeCommand, t, IsChecked: settings.Theme == t))]),
+            new("Plugins…", vm.ShowSettingsCommand, SettingsPage.Plugins),
         ];
 
         List<Item> items = [new("File", Children: file), new("Edit", Children: edit), new("Archive", Children: archive), new("View", Children: view)];
         if (!OperatingSystem.IsMacOS())
         {
-            // macOS has both in the application menu.
-            file.AddRange([Separator, new Item("Exit", new RelayCommand(_window.Close))]);
+            // macOS has these in the application menu.
+            file.AddRange([Separator, new Item("Settings…", vm.ShowSettingsCommand, Gesture: new KeyGesture(Key.OemComma, command)), Separator, new Item("Exit", new RelayCommand(_window.Close))]);
             items.Add(new Item("Help", Children:
                 [new Item("About PituZip", new AsyncRelayCommand(() => ((App)Application.Current!).ShowAboutAsync()))]));
         }
@@ -201,7 +230,10 @@ internal sealed class MainMenu
     };
 
     private sealed record Item(string Header, ICommand? Command = null, object? Parameter = null, KeyGesture? Gesture = null,
-        bool? IsChecked = null, IReadOnlyList<Item>? Children = null);
+        bool? IsChecked = null, IReadOnlyList<Item>? Children = null)
+    {
+        public IEnumerable<Item> SelfAndChildren() => [this, .. (Children ?? []).SelectMany(c => c.SelfAndChildren())];
+    }
 
     /// <summary>The system menu bar stays active while a dialog is open. This brings the dialog forward instead.</summary>
     private sealed class DialogGuard(Window window, ICommand command) : ICommand

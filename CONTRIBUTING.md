@@ -1,12 +1,20 @@
 # Contributing
 
-Bug reports and pull requests are welcome. For a larger change, open an issue first.
+Bug reports and pull requests are welcome. For a larger change, open an issue first. The [roadmap](ROADMAP.md) lists what is
+planned, and how PituZip compares with 7-Zip, NanaZip and WinRAR.
 
 ## Code
 
-- `src/SevenZip.Engine` wraps the 7-Zip library: list, extract, test, create and edit, with passwords, progress and cancel
-- `src/SevenZip.App` is the Avalonia app. `Views/MainMenu.cs` defines the menu once, for the macOS menu bar and for a menu in
-  the window on other systems
+- `src/SevenZip.Engine` wraps the 7-Zip library: list, extract, test, create and edit, with passwords, progress and cancel.
+  Everything that differs between the formats it can write is in `FormatProfile.cs`
+- `src/SevenZip.Plugins` has the interfaces for formats, columns, views, panels, checksums and encryption. Its
+  [README](src/SevenZip.Plugins/README.md) explains how to write a plugin
+- `src/SevenZip.Modules.Formats`, `src/SevenZip.Modules.Views` and `src/SevenZip.Modules.Encryption` are the built-in formats,
+  views and encryption. They use the same interfaces as plugins, so add new ones there and not in the app
+- `samples/PituZip.Sample.Plugin` is a small plugin. The app tests load it
+- `prototypes` has experiments with their benchmarks. The app does not use them
+- `src/SevenZip.App` is the Avalonia app. `Plugins` finds, checks and loads plugins. `Views/MainMenu.cs` defines the menu once, for the macOS menu bar and for a menu
+  button in the window on other systems. `Views/Ribbon.axaml` has the tabs and commands, `Views/SettingsDialog.axaml` the settings
 - `docs` is the website, served by GitHub Pages as it is
 
 Before you open a pull request, run:
@@ -28,7 +36,7 @@ using SevenZipArchive archive = library.Open("photos.7z", password);
 OperationSummary result = archive.Extract("out", overwrite: OverwriteMode.Rename);
 ```
 
-Create and edit work for 7z, zip and tar. Both write to a temporary file, check it, then move it into place:
+Create works for formats with `CanWrite`, edit for 7z, zip and tar. Both write to a temporary file, check it, then move it into place:
 
 ```csharp
 ArchiveFormat format = library.Formats.Single(f => f.Name == "7z");
@@ -36,8 +44,27 @@ library.Create("new.7z", SourceScan.Run(["photos"]).Items, new CreateOptions(for
 archive.Update(new ArchiveEdit { Delete = [archive.Entries[0]] }); // closes the archive; open it again
 ```
 
-`CreateOptions` also sets the strength, method, dictionary size, solid mode and number of threads. Edits use the engine's
+`CreateOptions` also sets the strength, method, dictionary and word size, solid blocks, sorting by type, number of threads,
+size of the parts and free-text parameters. `ExtractOptions` sets which folders to create, what to do
+with existing files, and how many files of a zip archive to extract at the same time. Edits use the engine's
 defaults for added files, because an archive does not record how it was made. Calls block, so run them off the UI thread.
+
+If the archive is marked as downloaded, `Extract` marks the files too: `com.apple.quarantine` on macOS, `Zone.Identifier` on
+Windows. Code that copies the content of an archive in another way has to call `DownloadMark.Copy`.
+
+The app unpacks and decrypts to a `TemporaryFolder`. It holds an open lock file, so the next start can delete what a crash left
+behind without touching the folder of another running app.
+
+## Encryption
+
+There are two kinds. A format can have its own, listed in its `FormatProfile`; the 7-Zip library does the work. An
+`IArchiveEncryption` goes around a finished archive of any format, and adds its extension to the name. The app writes the
+plain archive to a hidden folder beside the target, encrypts it, reads it back to compare, and deletes the folder. To open
+one, it decrypts to a temporary folder that only the user can read.
+
+The built-in one is [age](https://age-encryption.org) with a password. It uses
+[AgeSharp](https://github.com/pscheid92/AgeSharp), a release candidate that has had no security audit. Only
+`AgeLibrary.cs` uses it, so it can be replaced. Never write your own cryptography or file format.
 
 ## Release
 

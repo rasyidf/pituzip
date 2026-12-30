@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:SevenZip.App.Views"
         x:Class="SevenZip.App.Views.CompressDialog"
-        Title="New archive" Width="520"
+        Title="New archive" Width="540"
         Classes="dialog" WindowStartupLocation="CenterOwner">
   <DockPanel>
     <Border DockPanel.Dock="Bottom" Classes="footer">
@@ -10,74 +11,112 @@
         <Button x:Name="CreateButton" Content="Create" Classes="accent" IsDefault="True" Click="OnCreate" />
       </StackPanel>
     </Border>
-    <StackPanel Margin="20" Spacing="12">
-      <TextBlock x:Name="Prompt" TextWrapping="Wrap" />
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-        <TextBox x:Name="PathBox" AutomationProperties.Name="Archive file" />
-        <Button Grid.Column="1" Content="Browse…" Click="OnBrowse" ToolTip.Tip="Choose the folder" />
-      </Grid>
-      <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-        <StackPanel Spacing="4">
-          <TextBlock Text="Format" />
-          <ComboBox x:Name="FormatBox" SelectedIndex="0" HorizontalAlignment="Stretch" AutomationProperties.Name="Format">
-            <ComboBoxItem Content="7z (smallest)" />
-            <ComboBoxItem Content="zip (opens everywhere)" />
-            <ComboBoxItem Content="tar (no compression)" />
-          </ComboBox>
-        </StackPanel>
-        <StackPanel Grid.Column="1" Spacing="4">
-          <TextBlock Text="Compression" />
-          <ComboBox x:Name="StrengthBox" SelectedIndex="3" HorizontalAlignment="Stretch" AutomationProperties.Name="Compression">
-            <ComboBoxItem Content="None" />
-            <ComboBoxItem Content="Fastest" />
-            <ComboBoxItem Content="Fast" />
-            <ComboBoxItem Content="Normal" />
-            <ComboBoxItem Content="Maximum" />
-            <ComboBoxItem Content="Ultra (slow, much memory)" />
-          </ComboBox>
-        </StackPanel>
-      </Grid>
-      <StackPanel x:Name="PasswordPanel" Spacing="8">
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-          <StackPanel Spacing="4">
-            <TextBlock Text="Password (optional)" />
-            <TextBox x:Name="PasswordBox" PasswordChar="•" AutomationProperties.Name="Password" />
-          </StackPanel>
-          <StackPanel Grid.Column="1" Spacing="4">
-            <TextBlock Text="Repeat password" />
-            <TextBox x:Name="RepeatBox" PasswordChar="•" RevealPassword="{Binding #PasswordBox.RevealPassword}"
-                     AutomationProperties.Name="Repeat password" />
-          </StackPanel>
-        </Grid>
-        <CheckBox Content="Show password" IsChecked="{Binding #PasswordBox.RevealPassword}" />
-        <CheckBox x:Name="EncryptNamesBox" Content="Hide file names too" />
-      </StackPanel>
-      <Expander x:Name="MoreOptions" Header="More options" HorizontalAlignment="Stretch">
-        <StackPanel Spacing="12">
-          <Grid x:Name="MethodPanel" ColumnDefinitions="*,*,*" ColumnSpacing="12">
-            <StackPanel Classes="field">
-              <TextBlock Text="Method" />
-              <ComboBox x:Name="MethodBox" AutomationProperties.Name="Method" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Classes="field">
-              <TextBlock Text="Dictionary" />
-              <ComboBox x:Name="DictionaryBox" AutomationProperties.Name="Dictionary"
-                        ToolTip.Tip="Larger makes archives smaller, but needs more memory to create and extract them" />
-            </StackPanel>
-            <StackPanel Grid.Column="2" Classes="field">
-              <TextBlock Text="CPU threads" />
-              <ComboBox x:Name="ThreadsBox" AutomationProperties.Name="CPU threads" />
-            </StackPanel>
-          </Grid>
-          <StackPanel>
-            <CheckBox x:Name="SolidBox" Content="Compress files together" IsChecked="True"
-                      ToolTip.Tip="Smaller, but slower to extract or change single files" />
-            <CheckBox x:Name="SkipSystemFilesBox" Content="Leave out .DS_Store, Thumbs.db and similar files" />
-            <CheckBox x:Name="TestBox" Content="Test the archive when done" />
-          </StackPanel>
-        </StackPanel>
-      </Expander>
+    <!-- Below the part that scrolls, so these are always in view. -->
+    <StackPanel DockPanel.Dock="Bottom" Margin="20,8,20,12" Spacing="4">
+      <TextBlock x:Name="MemoryText" Classes="caption" TextWrapping="Wrap" />
+      <TextBlock x:Name="NameNote" Classes="caption" TextWrapping="Wrap" IsVisible="False" />
       <TextBlock x:Name="Problem" Classes="error" IsVisible="False" />
     </StackPanel>
+    <ScrollViewer MaxHeight="640">
+      <StackPanel Margin="20,20,20,8" Spacing="12">
+        <Panel>
+          <views:LevelPicker x:Name="LevelBox" HorizontalAlignment="Left" />
+          <DropDownButton x:Name="PresetButton" Content="Presets" HorizontalAlignment="Right"
+                          ToolTip.Tip="Use or save choices under a name" />
+        </Panel>
+        <TextBlock x:Name="Prompt" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox x:Name="PathBox" AutomationProperties.Name="Archive file" />
+          <Button Grid.Column="1" Content="Browse…" Click="OnBrowse" ToolTip.Tip="Choose the folder" />
+        </Grid>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <StackPanel Classes="field">
+            <TextBlock Text="Format" />
+            <ComboBox x:Name="FormatBox" AutomationProperties.Name="Format" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Classes="field">
+            <TextBlock Text="Compression" />
+            <ComboBox x:Name="StrengthBox" SelectedIndex="3" AutomationProperties.Name="Compression">
+              <ComboBoxItem Content="None" />
+              <ComboBoxItem Content="Fastest" />
+              <ComboBoxItem Content="Fast" />
+              <ComboBoxItem Content="Normal" />
+              <ComboBoxItem Content="Maximum" />
+              <ComboBoxItem Content="Ultra (slow, much memory)" />
+            </ComboBox>
+          </StackPanel>
+        </Grid>
+
+        <!-- Two per row, in order. Fields that do not apply are left out, and the next one moves up. -->
+        <views:FieldGrid x:Name="Fields">
+          <StackPanel x:Name="MethodField" Classes="field">
+            <TextBlock Text="Method" />
+            <ComboBox x:Name="MethodBox" AutomationProperties.Name="Method" />
+          </StackPanel>
+          <StackPanel x:Name="DictionaryField" Classes="field">
+            <TextBlock Text="Dictionary" />
+            <ComboBox x:Name="DictionaryBox" AutomationProperties.Name="Dictionary"
+                      ToolTip.Tip="Larger makes archives smaller, but needs more memory to create and extract them" />
+          </StackPanel>
+          <StackPanel x:Name="WordField" Classes="field">
+            <TextBlock x:Name="WordLabel" Text="Word size" />
+            <ComboBox x:Name="WordBox" AutomationProperties.Name="Word size"
+                      ToolTip.Tip="Larger can make archives a little smaller, but takes longer" />
+          </StackPanel>
+          <StackPanel x:Name="BlockField" Classes="field">
+            <TextBlock Text="Solid block size" />
+            <ComboBox x:Name="BlockBox" AutomationProperties.Name="Solid block size"
+                      ToolTip.Tip="How much is compressed together. Smaller blocks are faster to extract single files from" />
+          </StackPanel>
+          <StackPanel x:Name="ThreadsField" Classes="field">
+            <TextBlock Text="CPU threads" />
+            <ComboBox x:Name="ThreadsBox" AutomationProperties.Name="CPU threads" />
+          </StackPanel>
+          <StackPanel x:Name="VolumeField" Classes="field">
+            <TextBlock Text="Split into parts of" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+              <TextBox x:Name="VolumeBox" PlaceholderText="Not split" AutomationProperties.Name="Split into parts of"
+                       ToolTip.Tip="A size with a unit, such as 100 MB. Leave empty for one file" />
+              <DropDownButton x:Name="VolumePresets" Grid.Column="1" MinWidth="0" AutomationProperties.Name="Common sizes"
+                              ToolTip.Tip="Common sizes" />
+            </Grid>
+          </StackPanel>
+        </views:FieldGrid>
+
+        <StackPanel x:Name="PasswordPanel" Spacing="8">
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <StackPanel Classes="field">
+              <TextBlock Text="Password (optional)" />
+              <TextBox x:Name="PasswordBox" PasswordChar="•" AutomationProperties.Name="Password" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Classes="field">
+              <TextBlock Text="Repeat password" />
+              <TextBox x:Name="RepeatBox" PasswordChar="•" RevealPassword="{Binding #PasswordBox.RevealPassword}"
+                       AutomationProperties.Name="Repeat password" />
+            </StackPanel>
+          </Grid>
+          <CheckBox Content="Show password" IsChecked="{Binding #PasswordBox.RevealPassword}" />
+          <CheckBox x:Name="EncryptNamesBox" Content="Hide file names too" />
+          <StackPanel x:Name="EncryptionField" Classes="field">
+            <TextBlock Text="Encryption" />
+            <ComboBox x:Name="EncryptionBox" AutomationProperties.Name="Encryption" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel x:Name="ParametersField" Classes="field">
+          <TextBlock Text="7-Zip parameters" />
+          <TextBox x:Name="ParametersBox" PlaceholderText="Such as mc=1000" AutomationProperties.Name="7-Zip parameters"
+                   ToolTip.Tip="The same as in 7-Zip's Parameters box or after its -m switch. They replace the choices above" />
+        </StackPanel>
+        <StackPanel>
+          <CheckBox x:Name="SolidBox" Content="Compress files together" IsChecked="True"
+                    ToolTip.Tip="Smaller, but slower to extract or change single files" />
+          <CheckBox x:Name="SortBox" Content="Sort files by type"
+                    ToolTip.Tip="Often smaller for several versions of the same files, but sometimes larger" />
+          <CheckBox x:Name="SkipSystemFilesBox" Content="Leave out .DS_Store, Thumbs.db and similar files" />
+          <CheckBox x:Name="TestBox" Content="Test the archive when done" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
   </DockPanel>
 </Window>

@@ -76,19 +76,19 @@
       <div>
         <h2>Start from your files</h2>
         <p>PituZip opens on a file browser, with archives marked so you can spot them. Open one to browse it like a folder, or select a few files and compress them.</p>
-        <p>You can also drop files on the window, or use “Open with” in your file manager.</p>
+        <p>Select several archives to extract or test them all at once. You can also drop files on the window, or use “Open with” in your file manager.</p>
       </div>
     </section>
 
     <section class="split">
       <div>
         <h2>Choose how it’s packed</h2>
-        <p>Pick 7z, zip or tar and a strength, and you’re done. If you know your way around 7-Zip, the method, dictionary size, solid mode and thread count are under “More options”.</p>
-        <p>Passwords use AES-256. In a 7z archive you can hide the file names as well.</p>
+        <p>Pick a format and a strength, and you’re done. If you know your way around 7-Zip, switch the dialog from Simple to Advanced or Professional. You get the method, dictionary and word size, solid blocks, threads, splitting into parts and 7-Zip’s own parameters. Save the choices you use often as a preset.</p>
+        <p>Passwords use AES-256. In a 7z archive you can hide the file names as well. For formats without a password of their own, such as tar.gz, PituZip can encrypt the whole file with <a href="https://age-encryption.org">age</a>.</p>
       </div>
       <picture class="narrow">
         <source srcset="images/compress-dark.webp" media="(prefers-color-scheme: dark)">
-        <img src="images/compress-light.webp" width="1040" height="1224" loading="lazy" alt="The New archive dialog, with format, strength, password and the extra options">
+        <img src="images/compress-light.webp" width="1080" height="1254" loading="lazy" alt="The New archive dialog at the Advanced level, with format, compression, method, dictionary, threads, splitting into parts and password">
       </picture>
     </section>
 
@@ -106,7 +106,8 @@
       <h2>What it opens</h2>
       <div class="scroll"><table>
         <tr><th scope="row">Open, create and edit</th><td>7z, zip, tar</td></tr>
-        <tr><th scope="row">Open and extract</th><td>rar (also in several parts), gz, bz2, xz, zst, iso, dmg, pkg, cab, wim, deb, rpm, vhd, vmdk and <a href="guide.html#formats">many more</a></td></tr>
+        <tr><th scope="row">Open and create</th><td>tar.gz, tar.xz, tar.bz2, gz, xz, bz2, wim</td></tr>
+        <tr><th scope="row">Open and extract</th><td>rar (also in several parts), zst, iso, dmg, pkg, cab, deb, rpm, vhd, vmdk and <a href="guide.html#formats">many more</a></td></tr>
       </table></div>
     </section>
 
@@ -116,7 +117,7 @@
         <li>This is an early version. Keep a copy of archives you can’t replace before you edit them.</li>
         <li>The app isn’t signed with a paid certificate, so macOS and Windows warn you the first time.</li>
         <li>The Windows and Linux versions are new and have had less use than the Mac version.</li>
-        <li>It can’t create rar files or split an archive into parts, and it skips symbolic links.</li>
+        <li>It can’t create rar files, and it skips symbolic links.</li>
         <li>It makes no network connections, so it doesn’t check for updates either.</li>
       </ul>
     </section>

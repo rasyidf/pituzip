@@ -137,7 +137,7 @@ public sealed class CreateTests : WriteTestBase
             Library.Create(Archive("zip"), items, new CreateOptions(Format("zip")) { Password = "pässword" })).Message);
         Assert.Throws<SevenZipException>(() =>
             Library.Create(Archive("tar"), items, new CreateOptions(Format("tar")) { Password = "x" }));
-        Assert.Throws<SevenZipException>(() => Library.Create(Archive("xz"), items, new CreateOptions(Format("xz"))));
+        Assert.Throws<SevenZipException>(() => Library.Create(Archive("iso"), items, new CreateOptions(Format("Iso"))));
         Assert.Equal(["src/a.txt"], Directory.EnumerateFiles(Root, "*", SearchOption.AllDirectories)
             .Select(f => Path.GetRelativePath(Root, f).Replace('\\', '/')));
     }

@@ -24,7 +24,16 @@ public sealed class ArchiveFormat
     public bool CanCreate { get; }
 
     /// <summary>True for the formats this library can create and edit with several files: 7z, zip and tar.</summary>
-    public bool CanEdit => CanCreate && Name is "7z" or "zip" or "tar";
+    public bool CanEdit => CanCreate && Profile is { CanEdit: true };
+
+    /// <summary>True for the formats this library can create: those it can edit, wim, and gzip, bzip2 and xz for a single file.</summary>
+    public bool CanWrite => CanCreate && Profile is not null;
+
+    /// <summary>True for formats that compress one file and cannot hold more.</summary>
+    public bool HoldsOneFile => Profile is { HoldsOneFile: true };
+
+    /// <summary>What the format can do when written, or null if this library does not write it.</summary>
+    public FormatProfile? Profile => FormatProfile.Find(Name);
 
     internal Guid ClassId { get; }
     internal IReadOnlyList<byte[]> Signatures { get; }

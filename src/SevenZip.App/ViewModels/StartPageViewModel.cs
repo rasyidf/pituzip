@@ -3,10 +3,11 @@ using CommunityToolkit.Mvvm.Input;
 
 using SevenZip.App.Models;
 using SevenZip.App.Services;
+using SevenZip.Engine;
 
 namespace SevenZip.App.ViewModels;
 
-/// <summary>The page shown while no archive is open: recent archives and a file browser.</summary>
+/// <summary>Folders and files on disk, common places and recent archives, for the start page and the explorer.</summary>
 public sealed partial class StartPageViewModel : ObservableObject
 {
     private readonly RecentFiles _recentFiles;
@@ -36,6 +37,9 @@ public sealed partial class StartPageViewModel : ObservableObject
         };
     }
 
+    /// <summary>Extensions of the encryptions the app knows; files with them are marked as archives.</summary>
+    internal IReadOnlyList<string> EncryptionExtensions { get; set; } = [];
+
     /// <summary>Common folders for the sidebar.</summary>
     public IReadOnlyList<FolderLink> Places { get; }
 
@@ -54,7 +58,9 @@ public sealed partial class StartPageViewModel : ObservableObject
     public partial IReadOnlyList<DiskItem> Items { get; private set; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(HasOneSelected), nameof(HasOneFileSelected), nameof(CompressLabel))]
+    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(HasOneSelected), nameof(HasOneFileSelected), nameof(HasOnlyFilesSelected),
+        nameof(HasOnePlainFileSelected), nameof(HasOnlyArchivesSelected), nameof(OpenLabel),
+        nameof(CompressLabel), nameof(ExtractLabel), nameof(TestLabel))]
     public partial IReadOnlyList<DiskItem> SelectedItems { get; set; } = [];
 
     /// <summary>The sidebar folder that is shown, or null while browsing elsewhere.</summary>
@@ -81,30 +87,58 @@ public sealed partial class StartPageViewModel : ObservableObject
     /// <summary>True if exactly one file is selected.</summary>
     public bool HasOneFileSelected => SelectedItems is [{ IsDirectory: false }];
 
+    /// <summary>True if one or more files are selected, and no folder.</summary>
+    public bool HasOnlyFilesSelected => HasSelection && !SelectedItems.Any(i => i.IsDirectory);
+
+    /// <summary>True if exactly one file is selected that does not look like an archive.</summary>
+    public bool HasOnePlainFileSelected => HasOneFileSelected && !HasOnlyArchivesSelected;
+
+    /// <summary>True if one or more archives are selected, or parts of them, and nothing else.</summary>
+    public bool HasOnlyArchivesSelected => HasOnlyFilesSelected && SelectedItems.All(i => i.IsArchive || IsArchivePart(i.Path));
+
+    /// <summary>Says what opening the selected item does.</summary>
+    public string OpenLabel => SelectedItems is [var item] && ChecksumFile.HasUsualName(item.Path) && !item.IsDirectory ? "Check files"
+        : HasOnePlainFileSelected ? "Open as archive" : "Open";
+
+    /// <summary>Label of the extract command.</summary>
+    public string ExtractLabel => SelectedItems.Count > 1 ? $"Extract ({SelectedItems.Count})…" : "Extract…";
+
+    /// <summary>Label of the test command.</summary>
+    public string TestLabel => SelectedItems.Count > 1 ? $"Test ({SelectedItems.Count})" : "Test";
+
     /// <summary>Label of the compress button.</summary>
     public string CompressLabel => SelectedItems.Count > 1 ? $"Compress ({SelectedItems.Count})…" : "Compress…";
 
     /// <summary>Folders down to the current one, starting at the home folder where possible.</summary>
-    public IReadOnlyList<FolderLink> Breadcrumbs
-    {
-        get
-        {
-            var links = new List<FolderLink>();
-            for (string? path = CurrentPath; path is not null; path = Path.GetDirectoryName(path))
-            {
-                bool isHome = path == _home;
-                string name = isHome ? Places[0].Name : Path.GetFileName(path) is { Length: > 0 } last ? last : "Computer";
-                bool isFirst = isHome || Path.GetDirectoryName(path) is null;
-                links.Insert(0, new FolderLink(name, path, isFirst));
-                if (isHome)
-                {
-                    break;
-                }
-            }
+    public IReadOnlyList<FolderLink> Breadcrumbs => LinksTo(CurrentPath);
 
-            return links;
+    /// <summary>The item the list should select and scroll to, or null.</summary>
+    [ObservableProperty]
+    public partial DiskItem? ItemToShow { get; private set; }
+
+    /// <summary>Folders down to any folder, starting at the home folder where possible.</summary>
+    /// <param name="folder">Full path.</param>
+    internal IReadOnlyList<FolderLink> LinksTo(string folder)
+    {
+        var links = new List<FolderLink>();
+        for (string? path = folder; path is not null; path = Path.GetDirectoryName(path))
+        {
+            bool isHome = path == _home;
+            string name = isHome ? Places[0].Name : Path.GetFileName(path) is { Length: > 0 } last ? last : "Computer";
+            bool isFirst = isHome || Path.GetDirectoryName(path) is null;
+            links.Insert(0, new FolderLink(name, path, isFirst));
+            if (isHome)
+            {
+                break;
+            }
         }
+
+        return links;
     }
+
+    /// <summary>True for a.7z.002 and the like. The first part has the extension of an archive itself.</summary>
+    private static bool IsArchivePart(string path) =>
+        Path.ChangeExtension(path, null) is var whole && DiskItem.HasArchiveExtension(whole) && SplitFile.IsPartOf(path, whole);
 
     private bool CanGoUp => Path.GetDirectoryName(CurrentPath) is not null;
 
@@ -118,6 +152,15 @@ public sealed partial class StartPageViewModel : ObservableObject
         Items = [];
         Message = string.Empty;
         await LoadAsync();
+    }
+
+    /// <summary>Shows the folder of a file, with the file selected.</summary>
+    /// <param name="file">Full path of the file.</param>
+    public async Task ShowFileAsync(string file)
+    {
+        ItemToShow = null;
+        await NavigateAsync(Path.GetDirectoryName(file)!);
+        ItemToShow = Items.FirstOrDefault(i => i.Path == file);
     }
 
     /// <summary>Reads the current folder again. The selection stays if nothing changed.</summary>
@@ -162,11 +205,12 @@ public sealed partial class StartPageViewModel : ObservableObject
         int request = ++_request;
         string path = CurrentPath;
         bool showHidden = _settings.ShowHidden;
+        IReadOnlyList<string> encryptions = EncryptionExtensions;
         IReadOnlyList<DiskItem> items = [];
         string message;
         try
         {
-            items = await Task.Run(() => DiskItem.List(path, showHidden));
+            items = await Task.Run(() => DiskItem.List(path, showHidden, encryptions));
             message = items.Count == 0 ? "This folder is empty" : string.Empty;
         }
         catch (UnauthorizedAccessException)

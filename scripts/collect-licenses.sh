@@ -17,6 +17,9 @@ cp "$dotnet_root/LICENSE.txt" "$target/dotnet-LICENSE.txt"
 cp "$dotnet_root/ThirdPartyNotices.txt" "$target/dotnet-ThirdPartyNotices.txt"
 
 ids="skiasharp.nativeassets.$platform harfbuzzsharp.nativeassets.$platform communitytoolkit.mvvm"
+# What the encryption module brings. AgeSharp and SSH.NET have no licence file; theirs are in packaging/licenses.
+ids="$ids agesharp bouncycastle.cryptography microsoft.extensions.dependencyinjection.abstractions"
+ids="$ids microsoft.extensions.logging.abstractions"
 [ "$platform" != win32 ] || ids="$ids avalonia.angle.windows.natives"
 list=$(dotnet list "$project" package --include-transitive | tr -d '\r')
 for id in $ids; do

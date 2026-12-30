@@ -6,14 +6,18 @@ namespace SevenZip.Engine.Interop;
 /// <param name="context">State of the running operation.</param>
 /// <param name="entries">All items of the archive, by index.</param>
 /// <param name="destination">Full path of the target folder, or null to test without writing.</param>
-/// <param name="overwrite">What to do with existing files.</param>
+/// <param name="options">What to do with existing files.</param>
+/// <param name="placement">Where the items go.</param>
+/// <param name="downloadMark">Mark for everything that is written, if the archive has one.</param>
 /// <param name="progress">Optional progress receiver.</param>
 [GeneratedComClass]
 internal sealed unsafe partial class ExtractCallback(
     OperationContext context,
     IReadOnlyList<ArchiveEntry> entries,
     string? destination,
-    OverwriteMode overwrite,
+    ExtractOptions options,
+    ExtractPlacement placement,
+    string? downloadMark,
     IProgress<OperationProgress>? progress) : IArchiveExtractCallback, ICryptoGetTextPassword, IDisposable
 {
     private const int AskExtract = 0;
@@ -101,6 +105,13 @@ internal sealed unsafe partial class ExtractCallback(
             return null;
         }
 
+        if (placement.Place(segments, entry.IsDirectory) is not { } placed)
+        {
+            _isPending = false;
+            return null;
+        }
+
+        segments = placed;
         int folderCount = entry.IsDirectory ? segments.Length : segments.Length - 1;
         if (SafePath.CrossesLink(destination!, segments.AsSpan(0, folderCount)))
         {
@@ -111,18 +122,26 @@ internal sealed unsafe partial class ExtractCallback(
         string target = Path.Combine([destination!, .. segments]);
         if (entry.IsDirectory)
         {
-            TryWrite(entry, () => Directory.CreateDirectory(target));
+            TryWrite(entry, () => DownloadMark.CreateDirectory(target, downloadMark));
             return null;
         }
 
-        if (overwrite == OverwriteMode.Skip && Path.Exists(target))
+        OverwriteMode overwrite = options.Overwrite;
+        if (overwrite == OverwriteMode.Ask)
+        {
+            overwrite = options.Ask is null || !Path.Exists(target)
+                ? OverwriteMode.Skip
+                : options.Ask(new OverwriteQuestion(target, entry)) ?? throw new OperationCanceledException();
+        }
+
+        if (overwrite is OverwriteMode.Skip or OverwriteMode.Ask && Path.Exists(target))
         {
             Reject(entry, EntryStatus.AlreadyExists);
             return null;
         }
 
         PendingFile? file = null;
-        TryWrite(entry, () => file = PendingFile.Create(target, overwrite));
+        TryWrite(entry, () => file = PendingFile.Create(target, overwrite, downloadMark));
         return file;
     }
 

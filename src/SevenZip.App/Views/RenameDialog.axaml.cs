@@ -3,16 +3,22 @@ using Avalonia.Interactivity;
 
 namespace SevenZip.App.Views;
 
-/// <summary>Asks for a new item name. Closes with the name, or null when cancelled.</summary>
+/// <summary>Asks for a name. Closes with the name, or null when cancelled.</summary>
 public sealed partial class RenameDialog : Window
 {
     /// <summary>Creates an empty dialog for the previewer.</summary>
     public RenameDialog() : this(string.Empty) { }
 
-    /// <summary>Creates the dialog with the current name.</summary>
-    public RenameDialog(string currentName)
+    /// <summary>Creates the dialog.</summary>
+    /// <param name="currentName">The name to start with.</param>
+    /// <param name="title">Title of the window.</param>
+    /// <param name="action">Label of the button.</param>
+    public RenameDialog(string currentName, string title = "Rename", string action = "Rename")
     {
         InitializeComponent();
+        Title = title;
+        OkButton.Content = action;
+        OkButton.IsEnabled = IsValid(currentName);
         NameBox.Text = currentName;
         NameBox.TextChanged += (_, _) =>
         {

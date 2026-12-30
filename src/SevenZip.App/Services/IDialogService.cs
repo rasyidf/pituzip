@@ -1,4 +1,5 @@
 using SevenZip.Engine;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.Services;
 
@@ -9,27 +10,52 @@ public sealed record ExtractRequest(string Destination, OverwriteMode Overwrite)
 {
     /// <summary>Show the folder in the system's file manager when done.</summary>
     public bool OpenFolder { get; init; }
+
+    /// <summary>Which folders to create.</summary>
+    public PathMode Paths { get; init; }
+
+    /// <summary>Leave out a top folder that has the same name as the destination.</summary>
+    public bool AvoidDuplicateRoot { get; init; }
+
+    /// <summary>Password, if it was entered already.</summary>
+    public string? Password { get; init; }
+
+    /// <summary>Name patterns of what to extract; empty for everything. See <see cref="NameFilter"/>.</summary>
+    public string Include { get; init; } = string.Empty;
+
+    /// <summary>Name patterns of what to leave out.</summary>
+    public string Exclude { get; init; } = string.Empty;
 }
 
 /// <summary>What the user chose in the compress dialog.</summary>
-/// <param name="Path">The archive to write.</param>
-/// <param name="Format">Format name: 7z, zip or tar.</param>
-/// <param name="Strength">Compression strength.</param>
-/// <param name="Password">Password, or null for none.</param>
-/// <param name="EncryptNames">Also hide file names (7z only).</param>
-public sealed record CompressRequest(string Path, string Format, CompressionStrength Strength, string? Password, bool EncryptNames)
+public sealed record CompressRequest : CompressionSettings
 {
-    /// <summary>Compression method.</summary>
-    public CompressionMethod Method { get; init; }
+    /// <summary>Creates a request with the main choices.</summary>
+    /// <param name="path">The archive to write.</param>
+    /// <param name="format">Id of the format.</param>
+    /// <param name="strength">Compression strength.</param>
+    /// <param name="password">Password, or null for none.</param>
+    /// <param name="encryptNames">Also hide file names (7z only).</param>
+    public CompressRequest(string path, string format, CompressionStrength strength, string? password, bool encryptNames)
+    {
+        Path = path;
+        Format = format;
+        Strength = strength;
+        Password = password;
+        EncryptNames = encryptNames;
+    }
 
-    /// <summary>Dictionary size, or null for automatic.</summary>
-    public int? DictionaryMegabytes { get; init; }
+    /// <summary>The archive to write. For a split archive, without the part number.</summary>
+    public string Path { get; init; }
 
-    /// <summary>Compress files together (7z only).</summary>
-    public bool Solid { get; init; } = true;
+    /// <summary>Id of the format.</summary>
+    public string Format { get; init; }
 
-    /// <summary>Processor threads, or null for automatic.</summary>
-    public int? Threads { get; init; }
+    /// <summary>
+    /// Id of the <see cref="IArchiveEncryption"/> that goes around the finished archive, or null for none. It uses the password
+    /// instead of the format, and adds its extension to <see cref="Path"/>.
+    /// </summary>
+    public string? OuterEncryption { get; init; }
 
     /// <summary>Leave out .DS_Store and similar files.</summary>
     public bool SkipSystemFiles { get; init; }
@@ -37,6 +63,30 @@ public sealed record CompressRequest(string Path, string Format, CompressionStre
     /// <summary>Test the archive after writing it.</summary>
     public bool TestAfterCreate { get; init; }
 }
+
+/// <summary>The pages of the settings.</summary>
+public enum SettingsPage
+{
+    /// <summary>Start, theme and dialogs.</summary>
+    General,
+
+    /// <summary>What the explorer shows.</summary>
+    Explorer,
+
+    /// <summary>Choices for new archives, and presets.</summary>
+    Create,
+
+    /// <summary>Choices for extracting.</summary>
+    Extract,
+
+    /// <summary>The installed plugins.</summary>
+    Plugins,
+}
+
+/// <summary>The answer to a question about an existing file.</summary>
+/// <param name="Mode">What to do.</param>
+/// <param name="ForAll">Do the same with all other files.</param>
+public sealed record OverwriteAnswer(OverwriteMode Mode, bool ForAll);
 
 /// <summary>Questions and messages shown to the user, and hand-overs to the system. Null results mean the user cancelled.</summary>
 public interface IDialogService
@@ -53,7 +103,8 @@ public interface IDialogService
     /// <summary>Asks for the settings of a new archive.</summary>
     /// <param name="suggestedPath">Suggested path without an extension.</param>
     /// <param name="itemsText">What will be compressed.</param>
-    Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText);
+    /// <param name="singleFile">The path of the file if it is just one, for formats that hold one file.</param>
+    Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText, string? singleFile);
 
     /// <summary>Shows a file or folder in the system's file manager.</summary>
     Task RevealAsync(string path);
@@ -74,7 +125,17 @@ public interface IDialogService
     Task<bool> ConfirmAsync(string title, string message, string action);
 
     /// <summary>Asks where and how to extract.</summary>
-    Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText);
+    /// <param name="suggestedDestination">Suggested folder.</param>
+    /// <param name="itemsText">What will be extracted.</param>
+    /// <param name="needsPassword">True if a password will be needed that is not known yet.</param>
+    Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText, bool needsPassword);
+
+    /// <summary>Asks what to do with a file that already exists. Null stops extracting.</summary>
+    Task<OverwriteAnswer?> AskOverwriteAsync(OverwriteQuestion question);
+
+    /// <summary>Shows the settings.</summary>
+    /// <param name="page">The page to start on.</param>
+    Task ShowSettingsAsync(SettingsPage page);
 
     /// <summary>Asks for the archive password.</summary>
     Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong);

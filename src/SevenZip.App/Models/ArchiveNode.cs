@@ -1,11 +1,12 @@
 using System.Globalization;
 
 using SevenZip.Engine;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.Models;
 
 /// <summary>A file or folder in the browsable tree of an archive.</summary>
-public sealed class ArchiveNode
+public sealed class ArchiveNode : IArchiveItem
 {
     private readonly List<ArchiveNode> _children = [];
     private readonly Dictionary<string, ArchiveNode> _folders = new(StringComparer.Ordinal);
@@ -31,6 +32,12 @@ public sealed class ArchiveNode
 
     /// <summary>Folders first, then files, each by name.</summary>
     public IReadOnlyList<ArchiveNode> Children => _children;
+
+    /// <inheritdoc />
+    IReadOnlyList<IArchiveItem> IArchiveItem.Items => _children;
+
+    /// <inheritdoc />
+    IEnumerable<IArchiveItem> IArchiveItem.Descendants() => SelfAndDescendants().Skip(1);
 
     /// <summary>Unpacked size; for folders, the total of the known sizes inside.</summary>
     public long? Size { get; private set; }
@@ -151,24 +158,7 @@ public sealed class ArchiveNode
     public IEnumerable<ArchiveEntry> CollectEntries() => SelfAndDescendants().Select(n => n.Entry).OfType<ArchiveEntry>();
 
     /// <summary>Formats a byte count, such as "1.5 MB". Returns an empty string for null.</summary>
-    public static string FormatSize(long? bytes)
-    {
-        if (bytes is not { } value)
-        {
-            return string.Empty;
-        }
-
-        string[] units = ["B", "KB", "MB", "GB", "TB", "PB", "EB"];
-        double scaled = value;
-        int unit = 0;
-        while (scaled >= 1024 && unit < units.Length - 1)
-        {
-            scaled /= 1024;
-            unit++;
-        }
-
-        return string.Create(CultureInfo.CurrentCulture, $"{scaled.ToString(unit == 0 ? "0" : "0.#", CultureInfo.CurrentCulture)} {units[unit]}");
-    }
+    public static string FormatSize(long? bytes) => FileSize.Format(bytes);
 
     /// <summary>This node and everything below it.</summary>
     public IEnumerable<ArchiveNode> SelfAndDescendants()

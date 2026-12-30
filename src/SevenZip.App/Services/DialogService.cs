@@ -5,12 +5,14 @@ using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 
+using SevenZip.App.Plugins;
 using SevenZip.App.Views;
+using SevenZip.Engine;
 
 namespace SevenZip.App.Services;
 
 /// <summary>Shows dialogs on top of the main window.</summary>
-public sealed class DialogService(Window owner, AppSettings settings) : IDialogService
+public sealed class DialogService(Window owner, AppSettings settings, PluginHost plugins) : IDialogService
 {
     /// <inheritdoc />
     public async Task<string?> PickArchiveAsync()
@@ -29,8 +31,8 @@ public sealed class DialogService(Window owner, AppSettings settings) : IDialogS
         new FolderPickerOpenOptions { Title = "Choose folders", AllowMultiple = true }));
 
     /// <inheritdoc />
-    public Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText) =>
-        new CompressDialog(suggestedPath, itemsText, settings).ShowDialog<CompressRequest?>(owner);
+    public Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText, string? singleFile) =>
+        new CompressDialog(suggestedPath, itemsText, settings, plugins.Extensions, singleFile).ShowDialog<CompressRequest?>(owner);
 
     /// <inheritdoc />
     public Task<string?> AskNameAsync(string currentName) => new RenameDialog(currentName).ShowDialog<string?>(owner);
@@ -84,8 +86,15 @@ public sealed class DialogService(Window owner, AppSettings settings) : IDialogS
         [.. items.Select(i => i.TryGetLocalPath()).OfType<string>()];
 
     /// <inheritdoc />
-    public Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText) =>
-        new ExtractDialog(suggestedDestination, itemsText, settings).ShowDialog<ExtractRequest?>(owner);
+    public Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText, bool needsPassword) =>
+        new ExtractDialog(suggestedDestination, itemsText, settings, needsPassword).ShowDialog<ExtractRequest?>(owner);
+
+    /// <inheritdoc />
+    public Task<OverwriteAnswer?> AskOverwriteAsync(OverwriteQuestion question) =>
+        new OverwriteDialog(question).ShowDialog<OverwriteAnswer?>(owner);
+
+    /// <inheritdoc />
+    public Task ShowSettingsAsync(SettingsPage page) => new SettingsDialog(settings, plugins, this, page).ShowDialog(owner);
 
     /// <inheritdoc />
     public Task<string?> AskPasswordAsync(string archiveName, bool previousWasWrong) =>

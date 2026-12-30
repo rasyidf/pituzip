@@ -4,30 +4,69 @@ using Avalonia.Platform.Storage;
 
 using SevenZip.App.Services;
 using SevenZip.Engine;
+using SevenZip.Plugins;
 
 namespace SevenZip.App.Views;
 
 /// <summary>Asks where to extract. Closes with an <see cref="ExtractRequest"/>, or null when cancelled.</summary>
+/// <remarks>Only what is visible counts: a setting that the level hides has its default value in the result.</remarks>
 public sealed partial class ExtractDialog : Window
 {
-    // Same order as the items of OverwriteBox.
-    private static readonly OverwriteMode[] Modes = [OverwriteMode.Skip, OverwriteMode.Overwrite, OverwriteMode.Rename];
+    // Same order as the items of OverwriteBox and PathsBox.
+    private static readonly OverwriteMode[] Modes =
+        [OverwriteMode.Skip, OverwriteMode.Overwrite, OverwriteMode.Rename, OverwriteMode.RenameExisting, OverwriteMode.Ask];
+
+    private static readonly PathMode[] PathModes = [PathMode.Full, PathMode.Relative, PathMode.None];
 
     private readonly AppSettings? _settings;
+    private readonly bool _needsPassword;
 
     /// <summary>Creates an empty dialog for the previewer.</summary>
     public ExtractDialog() : this(string.Empty, "everything", null) { }
 
-    /// <summary>Creates the dialog with a suggested folder. Choices are taken from the settings and stored there.</summary>
-    public ExtractDialog(string suggestedDestination, string itemsText, AppSettings? settings)
+    /// <summary>Creates the dialog. Choices are taken from the settings and stored there.</summary>
+    /// <param name="suggestedDestination">Suggested folder.</param>
+    /// <param name="itemsText">What will be extracted.</param>
+    /// <param name="settings">The remembered choices.</param>
+    /// <param name="needsPassword">Offer to enter the password here.</param>
+    public ExtractDialog(string suggestedDestination, string itemsText, AppSettings? settings, bool needsPassword = false)
     {
         InitializeComponent();
         _settings = settings;
-        OpenFolderBox.IsChecked = settings?.OpenAfterExtract;
+        _needsPassword = needsPassword;
+        if (settings is not null)
+        {
+            LevelBox.Level = settings.Level;
+            OpenFolderBox.IsChecked = settings.OpenAfterExtract;
+            PathsBox.SelectedIndex = Array.IndexOf(PathModes, settings.ExtractPaths);
+            DuplicateRootBox.IsChecked = settings.AvoidDuplicateRoot;
+        }
+
         Prompt.Text = $"Extract {itemsText} to:";
         DestinationBox.TextChanged += (_, _) => UpdateButton();
         DestinationBox.Text = suggestedDestination;
+        PathsBox.SelectionChanged += (_, _) => UpdateFields();
+        LevelBox.LevelChanged += (_, _) =>
+        {
+            if (_settings is not null)
+            {
+                _settings.Level = LevelBox.Level;
+            }
+
+            UpdateFields();
+        };
+        UpdateFields();
         UpdateButton();
+    }
+
+    private void UpdateFields()
+    {
+        bool advanced = LevelBox.Level >= ControlLevel.Advanced;
+        PathsField.IsVisible = advanced;
+        PasswordField.IsVisible = advanced && _needsPassword;
+        FilterField.IsVisible = LevelBox.Level == ControlLevel.Professional;
+        DuplicateRootBox.IsVisible = advanced;
+        DuplicateRootBox.IsEnabled = PathModes[PathsBox.SelectedIndex] == PathMode.Full;
     }
 
     // A relative path would land in the app's working folder, which the user cannot see.
@@ -46,12 +85,26 @@ public sealed partial class ExtractDialog : Window
     private void OnExtract(object? sender, RoutedEventArgs e)
     {
         bool openFolder = OpenFolderBox.IsChecked == true;
+        bool advanced = LevelBox.Level >= ControlLevel.Advanced;
         if (_settings is not null)
         {
             _settings.OpenAfterExtract = openFolder;
+            if (advanced)
+            {
+                _settings.ExtractPaths = PathModes[PathsBox.SelectedIndex];
+                _settings.AvoidDuplicateRoot = DuplicateRootBox.IsChecked == true;
+            }
         }
 
-        Close(new ExtractRequest(DestinationBox.Text!, Modes[OverwriteBox.SelectedIndex]) { OpenFolder = openFolder });
+        Close(new ExtractRequest(DestinationBox.Text!, Modes[OverwriteBox.SelectedIndex])
+        {
+            OpenFolder = openFolder,
+            Paths = advanced ? PathModes[PathsBox.SelectedIndex] : PathMode.Full,
+            AvoidDuplicateRoot = advanced && DuplicateRootBox is { IsEnabled: true, IsChecked: true },
+            Password = PasswordField.IsVisible && !string.IsNullOrEmpty(PasswordBox.Text) ? PasswordBox.Text : null,
+            Include = FilterField.IsVisible ? IncludeBox.Text ?? string.Empty : string.Empty,
+            Exclude = FilterField.IsVisible ? ExcludeBox.Text ?? string.Empty : string.Empty,
+        });
     }
 
     private void OnCancel(object? sender, RoutedEventArgs e) => Close(null);

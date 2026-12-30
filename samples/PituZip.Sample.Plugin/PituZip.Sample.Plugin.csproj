@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- The 7-Zip library belongs to the app. -->
+    <MSBuildCopyContentTransitively>false</MSBuildCopyContentTransitively>
+  </PropertyGroup>
+
+  <!-- PituZip supplies these when it runs, so that both sides use the same types. Do not copy them. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/SevenZip.Plugins/SevenZip.Plugins.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="../../src/SevenZip.Engine/SevenZip.Engine.csproj" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
