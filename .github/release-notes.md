@@ -1,28 +1,23 @@
-PituZip now runs on Windows and Linux too, has a new window, and opens more kinds of archives.
+PituZip now shows more before you extract, remembers passwords if you want, and works with the clipboard and other apps.
 
-- New: versions for Windows and Linux
-- New: one window with two views. Start has large buttons and your recent archives. Explorer lists folders and archives in one place, and an archive opens like a folder
-- New: a compact ribbon with the tabs Home, Archive and View
-- New: a settings window, for the theme, the explorer, new archives, extracting and plugins
-- New: right-click menus that fit what you click, with Extract here, Extract to a folder with the archive's name, Open in default app and Compress this folder
-- New: opens RAR archives in several parts (`.part1.rar`, `.r00`), and files cut into numbered parts (`.001`), from any of the parts
-- New: opens archives inside archives. A `.tar.gz` or similar file goes straight to its content
-- New: double-click a file in an archive to open it with its usual app
-- New: search by name in a folder and everything below it
-- New: the create and extract dialogs have three levels, Simple, Advanced and Professional. The higher ones add word size, solid block size, splitting into parts, 7-Zip parameters, a memory estimate, name patterns and a choice of folders
-- New: creates tar.gz, tar.xz, tar.bz2, gz, xz, bz2 and wim
-- New: a password for every format. Choose age at the Advanced or Professional level to encrypt the whole file, such as `photos.tar.gz.age`
-- New: asks for each file that already exists, if you want
-- New: more columns, and a list of all files without their folders
-- New: CRC-32, MD5, SHA-1, SHA-256 and SHA-512 checksums, to compare with published ones
-- New: creates `.sha256` files, and checks files against lists such as `SHA256SUMS`
-- New: extracts or tests several archives at once, each to its own folder
-- New: saves the choices of the create dialog as named presets
-- New: plugins can add formats, columns, views, panels, checksums and encryption. They only run after you trust them
-- Faster: extracts and tests zip files on up to 8 processor cores
-- New: sorts files by type in 7z archives, which can make them smaller
-- Changed: closing an archive shows the folder it is in
-- Fixed: files from a downloaded archive keep the mark that they came from the internet, so macOS and Windows check programs before they run
+- New: preview of text, pictures and the list of files in an archive. Double-click a file or press Space
+- New: Analyze shows which types of files take the space in a folder or archive, and how well they compress
+- New: a progress window with one bar for the current file and one for everything, with speed and time left
+- New: Run in background hides PituZip and shows the progress in the menu bar (macOS) or notification area (Windows). On Linux the window is minimized
+- New: saved passwords, if you turn them on. PituZip tries those that fit the name of an archive, such as `backup-*.7z`, before it asks. Your system's password store keeps them
+- New: drag files out of an archive, copy them, and paste files into archives and folders
+- New: shows the comments of archives and files
+- New: icons in colors for the types of files
+- New: a button for dark mode, and one to hide the status bar
+- New: more settings, such as what a double-click does and where to extract to, with pages for the appearance and about PituZip
+- Changed: a double-click on a file shows the preview. In 0.2.0 it opened the usual app. The settings can change it back
+- Changed: the dialogs for new archives and for extracting are sorted into groups. More and Less take the place of the three tabs
+- Changed: Start is the first tab of the ribbon. PituZip goes to the Archive tab when you open an archive
+- Changed: PituZip says clearly that plugins are made by others, and that their authors are responsible for them
+- Fixed: zip comments with accents or other scripts are read correctly
+- Fixed: after a wrong password, PituZip does not ask about the same existing file again
+
+The Windows and Linux versions have been tested less than the Mac version. Keep a copy of archives you can't replace before you edit them.
 
 **Which file?**
 

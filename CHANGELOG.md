@@ -3,7 +3,7 @@
 What changed in each version of PituZip, newest first. The files are on the
 [releases page](https://github.com/rasyidf/pituzip/releases).
 
-## 0.3.0 (not released yet)
+## 0.3.0 (30 December 2026)
 
 Shows more before you extract, and works with the clipboard and other apps.
 
@@ -37,9 +37,8 @@ Shows more before you extract, and works with the clipboard and other apps.
   you close it
 - Home has the commands for folders and archives that you need most, and Archive has everything for the open archive. In a
   narrow window some buttons show only their icon
-- The explorer always has its status bar, with facts about the folder or archive
+- The explorer has a status bar with facts about the folder or archive, unless you hide it
 - A double-click on a file shows the preview. In 0.2.0 it opened the usual app
-
 - The plugins page, the question before you trust a plugin and the documentation say that plugins are made by others, and that
   their authors are responsible for them
 

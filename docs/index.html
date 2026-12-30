@@ -33,7 +33,7 @@
   "downloadUrl": "https://github.com/rasyidf/pituzip/releases/latest",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "macOS 14 or later, Windows 10 or later, Linux",
-  "softwareVersion": "0.2.0",
+  "softwareVersion": "0.3.0",
   "license": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -82,7 +82,7 @@
       </picture>
       <div>
         <h2>Start simple, or browse</h2>
-        <p>PituZip has two views, and you switch between them at the top of the window. Start has large buttons, your recent archives and a place to drop files. Explorer shows the folders on your disk, and an archive opens there like any other folder.</p>
+        <p>PituZip has two views. The Start tab has large buttons, your recent archives and a place to drop files. The other tabs belong to the explorer, which shows the folders on your disk. An archive opens there like any other folder.</p>
         <p>Right-click an archive to extract it on the spot or to a folder with its name, or select several to extract or test them all at once. The settings choose which view opens first.</p>
       </div>
     </section>
@@ -90,23 +90,40 @@
     <section class="split">
       <div>
         <h2>Choose how it’s packed</h2>
-        <p>Pick a format and a strength, and you’re done. If you know your way around 7-Zip, switch the dialog from Simple to Advanced or Professional. You get the method, dictionary and word size, solid blocks, threads, splitting into parts and 7-Zip’s own parameters. Save the choices you use often as a preset.</p>
+        <p>Pick a format and a strength, and you’re done. If you know your way around 7-Zip, choose More. You get the method, dictionary and word size, solid blocks, threads, splitting into parts and 7-Zip’s own parameters. Save the choices you use often as a preset.</p>
         <p>Passwords use AES-256. In a 7z archive you can hide the file names as well. For formats without a password of their own, such as tar.gz, PituZip can encrypt the whole file with <a href="https://age-encryption.org">age</a>.</p>
       </div>
       <picture class="narrow">
         <source srcset="images/compress-dark.webp" media="(prefers-color-scheme: dark)">
-        <img src="images/compress-light.webp" width="1080" height="1348" loading="lazy" alt="The New archive dialog at the Advanced level, with format, compression, method, dictionary, threads, splitting into parts and password">
+        <img src="images/compress-light.webp" width="1120" height="1336" loading="lazy" alt="The New archive dialog at the Advanced level, with groups for the archive, compression, password and options">
       </picture>
+    </section>
+
+    <section class="split flip">
+      <picture>
+        <source srcset="images/analysis-dark.webp" media="(prefers-color-scheme: dark)">
+        <img src="images/analysis-light.webp" width="1640" height="1390" loading="lazy" alt="The analysis of an archive: a chart of the types of files that take the most space, and a table with how well each type compresses">
+      </picture>
+      <div>
+        <h2>See what takes the space</h2>
+        <p>Analyze a folder, an archive or a selection. PituZip shows which types of files are large, how well they compress and which files are the largest.</p>
+        <p>Long work gets its own window, with one bar for the current file and one for everything. Send it to the background, and an icon in the menu bar or notification area shows how far it is.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Open protected archives without typing</h2>
+      <p>If you want, PituZip saves passwords in the password store of your system. Give each one a pattern, such as <code>backup-*.7z</code>, and PituZip tries it on the archives that fit before it asks you.</p>
     </section>
 
     <section>
       <h2>Edit without unpacking</h2>
-      <p>Add, rename or delete files inside 7z, zip and tar archives. PituZip writes the changed archive to a new file and checks it before it replaces the old one, so a failed edit leaves your original as it was.</p>
+      <p>Add, paste, rename or delete files inside 7z, zip and tar archives. PituZip writes the changed archive to a new file and checks it before it replaces the old one, so a failed edit leaves your original as it was.</p>
     </section>
 
     <section>
       <h2>Look inside, and further inside</h2>
-      <p>Open an archive that sits in another archive, or go straight to the files in a <code>.tar.gz</code>. Double-click a document or picture to preview it, or open it with its usual app. Search finds a name in every folder at once, and patterns such as <code>*.jpg</code> work too.</p>
+      <p>Open an archive that sits in another archive, or go straight to the files in a <code>.tar.gz</code>. Double-click a document or picture to preview it, or open it with its usual app. Drag what you need to the desktop, or copy and paste it. Search finds a name in every folder at once, and patterns such as <code>*.jpg</code> work too.</p>
     </section>
 
     <section id="formats">

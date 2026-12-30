@@ -70,7 +70,7 @@ The built-in one is [age](https://age-encryption.org) with a password. It uses
 ## Release
 
 1. Set the version in `Directory.Build.props`. Put the date in [CHANGELOG.md](CHANGELOG.md), and write its main points into
-   `.github/release-notes.md`, which becomes the text of the release.
+   `.github/release-notes.md`, which becomes the text of the release. Set `softwareVersion` in `docs/index.html` too.
 2. Push a tag such as `v0.2.0`. The workflow builds, tests and packages the app on macOS, Linux and Windows, then publishes
    all files.
 
