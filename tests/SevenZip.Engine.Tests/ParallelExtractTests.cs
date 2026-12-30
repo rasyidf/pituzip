@@ -116,7 +116,7 @@ public sealed class ParallelExtractTests : WriteTestBase
         File.WriteAllBytes(path, bytes);
         using SevenZipArchive archive = Library.Open(path);
         OperationSummary summary = archive.Extract(Output, Parallel);
-        Assert.Equal(["folder/0/3.bin", "folder/2/17.bin", "folder/0/30.bin"], summary.Issues.Select(i => i.Path));
+        Assert.Equal(["folder/0/3.bin", "folder/2/17.bin", "folder/0/30.bin"], summary.Issues.Select(i => i.Path.Replace('\\', '/')));
         Assert.Equal(38, summary.SucceededCount);
         Assert.Equal(37, OutputFiles().Length);
     }

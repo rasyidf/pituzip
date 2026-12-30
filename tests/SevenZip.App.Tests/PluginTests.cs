@@ -17,6 +17,20 @@ public sealed class PluginTests : AppTestBase
 
     private string Data => Path.Combine(Root, "data");
 
+    public override void Dispose()
+    {
+        try
+        {
+            base.Dispose();
+        }
+        catch (UnauthorizedAccessException) when (OperatingSystem.IsWindows())
+        {
+            // Windows keeps the files of loaded plugins locked until the process ends.
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
     private string Install(string folderName = "sample")
     {
         string folder = Directory.CreateDirectory(Path.Combine(Data, "plugins", folderName)).FullName;

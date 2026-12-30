@@ -28,7 +28,9 @@ public sealed class StartPageTests : AppTestBase
         AddFile("b.txt");
         AddFile("A.zip");
         AddFile("zoo/inner.txt");
-        AddFile(".secret");
+
+        // Windows needs the attribute. Elsewhere the dot is enough, and setting it does nothing.
+        File.SetAttributes(AddFile(".secret"), FileAttributes.Hidden);
         await Start.RefreshAsync();
         Assert.Equal(["zoo", "A.zip", "b.txt"], Start.Items.Select(i => i.Name));
         Assert.True(Item("A.zip").IsArchive);
