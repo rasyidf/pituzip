@@ -1,6 +1,7 @@
 # Contributing
 
-Bug reports and pull requests are welcome. For a larger change, open an issue first.
+Bug reports and pull requests are welcome. For a larger change, open an issue first. The [roadmap](ROADMAP.md) lists what is
+planned, and how PituZip compares with 7-Zip, NanaZip and WinRAR.
 
 ## Code
 
