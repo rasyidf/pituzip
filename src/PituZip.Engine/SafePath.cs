@@ -18,17 +18,30 @@ internal static class SafePath
             return null;
         }
 
-        string[] segments = entryPath
-            .Split(windows ? ['/', '\\'] : ['/'], StringSplitOptions.RemoveEmptyEntries)
-            .Where(s => s != ".")
-            .ToArray();
+        string[] segments = entryPath.Split(windows ? ['/', '\\'] : ['/'], StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Contains("."))
+        {
+            segments = [.. segments.Where(s => s != ".")];
+        }
+
         return segments.Contains("..") || (windows && !segments.All(IsValidOnWindows)) ? null : segments;
     }
 
     /// <summary>Spelling-independent form of an archive path, for comparing names inside one archive.</summary>
-    internal static string Normalize(string entryPath) =>
-        string.Join('/', (OperatingSystem.IsWindows() ? entryPath.Replace('\\', '/') : entryPath)
-            .Split('/', StringSplitOptions.RemoveEmptyEntries).Where(s => s != "."));
+    internal static string Normalize(string entryPath)
+    {
+        string path = OperatingSystem.IsWindows() ? entryPath.Replace('\\', '/') : entryPath;
+        foreach (Range range in path.AsSpan().Split('/'))
+        {
+            if (path.AsSpan(range) is "" or ".")
+            {
+                return string.Join('/', path.Split('/', StringSplitOptions.RemoveEmptyEntries).Where(s => s != "."));
+            }
+        }
+
+        // Nearly all paths are in this form already.
+        return path;
+    }
 
     /// <summary>True if any existing folder between the root and the target is a link that could lead elsewhere.</summary>
     internal static bool CrossesLink(string root, ReadOnlySpan<string> folders)

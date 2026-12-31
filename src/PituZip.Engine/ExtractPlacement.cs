@@ -26,7 +26,7 @@ internal sealed class ExtractPlacement
         }
 
         // Every item has the base above it, except the base itself, its parents, and items from elsewhere in the archive.
-        int shared = segments.Zip(_base).TakeWhile(p => p.First == p.Second).Count();
+        int shared = segments.AsSpan().CommonPrefixLength(_base);
         return shared == _base.Length && segments.Length > shared ? segments[shared..]
             : shared == segments.Length && isDirectory && _base.Length > 0 ? null
             : segments;

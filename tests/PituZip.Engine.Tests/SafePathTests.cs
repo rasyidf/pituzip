@@ -33,4 +33,13 @@ public sealed class SafePathTests
         Assert.Equal("\uFFFD", NativeString.DecodeWide([0x110000]));
         Assert.Equal("", NativeString.DecodeWide([]));
     }
+
+    [Theory]
+    [InlineData("a/b.txt", "a/b.txt")]
+    [InlineData("./a//b/./c/", "a/b/c")]
+    [InlineData("/a", "a")]
+    [InlineData("a/..b/.c", "a/..b/.c")]
+    [InlineData(".", "")]
+    [InlineData("", "")]
+    public void Normalizes_paths(string path, string expected) => Assert.Equal(expected, SafePath.Normalize(path));
 }

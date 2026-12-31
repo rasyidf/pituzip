@@ -78,14 +78,16 @@ internal sealed record UpdatePlan(IReadOnlyList<UpdateItem> Items, IReadOnlyList
     private static void AddParents(string path, HashSet<string> parents)
     {
         // Stops at the first known parent, whose own parents are known too.
-        for (int i = path.LastIndexOf('/'); i > 0 && parents.Add(path[..i]); i = path.LastIndexOf('/', i - 1)) { }
+        HashSet<string>.AlternateLookup<ReadOnlySpan<char>> bySpan = parents.GetAlternateLookup<ReadOnlySpan<char>>();
+        for (int i = path.LastIndexOf('/'); i > 0 && bySpan.Add(path.AsSpan(0, i)); i = path.LastIndexOf('/', i - 1)) { }
     }
 
     private static bool HasFileAsParent(string path, Dictionary<string, (bool IsDirectory, bool IsNew)> byPath)
     {
+        Dictionary<string, (bool IsDirectory, bool IsNew)>.AlternateLookup<ReadOnlySpan<char>> bySpan = byPath.GetAlternateLookup<ReadOnlySpan<char>>();
         for (int i = path.LastIndexOf('/'); i > 0; i = path.LastIndexOf('/', i - 1))
         {
-            if (byPath.TryGetValue(path[..i], out (bool IsDirectory, bool IsNew) parent) && !parent.IsDirectory)
+            if (bySpan.TryGetValue(path.AsSpan(0, i), out (bool IsDirectory, bool IsNew) parent) && !parent.IsDirectory)
             {
                 return true;
             }
