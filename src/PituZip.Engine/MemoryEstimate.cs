@@ -37,7 +37,8 @@ public sealed record MemoryEstimate(long Compress, long Extract)
         }
 
         int encoders = settings.Method == CompressionMethod.Lzma ? 1 : Math.Max(1, threads / threadsPerEncoder);
-        long block = encoders == 1
+        long block = format.BlockMegabytes(settings) is { } chosen ? chosen * Megabyte
+            : encoders == 1
             ? dictionary + dictionary / 2
             : Math.Max(dictionary, Math.Clamp(dictionary * 4, Megabyte, 256 * Megabyte));
         return new MemoryEstimate(encoders * (encoder + block), dictionary + 2 * Megabyte);

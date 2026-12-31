@@ -285,7 +285,44 @@ public sealed class AdvancedCreateTests : WriteTestBase
         Assert.InRange(normal.Extract >> 20, 33, 35);
         Assert.InRange(normal.Compress >> 20, 300, 420);
         Assert.True(MemoryEstimate.For(sevenZip, settings with { DictionaryMegabytes = 256 })!.Compress > normal.Compress * 6);
+        Assert.InRange(MemoryEstimate.For(sevenZip, settings with { Threads = 14 })!.Compress >> 20, 2200, 2800);
         Assert.Null(MemoryEstimate.For(FormatProfile.Find("zip")!, settings));
         Assert.Null(MemoryEstimate.For(sevenZip, settings with { Strength = CompressionStrength.Store }));
+    }
+
+    [Theory]
+    [InlineData("7z", CompressionMethod.Automatic, CompressionStrength.Normal, 4, true)]
+    [InlineData("7z", CompressionMethod.Lzma2, CompressionStrength.Normal, 4, true)]
+    [InlineData("7z", CompressionMethod.Automatic, CompressionStrength.Normal, 2, false)]
+    [InlineData("7z", CompressionMethod.Automatic, CompressionStrength.Maximum, 4, false)]
+    [InlineData("xz", CompressionMethod.Automatic, CompressionStrength.Normal, 4, true)]
+    [InlineData("xz", CompressionMethod.Automatic, CompressionStrength.Maximum, 4, false)]
+    public void Normal_is_cut_into_blocks_for_more_cores(string format, CompressionMethod method, CompressionStrength strength, int threads, bool isCut)
+    {
+        // The same noise before and after the end of the first block, which only a larger block can use. The rest are zeros.
+        var content = new byte[34 << 20];
+        new Random(1).NextBytes(content.AsSpan(30 << 20, 1 << 20));
+        content.AsSpan(30 << 20, 1 << 20).CopyTo(content.AsSpan(33 << 20));
+        string source = Path.Combine(Root, "large.bin");
+        File.WriteAllBytes(source, content);
+        long Size(string parameters)
+        {
+            string path = Path.Combine(Root, "x." + format);
+            Library.Create(path, SourceScan.Run([source]).Items, new CreateOptions(Library.Formats.Single(f => f.Name == format))
+            {
+                Method = method,
+                Strength = strength,
+                Threads = threads,
+                Parameters = parameters,
+            }, overwrite: true);
+            using SevenZipArchive archive = Library.Open(path);
+            Assert.True(archive.Test().IsSuccess);
+            return new FileInfo(path).Length;
+        }
+
+        // Parameters win over the app's choice.
+        long whole = Size("c=128m");
+        Assert.InRange(whole, 1 << 20, 11 << 17);
+        Assert.InRange((double)Size(string.Empty) / whole, isCut ? 1.9 : 1, isCut ? 2.1 : 1.001);
     }
 }

@@ -101,6 +101,19 @@ public sealed class FormatProfile
         _ => [],
     };
 
+    /// <summary>
+    /// How much data one encoder takes at a time, in megabytes, or null for the engine's choice. That is 128 MB at Normal, which
+    /// leaves most cores without work: a file of 100 MB would use two. Blocks as large as the dictionary make the archive 1 to 5 %
+    /// larger, and smaller blocks a lot more. The stronger levels are for the smallest size, and keep the engine's choice.
+    /// </summary>
+    internal int? BlockMegabytes(CompressionSettings settings)
+    {
+        // The engine gives each encoder two threads, so with fewer than four there is only one.
+        bool hasSeveralEncoders = (settings.Threads ?? Environment.ProcessorCount) >= 4;
+        return hasSeveralEncoders && Resolve(settings.Method) == CompressionMethod.Lzma2
+            && settings is { Strength: CompressionStrength.Normal, DictionaryMegabytes: null, Parameters: "" } ? 32 : null;
+    }
+
     /// <summary>Explains why the format cannot use a password, or returns null if it can.</summary>
     public string? CheckPassword(string password) =>
         Encryptions.Count == 0 ? Tr.Get("errors.engine.noPasswords", EngineName) : PasswordRule?.Invoke(password);

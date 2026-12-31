@@ -340,6 +340,11 @@ internal static unsafe class ArchiveWriter
             properties.Add(("d", $"{size}m"));
         }
 
+        if (profile.BlockMegabytes(options) is { } blockSize)
+        {
+            properties.Add(("c", $"{blockSize}m"));
+        }
+
         if (options.WordSize is { } word && profile.WordSizes(options.Method).Count > 0)
         {
             properties.Add((options.Method == CompressionMethod.Ppmd ? "o" : "fb", (uint)word));
