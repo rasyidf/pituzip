@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The commands that work without a window. Used by the app itself, and by PituZip.Console on Windows. -->
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Rasyidf.Localization" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../PituZip.Modules.Encryption/PituZip.Modules.Encryption.csproj" />
+    <ProjectReference Include="../PituZip.Modules.Formats/PituZip.Modules.Formats.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -152,7 +152,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     public bool HasArchive => CurrentFolder is not null && _batch is null;
 
     /// <summary>Extracting asks first if it needs more bytes than this: half of the memory, but at most 4 GB.</summary>
-    internal long MemoryLimit { get; set; } = Math.Min(4L << 30, InstalledMemory / 2);
+    internal long MemoryLimit { get; set; } = MemoryEstimate.DefaultLimit;
 
     // Less than the computer has if the system limits this app.
     private static long InstalledMemory => GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
@@ -563,7 +563,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         await ReportAsync(
             Tr.Get("status.finishedWithProblems"),
             Tr.Get("errors.items.message", items, CountItems(issues.Count)),
-            [.. issues.Select(Describe)]);
+            [.. issues.Select(i => i.Describe())]);
     }
 
     /// <summary>Runs work off the UI thread with progress and cancel. Returns false if it failed or was cancelled.</summary>
@@ -743,26 +743,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private static string CountFiles(int count) => Tr.Count("common.count.files", count);
 
     private static string CountArchives(int count) => Tr.Count("common.count.archives", count);
-
-    private static string Describe(EntryIssue issue)
-    {
-        string reason = issue.Status switch
-        {
-            EntryStatus.UnsupportedMethod => Tr.Get("errors.items.unsupportedMethod"),
-            EntryStatus.DataError or EntryStatus.CrcError or EntryStatus.HeadersError => Tr.Get("errors.items.damagedData"),
-            EntryStatus.UnexpectedEnd => Tr.Get("errors.items.unexpectedEnd"),
-            EntryStatus.Unavailable => Tr.Get("errors.items.unavailable"),
-            EntryStatus.WrongPassword => Tr.Get("errors.items.wrongPassword"),
-            EntryStatus.UnsafePath => Tr.Get("errors.items.unsafePath"),
-            EntryStatus.LinkSkipped => Tr.Get("errors.items.link"),
-            EntryStatus.SpecialItemSkipped => Tr.Get("errors.items.special"),
-            EntryStatus.AlreadyExists => Tr.Get("errors.items.exists"),
-            EntryStatus.WriteError => Tr.Get("errors.items.writeFailed"),
-            EntryStatus.ReadError => Tr.Get("errors.items.readFailed"),
-            _ => Tr.Get("errors.items.unknown"),
-        };
-        return $"{issue.Path}: {reason}{(issue.Message is null ? "" : $" ({issue.Message})")}";
-    }
 
     /// <param name="gate">Closed while the user holds the work.</param>
     /// <param name="cancellationToken">Ends the waiting.</param>

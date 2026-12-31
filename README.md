@@ -16,6 +16,7 @@ An archive manager for macOS, Windows and Linux, free for noncommercial use. Bro
 - Makes 7z archives that unpack themselves on Windows
 - Converts archives to another format, compression or password
 - Extracts, tests or converts several archives at once
+- Lists, tests, extracts, creates and adds to archives from the [command line](https://pituzip.rasyid.dev/guide.html#command-line), without a window
 - Adds, renames and deletes files inside 7z, zip and tar archives
 - Searches names in all folders of an archive, and shows CRC-32, MD5, SHA-1, SHA-256 and SHA-512 checksums
 - Creates and checks `.sha256` files

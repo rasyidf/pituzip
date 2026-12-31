@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using PituZip.App.Models;
 using PituZip.App.Services;
 using PituZip.Engine;
+using PituZip.Modules.Encryption;
 using PituZip.Plugins;
 
 namespace PituZip.App.ViewModels;
@@ -446,7 +447,7 @@ public sealed partial class MainWindowViewModel
         if (scan!.Items.Count == 0)
         {
             Status = string.Empty;
-            await _dialogs.ShowMessageAsync(Tr.Get("errors.create.nothingToAdd.title"), Tr.Get("errors.create.nothingToAdd.message"), [.. scan.Issues.Select(Describe)]);
+            await _dialogs.ShowMessageAsync(Tr.Get("errors.create.nothingToAdd.title"), Tr.Get("errors.create.nothingToAdd.message"), [.. scan.Issues.Select(i => i.Describe())]);
             return null;
         }
 

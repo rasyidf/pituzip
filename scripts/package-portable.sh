@@ -32,6 +32,12 @@ scripts/collect-licenses.sh "$app/licenses" "$platform"
 # No version in the names, so links to the latest release keep working.
 if [ "$platform" = win32 ]; then
   mv "$app/PituZip.App.exe" "$app/PituZip.exe"
+  # For the command line. A terminal that looks for "pituzip" takes the .com before the .exe.
+  console=$(mktemp -d)
+  trap 'rm -rf "$console"' EXIT
+  dotnet publish src/PituZip.Console/PituZip.Console.csproj -c Release -r "$rid" -o "$console" \
+    -p:PublishDocumentationFiles=false -p:PublishReferencesDocumentationFiles=false
+  mv "$console/PituZip.Console.exe" "$app/PituZip.com"
   output=dist/PituZip-windows-x64.zip
   rm -f "$output"
   powershell -NoProfile -Command "Compress-Archive -Path '$app' -DestinationPath '$output'"

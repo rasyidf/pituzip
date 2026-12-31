@@ -261,14 +261,32 @@
 
     <section id="command-line">
       <h2>Command line</h2>
-      <p>You can start PituZip with files, for example from a script or another app. It opens its window and works there. For work without a window, use the <code>7zz</code> program of 7-Zip instead.</p>
+      <p>These commands work in a terminal or a script, without a window. They are new in version 0.4, and always in English.</p>
       <ul>
-        <li><code>pituzip photos.7z</code><br>Opens the archive.</li>
+        <li><code>pituzip list photos.7z</code><br>Shows what is in the archive. With <code class="option">--names</code>, only the paths.</li>
+        <li><code>pituzip test photos.7z backup.zip</code><br>Checks that the archives aren’t damaged.</li>
+        <li><code>pituzip extract photos.7z -o out "*.jpg"</code><br>Extracts the pictures to the folder <code>out</code>. Without a pattern it extracts everything, and without <code class="option">-o</code> into the current folder. Files that exist stay, unless you add <code class="option">--overwrite</code> or <code class="option">--rename</code>.</li>
+        <li><code>pituzip create photos.7z photos notes.txt</code><br>Creates an archive. Its name says the format, such as <code>.zip</code> or <code>.tar.gz</code>. <code class="option">--level</code> takes store, fastest, fast, normal, maximum or ultra.</li>
+        <li><code>pituzip add photos.7z new.jpg</code><br>Adds files to a 7z, zip or tar archive. With <code class="option">--newer</code>, only new and newer files.</li>
+      </ul>
+      <p><code>pituzip help</code> lists all options.</p>
+      <h3>Passwords</h3>
+      <p>PituZip asks for a password when it needs one. To protect a new archive, add <code class="option">--password</code>, or end its name with <code>.age</code> to encrypt any format as a whole. In a script, put the password in the variable <code>PITUZIP_PASSWORD</code>. It can’t be part of the command, where other users of the computer could see it.</p>
+      <h3>In scripts</h3>
+      <p>The exit code is 0 if all went well, 1 if something was left out or is damaged, and 2 if it failed. Problems go to the error output.</p>
+      <h3>Where the program is</h3>
+      <ul>
+        <li>Mac: <code>/Applications/PituZip.app/Contents/MacOS/PituZip</code>. For a short name, add this line to <code>~/.zshrc</code>: <code>alias pituzip=/Applications/PituZip.app/Contents/MacOS/PituZip</code></li>
+        <li>Linux: <code>install.sh</code> puts <code>pituzip</code> in <code>~/.local/bin</code>.</li>
+        <li>Windows: write the path of <code>PituZip.com</code>, which is beside <code>PituZip.exe</code>, or add their folder to <code>Path</code>. Keep both files together.</li>
+      </ul>
+      <h3>Start with the window</h3>
+      <ul>
+        <li><code>pituzip photos.7z</code><br>Opens the archive. If a file has the name of a command, write <code>./list</code>.</li>
         <li><code>pituzip --extract-here photos.7z</code><br>Extracts it into the folder it is in, and asks before it replaces a file. You can name several archives.</li>
         <li><code>pituzip --extract-to-folder photos.7z</code><br>Extracts it to a new folder with its name. With several archives, each gets its own.</li>
         <li><code>pituzip --compress photos notes.txt</code><br>Shows the dialog for a new archive with these files and folders.</li>
       </ul>
-      <p>The option comes first, then the files. On Linux, <code>install.sh</code> puts <code>pituzip</code> in <code>~/.local/bin</code>. On Windows, write the path of <code>PituZip.exe</code>, and on a Mac <code>/Applications/PituZip.app/Contents/MacOS/PituZip</code>.</p>
     </section>
 
     <section id="formats">

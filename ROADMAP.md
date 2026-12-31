@@ -23,7 +23,7 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | | PituZip | 7-Zip | NanaZip | WinRAR |
 | --- | --- | --- | --- | --- |
 | App with a graphical interface | macOS, Windows, Linux | Windows | Windows 10 and 11 | Windows, Android |
-| Command line | No | Windows, Linux, macOS | Windows | Windows, Linux, macOS, FreeBSD |
+| Command line | Windows, Linux, macOS | Windows, Linux, macOS | Windows | Windows, Linux, macOS, FreeBSD |
 | Price | Free for noncommercial use, source available | Free, open source | Free, open source | Paid, 40-day trial |
 | Creates | 7z, zip, tar, tar.gz, tar.xz, tar.bz2, gz, xz, bz2, wim | 7z, zip, tar, gz, xz, bz2, wim | The same as 7-Zip, and Zstandard, Brotli, LZ4, LZ5, Lizard | rar, zip |
 | Opens rar | Yes | Yes | Yes\* | Yes |
@@ -109,6 +109,7 @@ Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with 
 | 0.4: Moves the originals to the trash after a test | 7-Zip, WinRAR |
 | 0.4: Self-extracting 7z files for Windows | all three |
 | 0.4: Symbolic links are stored and extracted, unless they lead out of the folder | all three |
+| 0.4: Command line without a window: list, test, extract, create, add | all three |
 | 0.4: 7z, xz and tar.xz at Normal use more cores. See [Smaller blocks](#smaller-blocks-for-7z-and-xz) | |
 
 ### Before the release

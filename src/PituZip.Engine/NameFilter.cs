@@ -1,16 +1,19 @@
 using System.IO.Enumeration;
 
-using PituZip.Engine;
-
-namespace PituZip.App.Services;
+namespace PituZip.Engine;
 
 /// <summary>Chooses archive items by name patterns such as "*.jpg; docs".</summary>
-/// <param name="include">Patterns to keep, separated by semicolons. Empty keeps everything.</param>
+/// <param name="include">Patterns to keep. Without any, everything is kept.</param>
 /// <param name="exclude">Patterns to leave out.</param>
-public sealed class NameFilter(string include, string exclude)
+public sealed class NameFilter(IEnumerable<string> include, IEnumerable<string> exclude)
 {
-    private readonly string[] _include = Split(include);
-    private readonly string[] _exclude = Split(exclude);
+    private readonly string[] _include = [.. include];
+    private readonly string[] _exclude = [.. exclude];
+
+    /// <summary>Reads the patterns from text, where semicolons separate them.</summary>
+    /// <param name="include">Patterns to keep. Empty keeps everything.</param>
+    /// <param name="exclude">Patterns to leave out.</param>
+    public NameFilter(string include, string exclude) : this(Split(include), Split(exclude)) { }
 
     /// <summary>True if there are no patterns.</summary>
     public bool IsEmpty => _include.Length == 0 && _exclude.Length == 0;

@@ -27,6 +27,8 @@ In five languages, about a third of the download size, and easier to use from ot
 - Comments of zip archives can be written, changed and removed
 - Symbolic links are kept. New 7z, zip, tar and compressed tar archives store them as links, and extracting creates them again.
   Links that lead out of the folder are still skipped and listed, and so are hard links
+- A command line that works without a window: `pituzip list`, `test`, `extract`, `create` and `add`. It asks for passwords or reads
+  them from `PITUZIP_PASSWORD`, and has exit codes for scripts. On Windows, `PituZip.com` beside the app runs the commands
 - The [guide](https://pituzip.rasyid.dev/guide.html) has common tasks, updating, the command line and more solutions to problems
 - PituZip asks before it unpacks an archive that needs more than 4 GB of memory, or more than half of what the computer has
 

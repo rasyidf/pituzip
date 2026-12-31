@@ -6,6 +6,7 @@ using Avalonia.Media;
 using PituZip.App.Models;
 using PituZip.App.Services;
 using PituZip.App.Views;
+using PituZip.CommandLine;
 
 namespace PituZip.App;
 
@@ -22,6 +23,11 @@ internal static class Program
     {
         // Before anything else, as some texts are only read once.
         LocalizationService.Current.Register(typeof(Program).Assembly);
+        if (CommandLineApp.IsCommand(args))
+        {
+            return CommandLineApp.RunInTerminal(args);
+        }
+
         LocalizationService.Current.Use(new AppSettings(AppSettings.DefaultPath).Language);
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }

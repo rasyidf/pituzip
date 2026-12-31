@@ -17,6 +17,8 @@ licence of PituZip.
   [README](src/PituZip.Plugins/README.md) explains how to write a plugin
 - `src/PituZip.Modules.Formats`, `src/PituZip.Modules.Views` and `src/PituZip.Modules.Encryption` are the built-in formats,
   views and encryption. They use the same interfaces as plugins, so add new ones there and not in the app
+- `src/PituZip.CommandLine` has the commands that work without a window, in English only. The app runs them before it starts Avalonia.
+  Windows gives an app with windows no terminal, so `src/PituZip.Console` runs them there; its package has it as `PituZip.com`
 - `src/Rasyidf.Localization.Core` finds the texts in the language of the user, and `src/Rasyidf.Localization.Avalonia` is its XAML
   part. The texts are in `src/PituZip.App/Locales`. Put a new one in every file, and use its key: `Tr.Get("status.found", …)`
   or `{l:Tr common.actions.copy}`. The tests list keys that are missing

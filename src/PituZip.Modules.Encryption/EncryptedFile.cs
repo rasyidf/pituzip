@@ -1,7 +1,7 @@
 using PituZip.Engine;
 using PituZip.Plugins;
 
-namespace PituZip.App.Services;
+namespace PituZip.Modules.Encryption;
 
 /// <summary>Runs an <see cref="IArchiveEncryption"/> on files, with progress, cancelling and cleaning up.</summary>
 public static class EncryptedFile

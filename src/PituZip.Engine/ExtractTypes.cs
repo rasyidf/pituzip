@@ -125,7 +125,29 @@ public enum EntryStatus
 /// <param name="Status">The reason.</param>
 /// <param name="Message">Extra detail, when there is any.</param>
 /// <param name="Entry">The archive item, when extracting or testing.</param>
-public sealed record EntryIssue(string Path, EntryStatus Status, string? Message = null, ArchiveEntry? Entry = null);
+public sealed record EntryIssue(string Path, EntryStatus Status, string? Message = null, ArchiveEntry? Entry = null)
+{
+    /// <summary>The path and the reason, for the user.</summary>
+    public string Describe()
+    {
+        string reason = Status switch
+        {
+            EntryStatus.UnsupportedMethod => Tr.Get("errors.items.unsupportedMethod"),
+            EntryStatus.DataError or EntryStatus.CrcError or EntryStatus.HeadersError => Tr.Get("errors.items.damagedData"),
+            EntryStatus.UnexpectedEnd => Tr.Get("errors.items.unexpectedEnd"),
+            EntryStatus.Unavailable => Tr.Get("errors.items.unavailable"),
+            EntryStatus.WrongPassword => Tr.Get("errors.items.wrongPassword"),
+            EntryStatus.UnsafePath => Tr.Get("errors.items.unsafePath"),
+            EntryStatus.LinkSkipped => Tr.Get("errors.items.link"),
+            EntryStatus.SpecialItemSkipped => Tr.Get("errors.items.special"),
+            EntryStatus.AlreadyExists => Tr.Get("errors.items.exists"),
+            EntryStatus.WriteError => Tr.Get("errors.items.writeFailed"),
+            EntryStatus.ReadError => Tr.Get("errors.items.readFailed"),
+            _ => Tr.Get("errors.items.unknown"),
+        };
+        return $"{Path}: {reason}{(Message is null ? "" : $" ({Message})")}";
+    }
+}
 
 /// <summary>Outcome of an operation.</summary>
 /// <param name="SucceededCount">Number of files and folders that succeeded.</param>

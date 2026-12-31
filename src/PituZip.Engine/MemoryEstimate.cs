@@ -7,6 +7,9 @@ namespace PituZip.Engine;
 /// <param name="Extract">Bytes needed to extract it.</param>
 public sealed record MemoryEstimate(long Compress, long Extract)
 {
+    /// <summary>How much memory extracting may take before the user has to agree: 4 GB, or half of what the computer has.</summary>
+    public static long DefaultLimit => Math.Min(4L << 30, GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 2);
+
     private const long Megabyte = 1 << 20;
 
     // Keeps the sums in range, whatever sizes a damaged archive claims.

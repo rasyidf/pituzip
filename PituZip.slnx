@@ -3,6 +3,8 @@
     <Project Path="src/Rasyidf.Localization.Core/Rasyidf.Localization.Core.csproj" />
     <Project Path="src/Rasyidf.Localization.Avalonia/Rasyidf.Localization.Avalonia.csproj" />
     <Project Path="src/PituZip.App/PituZip.App.csproj" />
+    <Project Path="src/PituZip.CommandLine/PituZip.CommandLine.csproj" />
+    <Project Path="src/PituZip.Console/PituZip.Console.csproj" />
     <Project Path="src/PituZip.Engine/PituZip.Engine.csproj" />
     <Project Path="src/PituZip.Modules.Encryption/PituZip.Modules.Encryption.csproj" />
     <Project Path="src/PituZip.Modules.Formats/PituZip.Modules.Formats.csproj" />
