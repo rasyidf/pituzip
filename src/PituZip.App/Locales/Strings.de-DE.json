@@ -305,6 +305,11 @@
       },
       "titleSeveral": "{0} jeweils in einen eigenen Ordner"
     },
+    "memory": {
+      "button": "Fortfahren",
+      "message": "{0} braucht zum Entpacken etwa {1} Arbeitsspeicher. Dieser Computer hat {2}. Er kann sehr langsam werden, oder die App wird beendet. Fahren Sie nur fort, wenn Sie der Herkunft des Archivs vertrauen.",
+      "title": "Viel Arbeitsspeicher nötig"
+    },
     "openProgram": {
       "message": "{0} könnte ein Programm oder Skript sein. Öffnen Sie es nur, wenn Sie der Herkunft des Archivs vertrauen. Das ganze Archiv wird zuerst in einen temporären Ordner entpackt, damit es seine Dateien findet.",
       "title": "Programm öffnen"
@@ -468,6 +473,7 @@
   "errors": {
     "batch": {
       "damaged": "beschädigt, einige Elemente fehlen möglicherweise",
+      "needsMemory": "übersprungen, weil etwa {0} Arbeitsspeicher nötig sind",
       "needsPassword": "übersprungen, weil ein Passwort nötig ist"
     },
     "checksums": {

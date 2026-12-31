@@ -38,7 +38,7 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | Password for other formats | Yes, with age | No | No\* | No |
 | Keeps the download mark | Always | Option | All files by default | Option |
 | Links in archives | Skipped and listed | Extracted, with checks | Extracted, with checks\* | Extracted, with checks |
-| Asks before using a lot of memory to extract | No | For rar above 4 GB | Yes\* | For rar, limit can be set |
+| Asks before using a lot of memory to extract | Above 4 GB, or half of the memory. Not for Zstandard, or LZMA in zip | For rar above 4 GB | Yes\* | For rar, limit can be set |
 | Repairs damaged archives | No | No, only by hand | No\* | Yes, if the archive has recovery data |
 | Deletes leftover temporary files | At every start | Menu item | Menu item\* | Some, at a later start |
 | Saved passwords | Option, kept by the system | ? | ? | Yes |
@@ -99,6 +99,7 @@ Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with 
 | 0.4: Pause | 7-Zip, WinRAR |
 | 0.4: Table of presets, properties, and commands that compress at once | WinRAR |
 | 0.4: Types of archives that open in the app, right-click menu in File Explorer | all three |
+| 0.4: Asks before using a lot of memory to extract | 7-Zip, WinRAR |
 | 0.4: App compiled ahead of time, about a quarter of the size | |
 
 ### Before the release
@@ -112,7 +113,6 @@ In the suggested order: the most use for the least work first. None of these is 
 
 | Feature | Seen in | Size | Notes |
 | --- | --- | --- | --- |
-| Ask before using a lot of memory to extract | 7-Zip, WinRAR | Small | The create dialog has an estimate already |
 | Create zip files on several cores, also from one large file | | Medium | Works in the prototype. Still needs passwords, parts, progress and skipped files. See [Speed](#speed) |
 | Assembler code in the Linux x64 library | 7-Zip | Small | The build leaves it out, because it needs an extra tool. The gain is not measured |
 | Date in the archive name | WinRAR | Small | Fits into presets |

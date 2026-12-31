@@ -297,6 +297,11 @@
       },
       "titleSeveral": "{0}, masing-masing di foldernya sendiri,"
     },
+    "memory": {
+      "button": "Lanjutkan",
+      "message": "{0} memerlukan sekitar {1} memori untuk diekstrak. Komputer ini memiliki {2}. Komputer bisa menjadi sangat lambat, atau aplikasi tertutup. Lanjutkan hanya jika Anda memercayai asal arsip ini.",
+      "title": "Perlu banyak memori"
+    },
     "openProgram": {
       "message": "{0} mungkin berupa program atau skrip. Buka hanya jika Anda memercayai asal arsip ini. Seluruh arsip diekstrak ke folder sementara terlebih dahulu agar program menemukan berkasnya.",
       "title": "Buka program"
@@ -460,6 +465,7 @@
   "errors": {
     "batch": {
       "damaged": "rusak, sebagian item mungkin hilang",
+      "needsMemory": "dilewati karena memerlukan sekitar {0} memori",
       "needsPassword": "dilewati karena memerlukan kata sandi"
     },
     "checksums": {

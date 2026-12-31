@@ -19,6 +19,7 @@ In five languages, about a third of the download size, and easier to use from ot
 - A table of all presets in the settings: create, edit, duplicate and remove them
 - An Integration page in the settings: which types of archives open in PituZip, when the icon shows in the menu bar or
   notification area, and on Windows commands in the right-click menu of File Explorer
+- PituZip asks before it unpacks an archive that needs more than 4 GB of memory, or more than half of what the computer has
 
 ### Changed
 

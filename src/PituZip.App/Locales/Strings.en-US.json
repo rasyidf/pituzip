@@ -305,6 +305,11 @@
       },
       "titleSeveral": "{0}, each in its own folder,"
     },
+    "memory": {
+      "button": "Continue",
+      "message": "{0} needs about {1} of memory to unpack. This computer has {2}. It may become very slow, or the app may close. Only continue if you trust where the archive came from.",
+      "title": "Much memory needed"
+    },
     "openProgram": {
       "message": "{0} may be a program or script. Only open it if you trust where the archive came from. The whole archive is unpacked to a temporary folder first, so that it finds its files.",
       "title": "Open a program"
@@ -468,6 +473,7 @@
   "errors": {
     "batch": {
       "damaged": "damaged, some items may be missing",
+      "needsMemory": "skipped, because it needs about {0} of memory",
       "needsPassword": "skipped, because it needs a password"
     },
     "checksums": {

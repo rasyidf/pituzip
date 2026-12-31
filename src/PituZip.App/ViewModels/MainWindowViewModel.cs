@@ -12,6 +12,9 @@ namespace PituZip.App.ViewModels;
 /// <summary>Opens an archive, browses its folders and extracts or tests its items.</summary>
 public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 {
+    // The archive that may use a lot of memory, because the user said so.
+    private SevenZipArchive? _memoryAllowedFor;
+
     private const string AppName = "PituZip";
     private static readonly TimeSpan ProgressInterval = TimeSpan.FromMilliseconds(100);
 
@@ -146,6 +149,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     /// <summary>True while an archive is shown. Those of a batch are not.</summary>
     public bool HasArchive => CurrentFolder is not null && _batch is null;
+
+    /// <summary>Extracting asks first if it needs more bytes than this: half of the memory, but at most 4 GB.</summary>
+    internal long MemoryLimit { get; set; } = Math.Min(4L << 30, InstalledMemory / 2);
+
+    // Less than the computer has if the system limits this app.
+    private static long InstalledMemory => GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
 
     /// <summary>True when no operation is running.</summary>
     public bool IsIdle => !IsBusy;
@@ -440,6 +449,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         Func<IEnumerable<ArchiveEntry>, IProgress<OperationProgress>, CancellationToken, OperationSummary> operation, Func<string, string>? success = null)
     {
         string name = NameOf(archive);
+        if (!await AllowsMemoryAsync(archive, entries, name))
+        {
+            Status = Tr.Get("status.cancelled");
+            return false;
+        }
+
         var issues = new List<EntryIssue>();
         int succeeded = 0;
 
@@ -507,6 +522,29 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
         await ShowResultAsync(done, succeeded, issues, success);
         return true;
+    }
+
+    /// <summary>
+    /// Asks before work that needs a lot of memory, as a small archive can claim any amount. Asks once for each open archive.
+    /// </summary>
+    private async Task<bool> AllowsMemoryAsync(SevenZipArchive archive, ArchiveEntry[] entries, string name)
+    {
+        long needed = MemoryEstimate.ToExtract(entries);
+        if (needed <= MemoryLimit || _memoryAllowedFor == archive)
+        {
+            return true;
+        }
+
+        string neededText = ArchiveNode.FormatSize(needed);
+        if (!await _dialogs.ConfirmAsync(Tr.Get("dialogs.memory.title"),
+            Tr.Get("dialogs.memory.message", name, neededText, ArchiveNode.FormatSize(InstalledMemory)), Tr.Get("dialogs.memory.button")))
+        {
+            _batch?.Add(Tr.Get("errors.batch.needsMemory", neededText));
+            return false;
+        }
+
+        _memoryAllowedFor = archive;
+        return !_disposed;
     }
 
     private PasswordFinder FindPasswordFor(string fileName) => new(_dialogs, _passwords, fileName);
@@ -665,6 +703,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
         CloseOuter();
         _archive = null;
+        _memoryAllowedFor = null;
     }
 
     private void ShowFolderStatus()
