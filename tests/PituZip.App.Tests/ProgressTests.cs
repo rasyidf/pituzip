@@ -127,14 +127,20 @@ public sealed class ProgressTests : AppTestBase
         string source = Path.Combine(Home, "big.bin"), target = Path.Combine(Root, "big.7z");
         File.WriteAllBytes(source, content);
         Dialogs.Compress = new CompressRequest(target, "7z", CompressionStrength.Fast, null, false);
-        Task work = ViewModel.AddOrCompressAsync([source]);
-        while (ViewModel.Progress.IsTotalUnknown || !ViewModel.IsBusy)
-        {
-            Assert.False(work.IsCompleted);
-            await Task.Delay(5, TestContext.Current.CancellationToken);
-        }
 
-        ViewModel.TogglePauseCommand.Execute(null);
+        // Pauses as the step begins. A slow computer could finish all of it before a test that waits for progress gets its turn.
+        var held = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        ViewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ViewModel.IsBusy) && ViewModel.IsBusy && ViewModel.Status.StartsWith("Creating", StringComparison.Ordinal)
+                && !held.Task.IsCompleted)
+            {
+                ViewModel.TogglePauseCommand.Execute(null);
+                held.SetResult();
+            }
+        };
+        Task work = ViewModel.AddOrCompressAsync([source]);
+        await held.Task.WaitAsync(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
         Assert.StartsWith("Paused", ViewModel.Status);
 
         // Threads finish what they are working on, then nothing is written any more.
