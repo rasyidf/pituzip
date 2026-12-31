@@ -25,6 +25,9 @@
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)../../native/$(NETCoreSdkPortableRuntimeIdentifier)/**"
           CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" LinkBase="." Visible="false" />
+    <!-- From scripts/fetch-sfx.sh. The same Windows program for every system. -->
+    <None Include="$(MSBuildThisFileDirectory)../../native/sfx/7z.sfx"
+          CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" LinkBase="." Visible="false" />
   </ItemGroup>
 
 </Project>

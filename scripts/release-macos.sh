@@ -18,6 +18,7 @@ name=PituZip-macos-arm64.dmg
   { echo "error: $tag has no draft release. Wait for the workflow, or it is published already" >&2; exit 1; }
 
 scripts/build-engine.sh
+scripts/fetch-sfx.sh
 dotnet test
 scripts/package-macos.sh
 

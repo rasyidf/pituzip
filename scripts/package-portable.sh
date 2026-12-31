@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds dist/PituZip-linux-<arch>.tar.gz on Linux and dist/PituZip-windows-x64.zip on Windows (Git Bash).
-# Needs the engine from scripts/build-engine.sh or scripts/build-engine.ps1.
+# Needs the engine from scripts/build-engine.sh or scripts/build-engine.ps1, and 7z.sfx from scripts/fetch-sfx.sh.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -13,6 +13,7 @@ case $(uname -s)-$(uname -m) in
   *) echo "error: unsupported system $(uname -s) $(uname -m)" >&2; exit 1 ;;
 esac
 [ -f "native/$rid/$library" ] || { echo "error: build the engine first" >&2; exit 1; }
+[ -f native/sfx/7z.sfx ] || { echo "error: run scripts/fetch-sfx.sh first" >&2; exit 1; }
 
 app=dist/PituZip
 rm -rf "$app"
@@ -24,6 +25,7 @@ dotnet publish src/PituZip.App/PituZip.App.csproj -c Release -r "$rid" -o "$app"
   -p:PublishDocumentationFiles=false -p:PublishReferencesDocumentationFiles=false
 # Without it the app starts, but cannot open anything.
 [ -f "$app/$library" ] || { echo "error: $library is missing from the package" >&2; exit 1; }
+[ -f "$app/7z.sfx" ] || { echo "error: 7z.sfx is missing from the package" >&2; exit 1; }
 rm -f "$app"/*.pdb "$app"/*.dbg "$app"/*.xml # Debug and documentation files of the libraries.
 scripts/collect-licenses.sh "$app/licenses" "$platform"
 

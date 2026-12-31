@@ -1,5 +1,5 @@
 name: Engine
-description: Builds the 7-Zip library for this system. Check out the code first.
+description: Builds the 7-Zip library for this system, and gets the program for self-extracting files. Check out the code first.
 runs:
   using: composite
   steps:
@@ -12,3 +12,5 @@ runs:
     - if: runner.os == 'Windows'
       shell: pwsh
       run: scripts/build-engine.ps1
+    - shell: bash
+      run: scripts/fetch-sfx.sh

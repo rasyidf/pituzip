@@ -21,6 +21,7 @@ public sealed class FormatProfile
             AutomaticMethod = CompressionMethod.Lzma2,
             CanEdit = true,
             SupportsSolid = true,
+            CanSelfExtract = true,
             Encryptions = [Aes256],
             MethodProperty = "0",
             EncryptionProperty = settings => ("he", settings.EncryptNames),
@@ -30,6 +31,7 @@ public sealed class FormatProfile
             Methods = [CompressionMethod.Automatic, CompressionMethod.Deflate, CompressionMethod.Deflate64, CompressionMethod.BZip2, CompressionMethod.Lzma],
             AutomaticMethod = CompressionMethod.Deflate,
             CanEdit = true,
+            CanHaveComment = true,
             Encryptions = [Aes256, ZipCrypto],
             PasswordRule = CheckZipPassword,
             EncryptionProperty = settings => ("em", settings.Encryption ?? Aes256.Id),
@@ -58,6 +60,12 @@ public sealed class FormatProfile
 
     /// <summary>True if files can be compressed together in solid blocks.</summary>
     public bool SupportsSolid { get; private init; }
+
+    /// <summary>True if this library can write a comment into archives of this format.</summary>
+    public bool CanHaveComment { get; private init; }
+
+    /// <summary>True if there is a program that unpacks archives of this format behind it.</summary>
+    public bool CanSelfExtract { get; private init; }
 
     /// <summary>Encryption the format has, the default first. Empty if it cannot have a password.</summary>
     public IReadOnlyList<EncryptionMethod> Encryptions { get; private init; } = [];

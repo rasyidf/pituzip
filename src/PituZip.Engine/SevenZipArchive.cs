@@ -54,6 +54,9 @@ public sealed unsafe class SevenZipArchive : IDisposable
     /// <summary>Full path of the archive file; for a split archive, of its first part.</summary>
     public string FilePath { get; }
 
+    /// <summary>All files on disk that belong to the archive: one, or every part of a split archive.</summary>
+    public IReadOnlyList<string> FilePaths => _volumes.Paths;
+
     /// <summary>Size of the archive on disk; for a split archive, of all parts together.</summary>
     public long FileSize { get; }
 
@@ -77,6 +80,9 @@ public sealed unsafe class SevenZipArchive : IDisposable
     /// with extra data around the archive (such as self-extractors), which a rewrite would lose.
     /// </summary>
     public bool CanEdit { get; }
+
+    /// <summary>True if <see cref="SetComment"/> works on this archive.</summary>
+    public bool CanSetComment => CanEdit && Format.Profile is { CanHaveComment: true };
 
     /// <summary>True if any item, or the list of names, is encrypted. Added items are then encrypted too.</summary>
     public bool IsEncrypted => _namesEncrypted || Entries.Any(e => e.IsEncrypted);
@@ -166,7 +172,33 @@ public sealed unsafe class SevenZipArchive : IDisposable
             }
 
             VerifyPassword(cancellationToken);
-            return ArchiveWriter.Update(_library, this, _archive, plan, _namesEncrypted, SetReadContext, progress, cancellationToken);
+            return ArchiveWriter.Update(_library, this, _archive, plan, edit.Settings, _namesEncrypted, SetReadContext, progress, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Writes, replaces or removes the comment. Like <see cref="Update"/>, it works on a copy and closes this object at the end.
+    /// </summary>
+    /// <param name="comment">The new comment, or null or empty for none.</param>
+    /// <param name="progress">Optional progress receiver.</param>
+    /// <param name="cancellationToken">Stops the run and keeps the original.</param>
+    /// <exception cref="SevenZipException">The archive cannot have a comment, or it is too long.</exception>
+    public void SetComment(string? comment, IProgress<OperationProgress>? progress = null, CancellationToken cancellationToken = default)
+    {
+        lock (_lock)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (!CanSetComment)
+            {
+                throw new SevenZipException(Tr.Get("errors.engine.commentUnsupported", Format.Name));
+            }
+
+            if (ReadFileState(FilePath) != _fileState)
+            {
+                throw new SevenZipException(Tr.Get("errors.engine.changedOutside"));
+            }
+
+            ArchiveWriter.SetComment(_library, this, comment ?? string.Empty, progress, cancellationToken);
         }
     }
 
@@ -227,14 +259,30 @@ public sealed unsafe class SevenZipArchive : IDisposable
         }
     }
 
-    private static List<ArchiveFormat> FindCandidates(SevenZipLibrary library, string path, Stream stream) =>
-        library.Formats
+    private static List<ArchiveFormat> FindCandidates(SevenZipLibrary library, string path, Stream stream)
+    {
+        List<ArchiveFormat> candidates = [.. library.Formats
             .Select(format => (Format: format,
                 Score: (format.MatchesSignature(stream) ? 2 : 0) + (format.MatchesExtension(path) ? 1 : 0)))
             .Where(c => c.Score > 0)
             .OrderByDescending(c => c.Score)
-            .Select(c => c.Format)
-            .ToList();
+            .Select(c => c.Format)];
+
+        // The archive in a self-extracting file is of more use than the parts of the program before it.
+        if (IsProgram(stream) && library.Formats.FirstOrDefault(f => f.Profile is { CanSelfExtract: true }) is { } inside && !candidates.Contains(inside))
+        {
+            candidates.Insert(0, inside);
+        }
+
+        return candidates;
+    }
+
+    private static bool IsProgram(Stream stream)
+    {
+        Span<byte> start = stackalloc byte[2];
+        stream.Position = 0;
+        return stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false) == start.Length && start.SequenceEqual("MZ"u8);
+    }
 
     private static SevenZipArchive? TryOpen(SevenZipLibrary library, string path, ArchiveFormat format,
         Volumes volumes, string? password, CancellationToken cancellationToken)
@@ -476,27 +524,8 @@ public sealed unsafe class SevenZipArchive : IDisposable
         }
 
         // A zip file does not say how its comment is encoded. The engine assumes an old code page, but most are UTF-8 today.
-        return Format.Name == "zip" && !Ascii.IsValid(comment) && ReadZipComment(_volumes.First) is { } bytes && Utf8.IsValid(bytes)
+        return Format.Name == "zip" && !Ascii.IsValid(comment) && ZipComment.Read(_volumes.First) is { } bytes && Utf8.IsValid(bytes)
             ? Encoding.UTF8.GetString(bytes) : comment;
-    }
-
-    /// <summary>Finds the comment at the end of a zip file, or returns null.</summary>
-    private static byte[]? ReadZipComment(Stream file)
-    {
-        const int recordLength = 22;
-        var end = new byte[Math.Min(file.Length, recordLength + ushort.MaxValue)];
-        file.Position = file.Length - end.Length;
-        file.ReadExactly(end);
-        for (int start = end.Length - recordLength; start >= 0; start--)
-        {
-            ReadOnlySpan<byte> record = end.AsSpan(start);
-            if (record.StartsWith("PK\x05\x06"u8) && BinaryPrimitives.ReadUInt16LittleEndian(record[20..]) == record.Length - recordLength)
-            {
-                return record[recordLength..].ToArray();
-            }
-        }
-
-        return null;
     }
 
     private T ReadArchiveProperty<T>(PropId id, Func<PropVariant, T> convert) =>

@@ -15,6 +15,7 @@ internal sealed record UpdatePlan(IReadOnlyList<UpdateItem> Items, IReadOnlyList
         var deleted = edit.Delete.Select(e => e.Index).ToHashSet();
         var renamed = edit.Rename.Where(r => !deleted.Contains(r.Key.Index)).ToDictionary(r => r.Key.Index, r => r.Value);
         var kept = new List<UpdateItem>();
+        var modified = new Dictionary<string, DateTime?>(StringComparer.Ordinal);
         var byPath = new Dictionary<string, (bool IsDirectory, bool IsNew)>(StringComparer.Ordinal);
         var parents = new HashSet<string>(StringComparer.Ordinal);
         foreach (ArchiveEntry entry in entries.Where(e => !deleted.Contains(e.Index)))
@@ -33,6 +34,7 @@ internal sealed record UpdatePlan(IReadOnlyList<UpdateItem> Items, IReadOnlyList
                 throw new SevenZipException(Tr.Get("errors.engine.nameInArchive", path));
             }
 
+            modified[path] = entry.ModifiedUtc;
             AddParents(path, parents);
             kept.Add(new UpdateItem(entry, newPath, null));
         }
@@ -59,6 +61,11 @@ internal sealed record UpdatePlan(IReadOnlyList<UpdateItem> Items, IReadOnlyList
                 continue;
             }
 
+            if (exists && edit.OnlyNewer && !IsNewer(source, modified[path]))
+            {
+                continue;
+            }
+
             if (exists)
             {
                 replaced.Add(path);
@@ -74,6 +81,10 @@ internal sealed record UpdatePlan(IReadOnlyList<UpdateItem> Items, IReadOnlyList
         int changes = deleted.Count + renamed.Count + added.Count;
         return new UpdatePlan([.. kept, .. added], issues, changes > 0, changes);
     }
+
+    /// <summary>Compares with the file in the archive. Zip files only store every second second, so a small difference means nothing.</summary>
+    private static bool IsNewer(SourceItem source, DateTime? inArchive) =>
+        inArchive is not { } old || source.ModifiedUtc - old > TimeSpan.FromSeconds(2);
 
     private static void AddParents(string path, HashSet<string> parents)
     {
