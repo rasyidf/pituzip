@@ -227,6 +227,15 @@ public sealed class ControlTests : AppTestBase
         IReadOnlyList<string> values = Checksum.Compute(path, all, null, CancellationToken.None);
         Dictionary<string, string> byId = all.Zip(values).ToDictionary(p => p.First.Id, p => p.Second.ToLowerInvariant());
         Assert.Equal("cbf43926", byId["crc32"]);
+        using (var crc = all.Single(a => a.Id == "crc32").Create())
+        {
+            // In pieces, and again with the same object.
+            crc.TransformBlock("1234"u8.ToArray(), 0, 4, null, 0);
+            crc.TransformFinalBlock("56789"u8.ToArray(), 0, 5);
+            Assert.Equal("CBF43926", Convert.ToHexString(crc.Hash!));
+            Assert.Equal("CBF43926", Convert.ToHexString(crc.ComputeHash("123456789"u8.ToArray())));
+        }
+
         Assert.Equal("25f9e794323b453885f5181f1b624d0b", byId["md5"]);
         Assert.Equal("f7c3bc1d808e04732adf679965ccc34ca7ae3441", byId["sha1"]);
         Assert.Equal("15e2b0d3c33891ebb0f1ef609ec419420c20e320ce94c65fbc8c3312448eb225", byId["sha256"]);
