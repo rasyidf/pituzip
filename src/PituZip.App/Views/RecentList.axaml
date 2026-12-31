@@ -20,7 +20,8 @@
         <ItemsControl x:Name="List" ItemsSource="{Binding Start.Recent}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="m:RecentArchive">
-              <Grid ColumnDefinitions="*,Auto">
+              <!-- Room for the scroll bar, which lies over the content. -->
+              <Grid ColumnDefinitions="*,Auto" Margin="0,0,14,0">
                 <Button Classes="flat" Padding="10,5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                         Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}"
                         CommandParameter="{Binding}" ToolTip.Tip="{Binding Path}">

@@ -42,6 +42,7 @@ In five languages, about a third of the download size, and easier to use from ot
 ### Fixed
 
 - Analyze and Properties of a large folder open the progress window, with the number of files found so far. They looked stuck before
+- The scroll bar of the recent archives no longer covers the buttons that remove one
 - The buttons on the View tab work, and show whether they are on
 - The commands of the ribbon no longer run past the edge of a narrow window
 - Not split, in the sizes for parts, works in every language
