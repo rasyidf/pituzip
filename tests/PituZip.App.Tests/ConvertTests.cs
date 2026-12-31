@@ -39,7 +39,7 @@ public sealed class ConvertTests : AppTestBase
         Assert.True(File.Exists(old));
         Assert.StartsWith("a.7z", ViewModel.Title);
         using SevenZipArchive archive = Open(created);
-        Assert.Equal(["b.txt", "dir", "dir/a.txt", "empty"], archive.Entries.Select(e => e.Path).Order(StringComparer.Ordinal));
+        Assert.Equal(["b.txt", "dir", "dir/a.txt", "empty"], archive.Entries.Select(e => e.Path.Replace('\\', '/')).Order(StringComparer.Ordinal));
         Assert.True(archive.Test(cancellationToken: TestContext.Current.CancellationToken).IsSuccess);
         AssertNoLeftovers();
     }

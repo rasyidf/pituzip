@@ -14,7 +14,8 @@ public sealed class StartPageTests : AppTestBase
 {
     private string AddFile(string relativePath, string content = "x")
     {
-        string path = Path.Combine(Home, relativePath);
+        // The full path has the separators of the system, like the paths in the list.
+        string path = Path.GetFullPath(Path.Combine(Home, relativePath));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, content);
         return path;
