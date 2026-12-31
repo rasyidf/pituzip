@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "check": "package",
+  "kind": "automated",
+  "result": "failed",
+  "commit": "f87cafe1c48bbab233a18ed7d43376c18f33c007",
+  "dirty": false,
+  "version": "0.4.0",
+  "os": {
+    "family": "Windows",
+    "version": "Windows 11 Pro 26H2, build 26300.9818",
+    "arch": "x86_64"
+  },
+  "environment": "native",
+  "packaged": true,
+  "command": "scripts/package-portable.sh",
+  "counts": null,
+  "notes": "Not elevated. Developer Mode on. Visual Studio Community 2026 (18.13), MSVC 14.52, Git Bash. Steps: build-engine.ps1, fetch-sfx.sh, then package-portable.sh. Expected: dist/PituZip-windows-x64.zip. Actual: exit code 1 while linking PituZip.App. \"'vswhere.exe' is not recognized as an internal or external command\" became part of the linker command, then \"The filename, directory name, or volume label syntax is incorrect\" and Microsoft.NETCore.Native.targets(396,5): error MSB3073, exited with code 123. vswhere.exe was not on the PATH of the computer. Workaround: with the folder \"Microsoft Visual Studio\\Installer\" on the PATH of the session, the same script succeeded without a change to the code. That package was unpacked to another folder with a space in its path. It has PituZip.exe, PituZip.com, 7z.dll and 7z.sfx, and the app starts. SHA-256 of the zip: 6844A04D8D87AA6FD8D8C8F5C6E43F6DF9160C94E9C801E265CAF7FA4DFDA348. All other checks with \"packaged\": true used this package.",
+  "recordedAt": "2026-12-31T13.58.28Z",
+  "recordedBy": "rasyidf",
+  "ciRun": null
+}

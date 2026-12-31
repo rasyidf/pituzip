@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "check": "trash",
+  "kind": "manual",
+  "result": "passed",
+  "commit": "f87cafe1c48bbab233a18ed7d43376c18f33c007",
+  "dirty": false,
+  "version": "0.4.0",
+  "os": {
+    "family": "Windows",
+    "version": "Windows 11 Pro 26H2, build 26300.9818",
+    "arch": "x86_64"
+  },
+  "environment": "native",
+  "packaged": true,
+  "command": null,
+  "counts": null,
+  "notes": "Not elevated. Developer Mode on. Mouse and keyboard were controlled by an assistant program. Converted a 7z archive with \"Move the old archive to the trash\". The original left its folder and was in the Recycle Bin with the right original location. Restored it with the Restore command of the Recycle Bin; pituzip test found no problems. The option for a new archive (create) was not tried.",
+  "recordedAt": "2026-12-31T13.58.28Z",
+  "recordedBy": "rasyidf",
+  "ciRun": null
+}
