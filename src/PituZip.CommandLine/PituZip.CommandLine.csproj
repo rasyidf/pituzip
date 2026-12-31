@@ -15,4 +15,8 @@
     <ProjectReference Include="../PituZip.Modules.Formats/PituZip.Modules.Formats.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="PituZip.App.Tests" />
+  </ItemGroup>
+
 </Project>

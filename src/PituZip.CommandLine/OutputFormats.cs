@@ -36,6 +36,18 @@ internal sealed class OutputFormats : IPluginContext
     public IArchiveEncryption? FindEncryption(string path) =>
         _encryptions.Find(e => path.EndsWith("." + e.Extension, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>Name of a folder for the content of an archive: "a" for a.7z, a.7z.001, a.tar.gz and a.zip.age.</summary>
+    public string FolderNameFor(string path)
+    {
+        string file = Path.GetFileName(path);
+        string name = FindEncryption(file) is { } encryption ? file[..^(encryption.Extension.Length + 1)] : file;
+        name = Path.GetFileNameWithoutExtension(SplitFile.WholePath(name) ?? name);
+        name = name.EndsWith(".tar", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name;
+
+        // Without an extension the folder would have the archive's own name.
+        return name == file || name.Length == 0 ? Tr.Get("common.phrases.extractedFolder", file) : name;
+    }
+
     /// <summary>Finds the format for a file name.</summary>
     /// <exception cref="UsageException">There is none.</exception>
     public IOutputFormat Find(string path)

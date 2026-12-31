@@ -12,28 +12,30 @@ public sealed class PasswordSource(TextWriter error, Func<string>? ask)
     /// <summary>Name of the environment variable.</summary>
     public const string Variable = "PITUZIP_PASSWORD";
 
-    private string? _password = Environment.GetEnvironmentVariable(Variable) is { Length: > 0 } value ? value : null;
+    /// <summary>Name of the environment variable for new archives, if they get another password than the old one.</summary>
+    public const string NewVariable = "PITUZIP_NEW_PASSWORD";
 
     /// <summary>Asks in the terminal, without showing what is typed.</summary>
     public static PasswordSource Terminal { get; } = new(Console.Error, Console.IsInputRedirected ? null : ReadHidden);
 
     /// <summary>The password of an archive.</summary>
     /// <param name="name">Name of the archive.</param>
-    /// <exception cref="ArchivePasswordException">There is none, and nobody to ask.</exception>
-    internal string Get(string name) => _password ??= Ask($"Password for {name}: ");
+    internal string Get(string name) => Read(Variable) ?? Ask($"Password for {name}: ");
 
     /// <summary>The password for a new archive, typed twice.</summary>
     /// <param name="name">Name of the archive.</param>
     internal string GetNew(string name)
     {
-        if (_password is null)
+        if ((Read(NewVariable) ?? Read(Variable)) is { } known)
         {
-            string password = Ask($"New password for {name}: ");
-            _password = Ask("The same again: ") == password ? password : throw new UsageException("The passwords are different.");
+            return known;
         }
 
-        return _password;
+        string password = Ask($"New password for {name}: ");
+        return Ask("The same again: ") == password ? password : throw new UsageException("The passwords are different.");
     }
+
+    private static string? Read(string variable) => Environment.GetEnvironmentVariable(variable) is { Length: > 0 } value ? value : null;
 
     private string Ask(string question)
     {

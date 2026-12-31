@@ -7,7 +7,7 @@ internal sealed class UsageException(string message) : Exception(message);
 /// <summary>What comes after a command: options and names, in any order.</summary>
 internal sealed class Arguments
 {
-    private readonly Dictionary<string, string> _values = [];
+    private readonly Dictionary<string, List<string>> _values = [];
     private readonly HashSet<string> _switches = [];
 
     /// <summary>Reads the words after a command.</summary>
@@ -38,7 +38,13 @@ internal sealed class Arguments
             {
                 string value = parts.Length == 2 ? parts[1]
                     : queue.TryDequeue(out string? next) ? next : throw new UsageException($"{word} needs a value.");
-                _values[option] = value.Length > 0 ? value : throw new UsageException($"{parts[0]} needs a value.");
+                if (value.Length == 0)
+                {
+                    throw new UsageException($"{parts[0]} needs a value.");
+                }
+
+                _values.TryAdd(option, []);
+                _values[option].Add(value);
             }
             else if (switches.Contains(option) && parts.Length == 1)
             {
@@ -52,7 +58,7 @@ internal sealed class Arguments
             }
         }
 
-        Names = names;
+        Names = OperatingSystem.IsWindows() ? [.. FindFiles(names)] : names;
     }
 
     /// <summary>Everything that is not an option.</summary>
@@ -61,6 +67,25 @@ internal sealed class Arguments
     /// <summary>True if an option was given.</summary>
     public bool Has(string option) => _switches.Contains(option);
 
-    /// <summary>The value of an option, or null.</summary>
-    public string? Value(string option) => _values.GetValueOrDefault(option);
+    /// <summary>The value of an option, or null. The last one counts.</summary>
+    public string? Value(string option) => Values(option) is [.., var last] ? last : null;
+
+    /// <summary>All values of an option that can be given several times.</summary>
+    public IReadOnlyList<string> Values(string option) => _values.GetValueOrDefault(option) ?? [];
+
+    /// <summary>Finds the files for names such as "*.zip". The shells of Windows leave that to the program.</summary>
+    /// <param name="names">Names as they were typed. Those that fit nothing stay as they are.</param>
+    public static IEnumerable<string> FindFiles(IEnumerable<string> names) => names.SelectMany(name =>
+    {
+        string pattern = Path.GetFileName(name);
+        string folder = Path.GetDirectoryName(name) is { Length: > 0 } parent ? parent : ".";
+        if (pattern.AsSpan().IndexOfAny('*', '?') < 0 || !Directory.Exists(folder))
+        {
+            return [name];
+        }
+
+        string[] found = [.. Directory.EnumerateFileSystemEntries(folder, pattern).Order(StringComparer.OrdinalIgnoreCase)
+            .Select(f => folder == "." ? Path.GetFileName(f) : f)];
+        return found.Length > 0 ? found : [name];
+    });
 }

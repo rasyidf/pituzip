@@ -11,6 +11,8 @@ public sealed class CommandLineTests : AppTestBase
     [Theory]
     [InlineData("list", true)]
     [InlineData("extract", true)]
+    [InlineData("delete", true)]
+    [InlineData("convert", true)]
     [InlineData("--version", true)]
     [InlineData("--extract-here", false)]
     [InlineData("--compress", false)]
@@ -48,10 +50,10 @@ public sealed class CommandLineTests : AppTestBase
     {
         string archive = CreateZip("a.zip", ("docs/a.txt", [1]), ("docs/b.jpg", [2]), ("other/c.txt", [3]));
 
-        Assert.Equal(0, Run("extract", archive, "docs/", "--output=" + Output));
+        Assert.Equal(0, Run("extract", archive, "--only", "docs/", "--output=" + Output));
         Assert.Equal(["docs/a.txt", "docs/b.jpg"], OutputFiles());
 
-        Assert.Equal(CommandLineApp.Failed, Run("extract", archive, "*.png", "-o", Output));
+        Assert.Equal(CommandLineApp.Failed, Run("extract", archive, "--only=*.png", "-o", Output));
     }
 
     [Fact]
@@ -140,6 +142,149 @@ public sealed class CommandLineTests : AppTestBase
     }
 
     [Fact]
+    public void Extracts_several_archives_even_if_one_fails()
+    {
+        string first = CreateZip("a.zip", ("one.txt", [1]));
+        string broken = Path.Combine(Root, "broken.zip");
+        File.WriteAllText(broken, "not an archive");
+        string second = CreateZip("b.zip", ("two.txt", [2]));
+
+        Assert.Equal(CommandLineApp.Failed, Run("extract", first, broken, second, "-o", Output));
+        Assert.Equal(["one.txt", "two.txt"], OutputFiles());
+        Assert.Contains("broken.zip", _error.ToString());
+    }
+
+    [Fact]
+    public void Gives_each_archive_its_own_folder()
+    {
+        string first = CreateZip("a.zip", ("a/one.txt", [1]), ("a/two.txt", [2]));
+        string second = CreateZip("b.zip", ("one.txt", [1]));
+        string other = Directory.CreateDirectory(Path.Combine(Root, "other")).FullName;
+        string same = Path.Combine(other, "a.zip");
+        File.Copy(second, same);
+
+        Assert.Equal(0, Run("extract", first, second, same, "-o", Output, "--own-folder"));
+        Assert.Equal(["a (2)/one.txt", "a/one.txt", "a/two.txt", "b/one.txt"], OutputFiles());
+    }
+
+    [Theory]
+    [InlineData("docs", "other.txt")]
+    [InlineData("docs/sub/", "docs/a.txt", "other.txt")]
+    [InlineData("*.txt", "docs/sub/c.jpg")]
+    [InlineData("docs/*.jpg", "docs/a.txt", "other.txt")]
+    public void Deletes_what_fits(string pattern, params string[] left)
+    {
+        string archive = CreateZip("a.zip", ("docs/a.txt", [1]), ("docs/sub/c.jpg", [2]), ("other.txt", [3]));
+
+        Assert.Equal(0, Run("delete", archive, pattern, "--dry-run"));
+        Assert.NotEmpty(_output.ToString());
+        Assert.Equal(3, Names(archive).Length);
+
+        Assert.Equal(0, Run("delete", archive, pattern));
+        Assert.Equal(left, Names(archive));
+    }
+
+    [Fact]
+    public void Deletes_empty_folders_too()
+    {
+        string archive = Path.Combine(Root, "a.7z");
+        Assert.Equal(0, Run("create", archive, CreateFolder(), CreateZip("b.zip")));
+
+        Assert.Equal(0, Run("delete", archive, "docs"));
+        Assert.Equal(["b.zip"], Names(archive));
+    }
+
+    [Theory]
+    [InlineData("missing.txt")]
+    [InlineData("OTHER.txt")]
+    public void Deletes_nothing_if_one_name_fits_nothing(string wrong)
+    {
+        string archive = CreateZip("a.zip", ("docs/a.txt", [1]), ("other.txt", [3]));
+
+        Assert.Equal(CommandLineApp.Failed, Run("delete", archive, "docs", wrong));
+        Assert.Contains(wrong, _error.ToString());
+        Assert.Equal(2, Names(archive).Length);
+    }
+
+    [Theory]
+    [InlineData("a.zip", "b.7z")]
+    [InlineData("a.zip", "b.tar.gz")]
+    [InlineData("a.tar.xz", "b.zip")]
+    public void Converts(string from, string to)
+    {
+        string source = Path.Combine(Root, from);
+        string target = Path.Combine(Root, to);
+        Assert.Equal(0, Run("create", source, CreateFolder()));
+
+        Assert.Equal(0, Run("convert", source, target));
+        Assert.Equal(Names(source).Order(StringComparer.Ordinal), Names(target).Order(StringComparer.Ordinal));
+        Assert.Equal(0, Run("test", target));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(Root, "*.7zpart"));
+
+        Assert.Equal(CommandLineApp.Failed, Run("convert", source, target));
+        Assert.Equal(0, Run("convert", source, target, "--overwrite"));
+    }
+
+    [Fact]
+    public void Converts_to_another_password_and_not_to_none_by_accident()
+    {
+        string source = Path.Combine(Root, "a.zip");
+        string target = Path.Combine(Root, "b.7z");
+        Enqueue(Password, Password);
+        Assert.Equal(0, Run("create", source, CreateFolder(), "-p"));
+
+        Assert.Equal(CommandLineApp.Failed, Run("convert", source, target));
+        Assert.Contains("--no-password", _error.ToString());
+        Assert.False(File.Exists(target));
+
+        Enqueue(Password, "new", "new");
+        Assert.Equal(0, Run("convert", source, target, "-p"));
+        Enqueue("new");
+        Assert.Equal(0, Run("test", target));
+
+        Enqueue(Password);
+        Assert.Equal(0, Run("convert", source, target, "--no-password", "--overwrite"));
+        Assert.Equal(0, Run("test", target));
+        Assert.Empty(_answers);
+    }
+
+    [Fact]
+    public void Does_not_convert_a_damaged_archive_or_one_to_itself()
+    {
+        string source = CreateZip("a.zip", ("a.bin", new byte[1000]));
+        Assert.Equal(CommandLineApp.Failed, Run("convert", source, source, "--overwrite"));
+
+        byte[] content = File.ReadAllBytes(source);
+        content[500] ^= 1;
+        File.WriteAllBytes(source, content);
+        Assert.Equal(CommandLineApp.Failed, Run("convert", source, Path.Combine(Root, "b.7z")));
+        Assert.Equal(content, File.ReadAllBytes(source));
+        Assert.Equal([source], Directory.EnumerateFiles(Root));
+    }
+
+    [Fact]
+    public void Names_what_a_new_format_cannot_hold()
+    {
+        string folder = CreateFolder();
+        File.CreateSymbolicLink(Path.Combine(folder, "link"), "notes.md");
+        string source = Path.Combine(Root, "a.7z");
+        Assert.Equal(0, Run("create", source, folder));
+
+        Assert.Equal(CommandLineApp.Failed, Run("convert", source, Path.Combine(Root, "b.wim")));
+        Assert.StartsWith("docs/link: ", _error.ToString().Replace('\\', '/'));
+        Assert.False(File.Exists(Path.Combine(Root, "b.wim")));
+    }
+
+    [Fact]
+    public void Finds_files_where_the_shell_does_not()
+    {
+        string first = CreateZip("a.zip"), second = CreateZip("b.zip");
+        string missing = Path.Combine(Root, "*.rar");
+
+        Assert.Equal([first, second, missing, "c.zip"], Arguments.FindFiles([Path.Combine(Root, "*.zip"), missing, "c.zip"]));
+    }
+
+    [Fact]
     public void Finds_damage()
     {
         string archive = CreateZip("a.zip", ("a.bin", new byte[1000]));
@@ -160,6 +305,9 @@ public sealed class CommandLineTests : AppTestBase
     [InlineData("extract", "missing.zip")]
     [InlineData("create", "a.7z")]
     [InlineData("create", "a.7z", "missing.txt")]
+    [InlineData("delete", "a.zip")]
+    [InlineData("convert", "a.zip")]
+    [InlineData("convert", "missing.zip", "b.7z")]
     public void Explains_what_is_wrong(params string[] arguments)
     {
         Assert.Equal(CommandLineApp.Failed, Run(arguments));
@@ -189,6 +337,14 @@ public sealed class CommandLineTests : AppTestBase
         Assert.Equal(CommandLineApp.Cancelled, Create().Run(["create", archive, folder], new CancellationToken(canceled: true)));
         Assert.False(File.Exists(archive));
     }
+
+    private string[] Names(string archive)
+    {
+        Assert.Equal(0, Run("list", "--names", archive));
+        return [.. _output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries).Where(n => !n.EndsWith('/'))];
+    }
+
+    private void Enqueue(params string[] answers) => Array.ForEach(answers, _answers.Enqueue);
 
     private int Run(params string[] arguments)
     {

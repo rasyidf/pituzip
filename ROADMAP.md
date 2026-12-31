@@ -109,7 +109,7 @@ Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with 
 | 0.4: Moves the originals to the trash after a test | 7-Zip, WinRAR |
 | 0.4: Self-extracting 7z files for Windows | all three |
 | 0.4: Symbolic links are stored and extracted, unless they lead out of the folder | all three |
-| 0.4: Command line without a window: list, test, extract, create, add | all three |
+| 0.4: Command line without a window: list, test, extract, create, add, delete, convert | all three |
 | 0.4: 7z, xz and tar.xz at Normal use more cores. See [Smaller blocks](#smaller-blocks-for-7z-and-xz) | |
 
 ### Before the release

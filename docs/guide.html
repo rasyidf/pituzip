@@ -265,13 +265,15 @@
       <ul>
         <li><code>pituzip list photos.7z</code><br>Shows what is in the archive. With <code class="option">--names</code>, only the paths.</li>
         <li><code>pituzip test photos.7z backup.zip</code><br>Checks that the archives aren’t damaged.</li>
-        <li><code>pituzip extract photos.7z -o out "*.jpg"</code><br>Extracts the pictures to the folder <code>out</code>. Without a pattern it extracts everything, and without <code class="option">-o</code> into the current folder. Files that exist stay, unless you add <code class="option">--overwrite</code> or <code class="option">--rename</code>.</li>
+        <li><code>pituzip extract photos.7z backup.zip -o out</code><br>Extracts one or more archives to the folder <code>out</code>, or without <code class="option">-o</code> into the current folder. <code class="option">--own-folder</code> gives each archive a folder with its name. <code>--only "*.jpg"</code> extracts only the pictures. Files that exist stay, unless you add <code class="option">--overwrite</code> or <code class="option">--rename</code>.</li>
         <li><code>pituzip create photos.7z photos notes.txt</code><br>Creates an archive. Its name says the format, such as <code>.zip</code> or <code>.tar.gz</code>. <code class="option">--level</code> takes store, fastest, fast, normal, maximum or ultra.</li>
         <li><code>pituzip add photos.7z new.jpg</code><br>Adds files to a 7z, zip or tar archive. With <code class="option">--newer</code>, only new and newer files.</li>
+        <li><code>pituzip delete photos.7z old "*.tmp"</code><br>Deletes files and folders from a 7z, zip or tar archive. You can’t undo this, so look first with <code class="option">--dry-run</code>. If one of the names fits nothing, PituZip deletes nothing.</li>
+        <li><code>pituzip convert photos.zip photos.7z</code><br>Writes the archive again in another format, and tests the new one. The old one stays. If the old one has a password, add <code class="option">--password</code> for the new one, or <code class="option">--no-password</code> to go without.</li>
       </ul>
       <p><code>pituzip help</code> lists all options.</p>
       <h3>Passwords</h3>
-      <p>PituZip asks for a password when it needs one. To protect a new archive, add <code class="option">--password</code>, or end its name with <code>.age</code> to encrypt any format as a whole. In a script, put the password in the variable <code>PITUZIP_PASSWORD</code>. It can’t be part of the command, where other users of the computer could see it.</p>
+      <p>PituZip asks for a password when it needs one. To protect a new archive, add <code class="option">--password</code>, or end its name with <code>.age</code> to encrypt any format as a whole. In a script, put the password in the variable <code>PITUZIP_PASSWORD</code>. If a converted archive gets another password, put that in <code>PITUZIP_NEW_PASSWORD</code>. A password can’t be part of the command, where other users of the computer could see it.</p>
       <h3>In scripts</h3>
       <p>The exit code is 0 if all went well, 1 if something was left out or is damaged, and 2 if it failed. Problems go to the error output.</p>
       <h3>Where the program is</h3>
