@@ -66,17 +66,24 @@ public sealed record SourceScan(IReadOnlyList<SourceItem> Items, IReadOnlyList<E
     private static void Visit(string disk, string archive, List<SourceItem> items, List<EntryIssue> issues,
         Stack<(string, string)> pending)
     {
-        FileAttributes attributes = File.GetAttributes(disk);
+        // One object for everything, also for a folder: it asks the disk once and keeps the answer.
+        var info = new FileInfo(disk);
+        FileAttributes attributes = info.Attributes;
+        if (attributes == (FileAttributes)(-1))
+        {
+            // Not there. This says so with the right exception.
+            attributes = File.GetAttributes(disk);
+        }
+
         bool isDirectory = attributes.HasFlag(FileAttributes.Directory);
-        FileSystemInfo info = isDirectory ? new DirectoryInfo(disk) : new FileInfo(disk);
-        if (info.LinkTarget is not null)
+        if (info.IsLink)
         {
             issues.Add(new EntryIssue(disk, EntryStatus.LinkSkipped));
             return;
         }
 
         UnixFileMode? mode = OperatingSystem.IsWindows() ? null : info.UnixFileMode;
-        long size = info is FileInfo file ? file.Length : 0;
+        long size = isDirectory ? 0 : info.Length;
         items.Add(new SourceItem(archive, disk, isDirectory, size, info.LastWriteTimeUtc, attributes, mode));
         if (isDirectory)
         {

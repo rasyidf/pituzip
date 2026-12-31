@@ -51,7 +51,7 @@ internal static class SafePath
         {
             current = Path.Combine(current, folder);
             var info = new DirectoryInfo(current);
-            if (info.LinkTarget is not null)
+            if (info.IsLink)
             {
                 return true;
             }

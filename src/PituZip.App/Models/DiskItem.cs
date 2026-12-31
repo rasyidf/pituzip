@@ -1,5 +1,7 @@
 using System.Globalization;
 
+using PituZip.Engine;
+
 namespace PituZip.App.Models;
 
 /// <summary>A file or folder on disk, shown in the start page browser.</summary>
@@ -55,7 +57,7 @@ public sealed record DiskItem(string Path, bool IsDirectory, long? Size, DateTim
         foreach (FileSystemInfo info in new DirectoryInfo(folder).EnumerateFileSystemInfos("*", options))
         {
             // Links report themselves as files, so ask what they lead to.
-            bool isDirectory = info is DirectoryInfo || (info.LinkTarget is not null && Directory.Exists(info.FullName));
+            bool isDirectory = info is DirectoryInfo || (info.IsLink && Directory.Exists(info.FullName));
             items.Add(new DiskItem(info.FullName, isDirectory, isDirectory ? null : ((FileInfo)info).Length, info.LastWriteTimeUtc,
                 !isDirectory && HasExtension(info.Name, encryptions)));
         }

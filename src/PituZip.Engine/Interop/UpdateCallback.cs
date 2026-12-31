@@ -289,7 +289,9 @@ internal sealed class SourceFileStream : Stream
         base.Dispose(disposing);
     }
 
-    private static FileStream Open(string path) => new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+    // Without a buffer, as the engine has its own.
+    private static FileStream Open(string path) => new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete,
+        bufferSize: 0);
 
     private static void Close(ref FileStream? file)
     {
