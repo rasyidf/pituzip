@@ -7,12 +7,16 @@ using PituZip.Engine;
 
 namespace PituZip.Prototypes.ParallelZip;
 
-/// <summary>Writes standard zip files, and also compresses the pieces of one large file at the same time.</summary>
+/// <summary>
+/// Deprecated: the engine now writes zip files this way itself. Kept to compare levels and sizes of pieces, which the engine
+/// does not let you choose.
+/// </summary>
 /// <remarks>
 /// Each piece ends with a deflate sync flush, which puts it on a whole byte and leaves the stream open. The pieces of a file
 /// one after another are therefore one normal deflate stream. A piece cannot refer to data in the one before it, which costs
 /// a little size.
 /// </remarks>
+[Obsolete("Use SevenZipLibrary.Create.")]
 public static class ParallelZipWriter
 {
     private const int MaxWaitingPieces = 4096;
@@ -26,6 +30,7 @@ public static class ParallelZipWriter
     public static void Create(string path, IReadOnlyList<SourceItem> items, ParallelZipOptions options,
         CancellationToken cancellationToken = default)
     {
+        Console.Error.WriteLine("warning: ParallelZipWriter is deprecated. Use SevenZipLibrary.Create.");
         ArgumentOutOfRangeException.ThrowIfLessThan(options.ChunkBytes, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(options.Threads, 1);
         path = Path.GetFullPath(path);

@@ -1,10 +1,10 @@
 # Parallel zip prototype
 
-Tests whether zip files can be written faster by using more processor cores. The app does not use it. The results are in the
-[roadmap](../../ROADMAP.md#speed).
+Tested whether zip files can be written faster by using more processor cores. Both parts are now in the engine, so the code here
+is deprecated and only kept for the benchmark. The results are in the [roadmap](../../ROADMAP.md#speed).
 
 - **Create:** cuts large files into pieces of 1 MiB, compresses the pieces at the same time with .NET's zlib, and joins them
-  into one normal deflate stream. Any zip program can open the result.
+  into one normal deflate stream. Any zip program can open the result. The engine does this in `ParallelZipWriter.cs`.
 - **Extract:** this part is now in the engine, in `ExtractShares.cs`. `ParallelExtractor` is deprecated and only calls it.
 
 ## Benchmark
@@ -19,5 +19,5 @@ Put `chunks` after the number of runs to compare piece sizes, or `prototype` to 
 
 ## Not done
 
-- Passwords, parts, progress, editing, and methods other than Deflate
-- A file that cannot be read stops the run. The app skips and reports it
+- Passwords, parts, editing, and methods other than Deflate. The engine leaves these to the 7-Zip library
+- Progress, and files that cannot be read. Only the engine has these

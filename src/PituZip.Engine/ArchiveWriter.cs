@@ -28,6 +28,15 @@ internal static unsafe class ArchiveWriter
         }
 
         UpdatePlan plan = UpdatePlan.Create([], new ArchiveEdit { Add = items });
+        if (ParallelZipWriter.LevelFor(options) is { } level)
+        {
+            using var output = new TemporaryArchive(path, null);
+            OperationSummary summary = WriteAndCheck(library, plan, output, null, stream => ParallelZipWriter.Write(stream,
+                [.. plan.Items.Select(i => i.Source!)], level, ParallelZipWriter.ThreadsFor(options), progress, cancellationToken), cancellationToken);
+            output.MoveIntoPlace(overwrite);
+            return summary;
+        }
+
         IOutArchive native = library.CreateHandler<IOutArchive>(options.Format);
         try
         {
@@ -115,15 +124,28 @@ internal static unsafe class ArchiveWriter
         var context = new OperationContext(library, options.Password, cancellationToken);
         setReadContext?.Invoke(context);
         using var callback = new UpdateCallback(context, library, source, plan.Items, options.Password is not null, progress);
-        using (Stream stream = output.Create())
+        return WriteAndCheck(library, plan, output, options.Password, stream =>
         {
             int hr = native.UpdateItems(new SeekableOutStreamAdapter(context, stream), (uint)plan.Items.Count, callback);
             context.ThrowIfStopped();
-            if (hr != HResult.Ok)
-            {
-                throw new SevenZipException(Tr.Get("errors.engine.writeFailed"), hr);
-            }
+            return hr == HResult.Ok ? callback.Issues : throw new SevenZipException(Tr.Get("errors.engine.writeFailed"), hr);
+        }, cancellationToken);
+    }
 
+    /// <summary>Writes the temporary archive, and reads it back before it replaces anything.</summary>
+    /// <param name="library">The library that reads it.</param>
+    /// <param name="plan">What should be in it.</param>
+    /// <param name="output">Where to write.</param>
+    /// <param name="password">Password to read it with.</param>
+    /// <param name="write">Writes the archive, and returns the files that could not be read.</param>
+    /// <param name="cancellationToken">Stops the check.</param>
+    private static OperationSummary WriteAndCheck(SevenZipLibrary library, UpdatePlan plan, TemporaryArchive output, string? password,
+        Func<Stream, IReadOnlyCollection<EntryIssue>> write, CancellationToken cancellationToken)
+    {
+        IReadOnlyCollection<EntryIssue> issues;
+        using (Stream stream = output.Create())
+        {
+            issues = write(stream);
             if (stream is FileStream file)
             {
                 file.Flush(flushToDisk: true);
@@ -134,16 +156,15 @@ internal static unsafe class ArchiveWriter
             }
         }
 
-        // Read the result back before it replaces anything.
-        using (SevenZipArchive written = library.Open(output.Path, options.Password, cancellationToken))
+        using (SevenZipArchive written = library.Open(output.Path, password, cancellationToken))
         {
-            if (written.HasErrors || written.Entries.Count != plan.Items.Count - callback.Issues.Count)
+            if (written.HasErrors || written.Entries.Count != plan.Items.Count - issues.Count)
             {
                 throw new SevenZipException(Tr.Get("errors.engine.checkFailed"));
             }
         }
 
-        return new OperationSummary(plan.ChangeCount - callback.Issues.Count, [.. plan.Issues, .. callback.Issues]);
+        return new OperationSummary(plan.ChangeCount - issues.Count, [.. plan.Issues, .. issues]);
     }
 
     private static void SetProperties(SevenZipLibrary library, IOutArchive native, FormatProfile profile, CreateOptions options)

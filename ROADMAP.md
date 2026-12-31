@@ -101,6 +101,7 @@ Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with 
 | 0.4: Types of archives that open in the app, right-click menu in File Explorer | all three |
 | 0.4: Asks before using a lot of memory to extract | 7-Zip, WinRAR |
 | 0.4: App compiled ahead of time, about a quarter of the size | |
+| 0.4: New zip files are written on all cores, also from one large file. See [Speed](#speed) | |
 
 ### Before the release
 
@@ -113,7 +114,6 @@ In the suggested order: the most use for the least work first. None of these is 
 
 | Feature | Seen in | Size | Notes |
 | --- | --- | --- | --- |
-| Create zip files on several cores, also from one large file | | Medium | Works in the prototype. Still needs passwords, parts, progress and skipped files. See [Speed](#speed) |
 | Assembler code in the Linux x64 library | 7-Zip | Small | The build leaves it out, because it needs an extra tool. The gain is not measured |
 | Date in the archive name | WinRAR | Small | Fits into presets |
 | Change archive comments | WinRAR | Medium | Showing them works already |
@@ -147,12 +147,17 @@ cores, on battery. Each time is the median of 3 runs with the files already in m
 - **Folder:** the .NET SDK, 4906 files, 675 MB
 - **Large file:** the same folder as one tar file, 690 MB
 
+The app rows for creating zip files, and the memory, were measured on 31 December 2026 on the same computer, plugged in, with
+679 MB in the large file. 7-Zip was measured again then and took the same time within 7 %.
+
 ### Create
 
 | | Folder: time | Cores used | Size | Large file: time | Cores used | Size |
 | --- | --- | --- | --- | --- | --- | --- |
 | zip, 7-Zip level 1 | 0.80 s | 9.0 | 36.3 % | 5.54 s | 1.0 | 34.0 % |
-| zip, 7-Zip level 5 (what the app does now) | 3.17 s | 10.5 | 34.7 % | 31.07 s | 1.0 | 32.4 % |
+| zip, 7-Zip level 5 | 3.17 s | 10.5 | 34.7 % | 31.07 s | 1.0 | 32.4 % |
+| zip, app at Fastest and Fast (zlib level 6) | 0.57 s | 10.6 | 36.4 % | 0.44 s | 13.0 | 34.5 % |
+| zip, app at Normal (zlib level 9) | 1.23 s | 12.3 | 35.5 % | 1.14 s | 13.4 | 33.6 % |
 | zip, prototype level 6 | 0.52 s | 11.5 | 36.3 % | 0.41 s | 14.1 | 34.1 % |
 | zip, prototype level 9 | 1.13 s | 13.3 | 35.5 % | 1.10 s | 14.4 | 33.2 % |
 | 7z, level 1 | 1.66 s | 9.1 | 27.3 % | 1.12 s | 13.6 | 27.1 % |
@@ -168,6 +173,10 @@ cores, on battery. Each time is the median of 3 runs with the files already in m
 
 ### What this means
 
+- **The app writes plain new zip files itself.** At Normal, one large file takes 1.1 s instead of 30 s, and a folder 1.2 s
+  instead of 3.4 s. The files are 2.3 to 2.6 % larger. The folder needs 250 MB of memory instead of 480 MB, and the
+  large file 185 MB instead of 60 MB. Maximum, Ultra, passwords, parts, a word size, parameters and other methods still use
+  the 7-Zip library, and so does every edit.
 - **7-Zip uses one core for one large file in a zip.** That is where the prototype gains most: 13 times as fast as 7-Zip
   level 1 at the same size, and 28 times as fast as level 5 with a file that is 2.5 % larger (level 9).
 - **7-Zip already uses many cores for a folder.** At the same size, the prototype is only 1.5 times as fast as level 1.
@@ -181,8 +190,8 @@ cores, on battery. Each time is the median of 3 runs with the files already in m
 - **7z at level 5 leaves about half of the cores unused.** Using them may need more memory. This is not tested.
 
 The archives passed `unzip`, `7zz`, Python and macOS `ditto` for the folder. The first three also read one with 70,000 files
-and one with 4.8 GB of data. Archives that are themselves over 4 GB, Windows, Linux, slow disks and computers with fewer
-cores are not tested.
+and one with 4.8 GB of data. The same programs also read what the app writes, also an archive of 4.6 GB. Windows, Linux, slow
+disks and computers with fewer cores are not tested.
 
 ## Keeping this up to date
 

@@ -27,6 +27,9 @@ In five languages, about a third of the download size, and easier to use from ot
   instead of about 200 MB, and the download is 24 MB. Settings, recent archives and saved passwords of 0.3.0 stay
 - **Plugins of others can no longer be installed**, because a compiled app cannot load code that is added later. The plugins
   page says so, and lists what is built in. Installed plugins stay on the disk, but are not loaded
+- New zip files are written on all processor cores, also from one large file. At Normal, a file of 680 MB took 1.1 instead of 30
+  seconds, and a folder 1.2 instead of 3.4. The files are 2 to 3 % larger than before. Maximum and Ultra, passwords, parts, a word
+  size, 7-Zip parameters and other methods work as before
 - The dialog for new archives is sorted into cards
 - In a narrow window, the ribbon leaves out labels only when they do not fit
 

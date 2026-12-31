@@ -10,7 +10,8 @@ licence of PituZip.
 ## Code
 
 - `src/PituZip.Engine` wraps the 7-Zip library: list, extract, test, create and edit, with passwords, progress and cancel.
-  Everything that differs between the formats it can write is in `FormatProfile.cs`
+  Everything that differs between the formats it can write is in `FormatProfile.cs`. `ParallelZipWriter.cs` writes plain new zip
+  files without the library, because that is faster
 - `src/PituZip.Plugins` has the interfaces for formats, columns, views, panels, checksums and encryption. Its
   [README](src/PituZip.Plugins/README.md) explains how to write a plugin
 - `src/PituZip.Modules.Formats`, `src/PituZip.Modules.Views` and `src/PituZip.Modules.Encryption` are the built-in formats,
