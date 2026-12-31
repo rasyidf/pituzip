@@ -14,6 +14,7 @@
       "close": "Tutup",
       "closeArchive": "Tutup arsip",
       "comment": "Komentar…",
+      "convert": "Konversi…",
       "copy": "Salin",
       "copyPath": "Salin jalur",
       "createSha256": "Buat berkas SHA-256",
@@ -272,6 +273,22 @@
         "wholeFile": "{0} (untuk seluruh berkas)"
       }
     },
+    "convert": {
+      "beside": "Setiap arsip baru diletakkan di samping yang lama.",
+      "button": "Konversi",
+      "exists": "File dengan nama ini sudah ada. Masukkan nama lain.",
+      "heading": "Konversi {0} menjadi:",
+      "headingSeveral": "Konversi {0}:",
+      "isOld": "Ini adalah arsip yang akan dikonversi. Masukkan nama lain, atau pindahkan arsip lama ke tempat sampah.",
+      "title": "Konversi",
+      "trashOne": "Pindahkan arsip lama ke tempat sampah",
+      "trashSeveral": "Pindahkan arsip-arsip lama ke tempat sampah",
+      "unprotected": {
+        "button": "Konversi tanpa kata sandi",
+        "message": "{0} memiliki kata sandi, tetapi arsip baru tidak. Siapa pun bisa membukanya.",
+        "title": "Tanpa kata sandi"
+      }
+    },
     "delete": {
       "message": "Hapus {0} dari {1}? Tindakan ini tidak dapat dibatalkan.",
       "title": "Hapus dari arsip"
@@ -485,6 +502,11 @@
     },
     "checksums": {
       "listTooLarge": "{0} terlalu besar untuk sebuah daftar checksum."
+    },
+    "convert": {
+      "incomplete": "tidak dikonversi, karena tidak semuanya bisa diekstrak dan dikemas lagi",
+      "oldStays": "arsip lama tetap ada, karena yang baru tidak berisi semuanya",
+      "unprotected": "tidak dikonversi, karena arsip baru tidak akan memiliki kata sandi"
     },
     "copy": {
       "intoItself": "Folder tidak dapat disalin ke dalam dirinya sendiri.",
@@ -870,6 +892,7 @@
       "checksum": "Tampilkan, tulis, dan periksa checksum",
       "closeArchive": "Tutup arsip dan tampilkan foldernya",
       "compress": "Masukkan item yang dipilih ke arsip baru",
+      "convert": "Tulis ulang arsip dalam format lain, atau dengan kompresi atau kata sandi lain",
       "copyFiles": "Salin berkas",
       "create": "Buat arsip",
       "darkMode": "Gunakan mode gelap",
@@ -1080,6 +1103,7 @@
       "analyzing": "Menganalisis {0}…",
       "checking": "Memeriksa berkas…",
       "commenting": "Mengubah komentar {0}…",
+      "converting": "Mengonversi {0}…",
       "copying": "Menyalin {0}…",
       "creating": "Membuat {0}…",
       "deleting": "Menghapus dari {0}…",
@@ -1105,6 +1129,7 @@
       "commentSaved": "Komentar disimpan",
       "compressed": "{0} telah dikompres",
       "compressedInto": "{0} telah dikompres menjadi {1}",
+      "converted": "{0} dikonversi",
       "copied": "{0} telah disalin",
       "deleted": "{0} telah dihapus",
       "extracted": "{0} telah diekstrak",

@@ -140,6 +140,7 @@ internal sealed class MainMenu
             new(Tr.Get("menu.archive.addFiles"), vm.AddFilesCommand, Gesture: new KeyGesture(Key.A, commandShift)),
             new(Tr.Get("menu.archive.addFolders"), vm.AddFoldersCommand),
             Separator,
+            new(Tr.Get("common.actions.convert"), vm.ConvertCommand),
             new(Tr.Get("common.actions.comment"), vm.EditCommentCommand),
         ];
 

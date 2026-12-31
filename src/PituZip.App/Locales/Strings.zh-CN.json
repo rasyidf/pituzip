@@ -14,6 +14,7 @@
       "close": "关闭",
       "closeArchive": "关闭压缩包",
       "comment": "注释…",
+      "convert": "转换…",
       "copy": "复制",
       "copyPath": "复制路径",
       "createSha256": "创建 SHA-256 文件",
@@ -272,6 +273,22 @@
         "wholeFile": "{0}（整个文件）"
       }
     },
+    "convert": {
+      "beside": "每个新压缩包都放在旧压缩包旁边。",
+      "button": "转换",
+      "exists": "已存在同名文件。请输入其他名称。",
+      "heading": "将 {0} 转换为：",
+      "headingSeveral": "转换 {0}：",
+      "isOld": "这是要转换的压缩包。请输入其他名称，或将旧压缩包移到废纸篓。",
+      "title": "转换",
+      "trashOne": "将旧压缩包移到废纸篓",
+      "trashSeveral": "将所有旧压缩包移到废纸篓",
+      "unprotected": {
+        "button": "不使用密码转换",
+        "message": "{0} 有密码，但新压缩包没有密码。任何人都可以打开它。",
+        "title": "没有密码"
+      }
+    },
     "delete": {
       "message": "要从 {1} 中删除 {0} 吗？此操作无法撤销。",
       "title": "从压缩包中删除"
@@ -485,6 +502,11 @@
     },
     "checksums": {
       "listTooLarge": "{0} 太大，不可能是校验和列表。"
+    },
+    "convert": {
+      "incomplete": "未转换，因为无法将全部内容解压并重新压缩",
+      "oldStays": "保留了旧压缩包，因为新压缩包未包含全部内容",
+      "unprotected": "未转换，因为新压缩包将没有密码"
     },
     "copy": {
       "intoItself": "无法将文件夹复制到其自身中。",
@@ -870,6 +892,7 @@
       "checksum": "显示、写入和校验校验和",
       "closeArchive": "关闭压缩包并显示其所在文件夹",
       "compress": "将所选项目放入新的压缩包",
+      "convert": "以其他格式、压缩方式或密码重新写入压缩包",
       "copyFiles": "复制文件",
       "create": "创建压缩包",
       "darkMode": "使用深色模式",
@@ -1080,6 +1103,7 @@
       "analyzing": "正在分析 {0}…",
       "checking": "正在校验文件…",
       "commenting": "正在更改 {0} 的注释…",
+      "converting": "正在转换 {0}…",
       "copying": "正在复制 {0}…",
       "creating": "正在创建 {0}…",
       "deleting": "正在从 {0} 中删除…",
@@ -1105,6 +1129,7 @@
       "commentSaved": "已保存注释",
       "compressed": "已压缩 {0}",
       "compressedInto": "已将 {0}压缩为 {1}",
+      "converted": "已转换 {0}",
       "copied": "已复制 {0}",
       "deleted": "已删除 {0}",
       "extracted": "已解压 {0}",

@@ -81,7 +81,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(UpCommand), nameof(GoUpCommand), nameof(ExtractHereCommand),
         nameof(TestHereCommand), nameof(ExtractCommand), nameof(TestCommand), nameof(AddFilesCommand),
         nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand), nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand),
-        nameof(EditCommentCommand))]
+        nameof(ConvertCommand), nameof(EditCommentCommand))]
     public partial ArchiveNode? CurrentFolder { get; private set; }
 
     [ObservableProperty]
@@ -114,7 +114,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         nameof(TestCommand), nameof(CancelCommand), nameof(TogglePauseCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
         nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
         nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand), nameof(ShowPropertiesCommand),
-        nameof(CompressQuicklyCommand), nameof(CompressWithPresetCommand), nameof(EditCommentCommand))]
+        nameof(CompressQuicklyCommand), nameof(CompressWithPresetCommand), nameof(ConvertCommand), nameof(EditCommentCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]

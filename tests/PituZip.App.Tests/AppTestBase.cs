@@ -51,6 +51,17 @@ public sealed class FakeDialogs : IDialogService
 
     public CompressPreset? UsedPreset { get; private set; }
 
+    /// <summary>The answer to the convert dialog, for the suggested path without an extension.</summary>
+    public Func<string, CompressRequest?>? Convert { get; set; }
+
+    public IReadOnlyList<string> OfferedToConvert { get; private set; } = [];
+
+    public Task<CompressRequest?> AskConvertAsync(IReadOnlyList<string> archives, string suggestedPath)
+    {
+        OfferedToConvert = archives;
+        return Task.FromResult(Convert?.Invoke(suggestedPath));
+    }
+
     public string? Comment { get; set; }
 
     public string? OldComment { get; private set; }

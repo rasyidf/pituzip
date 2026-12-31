@@ -413,16 +413,8 @@ public sealed partial class MainWindowViewModel
     {
         // A folder, so the archive keeps its name: formats such as tar.gz name what is inside after it.
         string folder = Path.Combine(Path.GetDirectoryName(target)!, $".{Guid.NewGuid():N}.7zpart");
-        if (OperatingSystem.IsWindows())
-        {
-            Directory.CreateDirectory(folder);
-        }
-        else
-        {
-            // Others who can read the target's folder must not see the plain archive in the meantime.
-            Directory.CreateDirectory(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
-
+        // Others who can read the target's folder must not see the plain archive in the meantime.
+        CreatePrivateFolder(folder);
         try
         {
             string plain = Path.Combine(folder, Path.GetFileName(job.Path));

@@ -175,6 +175,14 @@
             </StackPanel>
           </Button>
           <Border Classes="separator" />
+          <Button x:Name="ConvertButton" AutomationProperties.Name="{l:Tr common.actions.convert}" Classes="flat short" Command="{Binding ConvertCommand}"
+                  ToolTip.Tip="{l:Tr ribbon.tips.convert}">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Sync" />
+              <TextBlock Text="{l:Tr common.actions.convert}" />
+            </StackPanel>
+          </Button>
+          <Border Classes="separator" />
           <Button x:Name="ArchiveAnalyzeButton" AutomationProperties.Name="{l:Tr ribbon.buttons.analyze}" Classes="flat short less" Command="{Binding AnalyzeCommand}"
                   ToolTip.Tip="{l:Tr ribbon.tips.analyze}">
             <StackPanel Classes="label">

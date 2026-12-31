@@ -80,7 +80,7 @@ public sealed record CompressRequest : CompressionSettings
     /// <summary>What to do if the archive exists already.</summary>
     public ExistingArchive Existing { get; init; }
 
-    /// <summary>Move what was compressed to the trash, but only if the new archive has everything and passes a test.</summary>
+    /// <summary>Move what was compressed or converted to the trash, but only if the new archive has everything and passes a test.</summary>
     public bool DeleteOriginals { get; init; }
 }
 
@@ -147,6 +147,14 @@ public interface IDialogService
     /// <param name="singleFile">The path of the file if it is just one, for formats that hold one file.</param>
     /// <param name="preset">The choices to start with, or null for the remembered ones.</param>
     Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText, string? singleFile, CompressPreset? preset = null);
+
+    /// <summary>
+    /// Asks for the settings to convert archives. For several, only the format of <see cref="CompressRequest.Path"/> counts, and
+    /// each new one goes beside the old one.
+    /// </summary>
+    /// <param name="archives">The archives, outside of any split parts but the first.</param>
+    /// <param name="suggestedPath">For one archive, the suggested path without an extension.</param>
+    Task<CompressRequest?> AskConvertAsync(IReadOnlyList<string> archives, string suggestedPath);
 
     /// <summary>Asks for the comment of an archive. An empty one removes it.</summary>
     /// <param name="current">The comment it has.</param>

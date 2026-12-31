@@ -62,6 +62,10 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
     }
 
     /// <inheritdoc />
+    public Task<CompressRequest?> AskConvertAsync(IReadOnlyList<string> archives, string suggestedPath) =>
+        CompressDialog.ForConversion(archives, suggestedPath, settings, plugins.Extensions).ShowDialog<CompressRequest?>(Owner);
+
+    /// <inheritdoc />
     public Task<string?> AskCommentAsync(string current) => new CommentDialog(current).ShowDialog<string?>(Owner);
 
     /// <inheritdoc />

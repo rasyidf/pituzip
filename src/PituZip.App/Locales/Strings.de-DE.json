@@ -14,6 +14,7 @@
       "close": "Schließen",
       "closeArchive": "Archiv schließen",
       "comment": "Kommentar…",
+      "convert": "Umwandeln…",
       "copy": "Kopieren",
       "copyPath": "Pfad kopieren",
       "createSha256": "SHA-256-Datei erstellen",
@@ -280,6 +281,22 @@
         "wholeFile": "{0} (für die ganze Datei)"
       }
     },
+    "convert": {
+      "beside": "Jedes neue Archiv kommt neben das alte.",
+      "button": "Umwandeln",
+      "exists": "Eine Datei mit diesem Namen existiert bereits. Geben Sie einen anderen Namen ein.",
+      "heading": "{0} umwandeln in:",
+      "headingSeveral": "{0} umwandeln:",
+      "isOld": "Das ist das Archiv, das umgewandelt wird. Geben Sie einen anderen Namen ein, oder legen Sie das alte Archiv in den Papierkorb.",
+      "title": "Umwandeln",
+      "trashOne": "Altes Archiv in den Papierkorb",
+      "trashSeveral": "Alte Archive in den Papierkorb",
+      "unprotected": {
+        "button": "Ohne Passwort umwandeln",
+        "message": "{0} hat ein Passwort, das neue Archiv hätte aber keines. Jeder könnte es öffnen.",
+        "title": "Kein Passwort"
+      }
+    },
     "delete": {
       "message": "{0} aus {1} löschen? Das lässt sich nicht rückgängig machen.",
       "title": "Aus dem Archiv löschen"
@@ -493,6 +510,11 @@
     },
     "checksums": {
       "listTooLarge": "{0} ist zu groß für eine Liste mit Prüfsummen."
+    },
+    "convert": {
+      "incomplete": "nicht umgewandelt, weil nicht alles entpackt und wieder gepackt werden konnte",
+      "oldStays": "das alte Archiv bleibt, weil das neue nicht alles enthält",
+      "unprotected": "nicht umgewandelt, weil das neue Archiv kein Passwort hätte"
     },
     "copy": {
       "intoItself": "Ein Ordner kann nicht in sich selbst kopiert werden.",
@@ -878,6 +900,7 @@
       "checksum": "Prüfsummen anzeigen, speichern und vergleichen",
       "closeArchive": "Archiv schließen und seinen Ordner anzeigen",
       "compress": "Ausgewählte Elemente in ein neues Archiv packen",
+      "convert": "Ein Archiv in einem anderen Format, mit anderer Kompression oder anderem Passwort neu schreiben",
       "copyFiles": "Dateien kopieren",
       "create": "Archiv erstellen",
       "darkMode": "Dunkel anzeigen",
@@ -1088,6 +1111,7 @@
       "analyzing": "{0} wird analysiert…",
       "checking": "Dateien werden geprüft…",
       "commenting": "Kommentar von {0} wird geändert…",
+      "converting": "{0} wird umgewandelt…",
       "copying": "{0} werden kopiert…",
       "creating": "{0} wird erstellt…",
       "deleting": "Aus {0} wird gelöscht…",
@@ -1113,6 +1137,7 @@
       "commentSaved": "Kommentar gespeichert",
       "compressed": "{0} komprimiert",
       "compressedInto": "{0} zu {1} komprimiert",
+      "converted": "{0} umgewandelt",
       "copied": "{0} kopiert",
       "deleted": "{0} gelöscht",
       "extracted": "{0} entpackt",

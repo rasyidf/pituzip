@@ -155,6 +155,35 @@ public sealed class CreatorTests : AppTestBase
         dialog.Close();
     }
 
+    [AvaloniaFact]
+    public void Converting_offers_a_free_name_or_that_of_the_old_archive()
+    {
+        string old = CreateZip("a.zip", ("a.txt", [1]));
+        Settings.Level = ControlLevel.Advanced;
+        Settings.Format = "zip";
+        Settings.SkipSystemFiles = true;
+        CompressDialog dialog = CompressDialog.ForConversion([old], Path.Combine(Root, "a"), Settings, ViewModel.Extensions);
+        dialog.Show();
+        TextBox path = Find<TextBox>(dialog, "PathBox");
+        Button convert = Find<Button>(dialog, "CreateButton");
+        Assert.Equal("a (2).zip", Path.GetFileName(path.Text));
+        Assert.False(RequestOf(dialog).SkipSystemFiles);
+        Assert.False(Find<Control>(dialog, "NameFields").IsVisible || Find<Control>(dialog, "CommentTab").IsVisible);
+        Find<CheckBox>(dialog, "TrashBox").IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal((old, true), (path.Text, convert.IsEnabled));
+        Find<CheckBox>(dialog, "TrashBox").IsChecked = false;
+        path.Text = old;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(convert.IsEnabled);
+        dialog.Close();
+
+        dialog = CompressDialog.ForConversion([old, old], Path.Combine(Root, "a"), Settings, ViewModel.Extensions);
+        dialog.Show();
+        Assert.Equal((false, true), (Find<Control>(dialog, "PathPanel").IsVisible, Find<Button>(dialog, "CreateButton").IsEnabled));
+        dialog.Close();
+    }
+
     [Theory]
     [InlineData(ExistingArchive.AddAndReplace, "old two", null)]
     [InlineData(ExistingArchive.AddNewer, "old one", null)]

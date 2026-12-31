@@ -14,6 +14,7 @@
       "close": "Close",
       "closeArchive": "Close archive",
       "comment": "Comment…",
+      "convert": "Convert…",
       "copy": "Copy",
       "copyPath": "Copy path",
       "createSha256": "Create SHA-256 file",
@@ -280,6 +281,22 @@
         "wholeFile": "{0} (for the whole file)"
       }
     },
+    "convert": {
+      "beside": "Each new archive is put beside the old one.",
+      "button": "Convert",
+      "exists": "A file with this name already exists. Enter another name.",
+      "heading": "Convert {0} to:",
+      "headingSeveral": "Convert {0}:",
+      "isOld": "This is the archive to convert. Enter another name, or move the old archive to the trash.",
+      "title": "Convert",
+      "trashOne": "Move the old archive to the trash",
+      "trashSeveral": "Move the old archives to the trash",
+      "unprotected": {
+        "button": "Convert without password",
+        "message": "{0} has a password, but the new archive would have none. Anyone could open it.",
+        "title": "No password"
+      }
+    },
     "delete": {
       "message": "Delete {0} from {1}? This cannot be undone.",
       "title": "Delete from archive"
@@ -493,6 +510,11 @@
     },
     "checksums": {
       "listTooLarge": "{0} is too large to be a list of checksums."
+    },
+    "convert": {
+      "incomplete": "not converted, because not everything could be unpacked and packed again",
+      "oldStays": "the old archive was kept, because the new one does not have everything",
+      "unprotected": "not converted, because the new archive would have no password"
     },
     "copy": {
       "intoItself": "A folder cannot be copied into itself.",
@@ -878,6 +900,7 @@
       "checksum": "Show, write and check checksums",
       "closeArchive": "Close the archive and show its folder",
       "compress": "Put the selected items in a new archive",
+      "convert": "Write an archive again in another format, or with other compression or another password",
       "copyFiles": "Copy files",
       "create": "Create an archive",
       "darkMode": "Use dark mode",
@@ -1088,6 +1111,7 @@
       "analyzing": "Analyzing {0}…",
       "checking": "Checking files…",
       "commenting": "Changing the comment of {0}…",
+      "converting": "Converting {0}…",
       "copying": "Copying {0}…",
       "creating": "Creating {0}…",
       "deleting": "Deleting from {0}…",
@@ -1113,6 +1137,7 @@
       "commentSaved": "Saved the comment",
       "compressed": "Compressed {0}",
       "compressedInto": "Compressed {0} into {1}",
+      "converted": "Converted {0}",
       "copied": "Copied {0}",
       "deleted": "Deleted {0}",
       "extracted": "Extracted {0}",

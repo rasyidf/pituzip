@@ -45,6 +45,9 @@ public sealed partial class CompressDialog : Window
     // For a preset, the window has a name in place of the file and the password, and closes with a CompressPreset.
     private readonly bool _isForPreset;
 
+    // For a conversion, the archives to convert. Null for a new archive.
+    private readonly IReadOnlyList<string>? _converted;
+
     // The time stays the same while the window is open.
     private readonly DateTime _now = DateTime.Now;
 
@@ -65,13 +68,14 @@ public sealed partial class CompressDialog : Window
     /// <param name="singleFile">Path of the file if there is just one. Formats that hold one file are then offered too.</param>
     public CompressDialog(string suggestedPath, string itemsText, AppSettings? settings, ExtensionRegistry? extensions = null,
         string? singleFile = null)
-        : this(suggestedPath, itemsText, settings, extensions, singleFile, isForPreset: false) { }
+        : this(suggestedPath, itemsText, settings, extensions, singleFile, isForPreset: false, converted: null) { }
 
     private CompressDialog(string suggestedPath, string itemsText, AppSettings? settings, ExtensionRegistry? extensions, string? singleFile,
-        bool isForPreset)
+        bool isForPreset, IReadOnlyList<string>? converted)
     {
         InitializeComponent();
         _isForPreset = isForPreset;
+        _converted = converted;
         _settings = settings;
         _suggestedPath = suggestedPath;
         _singleFile = singleFile;
@@ -137,7 +141,7 @@ public sealed partial class CompressDialog : Window
     {
         // Any path will do: the formats that hold one file are offered only if there is one.
         string path = Path.Combine(Path.GetTempPath(), "preset");
-        var dialog = new CompressDialog(path, string.Empty, settings, extensions, path, isForPreset: true)
+        var dialog = new CompressDialog(path, string.Empty, settings, extensions, path, isForPreset: true, converted: null)
         {
             Title = preset is null ? Tr.Get("dialogs.preset.titleNew") : Tr.Get("dialogs.preset.titleEdit"),
         };
@@ -158,6 +162,29 @@ public sealed partial class CompressDialog : Window
         return dialog;
     }
 
+    /// <summary>Creates a dialog for writing archives again, in another format or with other choices.</summary>
+    /// <param name="archives">The archives to convert.</param>
+    /// <param name="suggestedPath">For one archive, the suggested path without an extension.</param>
+    /// <param name="settings">The choices to start with. Those for a conversion are not remembered.</param>
+    /// <param name="extensions">Has the formats and encryptions.</param>
+    internal static CompressDialog ForConversion(IReadOnlyList<string> archives, string suggestedPath, AppSettings settings, ExtensionRegistry extensions)
+    {
+        bool isOne = archives.Count == 1;
+        var dialog = new CompressDialog(suggestedPath, string.Empty, settings, extensions, singleFile: null, isForPreset: false, archives)
+        {
+            Title = Tr.Get("dialogs.convert.title"),
+        };
+        dialog.Prompt.Text = isOne ? Tr.Get("dialogs.convert.heading", Path.GetFileName(archives[0]))
+            : Tr.Get("dialogs.convert.headingSeveral", Tr.Count("common.count.archives", archives.Count));
+        dialog.CreateButton.Content = Tr.Get("dialogs.convert.button");
+        dialog.PathPanel.IsVisible = isOne;
+
+        // The setting is about folders on disk. A converted archive should have everything the old one has.
+        dialog.SkipSystemFilesBox.IsChecked = false;
+        dialog.TrashBox.Content = isOne ? Tr.Get("dialogs.convert.trashOne") : Tr.Get("dialogs.convert.trashSeveral");
+        return dialog;
+    }
+
     /// <summary>Adds the date and time to a name. Without a colon, which Windows does not allow in names.</summary>
     private string TextOf(NameStamp stamp) => stamp switch
     {
@@ -170,7 +197,7 @@ public sealed partial class CompressDialog : Window
 
     private bool IsAdvanced => Level >= ControlLevel.Advanced;
 
-    private NameStamp Stamp => IsAdvanced ? (NameStamp)StampBox.SelectedIndex : NameStamp.None;
+    private NameStamp Stamp => IsAdvanced && _converted is null ? (NameStamp)StampBox.SelectedIndex : NameStamp.None;
 
     private bool IsSelfExtracting => IsAdvanced && _format.Options.HasFlag(FormatOptions.SelfExtracting) && SelfExtractingBox.IsChecked == true;
 
@@ -333,8 +360,24 @@ public sealed partial class CompressDialog : Window
         PathBox.Text = path;
     }
 
-    /// <summary>The name for these choices.</summary>
-    private string SuggestPath() => BasePath(_format) + Ending;
+    /// <summary>
+    /// The name for these choices. A converted archive gets a free one, but may take that of the old one if it goes to the trash.
+    /// </summary>
+    private string SuggestPath()
+    {
+        string path = BasePath(_format), result = path + Ending;
+        for (int number = 2; _converted is not null && IsTaken(result); number++)
+        {
+            result = $"{path} ({number}){Ending}";
+        }
+
+        return result;
+    }
+
+    private bool IsTaken(string path) => !(TrashBox.IsChecked == true && IsOldArchive(path))
+        && (Path.Exists(path) || File.Exists(SplitFile.PartPath(path, 1)));
+
+    private bool IsOldArchive(string path) => _converted is [var only] && string.Equals(path, only, StringComparison.OrdinalIgnoreCase);
 
     private void ShowPresets()
     {
@@ -474,6 +517,7 @@ public sealed partial class CompressDialog : Window
     {
         bool Has(FormatOptions option) => _format.Options.HasFlag(option);
         bool advanced = IsAdvanced;
+        bool converts = _converted is not null;
         bool professional = Level == ControlLevel.Professional;
         LevelSwitch.Resize(this, Level);
         Fields.Columns = PasswordFields.Columns = PasswordOptions.Columns = OptionFields.Columns = LevelSwitch.Columns(Level);
@@ -506,13 +550,13 @@ public sealed partial class CompressDialog : Window
         EncryptNamesBox.IsEnabled = Password is not null || _isForPreset;
         EncryptionBox.IsEnabled = Password is not null || _isForPreset;
         PasswordPanel.IsVisible &= !_isForPreset || EncryptionField.IsVisible || EncryptNamesBox.IsVisible;
-        TestBox.IsVisible = _format.CanOpen;
+        TestBox.IsVisible = _format.CanOpen && !converts;
 
         // Parts, a program and an encryption around everything are written as a whole, so there is nothing to add to.
         SelfExtractingBox.IsVisible = advanced && Has(FormatOptions.SelfExtracting);
-        NameFields.IsVisible = advanced;
-        StampField.IsVisible = advanced;
-        ExistingField.IsVisible = advanced && Has(FormatOptions.Update);
+        NameFields.IsVisible = advanced && !converts;
+        StampField.IsVisible = advanced && !converts;
+        ExistingField.IsVisible = advanced && !converts && Has(FormatOptions.Update);
         ExistingBox.IsEnabled = !IsSelfExtracting && (OuterEncryption is null || (Password is null && !_isForPreset));
         VolumeField.IsEnabled = !IsSelfExtracting && Existing == ExistingArchive.Replace;
 
@@ -520,7 +564,7 @@ public sealed partial class CompressDialog : Window
         TrashBox.IsVisible = advanced && !_isForPreset && _format.CanOpen;
         TrashBox.IsEnabled = Existing != ExistingArchive.AddNewer;
         TestBox.IsEnabled = !IsTrashing;
-        CommentTab.IsVisible = !_isForPreset;
+        CommentTab.IsVisible = !_isForPreset && !converts;
         ProtectionTab.IsVisible = PasswordPanel.IsVisible;
         if (new[] { ProtectionTab, CommentTab }.Any(t => t is { IsVisible: false, IsChecked: true }))
         {
@@ -536,8 +580,9 @@ public sealed partial class CompressDialog : Window
         MemoryText.Text = memory is null ? null
             : Tr.Get("dialogs.compress.hints.memory", FileSize.Format(memory.Compress), FileSize.Format(memory.Extract));
 
-        NameNote.IsVisible = request.OuterEncryption is not null;
-        NameNote.Text = NameNote.IsVisible ? Tr.Get("dialogs.compress.hints.fileName", Path.GetFileName(FinalPath(request))) : null;
+        bool several = _converted is { Count: > 1 };
+        NameNote.IsVisible = several || request.OuterEncryption is not null;
+        NameNote.Text = several ? Tr.Get("dialogs.convert.beside") : NameNote.IsVisible ? Tr.Get("dialogs.compress.hints.fileName", Path.GetFileName(FinalPath(request))) : null;
 
         string? problem = FindProblem(request);
         Problem.Text = problem;
@@ -556,7 +601,7 @@ public sealed partial class CompressDialog : Window
                 : FindProblemWithChoices(request);
         }
 
-        if (FindProblemWithPath(request) is { } path)
+        if (_converted is not { Count: > 1 } && FindProblemWithPath(request) is { } path)
         {
             return path;
         }
@@ -594,7 +639,9 @@ public sealed partial class CompressDialog : Window
             return Tr.Get("dialogs.compress.errors.isSource");
         }
 
-        return null;
+        return _converted is not null && IsTaken(final)
+            ? IsOldArchive(final) ? Tr.Get("dialogs.convert.isOld") : Tr.Get("dialogs.convert.exists")
+            : null;
     }
 
     private string? FindProblemWithChoices(CompressRequest request)
@@ -673,7 +720,7 @@ public sealed partial class CompressDialog : Window
             return;
         }
 
-        if (_settings is not null)
+        if (_settings is not null && _converted is null)
         {
             _settings.Format = _format.Id;
             _settings.Strength = Strength;
