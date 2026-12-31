@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
+<script src="site.js" defer></script>
 <meta name="theme-color" content="#123f82">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PituZip">
@@ -56,13 +57,14 @@
     </div>
     <div class="pitch">
       <h1>Open almost any archive</h1>
-      <p>PituZip lets you look inside 7z, zip, rar and dozens of other archives, take out what you need, and change the rest. It runs on the original 7-Zip engine.</p>
+      <p>PituZip lets you look inside 7z, zip, rar and dozens of other archives, take out what you need, and change the rest. An early app around a core that is anything but: the 7-Zip library.</p>
       <div class="get">
         <a class="button" href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-macos-arm64.dmg">Mac, Apple silicon</a>
         <a class="button" href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-windows-x64.zip">Windows</a>
         <a class="button" href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-linux-x64.tar.gz">Linux</a>
       </div>
       <p class="note">Free for personal and other noncommercial use. Also for <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-macos-x64.dmg" style="color:inherit">Macs with Intel</a> and <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-linux-arm64.tar.gz" style="color:inherit">Linux on ARM</a>. The first start <a href="guide.html#install" style="color:inherit">needs an extra step</a>.</p>
+      <p class="note">The Windows and Linux versions are new and untested by hand. Expect rough edges.</p>
     </div>
   </div>
 </header>
@@ -75,6 +77,42 @@
   </div></div>
 
   <div class="wrap">
+    <section class="what" id="what">
+      <div class="intro">
+        <h2>One file with a folder inside</h2>
+        <p>That is what a 7z, zip or rar file is: many files, zipped into one that is smaller and easier to send. PituZip opens it like a folder. Look around, take out what you need, and leave the rest zipped.</p>
+      </div>
+      <div class="zip" role="group" aria-label="An archive that opens">
+        <p class="zip-name">Lombok trip.7z</p>
+        <div class="zipper">
+          <div class="teeth open" aria-hidden="true"></div>
+          <div class="teeth closed" aria-hidden="true"></div>
+          <input type="range" min="0" max="100" value="100" aria-label="Unzip the archive" hidden>
+        </div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/></svg><b>Photos</b><span>11.5 MB</span></li>
+          <li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/></svg><b>Maps</b><span>1 MB</span></li>
+          <li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6ZM14 3v5h5"/></svg><b>tickets.pdf</b><span>402 KB</span></li>
+          <li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6ZM14 3v5h5"/></svg><b>budget.xlsx</b><span>47 KB</span></li>
+          <li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6ZM14 3v5h5"/></svg><b>itinerary.md</b><span>6 KB</span></li>
+          <li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6ZM14 3v5h5"/></svg><b>packing-list.txt</b><span>2 KB</span></li>
+        </ul>
+      </div>
+      <p class="hint" hidden>Drag the zip to open and close it.</p>
+    </section>
+
+    <section class="split stack" id="engine">
+      <div>
+        <h2>Standing on the shoulders of 7-Zip</h2>
+        <p>PituZip is young. The part that matters most for your files is not. Igor Pavlov has developed 7-Zip since 1999, and PituZip uses his library with its source code unchanged.</p>
+        <p>The library reads every format, and packs and encrypts nearly everything. PituZip adds what is around it. One exception: PituZip writes ordinary zip files itself, to use all processor cores, and has the library read them back.</p>
+      </div>
+      <div class="layers">
+        <div class="layer app"><h3>PituZip <span>New, early version</span></h3><p>The window, previews, presets, analysis, converting, and checks before anything replaces your files</p></div>
+        <div class="layer core"><h3>7-Zip library 26.06 <span>Since 1999</span></h3><p>7z, zip, rar and dozens of other formats, LZMA compression, AES-256 encryption</p></div>
+      </div>
+    </section>
+
     <section class="split flip">
       <picture>
         <source srcset="images/start-dark.webp" media="(prefers-color-scheme: dark)">
@@ -95,7 +133,7 @@
       </div>
       <picture class="narrow">
         <source srcset="images/compress-dark.webp" media="(prefers-color-scheme: dark)">
-        <img src="images/compress-light.webp" width="1120" height="1336" loading="lazy" alt="The New archive dialog at the Advanced level, with groups for the archive, compression, password and options">
+        <img src="images/compress-light.webp" width="1120" height="988" loading="lazy" alt="The New archive dialog at the Advanced level, with tabs for general choices, protection, options and a comment. The General tab shows the format, compression, method, dictionary, threads and size of the parts">
       </picture>
     </section>
 
@@ -111,24 +149,46 @@
       </div>
     </section>
 
-    <section>
-      <h2>Open protected archives without typing</h2>
-      <p>If you want, PituZip saves passwords in the password store of your system. Give each one a pattern, such as <code>backup-*.7z</code>, and PituZip tries it on the archives that fit before it asks you.</p>
+    <section class="more">
+      <article>
+        <div class="fig" aria-hidden="true"><ul class="rows"><li>itinerary.md</li><li>budget.xlsx</li><li class="new">map.pdf <i>added</i></li></ul></div>
+        <h2>Edit without unpacking</h2>
+        <p>Add, paste, rename or delete files inside 7z, zip and tar archives. PituZip writes the changed archive to a new file and checks it before it replaces the old one, so a failed edit leaves your original as it was.</p>
+      </article>
+      <article>
+        <div class="fig" aria-hidden="true"><div class="turn"><b>photos.rar</b><svg viewBox="0 0 48 24" width="48" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h38M34 5l8 7-8 7"/></svg><b class="new">photos.7z</b></div></div>
+        <h2>Convert to another format</h2>
+        <p>Turn rar files into zip files, compress old archives better, or give them another password, also several at once. PituZip tests each new archive and puts it beside the old one, which can then go to the trash.</p>
+      </article>
+      <article>
+        <div class="fig" aria-hidden="true"><div class="nest"><span>backup.zip</span><div><span>site.tar.gz</span><div><span>index.html</span></div></div></div></div>
+        <h2>Look inside, and further inside</h2>
+        <p>Open an archive that sits in another archive, or go straight to the files in a <code>.tar.gz</code>. Double-click a document or picture to preview it, or open it with its usual app. Drag what you need to the desktop, or copy and paste it. Search finds a name in every folder at once, and patterns such as <code>*.jpg</code> work too.</p>
+      </article>
+      <article>
+        <div class="fig" aria-hidden="true"><ul class="rows"><li>backup-monday.7z <i>opens</i></li><li>backup-friday.7z <i>opens</i></li><li class="off">letters.zip <i>asks</i></li></ul></div>
+        <h2>Open protected archives without typing</h2>
+        <p>If you want, PituZip saves passwords in the password store of your system. Give each one a pattern, such as <code>backup-*.7z</code>, and PituZip tries it on the archives that fit before it asks you.</p>
+      </article>
     </section>
 
-    <section>
-      <h2>Edit without unpacking</h2>
-      <p>Add, paste, rename or delete files inside 7z, zip and tar archives. PituZip writes the changed archive to a new file and checks it before it replaces the old one, so a failed edit leaves your original as it was.</p>
-    </section>
-
-    <section>
-      <h2>Convert to another format</h2>
-      <p>Turn rar files into zip files, compress old archives better, or give them another password, also several at once. PituZip tests each new archive and puts it beside the old one, which can then go to the trash.</p>
-    </section>
-
-    <section>
-      <h2>Look inside, and further inside</h2>
-      <p>Open an archive that sits in another archive, or go straight to the files in a <code>.tar.gz</code>. Double-click a document or picture to preview it, or open it with its usual app. Drag what you need to the desktop, or copy and paste it. Search finds a name in every folder at once, and patterns such as <code>*.jpg</code> work too.</p>
+    <section class="versus" id="compare">
+      <h2>How it differs from the others</h2>
+      <p>All of them open the common formats. Choose PituZip if you want the same app on a Mac, Windows and Linux. The others do some things better, and those are here too.</p>
+      <fieldset><legend>Compare PituZip with</legend><label><input type="radio" name="versus" id="vs0" checked>All</label><label><input type="radio" name="versus" id="vs1">7-Zip</label><label><input type="radio" name="versus" id="vs2">NanaZip</label><label><input type="radio" name="versus" id="vs3">WinRAR</label></fieldset>
+      <div class="scroll" tabindex="0" role="region" aria-label="Comparison"><table>
+          <thead><tr><td></td><th scope="col" class="c0">PituZip</th><th scope="col" class="c1">7-Zip</th><th scope="col" class="c2">NanaZip</th><th scope="col" class="c3">WinRAR</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Has a window on</th><td class="c0">Mac, Windows and Linux</td><td class="c1">Windows</td><td class="c2">Windows</td><td class="c3">Windows and Android</td></tr>
+            <tr><th scope="row">Price</th><td class="c0">Free for noncommercial use</td><td class="c1">Free, also at work</td><td class="c2">Free, also at work</td><td class="c3">Paid, with a 40-day trial</td></tr>
+            <tr><th scope="row">Password for formats without one, such as tar.gz</th><td class="c0">Yes, with age</td><td class="c1">No</td><td class="c2">No</td><td class="c3">No</td></tr>
+            <tr><th scope="row">Marks files from downloads, so the system can check them</th><td class="c0">Always</td><td class="c1">Option</td><td class="c2">All files, by default</td><td class="c3">Option</td></tr>
+            <tr><th scope="row">RAR support</th><td class="c0">Read</td><td class="c1">Read</td><td class="c2">Read</td><td class="c3">Read and write</td></tr>
+            <tr><th scope="row">Repairs damaged archives</th><td class="c0">No</td><td class="c1">No, only by hand</td><td class="c2">No</td><td class="c3">Yes, with recovery data</td></tr>
+            <tr><th scope="row">Works without a window, from the command line</th><td class="c0">Yes</td><td class="c1">Yes</td><td class="c2">Yes</td><td class="c3">Yes</td></tr>
+            <tr><th scope="row">Languages</th><td class="c0">5</td><td class="c1">87</td><td class="c2">Several</td><td class="c3">Many</td></tr>
+          </tbody>
+        </table></div>
     </section>
 
     <section id="formats">
@@ -143,11 +203,11 @@
     <section>
       <h2>Before you download</h2>
       <ul>
-        <li>This is an early version. Keep a copy of archives you can’t replace before you edit them.</li>
+        <li>This is an early version of the app, around the proven 7-Zip library. Keep a copy of archives you can’t replace before you edit them.</li>
         <li>The app isn’t signed with a paid certificate, so macOS and Windows warn you the first time.</li>
-        <li>The Windows and Linux versions are new and have had less use than the Mac version.</li>
+        <li>The Windows and Linux versions are new and untested by hand. Only automated tests have run there so far. If something doesn’t work, please <a href="https://github.com/rasyidf/pituzip/issues">report it</a>.</li>
         <li>PituZip is in English, German, Indonesian, Japanese and Simplified Chinese. If a translation reads oddly, please report it.</li>
-        <li>It can’t create rar files, and it skips symbolic links.</li>
+        <li>It can’t create rar files. It keeps symbolic links, but skips hard links and links that lead out of the folder.</li>
         <li>It makes no network connections, so it doesn’t check for updates either.</li>
       </ul>
     </section>
