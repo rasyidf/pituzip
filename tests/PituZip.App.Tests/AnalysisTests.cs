@@ -76,7 +76,27 @@ public sealed class AnalysisTests : AppTestBase
         Assert.Equal(Enumerable.Range(1000, 40).Sum() + 10_000_000L, analysis.Size);
         Assert.Equal(SizeAnalysis.OtherName, analysis.Types[^1].Name);
         Assert.All(analysis.Types, t => Assert.InRange(t.Rate!.Value, 0, 0.1));
+
+        // First the files that were found, without a total, and then the samples.
+        var reports = new Reports();
+        SizeAnalysis.OfDisk("x", [Home], reports, CancellationToken.None);
+        Assert.Equal(140ul, reports.Values.Last(r => r.Total == 0).Completed);
+        Assert.Equal(1ul, reports.Values.First(r => r.Total == 0).Completed);
+        Assert.Contains(reports.Values, r => r.Total > 0 && r.Completed == r.Total);
         Assert.Throws<OperationCanceledException>(() => SizeAnalysis.OfDisk("x", [Home], null, new CancellationToken(canceled: true)));
+    }
+
+    private sealed class Reports : IProgress<PituZip.Engine.OperationProgress>
+    {
+        public List<PituZip.Engine.OperationProgress> Values { get; } = [];
+
+        public void Report(PituZip.Engine.OperationProgress value)
+        {
+            lock (Values)
+            {
+                Values.Add(value);
+            }
+        }
     }
 
     [Fact]

@@ -71,7 +71,7 @@ public sealed record SizeAnalysis(string Name, bool IsEstimate, int Folders, lon
     /// <summary>Counts files on disk, and compresses samples of each type to estimate how small a zip file would be.</summary>
     /// <param name="name">Name to show.</param>
     /// <param name="paths">Files and folders. Links and what cannot be read are left out.</param>
-    /// <param name="progress">Told which file is read.</param>
+    /// <param name="progress">Told how many files were found, without a total, and then how many samples of how many are compressed.</param>
     /// <param name="cancellationToken">Stops the work.</param>
     public static SizeAnalysis OfDisk(string name, IReadOnlyList<string> paths, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
@@ -80,6 +80,7 @@ public sealed record SizeAnalysis(string Name, bool IsEstimate, int Folders, lon
         var groups = new Dictionary<string, Group>();
         var largest = new PriorityQueue<FileShare, long>();
         int folders = 0;
+        ulong found = 0;
         string? parent = paths.Count == 1 ? Directory.Exists(paths[0]) ? paths[0] : Path.GetDirectoryName(paths[0]) : Path.GetDirectoryName(paths[0]);
 
         void Add(FileInfo file)
@@ -124,11 +125,15 @@ public sealed record SizeAnalysis(string Name, bool IsEstimate, int Folders, lon
                 {
                     folders++;
                 }
+
+                // Counting a large folder can take minutes.
+                progress?.Report(new OperationProgress(found, 0, item.FullName));
             }
         }
 
         void TryAdd(FileInfo file)
         {
+            found++;
             try
             {
                 Add(file);
@@ -157,7 +162,7 @@ public sealed record SizeAnalysis(string Name, bool IsEstimate, int Folders, lon
         Parallel.ForEach(samples, new ParallelOptions { CancellationToken = cancellationToken, MaxDegreeOfParallelism = Environment.ProcessorCount }, item =>
         {
             double? rate = Compress(item.Sample);
-            progress?.Report(new OperationProgress((ulong)Interlocked.Increment(ref done), (ulong)samples.Length, null));
+            progress?.Report(new OperationProgress((ulong)Interlocked.Increment(ref done), (ulong)samples.Length, item.Sample.Path));
             if (rate is { } value)
             {
                 item.Group.AddRate(value, item.Sample.Size);

@@ -8,6 +8,8 @@ using PituZip.App.ViewModels;
 using PituZip.App.Views;
 using PituZip.Engine;
 
+using Rasyidf.Localization;
+
 namespace PituZip.App.Tests;
 
 public sealed class ProgressTests : AppTestBase
@@ -57,6 +59,27 @@ public sealed class ProgressTests : AppTestBase
         _clock.Advance(1);
         progress.Update(At(3), wanted);
         Assert.True(progress is { IsWindowOpen: false, CanOpenWindow: true });
+    }
+
+    [Fact]
+    public void Counting_files_opens_the_window_before_there_is_a_total()
+    {
+        var progress = new ProgressViewModel(_clock);
+        progress.Begin("Analyzing…", countsBytes: false);
+        _clock.Advance(60);
+        progress.Update(new OperationProgress(1234, 0, "photos/a.jpg"), openWindow: true);
+        Assert.True(progress is { IsWindowOpen: true, IsTotalUnknown: true, CountsBytes: false, FileName: "photos/a.jpg" });
+        Assert.Equal(Tr.Count("common.count.files", 1234), progress.SizeText);
+
+        // Then samples are compressed, with a total. The minute of counting does not make the estimate longer.
+        progress.Update(new OperationProgress(1, 100, "b"), openWindow: true);
+        _clock.Advance(1);
+        progress.Update(new OperationProgress(11, 100, "b"), openWindow: true);
+        Assert.Equal((11, false, "", "–", "10 seconds"),
+            (progress.TotalPercent, progress.IsTotalUnknown, progress.SizeText, progress.SpeedText, progress.RemainingText));
+
+        progress.Begin("Testing…");
+        Assert.True(progress.CountsBytes);
     }
 
     [Fact]

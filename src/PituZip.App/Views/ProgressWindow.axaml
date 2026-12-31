@@ -29,7 +29,7 @@
                      MinHeight="16" TextTrimming="PathSegmentEllipsis" />
           <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Progress.FileText}" />
         </Grid>
-        <ProgressBar x:Name="FileBar" Value="{Binding Progress.FilePercent}" IsIndeterminate="{Binding Progress.IsFileUnknown}"
+        <ProgressBar x:Name="FileBar" Value="{Binding Progress.FilePercent}" IsIndeterminate="{Binding Progress.IsFileUnknown}" IsVisible="{Binding Progress.CountsBytes}"
                      AutomationProperties.Name="{l:Tr progress.labels.currentFile}" />
       </StackPanel>
       <StackPanel Spacing="6">
@@ -50,7 +50,7 @@
           <TextBlock Classes="caption" Text="{l:Tr progress.labels.remaining}" />
           <TextBlock x:Name="Remaining" Text="{Binding Progress.RemainingText}" />
         </StackPanel>
-        <StackPanel Grid.Column="2" Spacing="2">
+        <StackPanel x:Name="Speed" Grid.Column="2" Spacing="2" IsVisible="{Binding Progress.CountsBytes}">
           <TextBlock Classes="caption" Text="{l:Tr progress.labels.speed}" />
           <TextBlock Text="{Binding Progress.SpeedText}" />
         </StackPanel>

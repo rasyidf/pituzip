@@ -56,7 +56,11 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
     [NotifyPropertyChangedFor(nameof(Summary), nameof(TotalText))]
     public partial bool IsTotalUnknown { get; private set; } = true;
 
-    /// <summary>Finished and whole size, such as "1.2 GB of 3 GB".</summary>
+    /// <summary>True if the progress is in bytes. Otherwise it is a number of files, with no progress in a file and no speed.</summary>
+    [ObservableProperty]
+    public partial bool CountsBytes { get; private set; } = true;
+
+    /// <summary>Finished and whole size, such as "1.2 GB of 3 GB", or the number of files found so far.</summary>
     [ObservableProperty]
     public partial string SizeText { get; private set; } = string.Empty;
 
@@ -121,8 +125,10 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
 
     /// <summary>Starts a step.</summary>
     /// <param name="heading">What it does.</param>
-    internal void Begin(string heading)
+    /// <param name="countsBytes">False if the progress is a number of files.</param>
+    internal void Begin(string heading, bool countsBytes = true)
     {
+        CountsBytes = countsBytes;
         _step++;
         if (!IsActive)
         {
@@ -150,7 +156,20 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
         ElapsedText = Duration(elapsed);
         if (value.Total == 0)
         {
+            if (!CountsBytes)
+            {
+                FileName = value.CurrentPath ?? string.Empty;
+                SizeText = value.Completed == 0 ? string.Empty : Tr.Count("common.count.files", (int)Math.Min(value.Completed, int.MaxValue));
+                OpenIfLong(elapsed, openWindow);
+            }
+
             return;
+        }
+
+        if (IsTotalUnknown && !CountsBytes)
+        {
+            // The time spent on counting says nothing about the rest.
+            Restart(value.Completed);
         }
 
         _lastBytes = value.Completed;
@@ -160,8 +179,13 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
         FilePercent = PercentOf(value.CurrentCompleted, value.CurrentTotal);
         IsFileUnknown = value.CurrentTotal == 0;
         OnPropertyChanged(nameof(FileText));
-        SizeText = Tr.Get("common.phrases.partOf", Bytes(Math.Min(value.Completed, value.Total)), Bytes(value.Total));
+        SizeText = CountsBytes ? Tr.Get("common.phrases.partOf", Bytes(Math.Min(value.Completed, value.Total)), Bytes(value.Total)) : string.Empty;
         Measure(value);
+        OpenIfLong(elapsed, openWindow);
+    }
+
+    private void OpenIfLong(TimeSpan elapsed, bool openWindow)
+    {
         if (!IsLong && elapsed >= WindowDelay)
         {
             IsLong = true;
@@ -229,7 +253,7 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
             _bytesPerSecond = _bytesPerSecond == 0 ? speed : 0.8 * _bytesPerSecond + 0.2 * speed;
             _sampled = time.GetTimestamp();
             _sampledBytes = value.Completed;
-            SpeedText = _bytesPerSecond < 1 ? "–" : $"{Bytes((ulong)_bytesPerSecond)}/s";
+            SpeedText = _bytesPerSecond < 1 || !CountsBytes ? "–" : $"{Bytes((ulong)_bytesPerSecond)}/s";
             double seconds = _bytesPerSecond < 1 ? double.PositiveInfinity : (value.Total - Math.Min(value.Completed, value.Total)) / _bytesPerSecond;
             RemainingText = seconds > TimeSpan.FromDays(2).TotalSeconds ? "–" : About(seconds);
         }

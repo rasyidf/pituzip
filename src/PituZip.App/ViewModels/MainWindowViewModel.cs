@@ -569,7 +569,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>Runs work off the UI thread with progress and cancel. Returns false if it failed or was cancelled.</summary>
     /// <param name="status">What it does.</param>
     /// <param name="work">The work.</param>
-    /// <param name="countsBytes">False if the progress is in other units. Then only the status bar shows it.</param>
+    /// <param name="countsBytes">False if the progress is a number of files, which may have no total for a while.</param>
     private async Task<bool> RunAsync(string status, Action<IProgress<OperationProgress>, CancellationToken> work, bool countsBytes = true)
     {
         using var cancellation = new CancellationTokenSource();
@@ -579,7 +579,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         Status = status;
         ProgressPercent = 0;
         IsProgressUnknown = true;
-        Progress.Begin(status);
+        Progress.Begin(status, countsBytes);
         IsBusy = true;
         string error;
         try
@@ -589,15 +589,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             // The engine reports far more often than the screen needs, so sample instead of forwarding.
             while (await Task.WhenAny(task, Task.Delay(ProgressInterval)) != task)
             {
-                if (progress.Value is { Total: > 0 } value && !cancellation.IsCancellationRequested && !Progress.IsPaused)
+                if (progress.Value is var value && (value.Total > 0 || !countsBytes) && !cancellation.IsCancellationRequested && !Progress.IsPaused)
                 {
-                    IsProgressUnknown = false;
-                    ProgressPercent = Math.Min(100, 100.0 * value.Completed / value.Total);
-                    Status = value.CurrentPath is null ? status : $"{status} {value.CurrentPath}";
-                    if (countsBytes)
-                    {
-                        Progress.Update(value, Settings.ShowProgressWindow);
-                    }
+                    IsProgressUnknown = value.Total == 0;
+                    ProgressPercent = value.Total == 0 ? 0 : Math.Min(100, 100.0 * value.Completed / value.Total);
+                    Progress.Update(value, Settings.ShowProgressWindow);
+                    string? detail = countsBytes ? value.CurrentPath : Progress.SizeText;
+                    Status = string.IsNullOrEmpty(detail) ? status : $"{status} {detail}";
                 }
             }
 
