@@ -10,6 +10,7 @@ PituZip now speaks five languages, is about a third of the size to download, and
 - New: Properties in the right-click menu, and commands that compress at once, also with a preset
 - New: a table to create, edit and remove presets
 - New: settings for the types of archives that open in PituZip, the icon in the menu bar or notification area, and the right-click menu of File Explorer on Windows
+- Changed: 7z, xz and tar.xz archives at Normal are created up to three times as fast, and are 1 to 5 % larger. Maximum and Ultra still make the smallest files
 - Changed: the app is compiled for each system, so it is much smaller. On a Mac with Apple silicon, the download is 24 MB
 - Changed: plugins made by others can no longer be installed or loaded. The settings list what is built in
 - Fixed: the buttons on the View tab work, and show whether they are on

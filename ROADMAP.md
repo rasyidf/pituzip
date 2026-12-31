@@ -108,6 +108,7 @@ Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with 
 | 0.4: Adds to an existing archive, or only newer files | 7-Zip, WinRAR |
 | 0.4: Moves the originals to the trash after a test | 7-Zip, WinRAR |
 | 0.4: Self-extracting 7z files for Windows | all three |
+| 0.4: 7z, xz and tar.xz at Normal use more cores. See [Smaller blocks](#smaller-blocks-for-7z-and-xz) | |
 
 ### Before the release
 
@@ -164,7 +165,7 @@ The app rows for creating zip files, and the memory, were measured on 31 Decembe
 | zip, prototype level 6 | 0.52 s | 11.5 | 36.3 % | 0.41 s | 14.1 | 34.1 % |
 | zip, prototype level 9 | 1.13 s | 13.3 | 35.5 % | 1.10 s | 14.4 | 33.2 % |
 | 7z, level 1 | 1.66 s | 9.1 | 27.3 % | 1.12 s | 13.6 | 27.1 % |
-| 7z, level 5 (what the app does now) | 18.87 s | 5.2 | 19.9 % | 15.21 s | 6.9 | 20.3 % |
+| 7z, level 5 (the app before smaller blocks) | 18.87 s | 5.2 | 19.9 % | 15.21 s | 6.9 | 20.3 % |
 
 ### Extract
 
@@ -173,6 +174,21 @@ The app rows for creating zip files, and the memory, were measured on 31 Decembe
 | zip, one thread, as before | 2.38 s | 1.0 | 1.62 s | 1.0 |
 | zip, up to 8 threads (what the app does now) | 0.57 s | 7.0 | 1.60 s | 1.0 |
 | 7z, 7-Zip | 1.76 s | 2.3 | 0.87 s | 4.0 |
+
+### Smaller blocks for 7z and xz
+
+Measured on 31 December 2026 with the engine of the app, on the same computer, plugged in, one run each. The folder is another
+.NET SDK, with 654 MB. "Before" is the choice of 7-Zip at level 5: blocks of 128 MB. Now they have 32 MB.
+
+| | Create: before | Now | Test: before | Now | Size |
+| --- | --- | --- | --- | --- | --- |
+| File of 105 MB | 7.7 s | 2.7 s | 0.59 s | 0.20 s | 0.9 % larger |
+| File of 679 MB | 15.4 s | 10.4 s | 0.82 s | 0.47 s | 3.9 % larger |
+| Folder | 20.2 s | 12.4 s | 1.00 s | 0.62 s | 5.3 % larger |
+| Folder as tar.xz | 17.6 s | 11.2 s | 0.83 s | 0.42 s | 2.4 % larger |
+
+For xz, the two files were measured with `7zz` and took the same time and size as for 7z. `xz` and the `tar` of macOS read the
+tar.xz file.
 
 ### What this means
 
@@ -190,7 +206,10 @@ The app rows for creating zip files, and the memory, were measured on 31 Decembe
   It stays with one core for parts, for names that clash, for questions about existing files, and for methods that may need
   a lot of memory, such as LZMA.
 - **Cutting into pieces costs little.** Pieces of 1 MiB make the file 0.2 % larger than pieces of 16 MiB.
-- **7z at level 5 leaves about half of the cores unused.** Using them may need more memory. This is not tested.
+- **7z at level 5 left many cores unused.** 7-Zip gives each block of 128 MB two threads, so a file of 100 MB used two cores.
+  With blocks of 32 MB, the size of the dictionary, more of them have work. The file of 105 MB then needs about 1.2 GB of
+  memory instead of 0.4 GB; the large ones need about as much as before. Up to 32 MB nothing changes. Smaller blocks are no option: with
+  16 MB, a file of 30 MB became 28 % larger. Maximum, Ultra, a chosen dictionary and parameters keep the blocks of 7-Zip.
 
 The archives passed `unzip`, `7zz`, Python and macOS `ditto` for the folder. The first three also read one with 70,000 files
 and one with 4.8 GB of data. The same programs also read what the app writes, also an archive of 4.6 GB. Windows, Linux, slow

@@ -136,7 +136,7 @@
       <div class="scroll"><table>
         <tr><th scope="row">Method</th><td>LZMA2, LZMA, PPMd or BZip2 for 7z. Deflate, Deflate64, BZip2 or LZMA for zip. PPMd is good at plain text.</td></tr>
         <tr><th scope="row">Dictionary</th><td>Larger can make the archive smaller, but needs more memory to create and extract.</td></tr>
-        <tr><th scope="row">Compression</th><td>More makes the archive smaller, but takes longer. For zip, Fastest, Fast and Normal use all processor cores even for one large file. Maximum and Ultra use one core for each file.</td></tr>
+        <tr><th scope="row">Compression</th><td>More makes the archive smaller, but takes longer. For zip, Fastest, Fast and Normal use all processor cores even for one large file. Maximum and Ultra use one core for each file. For 7z, xz and tar.xz, Normal also uses more cores than Maximum and Ultra, which make smaller files.</td></tr>
         <tr><th scope="row">CPU threads</th><td>Fewer threads leave more of the processor for other apps.</td></tr>
         <tr><th scope="row">Split into parts of</th><td>Cuts the archive into files of this size, such as <code>100 MB</code>, with names that end in <code>.001</code>, <code>.002</code> and so on. The other person needs all parts. You can’t edit a split archive.</td></tr>
         <tr><th scope="row">Compress files together</th><td>7z only. Smaller, but slower when you extract or change single files.</td></tr>

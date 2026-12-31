@@ -36,6 +36,9 @@ In five languages, about a third of the download size, and easier to use from ot
 - New zip files are written on all processor cores, also from one large file. At Normal, a file of 680 MB took 1.1 instead of 30
   seconds, and a folder 1.2 instead of 3.4. The files are 2 to 3 % larger than before. Maximum and Ultra, passwords, parts, a word
   size, 7-Zip parameters and other methods work as before
+- New 7z, xz and tar.xz archives at Normal use more processor cores. As 7z, a file of 105 MB took 2.7 instead of 7.7 seconds, and a folder of 654 MB
+  12 instead of 20. They also unpack faster. The files are 1 to 5 % larger than before, and up to 32 MB nothing changes. Maximum
+  and Ultra work as before
 - From Advanced on, the dialog for new archives has tabs: General, Protection, Options and Comment
 - In a narrow window, the ribbon leaves out labels only when they do not fit
 
