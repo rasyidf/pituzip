@@ -8,8 +8,9 @@ namespace PituZip.App.Models;
 /// <summary>A file or folder in the browsable tree of an archive.</summary>
 public sealed class ArchiveNode : IArchiveItem
 {
-    private readonly List<ArchiveNode> _children = [];
-    private readonly Dictionary<string, ArchiveNode> _folders = new(StringComparer.Ordinal);
+    // Only created for folders with content. Most nodes are files, and an archive can have very many.
+    private List<ArchiveNode>? _children;
+    private Dictionary<string, ArchiveNode>? _folders;
 
     private ArchiveNode(string name, ArchiveNode? parent, bool isDirectory)
     {
@@ -31,10 +32,10 @@ public sealed class ArchiveNode : IArchiveItem
     public ArchiveEntry? Entry { get; private set; }
 
     /// <summary>Folders first, then files, each by name.</summary>
-    public IReadOnlyList<ArchiveNode> Children => _children;
+    public IReadOnlyList<ArchiveNode> Children => (IReadOnlyList<ArchiveNode>?)_children ?? [];
 
     /// <inheritdoc />
-    IReadOnlyList<IArchiveItem> IArchiveItem.Items => _children;
+    IReadOnlyList<IArchiveItem> IArchiveItem.Items => Children;
 
     /// <inheritdoc />
     IEnumerable<IArchiveItem> IArchiveItem.Descendants() => SelfAndDescendants().Skip(1);
@@ -71,28 +72,42 @@ public sealed class ArchiveNode : IArchiveItem
     public static ArchiveNode Build(string archiveName, IEnumerable<ArchiveEntry> entries)
     {
         var root = new ArchiveNode(archiveName, null, isDirectory: true);
-        char[] separators = OperatingSystem.IsWindows() ? ['/', '\\'] : ['/'];
+        ReadOnlySpan<char> separators = OperatingSystem.IsWindows() ? ['/', '\\'] : ['/'];
         foreach (ArchiveEntry entry in entries)
         {
-            string[] segments = [.. entry.Path.Split(separators, StringSplitOptions.RemoveEmptyEntries).Where(s => s != ".")];
-            if (segments.Length == 0)
+            ArchiveNode folder = root;
+            ReadOnlySpan<char> path = entry.Path;
+            ReadOnlySpan<char> last = [];
+            foreach (Range range in path.SplitAny(separators))
+            {
+                ReadOnlySpan<char> segment = path[range];
+                if (segment is "" or ".")
+                {
+                    continue;
+                }
+
+                // Only now is it clear that the one before was a folder.
+                if (!last.IsEmpty)
+                {
+                    folder = folder.GetOrAddFolder(last);
+                }
+
+                last = segment;
+            }
+
+            if (last.IsEmpty)
             {
                 continue;
             }
 
-            ArchiveNode folder = root;
-            foreach (string segment in segments.AsSpan(0, segments.Length - 1))
-            {
-                folder = folder.GetOrAddFolder(segment);
-            }
-
             if (entry.IsDirectory)
             {
-                folder.GetOrAddFolder(segments[^1]).Entry = entry;
+                folder.GetOrAddFolder(last).Entry = entry;
             }
             else
             {
-                folder._children.Add(new ArchiveNode(segments[^1], folder, isDirectory: false) { Entry = entry, Size = entry.Size, FileCount = 1 });
+                string name = last.Length == path.Length ? entry.Path : last.ToString();
+                (folder._children ??= []).Add(new ArchiveNode(name, folder, isDirectory: false) { Entry = entry, Size = entry.Size, FileCount = 1 });
                 for (ArchiveNode? ancestor = folder; ancestor is not null; ancestor = ancestor.Parent)
                 {
                     ancestor.FileCount++;
@@ -103,7 +118,7 @@ public sealed class ArchiveNode : IArchiveItem
 
         foreach (ArchiveNode node in root.SelfAndDescendants())
         {
-            node._children.Sort(Compare);
+            node._children?.Sort(Compare);
         }
 
         return root;
@@ -146,7 +161,7 @@ public sealed class ArchiveNode : IArchiveItem
         ArchiveNode node = this;
         foreach (string name in path.Split('/', StringSplitOptions.RemoveEmptyEntries))
         {
-            if (!node._folders.TryGetValue(name, out ArchiveNode? next))
+            if (node._folders?.GetValueOrDefault(name) is not { } next)
             {
                 break;
             }
@@ -171,6 +186,11 @@ public sealed class ArchiveNode : IArchiveItem
         while (pending.TryPop(out ArchiveNode? node))
         {
             yield return node;
+            if (node._children is null)
+            {
+                continue;
+            }
+
             foreach (ArchiveNode child in node._children)
             {
                 pending.Push(child);
@@ -178,13 +198,14 @@ public sealed class ArchiveNode : IArchiveItem
         }
     }
 
-    private ArchiveNode GetOrAddFolder(string name)
+    private ArchiveNode GetOrAddFolder(ReadOnlySpan<char> name)
     {
-        if (!_folders.TryGetValue(name, out ArchiveNode? folder))
+        _folders ??= new Dictionary<string, ArchiveNode>(StringComparer.Ordinal);
+        if (!_folders.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(name, out ArchiveNode? folder))
         {
-            folder = new ArchiveNode(name, this, isDirectory: true);
-            _folders.Add(name, folder);
-            _children.Add(folder);
+            folder = new ArchiveNode(name.ToString(), this, isDirectory: true);
+            _folders.Add(folder.Name, folder);
+            (_children ??= []).Add(folder);
         }
 
         return folder;
