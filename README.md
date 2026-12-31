@@ -9,6 +9,8 @@ An archive manager for macOS, Windows and Linux, free for noncommercial use. Bro
 - Opens 7z, zip, rar, tar, gz, xz, zst, iso, dmg, cab and [about 40 more formats](https://pituzip.rasyid.dev/guide.html#formats)
 - Opens rar archives in several parts, and archives inside other archives
 - Creates 7z, zip, tar, tar.gz, tar.xz, tar.bz2, gz, xz, bz2 and wim archives, with AES-256 passwords for 7z and zip
+- Compresses on several processor cores, at Normal also for one large zip, 7z or xz file
+- Adds the date to the name, adds only new and newer files to an archive, and moves the originals to the trash after a test
 - Encrypts any of these as a whole with [age](https://age-encryption.org), such as `photos.tar.gz.age`, and opens such files
 - Splits archives into parts
 - Makes 7z archives that unpack themselves on Windows
@@ -54,7 +56,8 @@ scripts/package-macos.sh       # writes dist/PituZip.app and a disk image
 scripts/package-portable.sh    # the same for Linux, and for Windows in Git Bash
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is organised, and [CHANGELOG.md](CHANGELOG.md) lists what changed.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is organised, [CHANGELOG.md](CHANGELOG.md) lists what changed, and
+[ROADMAP.md](ROADMAP.md) what is planned, with measurements.
 
 ## Licence
 
@@ -68,8 +71,8 @@ RAR (WinRAR) compatible archiver. Some parts of the library are under BSD licenc
 file, so you can replace it, and each release includes the library's source code. All licence texts are in the
 `licenses` folder (on macOS inside the app, in `Contents/Resources`).
 
-Since 0.4, PituZip does not load plugins of others. Plugins made by others are not part of PituZip. The project does not own, check or endorse them, has no rights to them, and
-accepts no liability for them, as far as the law allows. Their authors are
+Since 0.4, PituZip does not load plugins of others. Plugins made by others are not part of PituZip. The project does not own,
+check or endorse them, has no rights to them, and accepts no liability for them, as far as the law allows. Their authors are
 [responsible](src/PituZip.Plugins/README.md#your-responsibility) for what they do and for the rights and licences they need.
 
 PituZip is not affiliated with 7-Zip or WinRAR.

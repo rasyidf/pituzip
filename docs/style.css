@@ -19,7 +19,7 @@ h2 { font-size: 30px; margin: 0 0 12px; }
 h3 { font-size: 19px; letter-spacing: -.01em; margin: 32px 0 6px; }
 p { margin: 0 0 14px; max-width: 64ch; }
 img { display: block; max-width: 100%; height: auto; }
-code, kbd { font: .88em ui-monospace, Menlo, monospace; }
+code, kbd { font: .88em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
 kbd { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 2px 7px; white-space: nowrap; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 

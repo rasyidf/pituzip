@@ -25,7 +25,11 @@ licence of PituZip.
 - `prototypes` has experiments with their benchmarks. The app does not use them
 - `src/PituZip.App` is the Avalonia app. `Plugins` finds, checks and loads plugins (deprecated). `Views/MainMenu.cs` defines the menu once, for the macOS menu bar and for a menu
   button in the window on other systems. `Views/Ribbon.axaml` has the tabs and commands, `Views/SettingsDialog.axaml` the settings
-- `docs` is the website, served by GitHub Pages as it is
+- `tests` has the tests of the engine and the app. The app tests run the real windows without a screen
+- `scripts` builds the 7-Zip library and the packages, and `packaging` has what goes into them
+- `specs` has the design of an own format that was shelved. Do not implement it
+- `docs` is the website, served by GitHub Pages as it is. If you change what the app does, change `docs/guide.html` and
+  [CHANGELOG.md](CHANGELOG.md) too
 
 Before you open a pull request, run:
 
@@ -59,15 +63,24 @@ archive.Update(new ArchiveEdit { Delete = [archive.Entries[0]] }); // closes the
 ```
 
 `CreateOptions` also sets the strength, method, dictionary and word size, solid blocks, sorting by type, number of threads,
-size of the parts and free-text parameters. `ExtractOptions` sets which folders to create, what to do
-with existing files, and how many files of a zip archive to extract at the same time. Edits use the engine's
-defaults for added files, because an archive does not record how it was made. Calls block, so run them off the UI thread.
+size of the parts, comment, self-extracting files and free-text parameters. With `ArchiveEdit.OnlyNewer`, files that are not newer than
+those in the archive stay as they are. `SevenZipArchive.SetComment` changes the comment of a zip archive.
+
+`ExtractOptions` sets which folders to create, what to do with existing files, and how many files of a zip archive to extract
+at the same time. Edits use the engine's defaults for added files, because an archive does not record how it was made. Calls
+block, so run them off the UI thread.
 
 If the archive is marked as downloaded, `Extract` marks the files too: `com.apple.quarantine` on macOS, `Zone.Identifier` on
 Windows. Code that copies the content of an archive in another way has to call `DownloadMark.Copy`.
 
 The app unpacks and decrypts to a `TemporaryFolder`. It holds an open lock file, so the next start can delete what a crash left
 behind without touching the folder of another running app.
+
+## Speed and memory
+
+`ParallelZipWriter` writes plain zip files up to Normal on all cores. For 7z and xz, `FormatProfile.BlockMegabytes` picks smaller
+blocks at Normal, so that more cores have work. `MemoryEstimate` has to know about such a change, because the dialog shows its
+result. Measure before and after with real files, and put the numbers into the [roadmap](ROADMAP.md#speed).
 
 ## Encryption
 
