@@ -11,12 +11,14 @@ An archive manager for macOS, Windows and Linux, free for noncommercial use. Bro
 - Creates 7z, zip, tar, tar.gz, tar.xz, tar.bz2, gz, xz, bz2 and wim archives, with AES-256 passwords for 7z and zip
 - Encrypts any of these as a whole with [age](https://age-encryption.org), such as `photos.tar.gz.age`, and opens such files
 - Splits archives into parts
-- Extracts or tests several archives at once
+- Makes 7z archives that unpack themselves on Windows
+- Converts archives to another format, compression or password
+- Extracts, tests or converts several archives at once
 - Adds, renames and deletes files inside 7z, zip and tar archives
 - Searches names in all folders of an archive, and shows CRC-32, MD5, SHA-1, SHA-256 and SHA-512 checksums
 - Creates and checks `.sha256` files
 - Keeps the mark of downloaded archives on extracted files, so macOS and Windows can check programs
-- Shows text, pictures and archives without another app, and archive comments
+- Shows text, pictures and archives without another app, and shows and edits archive comments
 - Drags and copies files out of archives, and pastes files into them
 - Shows what takes the space in a folder or archive, and how well it compresses
 - Has dialogs in three sizes: Simple, Advanced and Professional, up to word size, solid blocks and 7-Zip parameters, and saves choices as presets
@@ -45,6 +47,7 @@ Visual Studio with C++ and 7-Zip on Windows. The package scripts compile ahead o
 
 ```sh
 scripts/build-engine.sh        # once: builds the 7-Zip 26.06 library into native/<rid>/. On Windows: build-engine.ps1
+scripts/fetch-sfx.sh           # once, for self-extracting files: gets 7z.sfx from the official 7-Zip installer
 dotnet run --project src/PituZip.App -- [archive]
 dotnet test
 scripts/package-macos.sh       # writes dist/PituZip.app and a disk image

@@ -35,6 +35,7 @@
     <li><a href="#install">Install</a></li>
     <li><a href="#open">Open and extract</a></li>
     <li><a href="#create">Create</a></li>
+    <li><a href="#convert">Convert</a></li>
     <li><a href="#edit">Edit</a></li>
     <li><a href="#passwords">Passwords</a></li>
     <li><a href="#settings">Settings</a></li>
@@ -98,7 +99,7 @@
       <p>Drag files and folders from the list to the desktop, a folder or another app. For files in an archive, PituZip unpacks a copy first. If you let go before it is ready, drag once more. Copy (<kbd>⌘C</kbd>) works the same way: paste in your file manager, before you quit PituZip.</p>
       <p>Paste (<kbd>⌘V</kbd>) adds files you copied elsewhere to the open 7z, zip or tar archive, or to the folder you are looking at. In a folder, a file with a name that is taken gets a new one, such as “photo (2).jpg”.</p>
       <h3>Comments</h3>
-      <p>If the archive or the selected file has a comment, the details on the right show it. PituZip can’t change comments.</p>
+      <p>If the archive or the selected file has a comment, the details on the right show it. To write, change or remove the comment of a zip archive, open the archive and choose Comment in the menu, or right-click an empty part of the list. Everyone who has the archive can read the comment, also without the password.</p>
       <h3>Open in another app</h3>
       <p>Choose Open in default app in the preview or the right-click menu. In the preview, the arrow beside the button has the other apps that can open the file. For a file in an archive, PituZip unpacks a copy to a temporary folder and removes it when you quit, so save changes somewhere else. If the file looks like a program, PituZip asks first, and then unpacks the whole archive so that the program finds its files.</p>
       <h3>Archives in an archive</h3>
@@ -131,6 +132,7 @@
         <tr><th scope="row">wim</th><td>Professional. The format of Windows disk images.</td></tr>
       </table></div>
       <h3>Advanced</h3>
+      <p>From here on, the dialog has tabs: General, Protection, Options and Comment. Comments are for zip archives only.</p>
       <div class="scroll"><table>
         <tr><th scope="row">Method</th><td>LZMA2, LZMA, PPMd or BZip2 for 7z. Deflate, Deflate64, BZip2 or LZMA for zip. PPMd is good at plain text.</td></tr>
         <tr><th scope="row">Dictionary</th><td>Larger can make the archive smaller, but needs more memory to create and extract.</td></tr>
@@ -138,6 +140,10 @@
         <tr><th scope="row">CPU threads</th><td>Fewer threads leave more of the processor for other apps.</td></tr>
         <tr><th scope="row">Split into parts of</th><td>Cuts the archive into files of this size, such as <code>100 MB</code>, with names that end in <code>.001</code>, <code>.002</code> and so on. The other person needs all parts. You can’t edit a split archive.</td></tr>
         <tr><th scope="row">Compress files together</th><td>7z only. Smaller, but slower when you extract or change single files.</td></tr>
+        <tr><th scope="row">If the archive exists</th><td>7z, zip and tar. Replace it, add the files to it, or add only files that are new or newer than those in the archive. Files that are only in the archive stay.</td></tr>
+        <tr><th scope="row">Date in the name</th><td>Adds the date, or the date and time, such as “Photos 2026-12-31.zip”. In a preset, every new archive gets the date of its day.</td></tr>
+        <tr><th scope="row">Self-extracting (.exe)</th><td>7z only. Makes a Windows program that unpacks itself, for people without an app for archives. It doesn’t run on a Mac or on Linux. Windows may warn about it, and some mail services block such files.</td></tr>
+        <tr><th scope="row">Move the originals to the trash</th><td>Only happens if the new archive has everything and passes a test. PituZip never remembers this choice. On Linux it needs the program <code>gio</code>.</td></tr>
         <tr><th scope="row">Sort files by type</th><td>7z only. Puts files of the same type next to each other. Try it for folders with several versions of the same files, where it can save a lot. For other folders it can make the archive a little larger.</td></tr>
       </table></div>
       <h3>Professional</h3>
@@ -148,6 +154,14 @@
         <tr><th scope="row">7-Zip parameters</th><td>What you would write after <code>-m</code> on the 7-Zip command line, such as <code>mc=1000</code>. They replace the choices above them.</td></tr>
       </table></div>
       <p>At this level the dialog also shows how much memory it takes to create and extract the archive.</p>
+    </section>
+
+    <section id="convert">
+      <h2>Convert</h2>
+      <p>Select one or more archives, or open one, and choose Convert. You can change the format, the compression and the password. The dialog has the same levels as for new archives.</p>
+      <p>Each new archive goes beside the old one, and gets a number if its name is taken. PituZip tests it before you see it. If something can’t be unpacked, there is no new archive, and the old one stays as it is.</p>
+      <p>Move the old archive to the trash is under Options, from Advanced on. The old archive stays if the new one doesn’t have everything, for example because PituZip skipped links. If the old archive has a password and you don’t enter one for the new archive, PituZip asks first.</p>
+      <p>PituZip unpacks the files to a temporary folder for this, so it needs free disk space for them. It deletes them when it is done.</p>
     </section>
 
     <section id="edit">

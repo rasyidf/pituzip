@@ -10,7 +10,7 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | --- | --- | --- |
 | 7-Zip | Small 7z archives, many formats, exact control | Its library does the packing. Same methods and parameters, `.sha256` files, flat view |
 | NanaZip | Safe defaults and a modern look on Windows | Marks all files from downloads, unpacks everything around a program, stays with standard 7z |
-| WinRAR | Repair of damaged archives, and time savers | Named presets, a folder for each of several archives. Shows comments. Still to come: converting, dates in names |
+| WinRAR | Repair of damaged archives, and time savers | Named presets, a folder for each of several archives. Converts archives, puts the date in names, edits comments |
 | PituZip | The same app on macOS, Windows and Linux; three dialog levels; age encryption for every format | |
 
 ## Comparison
@@ -28,7 +28,7 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | Creates | 7z, zip, tar, tar.gz, tar.xz, tar.bz2, gz, xz, bz2, wim | 7z, zip, tar, gz, xz, bz2, wim | The same as 7-Zip, and Zstandard, Brotli, LZ4, LZ5, Lizard | rar, zip |
 | Opens rar | Yes | Yes | Yes\* | Yes |
 | Splits into parts | Yes | Yes | Yes\* | Yes |
-| Self-extracting files | No | Yes | Yes | Yes |
+| Self-extracting files | 7z, for Windows | Yes | Yes | Yes |
 
 ### Safety
 
@@ -59,10 +59,10 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | Searches | Names | ? | ? | Names and content |
 | Right-click menu of the file manager | Windows | Windows | Windows, also the new menu of Windows 11 | Windows |
 | Drag files out | Yes | Yes | Yes\* | ? |
-| Archive comments | Shows them | ? | ? | Yes |
-| Converts archives | No | ? | ? | Yes |
-| Date in the archive name | No | ? | ? | Yes |
-| Deletes the originals after packing | No | Option | Option\* | Option |
+| Archive comments | Yes, for zip | ? | ? | Yes |
+| Converts archives | Yes | ? | ? | Yes |
+| Date in the archive name | Yes | ? | ? | Yes |
+| Deletes the originals after packing | Option, after a test, into the trash | Option | Option\* | Option |
 | Dark mode | Yes | ? | Yes | Yes |
 | Languages | 5 | 87 | Several | Many |
 
@@ -102,11 +102,19 @@ Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with 
 | 0.4: Asks before using a lot of memory to extract | 7-Zip, WinRAR |
 | 0.4: App compiled ahead of time, about a quarter of the size | |
 | 0.4: New zip files are written on all cores, also from one large file. See [Speed](#speed) | |
+| 0.4: Converts archives to another format, compression or password, several at once | WinRAR |
+| 0.4: Archive comments for zip can be written and changed | WinRAR |
+| 0.4: Date in the archive name, also in presets | WinRAR |
+| 0.4: Adds to an existing archive, or only newer files | 7-Zip, WinRAR |
+| 0.4: Moves the originals to the trash after a test | 7-Zip, WinRAR |
+| 0.4: Self-extracting 7z files for Windows | all three |
 
 ### Before the release
 
 - [ ] Run the tests on Windows. The download mark there has not been tried yet.
 - [ ] Try the app by hand on Windows and Linux.
+- [ ] Start a self-extracting file on Windows, with and without a password. So far only the tests on macOS opened one.
+- [ ] Move originals to the trash on Windows, and on Linux, where it needs `gio`. Only macOS has been tried.
 
 ### Later
 
@@ -115,9 +123,6 @@ In the suggested order: the most use for the least work first. None of these is 
 | Feature | Seen in | Size | Notes |
 | --- | --- | --- | --- |
 | Assembler code in the Linux x64 library | 7-Zip | Small | The build leaves it out, because it needs an extra tool. The gain is not measured |
-| Date in the archive name | WinRAR | Small | Fits into presets |
-| Change archive comments | WinRAR | Medium | Showing them works already |
-| Convert archives | WinRAR | Medium | Unpack and pack again, for several at once |
 | Right-click menu in Finder, and the first menu of Windows 11 | NanaZip | Large | Both need a separate signed part |
 | Create tar.zst | NanaZip (Zstandard) | Medium | The 7-Zip library only unpacks Zstandard, so this needs another library |
 | More languages | all three | Small | One JSON file for each language, and someone who speaks it |
@@ -125,8 +130,6 @@ In the suggested order: the most use for the least work first. None of these is 
 
 ### To decide
 
-- **Delete the originals after packing.** 7-Zip and WinRAR have it. If PituZip gets it, only after a successful test, and
-  into the trash.
 - **Search in the content of files**, as in WinRAR.
 
 ### Not planned
@@ -137,7 +140,7 @@ In the suggested order: the most use for the least work first. None of these is 
 | Creating rar | The licence of the RAR code in 7-Zip does not allow it |
 | Extra compression and encryption inside 7z | Other programs could not open the files. NanaZip stopped offering these in 7.0 |
 | Compressing on the graphics card (GPU) or NPU | LZMA2 decodes one bit after another, which does not fit a GPU. Deflate could, but needs separate code for each brand. An NPU only does the maths of neural networks. More processor cores bring more for less work |
-| Self-extracting files, benchmark, dozens of checksums | Little use for most people |
+| Benchmark, dozens of checksums | Little use for most people |
 
 ## Speed
 

@@ -19,6 +19,12 @@ In five languages, about a third of the download size, and easier to use from ot
 - A table of all presets in the settings: create, edit, duplicate and remove them
 - An Integration page in the settings: which types of archives open in PituZip, when the icon shows in the menu bar or
   notification area, and on Windows commands in the right-click menu of File Explorer
+- Convert writes an archive again in another format, with other compression or another password, also for several archives at
+  once. The new archive goes beside the old one and is tested. The old one can go to the trash, but only if nothing is missing
+- The dialog for new archives can add the date to the name, add to an existing archive (all files, or only new and newer ones),
+  and move the originals to the trash after the new archive has passed a test
+- Self-extracting 7z files (.exe) for Windows. They are not signed, so Windows may warn about them
+- Comments of zip archives can be written, changed and removed
 - PituZip asks before it unpacks an archive that needs more than 4 GB of memory, or more than half of what the computer has
 
 ### Changed
@@ -30,12 +36,14 @@ In five languages, about a third of the download size, and easier to use from ot
 - New zip files are written on all processor cores, also from one large file. At Normal, a file of 680 MB took 1.1 instead of 30
   seconds, and a folder 1.2 instead of 3.4. The files are 2 to 3 % larger than before. Maximum and Ultra, passwords, parts, a word
   size, 7-Zip parameters and other methods work as before
-- The dialog for new archives is sorted into cards
+- From Advanced on, the dialog for new archives has tabs: General, Protection, Options and Comment
 - In a narrow window, the ribbon leaves out labels only when they do not fit
 
 ### Fixed
 
 - The buttons on the View tab work, and show whether they are on
+- The commands of the ribbon no longer run past the edge of a narrow window
+- Not split, in the sizes for parts, works in every language
 - The details of a folder or archive on the disk say what it is in the chosen language, not always in English
 
 ### For developers
@@ -48,6 +56,8 @@ In five languages, about a third of the download size, and easier to use from ot
 - `scripts/package-macos.sh` and `scripts/package-portable.sh` compile ahead of time (Native AOT). Linux needs clang for it
 - The plugin interfaces stay, as the built-in modules use them. Loading plugins from a folder is deprecated, and only works in
   builds with the .NET runtime, such as `dotnet run -p:PublishAot=false`
+- `scripts/fetch-sfx.sh` gets the program for self-extracting files from the official 7-Zip installer and checks its SHA-256.
+  Without it, the app works but does not offer such files
 - The app takes `--extract-here`, `--extract-to-folder` and `--compress`, followed by files
 
 ## 0.3.0 (30 December 2026)

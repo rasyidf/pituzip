@@ -16,6 +16,9 @@ PituZip uses the 7-Zip library, copyright © Igor Pavlov. It is a separate file 
 unRAR restriction for its RAR code. The PolyForm licence does not cover it and takes away none of the rights you have to it.
 The unchanged source code of the library is part of each release.
 
+The same holds for `7z.sfx`, the program that PituZip puts in front of self-extracting files. It comes unchanged from the
+official 7-Zip 26.06 for Windows. Each self-extracting file has a copy of it, which stays under the GNU LGPL.
+
 Additional permission: everyone who has a copy of PituZip may replace the 7-Zip library in it with a changed version. For
 that, you may also change PituZip for your own use, and reverse engineer it to find errors in such changes. This holds for
 commercial users with a licence too.

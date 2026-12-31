@@ -11,7 +11,8 @@ licence of PituZip.
 
 - `src/PituZip.Engine` wraps the 7-Zip library: list, extract, test, create and edit, with passwords, progress and cancel.
   Everything that differs between the formats it can write is in `FormatProfile.cs`. `ParallelZipWriter.cs` writes plain new zip
-  files without the library, because that is faster
+  files without the library, because that is faster. `SelfExtractor.cs` puts `native/sfx/7z.sfx` in front of a 7z archive;
+  `scripts/fetch-sfx.sh` gets that file, and the tests need it
 - `src/PituZip.Plugins` has the interfaces for formats, columns, views, panels, checksums and encryption. Its
   [README](src/PituZip.Plugins/README.md) explains how to write a plugin
 - `src/PituZip.Modules.Formats`, `src/PituZip.Modules.Views` and `src/PituZip.Modules.Encryption` are the built-in formats,
