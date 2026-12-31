@@ -1,3 +1,5 @@
+using PituZip.Engine;
+
 namespace PituZip.App.Services;
 
 /// <summary>Copies files and folders on disk without replacing anything.</summary>
@@ -36,7 +38,7 @@ internal static class FileCopy
                 try
                 {
                     // Following a link could copy half the disk, or never end.
-                    if (item.LinkTarget is not null)
+                    if (item.IsLink)
                     {
                         problems.Add(Tr.Get("errors.copy.linkSkipped", item.Name));
                     }

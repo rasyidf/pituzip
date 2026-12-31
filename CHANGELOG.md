@@ -33,6 +33,7 @@ In five languages, about a third of the download size, and easier to use from ot
 ### Fixed
 
 - The buttons on the View tab work, and show whether they are on
+- The details of a folder or archive on the disk say what it is in the chosen language, not always in English
 
 ### For developers
 

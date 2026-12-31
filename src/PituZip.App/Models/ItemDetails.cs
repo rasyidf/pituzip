@@ -85,7 +85,7 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
     {
         if (selection is [var item])
         {
-            return new ItemDetails(item.Name, item.IsDirectory ? "Folder" : item.IsArchive ? "Archive" : FileKindText(item.Name),
+            return new ItemDetails(item.Name, item.IsDirectory ? Tr.Get("common.kinds.folder") : FileKindText(item.Name),
                 item.IsDirectory ? DetailIcon.Folder : item.IsArchive ? DetailIcon.Archive : DetailIcon.File, CreateRows(
                     (Tr.Get("common.labels.size"), Bytes(item.Size)),
                     (Tr.Get("common.labels.modified"), Time(item.ModifiedUtc)),
