@@ -510,7 +510,6 @@
     },
     "copy": {
       "intoItself": "Folder tidak dapat disalin ke dalam dirinya sendiri.",
-      "linkSkipped": "{0}: tautan, dilewati",
       "message": "{0} tidak dapat disalin:"
     },
     "create": {
@@ -584,6 +583,7 @@
       "exists": "sudah ada, berkas yang ada dipertahankan",
       "link": "tautan, dilewati",
       "linkOnTheWay": "Sebuah folder di jalurnya adalah tautan.",
+      "linkOutside": "Tautan ini mengarah ke luar folder.",
       "message": "{0} berhasil. {1} gagal:",
       "readFailed": "tidak dapat dibaca",
       "special": "item khusus, dilewati",

@@ -19,6 +19,7 @@ An archive manager for macOS, Windows and Linux, free for noncommercial use. Bro
 - Adds, renames and deletes files inside 7z, zip and tar archives
 - Searches names in all folders of an archive, and shows CRC-32, MD5, SHA-1, SHA-256 and SHA-512 checksums
 - Creates and checks `.sha256` files
+- Keeps symbolic links in 7z, zip and tar archives, and skips those that lead out of the folder
 - Keeps the mark of downloaded archives on extracted files, so macOS and Windows can check programs
 - Shows text, pictures and archives without another app, and shows and edits archive comments
 - Drags and copies files out of archives, and pastes files into them

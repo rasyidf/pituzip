@@ -184,7 +184,7 @@
       <h2>Convert</h2>
       <p>Select one or more archives, or open one, and choose Convert. You can change the format, the compression and the password. The dialog has the same levels as for new archives.</p>
       <p>Each new archive goes beside the old one, and gets a number if its name is taken. PituZip tests it before you see it. If something can’t be unpacked, there is no new archive, and the old one stays as it is.</p>
-      <p>Move the old archive to the trash is under Options, from Advanced on. The old archive stays if the new one doesn’t have everything, for example because PituZip skipped links. If the old archive has a password and you don’t enter one for the new archive, PituZip asks first.</p>
+      <p>Move the old archive to the trash is under Options, from Advanced on. The old archive stays if the new one doesn’t have everything, for example because PituZip skipped a link that leads out of the archive. If the old archive has a password and you don’t enter one for the new archive, PituZip asks first.</p>
       <p>PituZip unpacks the files to a temporary folder for this, so it needs free disk space for them. It deletes them when it is done.</p>
     </section>
 
@@ -303,9 +303,9 @@
       <h3>The right password doesn’t work, or an archive seems damaged</h3>
       <p>For some 7z archives a wrong password looks the same as damaged data. Try the password again, and check the keyboard layout.</p>
       <h3>Some files weren’t extracted</h3>
-      <p>PituZip skips symbolic and hard links, and files whose path would put them outside the folder you chose. It lists what it skipped.</p>
-      <h3>Links are missing in a new archive</h3>
-      <p>PituZip doesn’t add symbolic links to archives either. It lists the ones it skipped.</p>
+      <p>PituZip skips files whose path would put them outside the folder you chose, symbolic links that lead out of it, and hard links. It lists what it skipped. Windows only creates symbolic links for administrators, or with Developer Mode on.</p>
+      <h3>A link in an archive leads nowhere</h3>
+      <p>PituZip stores a symbolic link as a link in 7z, zip and tar archives, without the file or folder behind it. Add that file or folder too if you need it. wim archives can’t have links, so PituZip lists them instead.</p>
       <h3>A new archive is hardly smaller than the files</h3>
       <p>Photos, videos, music and other archives are compressed already. <a href="#open">Analyze</a> shows which files get smaller.</p>
       <h3>It needs too much memory</h3>

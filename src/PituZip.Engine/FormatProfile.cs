@@ -22,6 +22,7 @@ public sealed class FormatProfile
             CanEdit = true,
             SupportsSolid = true,
             CanSelfExtract = true,
+            CanHoldLinks = true,
             Encryptions = [Aes256],
             MethodProperty = "0",
             EncryptionProperty = settings => ("he", settings.EncryptNames),
@@ -32,11 +33,12 @@ public sealed class FormatProfile
             AutomaticMethod = CompressionMethod.Deflate,
             CanEdit = true,
             CanHaveComment = true,
+            CanHoldLinks = true,
             Encryptions = [Aes256, ZipCrypto],
             PasswordRule = CheckZipPassword,
             EncryptionProperty = settings => ("em", settings.Encryption ?? Aes256.Id),
         },
-        new("tar") { Compresses = false, CanEdit = true, CanBeEmpty = false },
+        new("tar") { Compresses = false, CanEdit = true, CanBeEmpty = false, CanHoldLinks = true },
         new("gzip") { AutomaticMethod = CompressionMethod.Deflate, HoldsOneFile = true },
         new("bzip2") { AutomaticMethod = CompressionMethod.BZip2, HoldsOneFile = true },
         new("xz") { AutomaticMethod = CompressionMethod.Lzma2, HoldsOneFile = true },
@@ -66,6 +68,9 @@ public sealed class FormatProfile
 
     /// <summary>True if there is a program that unpacks archives of this format behind it.</summary>
     public bool CanSelfExtract { get; private init; }
+
+    /// <summary>True if archives of this format can have symbolic links.</summary>
+    public bool CanHoldLinks { get; private init; }
 
     /// <summary>Encryption the format has, the default first. Empty if it cannot have a password.</summary>
     public IReadOnlyList<EncryptionMethod> Encryptions { get; private init; } = [];

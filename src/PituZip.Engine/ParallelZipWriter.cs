@@ -295,6 +295,14 @@ internal sealed class ParallelZipWriter : IDisposable
             return new Packed([], 0, null, 0, null);
         }
 
+        if (piece.Item.LinkData is { } link)
+        {
+            // Stored as it is, which every program can read.
+            byte[] copy = ArrayPool<byte>.Shared.Rent(link.Length);
+            link.CopyTo(copy, 0);
+            return new Packed(copy, link.Length, null, 0, null);
+        }
+
         byte[] raw = ArrayPool<byte>.Shared.Rent(piece.Length);
         int length;
         try

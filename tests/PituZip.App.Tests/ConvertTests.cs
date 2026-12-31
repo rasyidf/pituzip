@@ -121,13 +121,14 @@ public sealed class ConvertTests : AppTestBase
     }
 
     [Fact]
-    public async Task Links_are_listed_and_keep_the_old_archive()
+    public async Task Links_that_lead_out_are_listed_and_keep_the_old_archive()
     {
         string path = Path.Combine(Root, "links.tar");
         using (var writer = new TarWriter(File.Create(path)))
         {
             writer.WriteEntry(new PaxTarEntry(TarEntryType.RegularFile, "a.txt") { DataStream = new MemoryStream(Content) });
             writer.WriteEntry(new PaxTarEntry(TarEntryType.SymbolicLink, "link") { LinkName = "a.txt" });
+            writer.WriteEntry(new PaxTarEntry(TarEntryType.SymbolicLink, "out") { LinkName = "/etc/hosts" });
         }
 
         await Select(path);
@@ -137,7 +138,8 @@ public sealed class ConvertTests : AppTestBase
         Assert.Equal(2, Dialogs.LastDetails.Count);
         Assert.True(File.Exists(path));
         using SevenZipArchive archive = Open(Path.Combine(Root, "links.zip"));
-        Assert.Equal("a.txt", Assert.Single(archive.Entries).Path);
+        Assert.Equal(["a.txt", "link"], archive.Entries.Select(e => e.Path).Order());
+        Assert.True(archive.Entries.Single(e => e.Path == "link").IsLink);
     }
 
     [Fact]

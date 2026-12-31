@@ -12,6 +12,7 @@ internal sealed class ZipItem
     private const uint UnixExtensionFlag = 0x8000;
     private const uint UnixTypeFolder = 0x4000;
     private const uint UnixTypeFile = 0x8000;
+    private const uint UnixTypeLink = 0xA000;
 
     private readonly byte[] _name;
     private readonly bool _isUtf8;
@@ -41,7 +42,7 @@ internal sealed class ZipItem
         // The same as UpdateCallback gives to the 7-Zip library.
         _attributes = source.UnixMode is { } mode
             ? (uint)(source.IsDirectory ? FileAttributes.Directory : FileAttributes.Archive) | UnixExtensionFlag
-                | (((source.IsDirectory ? UnixTypeFolder : UnixTypeFile) | (uint)mode) << 16)
+                | (((source.LinkTarget is not null ? UnixTypeLink : source.IsDirectory ? UnixTypeFolder : UnixTypeFile) | (uint)mode) << 16)
             : (uint)source.Attributes;
         Offset = offset;
 

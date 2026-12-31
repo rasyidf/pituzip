@@ -15,7 +15,7 @@ internal static unsafe class ArchiveWriter
             throw new SevenZipException(Tr.Get("errors.engine.createUnsupported", options.Format.Name));
         }
 
-        if (options.Format.HoldsOneFile && items is not [{ IsDirectory: false }])
+        if (options.Format.HoldsOneFile && items is not [{ IsDirectory: false, LinkTarget: null }])
         {
             throw new SevenZipException(Tr.Get("errors.engine.oneFileOnly", options.Format.Name));
         }
@@ -28,7 +28,13 @@ internal static unsafe class ArchiveWriter
         }
 
         CheckExtras(options);
-        UpdatePlan plan = UpdatePlan.Create([], new ArchiveEdit { Add = items });
+        IReadOnlyList<SourceItem> links = options.Format.Profile is { CanHoldLinks: true } ? [] : [.. items.Where(i => i.LinkTarget is not null)];
+        UpdatePlan plan = UpdatePlan.Create([], new ArchiveEdit { Add = links.Count == 0 ? items : [.. items.Except(links)] });
+        if (links.Count > 0)
+        {
+            plan = plan with { Issues = [.. plan.Issues, .. links.Select(l => new EntryIssue(l.DiskPath, EntryStatus.LinkSkipped))] };
+        }
+
         if (ParallelZipWriter.LevelFor(options) is { } level)
         {
             using var output = new TemporaryArchive(path, null);

@@ -81,27 +81,28 @@ internal sealed class PendingFile : IDisposable
 
         if (_overwrite == OverwriteMode.Rename)
         {
-            File.Move(_temporary, FindFreeName(), overwrite: false);
+            File.Move(_temporary, FindFreeName(_target), overwrite: false);
             _isMoved = true;
             return;
         }
 
         if (_overwrite == OverwriteMode.RenameExisting && File.Exists(_target))
         {
-            File.Move(_target, FindFreeName(), overwrite: false);
+            File.Move(_target, FindFreeName(_target), overwrite: false);
         }
 
         File.Move(_temporary, _target, _overwrite == OverwriteMode.Overwrite);
         _isMoved = true;
     }
 
-    private string FindFreeName()
+    /// <summary>Adds a number to the name if it is taken.</summary>
+    internal static string FindFreeName(string target)
     {
-        string candidate = _target;
+        string candidate = target;
         for (int i = 1; Path.Exists(candidate); i++)
         {
-            string name = $"{Path.GetFileNameWithoutExtension(_target)} ({i}){Path.GetExtension(_target)}";
-            candidate = Path.Combine(Path.GetDirectoryName(_target)!, name);
+            string name = $"{Path.GetFileNameWithoutExtension(target)} ({i}){Path.GetExtension(target)}";
+            candidate = Path.Combine(Path.GetDirectoryName(target)!, name);
         }
 
         return candidate;

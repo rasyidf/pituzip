@@ -98,7 +98,8 @@ public sealed unsafe class SevenZipArchive : IDisposable
 
     /// <summary>Extracts items into a folder, which is created if needed.</summary>
     /// <remarks>
-    /// Problems with single items are listed in the result. Items with unsafe paths and all links are never written.
+    /// Problems with single items are listed in the result. Items with unsafe paths, hard links, and
+    /// symbolic links that lead out of the folder are never written.
     /// If the archive is marked as downloaded, so is what comes out of it; see <see cref="DownloadMark"/>.
     /// </remarks>
     /// <param name="destination">Target folder.</param>
@@ -341,25 +342,31 @@ public sealed unsafe class SevenZipArchive : IDisposable
             ArchiveEntry[] items = indices is null ? [.. Entries] : [.. indices.Select(i => Entries[(int)i])];
             IReadOnlyList<ArchiveEntry>[] shares = ExtractShares.Divide(items, Format, Password is not null, destination, options, placement);
             string? downloadMark = destination is null ? null : DownloadMark.Read(FilePath);
+            PendingLinks? links = destination is null ? null : new PendingLinks(destination, options);
+            OperationSummary summary;
             if (shares.Length > 1 && TryOpenCopies(shares.Length - 1, cancellationToken) is { } copies)
             {
                 try
                 {
-                    return RunShares(shares, copies, destination, options, placement, downloadMark, progress, cancellationToken);
+                    summary = RunShares(shares, copies, destination, options, placement, links, downloadMark, progress, cancellationToken);
                 }
                 finally
                 {
                     copies.ForEach(c => c.Dispose());
                 }
             }
+            else
+            {
+                summary = RunOne(_archive, _volumes, indices, destination, options, placement, links, downloadMark, progress, cancellationToken);
+            }
 
-            return RunOne(_archive, _volumes, indices, destination, options, placement, downloadMark, progress, cancellationToken);
+            return links?.Create(summary, cancellationToken) ?? summary;
         }
     }
 
     /// <summary>Extracts each share on a thread of its own: the first with this archive, the others with a copy.</summary>
     private OperationSummary RunShares(IReadOnlyList<ArchiveEntry>[] shares, List<Copy> copies, string? destination, ExtractOptions options,
-        ExtractPlacement placement, string? downloadMark, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+        ExtractPlacement placement, PendingLinks? links, string? downloadMark, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         ulong total = shares.SelectMany(s => s).Aggregate(0ul, (sum, e) => unchecked(sum + (ulong)(e.Size ?? 0)));
         SharedProgress? shared = progress is null ? null : new SharedProgress(progress, total);
@@ -390,7 +397,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
                 // The engine requires ascending indices.
                 uint[] indices = [.. shares[number].Select(e => (uint)e.Index).Order()];
                 using SharedProgress.Part? part = shared?.AddPart();
-                summaries[number] = RunOne(archive, volumes, indices, destination, options, placement, downloadMark, part, stop.Token);
+                summaries[number] = RunOne(archive, volumes, indices, destination, options, placement, links, downloadMark, part, stop.Token);
             }
             catch (Exception e)
             {
@@ -402,10 +409,10 @@ public sealed unsafe class SevenZipArchive : IDisposable
     }
 
     private OperationSummary RunOne(IInArchive archive, Volumes volumes, uint[]? indices, string? destination, ExtractOptions options,
-        ExtractPlacement placement, string? downloadMark, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+        ExtractPlacement placement, PendingLinks? links, string? downloadMark, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         var context = new OperationContext(_library, Password, cancellationToken);
-        using var callback = new ExtractCallback(context, Entries, destination, options, placement, downloadMark, progress);
+        using var callback = new ExtractCallback(context, Entries, destination, options, placement, links, downloadMark, progress);
         volumes.Context = context;
         try
         {
@@ -556,9 +563,10 @@ public sealed unsafe class SevenZipArchive : IDisposable
         uint attributes = (uint)(ReadNumber(index, PropId.Attrib) ?? 0);
         uint? unixMode = (uint?)ReadNumber(index, PropId.PosixAttrib)
             ?? ((attributes & UnixExtensionFlag) != 0 ? attributes >> 16 : null);
-        bool isLink = (unixMode & UnixTypeMask) == UnixTypeLink
+        string? linkTarget = ReadText(index, PropId.SymLink) is { Length: > 0 } target ? target : null;
+        bool isSymbolicLink = (unixMode & UnixTypeMask) == UnixTypeLink || linkTarget is not null;
+        bool isLink = isSymbolicLink
             || (attributes & WindowsReparsePoint) != 0
-            || !string.IsNullOrEmpty(ReadText(index, PropId.SymLink))
             || !string.IsNullOrEmpty(ReadText(index, PropId.HardLink));
 
         // Single-file formats such as xz store no name.
@@ -579,6 +587,8 @@ public sealed unsafe class SevenZipArchive : IDisposable
         {
             Comment = ReadText(index, PropId.Comment) is { Length: > 0 } comment ? comment : null,
             IsSpecial = ReadFlag(index, PropId.IsAltStream) || ReadFlag(index, PropId.IsAnti),
+            IsSymbolicLink = isSymbolicLink,
+            LinkTarget = linkTarget,
         };
     }
 

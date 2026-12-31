@@ -65,6 +65,26 @@ internal static class SafePath
         return false;
     }
 
+    /// <summary>
+    /// True if a link leads to a place below the destination. Going up is only allowed at the start: after a name, "a/.." could
+    /// first follow another link, and then mean a folder somewhere else.
+    /// </summary>
+    /// <param name="depth">Number of folders between the destination and the link.</param>
+    /// <param name="target">Where the link leads.</param>
+    /// <param name="windows">True for the rules of Windows.</param>
+    internal static bool StaysInside(int depth, string target, bool windows)
+    {
+        if (target.Length == 0 || target[0] == '/' || target.Contains('\0') || (windows && target[0] == '\\'))
+        {
+            return false;
+        }
+
+        string[] segments = [.. target.Split(windows ? ['/', '\\'] : ['/'], StringSplitOptions.RemoveEmptyEntries).Where(s => s != ".")];
+        int up = segments.TakeWhile(s => s == "..").Count();
+        string[] rest = segments[up..];
+        return up <= depth && !rest.Contains("..") && (!windows || rest.All(IsValidOnWindows));
+    }
+
     private static bool IsValidOnWindows(string segment)
     {
         // ':' would open an alternate stream, and Windows drops trailing dots and spaces.

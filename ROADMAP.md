@@ -37,7 +37,7 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | Password with AES-256 | 7z, zip | 7z, zip | 7z, zip\* | rar, zip |
 | Password for other formats | Yes, with age | No | No\* | No |
 | Keeps the download mark | Always | Option | All files by default | Option |
-| Links in archives | Skipped and listed | Extracted, with checks | Extracted, with checks\* | Extracted, with checks |
+| Links in archives | Symbolic links extracted, with checks. Hard links skipped and listed | Extracted, with checks | Extracted, with checks\* | Extracted, with checks |
 | Asks before using a lot of memory to extract | Above 4 GB, or half of the memory. Not for Zstandard, or LZMA in zip | For rar above 4 GB | Yes\* | For rar, limit can be set |
 | Repairs damaged archives | No | No, only by hand | No\* | Yes, if the archive has recovery data |
 | Deletes leftover temporary files | At every start | Menu item | Menu item\* | Some, at a later start |
@@ -108,6 +108,7 @@ Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with 
 | 0.4: Adds to an existing archive, or only newer files | 7-Zip, WinRAR |
 | 0.4: Moves the originals to the trash after a test | 7-Zip, WinRAR |
 | 0.4: Self-extracting 7z files for Windows | all three |
+| 0.4: Symbolic links are stored and extracted, unless they lead out of the folder | all three |
 | 0.4: 7z, xz and tar.xz at Normal use more cores. See [Smaller blocks](#smaller-blocks-for-7z-and-xz) | |
 
 ### Before the release
@@ -115,6 +116,7 @@ Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with 
 - [ ] Run the tests on Windows. The download mark there has not been tried yet.
 - [ ] Try the app by hand on Windows and Linux.
 - [ ] Start a self-extracting file on Windows, with and without a password. So far only the tests on macOS opened one.
+- [ ] Extract symbolic links on Windows, with and without Developer Mode.
 - [ ] Move originals to the trash on Windows, and on Linux, where it needs `gio`. Only macOS has been tried.
 
 ### Later

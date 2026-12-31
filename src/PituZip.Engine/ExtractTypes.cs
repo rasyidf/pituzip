@@ -104,7 +104,7 @@ public enum EntryStatus
     /// <summary>The path would escape the destination folder or is not valid on this system.</summary>
     UnsafePath = 100,
 
-    /// <summary>Symbolic and hard links are not extracted or added.</summary>
+    /// <summary>A hard link, a symbolic link that leads out of the destination, or one that the disk or the format cannot hold.</summary>
     LinkSkipped = 101,
 
     /// <summary>Alternate streams and delete markers are not extracted.</summary>

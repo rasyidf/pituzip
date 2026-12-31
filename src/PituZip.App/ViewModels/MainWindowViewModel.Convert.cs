@@ -123,7 +123,7 @@ public sealed partial class MainWindowViewModel
     }
 
     /// <summary>
-    /// Unpacks everything. Links are the only thing that may be missing, as this app never writes them; they are listed as problems.
+    /// Unpacks everything. Hard links, and links that lead out of the archive, are the only thing that may be missing; they are listed as problems.
     /// </summary>
     /// <returns>The number of links that are missing, or null if the archive cannot be converted.</returns>
     private async Task<int?> UnpackForConversionAsync(SevenZipArchive archive, string folder)

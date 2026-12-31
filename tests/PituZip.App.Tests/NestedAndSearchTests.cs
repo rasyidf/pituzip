@@ -127,6 +127,30 @@ public sealed class NestedAndSearchTests : AppTestBase
         Assert.Empty(Dialogs.OpenedFiles);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_link_is_treated_like_a_program_as_its_name_says_nothing(bool agree)
+    {
+        string path = Path.Combine(Root, "links.tar");
+        using (var writer = new System.Formats.Tar.TarWriter(File.Create(path)))
+        {
+            writer.WriteEntry(new System.Formats.Tar.PaxTarEntry(System.Formats.Tar.TarEntryType.RegularFile, "run.command") { DataStream = new MemoryStream(Text("x")) });
+            writer.WriteEntry(new System.Formats.Tar.PaxTarEntry(System.Formats.Tar.TarEntryType.SymbolicLink, "letter.txt")
+            {
+                LinkName = "run.command",
+                Mode = UnixFileMode.UserRead,
+            });
+        }
+
+        Dialogs.Confirm = agree;
+        await ViewModel.OpenPathAsync(path);
+        ViewModel.SelectedItems = [ViewModel.Items.Single(i => i.Name == "letter.txt")];
+        await ViewModel.OpenInDefaultAppCommand.ExecuteAsync(null);
+        Assert.Single(Dialogs.Confirmations);
+        Assert.Equal(agree ? ["letter.txt"] : [], Dialogs.OpenedFiles.Select(Path.GetFileName));
+    }
+
     [Fact]
     public async Task An_unsafe_path_is_not_opened()
     {

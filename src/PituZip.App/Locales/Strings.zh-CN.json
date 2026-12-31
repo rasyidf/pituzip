@@ -510,7 +510,6 @@
     },
     "copy": {
       "intoItself": "无法将文件夹复制到其自身中。",
-      "linkSkipped": "{0}：链接，已跳过",
       "message": "{0}无法复制："
     },
     "create": {
@@ -584,6 +583,7 @@
       "exists": "已存在，保留了现有文件",
       "link": "链接，已跳过",
       "linkOnTheWay": "路径中的某个文件夹是链接。",
+      "linkOutside": "它指向文件夹之外。",
       "message": "{0}成功。{1}失败：",
       "readFailed": "无法读取",
       "special": "特殊项目，已跳过",

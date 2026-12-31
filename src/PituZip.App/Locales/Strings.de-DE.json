@@ -518,7 +518,6 @@
     },
     "copy": {
       "intoItself": "Ein Ordner kann nicht in sich selbst kopiert werden.",
-      "linkSkipped": "{0}: Verknüpfung, übersprungen",
       "message": "{0} konnten nicht kopiert werden:"
     },
     "create": {
@@ -592,6 +591,7 @@
       "exists": "existiert bereits, vorhandene Datei behalten",
       "link": "Verknüpfung, übersprungen",
       "linkOnTheWay": "Ein Ordner auf dem Weg ist eine Verknüpfung.",
+      "linkOutside": "Sie führt aus dem Ordner hinaus.",
       "message": "Erfolgreich: {0}. Nicht erfolgreich: {1}:",
       "readFailed": "konnte nicht gelesen werden",
       "special": "besonderes Element, übersprungen",

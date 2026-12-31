@@ -356,16 +356,17 @@ public sealed class ParallelZipWriterTests : WriteTestBase
     }
 
     [Fact]
-    public void Links_are_reported_and_left_out()
+    public void Links_are_stored_as_links()
     {
         string target = WriteBytes("a.bin", Random(2 * Megabyte));
         File.CreateSymbolicLink(Path.Combine(Source, "link.bin"), target);
         SourceScan scan = SourceScan.Run([Source]);
 
-        Assert.Equal(EntryStatus.LinkSkipped, Assert.Single(scan.Issues).Status);
+        Assert.Empty(scan.Issues);
         Assert.True(Library.Create(Archive("zip"), scan.Items, Zip).IsSuccess);
         using SevenZipArchive archive = Library.Open(Archive("zip"));
-        Assert.Equal(["src", "src/a.bin"], Paths(archive));
+        Assert.Equal(["src", "src/a.bin", "src/link.bin"], Paths(archive));
+        Assert.True(Find(archive, "src/link.bin").IsLink);
     }
 
     [Fact]

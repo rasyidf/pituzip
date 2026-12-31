@@ -1,4 +1,6 @@
 using System.Runtime.InteropServices.Marshalling;
+using System.Text;
+using System.Text.Unicode;
 
 namespace PituZip.Engine.Interop;
 
@@ -8,6 +10,7 @@ namespace PituZip.Engine.Interop;
 /// <param name="destination">Full path of the target folder, or null to test without writing.</param>
 /// <param name="options">What to do with existing files.</param>
 /// <param name="placement">Where the items go.</param>
+/// <param name="links">Gets the symbolic links, to create them at the end. Null to test without writing.</param>
 /// <param name="downloadMark">Mark for everything that is written, if the archive has one.</param>
 /// <param name="progress">Optional progress receiver.</param>
 [GeneratedComClass]
@@ -17,6 +20,7 @@ internal sealed unsafe partial class ExtractCallback(
     string? destination,
     ExtractOptions options,
     ExtractPlacement placement,
+    PendingLinks? links,
     string? downloadMark,
     IProgress<OperationProgress>? progress) : IArchiveExtractCallback, ICryptoGetTextPassword, IDisposable
 {
@@ -31,6 +35,7 @@ internal sealed unsafe partial class ExtractCallback(
     private volatile OutStreamAdapter? _output;
     private bool _isPending;
     private PendingFile? _file;
+    private (string[] Segments, LinkTargetStream Target)? _link;
 
     public OperationSummary Summary => new(_succeeded, _issues);
 
@@ -60,12 +65,17 @@ internal sealed unsafe partial class ExtractCallback(
         {
             DiscardFile();
             _output = null;
+            _link = null;
             _current = entries[(int)index];
             _isPending = askExtractMode != AskSkip;
             if (askExtractMode == AskExtract && destination is not null && Prepare(_current) is { } file)
             {
                 _file = file;
                 result = _output = new OutStreamAdapter(context, file.Stream);
+            }
+            else if (_link is { } link)
+            {
+                result = new OutStreamAdapter(context, link.Target);
             }
             else if (destination is null && _isPending && !_current.IsDirectory)
             {
@@ -88,6 +98,17 @@ internal sealed unsafe partial class ExtractCallback(
             {
                 Report(entry, ToStatus(operationResult, entry.IsEncrypted));
             }
+            else if (_link is { } link)
+            {
+                if (link.Target.Text is { } target)
+                {
+                    links!.Add(entry, link.Segments, target);
+                }
+                else
+                {
+                    Report(entry, EntryStatus.LinkSkipped);
+                }
+            }
             else if (_file is null || TryWrite(entry, () => _file.Commit(entry)))
             {
                 _succeeded++;
@@ -102,29 +123,46 @@ internal sealed unsafe partial class ExtractCallback(
     /// <summary>Removes a partly written file, if the operation stopped in the middle of one.</summary>
     public void Dispose() => DiscardFile();
 
-    /// <summary>Opens the target file, or handles the item fully (folders, skipped items) and returns null.</summary>
+    /// <summary>
+    /// Opens the target file, or returns null: for links, and for what needs no data, such as folders and skipped items.
+    /// </summary>
     private PendingFile? Prepare(ArchiveEntry entry)
     {
-        if (entry.IsLink || entry.IsSpecial)
+        if ((entry.IsLink && !entry.IsSymbolicLink) || entry.IsSpecial)
         {
             Reject(entry, entry.IsLink ? EntryStatus.LinkSkipped : EntryStatus.SpecialItemSkipped);
             return null;
         }
 
         string[]? segments = SafePath.Split(entry.Path, OperatingSystem.IsWindows());
-        if (segments is null || (segments.Length == 0 && !entry.IsDirectory))
+        if (segments is null || (segments.Length == 0 && (entry.IsSymbolicLink || !entry.IsDirectory)))
         {
             Reject(entry, EntryStatus.UnsafePath);
             return null;
         }
 
-        if (placement.Place(segments, entry.IsDirectory) is not { } placed)
+        if (placement.Place(segments, entry.IsDirectory && !entry.IsSymbolicLink) is not { } placed)
         {
             _isPending = false;
             return null;
         }
 
         segments = placed;
+        if (entry.IsSymbolicLink)
+        {
+            if (entry.LinkTarget is { } target)
+            {
+                _isPending = false;
+                links!.Add(entry, segments, target);
+            }
+            else
+            {
+                _link = (segments, new LinkTargetStream());
+            }
+
+            return null;
+        }
+
         int folderCount = entry.IsDirectory ? segments.Length : segments.Length - 1;
         if (SafePath.CrossesLink(destination!, segments.AsSpan(0, folderCount)))
         {
@@ -132,29 +170,29 @@ internal sealed unsafe partial class ExtractCallback(
             return null;
         }
 
-        string target = Path.Combine([destination!, .. segments]);
+        string path = Path.Combine([destination!, .. segments]);
         if (entry.IsDirectory)
         {
-            TryWrite(entry, () => DownloadMark.CreateDirectory(target, downloadMark));
+            TryWrite(entry, () => DownloadMark.CreateDirectory(path, downloadMark));
             return null;
         }
 
         OverwriteMode overwrite = options.Overwrite;
         if (overwrite == OverwriteMode.Ask)
         {
-            overwrite = options.Ask is null || !Path.Exists(target)
+            overwrite = options.Ask is null || !Path.Exists(path)
                 ? OverwriteMode.Skip
-                : options.Ask(new OverwriteQuestion(target, entry)) ?? throw new OperationCanceledException();
+                : options.Ask(new OverwriteQuestion(path, entry)) ?? throw new OperationCanceledException();
         }
 
-        if (overwrite is OverwriteMode.Skip or OverwriteMode.Ask && Path.Exists(target))
+        if (overwrite is OverwriteMode.Skip or OverwriteMode.Ask && Path.Exists(path))
         {
             Reject(entry, EntryStatus.AlreadyExists);
             return null;
         }
 
         PendingFile? file = null;
-        TryWrite(entry, () => file = PendingFile.Create(target, overwrite, downloadMark, _knownFolders));
+        TryWrite(entry, () => file = PendingFile.Create(path, overwrite, downloadMark, _knownFolders));
         return file;
     }
 
@@ -195,4 +233,24 @@ internal sealed unsafe partial class ExtractCallback(
         >= EntryStatus.UnsupportedMethod and <= EntryStatus.WrongPassword => (EntryStatus)result,
         _ => EntryStatus.UnknownError,
     };
+
+    /// <summary>Collects the content of a link, which is the path it leads to. No real one is long, so more is thrown away.</summary>
+    private sealed class LinkTargetStream : MemoryStream
+    {
+        private const int MaxLength = 32 << 10;
+        private bool _isTooLong;
+
+        /// <summary>The path, or null if this cannot be one.</summary>
+        public string? Text => _isTooLong || Length == 0 || !Utf8.IsValid(GetBuffer().AsSpan(0, (int)Length)) ? null
+            : Encoding.UTF8.GetString(GetBuffer(), 0, (int)Length);
+
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            _isTooLong |= Length + buffer.Length > MaxLength;
+            if (!_isTooLong)
+            {
+                base.Write(buffer);
+            }
+        }
+    }
 }

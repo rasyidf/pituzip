@@ -518,7 +518,6 @@
     },
     "copy": {
       "intoItself": "A folder cannot be copied into itself.",
-      "linkSkipped": "{0}: link, skipped",
       "message": "{0} could not be copied:"
     },
     "create": {
@@ -592,6 +591,7 @@
       "exists": "already exists, kept the existing one",
       "link": "link, skipped",
       "linkOnTheWay": "A folder on the way is a link.",
+      "linkOutside": "It leads out of the folder.",
       "message": "{0} succeeded. {1} did not:",
       "readFailed": "could not be read",
       "special": "special item, skipped",

@@ -244,7 +244,8 @@ public sealed class CreatorTests : AppTestBase
             File.CreateSymbolicLink(Path.Combine(folder, "link"), "a.txt");
         }
 
-        await Create(folder, Request(inside ? "in/x.7z" : "x.7z", "7z") with { DeleteOriginals = true });
+        // wim has no links.
+        await Create(folder, (inside ? Request("in/x.7z", "7z") : Request("x.wim", "wim")) with { DeleteOriginals = true });
         Assert.Empty(Dialogs.Trashed);
         Assert.NotEmpty(Dialogs.Messages);
         Assert.True(File.Exists(Path.Combine(folder, "a.txt")));

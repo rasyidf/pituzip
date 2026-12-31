@@ -4,6 +4,7 @@ PituZip now speaks five languages, is about a third of the size to download, and
 - New: convert archives to another format, compression or password, also several at once
 - New: put the date in the name, add to an existing archive, and move the originals to the trash after a test
 - New: self-extracting 7z files for Windows, and comments for zip archives
+- New: symbolic links are kept in 7z, zip and tar archives
 - New: Pause and Continue for long work
 - New: go to the previous and next file in the preview, and zoom pictures
 - New: open a file in its default app, or choose another app from the arrow beside it
