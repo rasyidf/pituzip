@@ -128,7 +128,7 @@ public sealed class ContextMenuTests : AppTestBase
         Assert.Equal(["Open", "Extract…", "Test", "Rename…", "Delete…", "Copy", "Analyze…", "Copy path", "Properties…"],
             RightClick(window, grid.ContextFlyout!, RowOf(window, grid, _ => true)));
         Assert.Single(ViewModel.SelectedItems);
-        Assert.Equal(["Extract all…", "Test all", "Add files…", "Add folders…", "Paste", "Analyze…", FileManager, "Copy path", "Properties…", "Close archive"],
+        Assert.Equal(["Extract all…", "Test all", "Add files…", "Add folders…", "Comment…", "Paste", "Analyze…", FileManager, "Copy path", "Properties…", "Close archive"],
             RightClick(window, grid.ContextFlyout!, EmptyPart(window, grid)));
         Assert.Empty(ViewModel.SelectedItems);
         window.Close();

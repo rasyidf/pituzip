@@ -11,15 +11,17 @@ public sealed class FormatsModule : IPituZipPlugin
     /// <inheritdoc />
     public void Initialize(IPluginContext context)
     {
+        // Only if this copy of the app came with the program for it.
+        FormatOptions selfExtracting = SelfExtractor.ModulePath is null ? FormatOptions.None : FormatOptions.SelfExtracting;
         context.AddFormat(new EngineFormat("7z", "7z", Tr.Get("formats.sevenZip"))
         {
-            Options = Common | FormatOptions.EncryptNames | FormatOptions.Solid | FormatOptions.Threads,
+            Options = Common | FormatOptions.EncryptNames | FormatOptions.Solid | FormatOptions.Threads | FormatOptions.Update | selfExtracting,
         });
         context.AddFormat(new EngineFormat("zip", "zip", Tr.Get("formats.zip"))
         {
-            Options = Common | FormatOptions.Threads,
+            Options = Common | FormatOptions.Threads | FormatOptions.Update | FormatOptions.Comment,
         });
-        context.AddFormat(new EngineFormat("tar", "tar", Tr.Get("formats.tar")) { Options = Common });
+        context.AddFormat(new EngineFormat("tar", "tar", Tr.Get("formats.tar")) { Options = Common | FormatOptions.Update });
         context.AddFormat(new CompressedTarFormat(new EngineFormat("gzip", "gz", Tr.Get("formats.tarGz")) { Options = Common }));
         context.AddFormat(new CompressedTarFormat(new EngineFormat("xz", "xz", Tr.Get("formats.tarXz"))
         {

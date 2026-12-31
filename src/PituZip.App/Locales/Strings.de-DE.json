@@ -13,6 +13,7 @@
       "cancel": "Abbrechen",
       "close": "Schließen",
       "closeArchive": "Archiv schließen",
+      "comment": "Kommentar…",
       "copy": "Kopieren",
       "copyPath": "Pfad kopieren",
       "createSha256": "SHA-256-Datei erstellen",
@@ -192,6 +193,10 @@
       "titleAll": "Prüfsummen",
       "titleOne": "{0}-Prüfsumme"
     },
+    "comment": {
+      "hint": "Jeder, der das Archiv hat, kann ihn lesen, auch ohne Passwort. Leer lassen, um ihn zu entfernen.",
+      "title": "Archivkommentar"
+    },
     "compress": {
       "buttons": {
         "create": "Erstellen"
@@ -204,16 +209,20 @@
         "path": "Geben Sie einen vollständigen Pfad mit Dateinamen ein.",
         "split": "Geben Sie die Größe der Teile mit Einheit ein, etwa 100 MB. Das Minimum ist 64 KB."
       },
-      "groups": {
-        "format": "Format und Komprimierung"
+      "existing": {
+        "add": "Dateien hinzufügen und ersetzen",
+        "newer": "Nur neue und neuere Dateien hinzufügen",
+        "replace": "Ersetzen"
       },
       "heading": "{0} komprimieren nach:",
       "hints": {
+        "commentZip": "Nur zip-Archive können einen Kommentar haben.",
         "fileName": "Die Datei wird {0} heißen.",
         "memory": "Braucht etwa {0} Arbeitsspeicher zum Erstellen und {1} zum Entpacken."
       },
       "labels": {
         "dictionary": "Wörterbuch",
+        "existing": "Wenn das Archiv existiert",
         "modelOrder": "Modellordnung",
         "parameters": "7-Zip-Parameter",
         "passwordOptional": "Passwort (optional)",
@@ -221,15 +230,18 @@
         "repeatPassword": "Passwort wiederholen",
         "solidBlock": "Größe solider Blöcke",
         "split": "Aufteilen in Teile zu",
+        "stamp": "Datum im Namen",
         "threads": "CPU-Threads",
         "wordSize": "Wortgröße"
       },
       "options": {
         "hideNames": "Auch Dateinamen verbergen",
+        "selfExtracting": "Selbstentpackend (.exe)",
         "skipSystemFiles": "Systemdateien weglassen",
         "solid": "Solides Archiv",
         "sort": "Dateien nach Typ sortieren",
-        "test": "Archiv danach prüfen"
+        "test": "Archiv danach prüfen",
+        "trash": "Originale in den Papierkorb"
       },
       "placeholders": {
         "parameters": "Zum Beispiel mc=1000"
@@ -251,16 +263,19 @@
         "dictionary": "Größer macht Archive kleiner, braucht aber mehr Arbeitsspeicher beim Erstellen und Entpacken",
         "hideNames": "Ohne das Passwort sieht niemand, was im Archiv ist",
         "parameters": "Wie im Feld „Parameter“ von 7-Zip oder nach dem Schalter -m. Sie ersetzen die Auswahl oben",
+        "selfExtracting": "Ein Windows-Programm, das sich selbst entpackt. Es läuft nicht auf anderen Systemen, und Windows warnt vielleicht davor, weil es nicht signiert ist",
         "skipSystemFiles": ".DS_Store, Thumbs.db und ähnliche Dateien",
         "solid": "Kleiner, aber einzelne Dateien lassen sich langsamer entpacken oder ändern",
         "solidBlock": "Wie viel zusammen komprimiert wird. Kleinere Blöcke lassen einzelne Dateien schneller entpacken",
         "sort": "Oft kleiner bei mehreren Versionen derselben Dateien, manchmal aber größer",
         "split": "Eine Größe mit Einheit, etwa 100 MB. Leer lassen für eine einzige Datei",
+        "trash": "Nur wenn das neue Archiv alles enthält und einen Test besteht. Nicht möglich, wenn nur neuere Dateien hinzugefügt werden",
         "wordSize": "Größer kann Archive etwas kleiner machen, dauert aber länger"
       },
       "title": "Neues Archiv",
       "values": {
         "automatic": "Automatisch",
+        "noStamp": "Keines",
         "ppmd": "PPMd (für Text)",
         "wholeFile": "{0} (für die ganze Datei)"
       }
@@ -486,6 +501,7 @@
     },
     "create": {
       "cannotEncrypt": {
+        "existing": "{0} hat kein Passwort, also wären nicht alle Dateien geschützt. Es wurde nichts hinzugefügt. Lassen Sie das Passwort leer, oder erstellen Sie ein neues Archiv.",
         "noPassword": "Geben Sie ein Passwort ein, um das Archiv zu verschlüsseln.",
         "split": "Ein Archiv mit dieser Verschlüsselung kann nicht aufgeteilt werden.",
         "title": "Verschlüsseln nicht möglich"
@@ -569,7 +585,14 @@
       "missing": "{0} existiert nicht.",
       "noApp": "Keine App auf diesem Computer öffnet {0}."
     },
-    "title": "Etwas ist schiefgegangen"
+    "title": "Etwas ist schiefgegangen",
+    "trash": {
+      "failed": "{0} konnte nicht in den Papierkorb gelegt werden. {1}",
+      "incomplete": "Das neue Archiv enthält nicht alles oder hat den Test nicht bestanden.",
+      "isInside": "Das neue Archiv liegt in einem der Ordner, die in den Papierkorb kämen.",
+      "noGio": "Das Programm gio fehlt.",
+      "title": "Die Originale bleiben"
+    }
   },
   "extracting": {
     "overwrite": {
@@ -764,11 +787,13 @@
     },
     "title": "Vorlagen",
     "values": {
+      "dated": "Datum im Namen",
       "dictionary": "{0} MB Wörterbuch",
       "missingFormat": "{0} (fehlt)",
       "namesHidden": "Namen verborgen",
       "notSolid": "Dateien getrennt",
       "parts": "Teile zu {0}",
+      "selfExtracting": "selbstentpackend",
       "tested": "geprüft"
     }
   },
@@ -1062,6 +1087,7 @@
       "adding": "Zu {0} wird hinzugefügt…",
       "analyzing": "{0} wird analysiert…",
       "checking": "Dateien werden geprüft…",
+      "commenting": "Kommentar von {0} wird geändert…",
       "copying": "{0} werden kopiert…",
       "creating": "{0} wird erstellt…",
       "deleting": "Aus {0} wird gelöscht…",
@@ -1083,6 +1109,8 @@
     "done": {
       "added": "{0} hinzugefügt",
       "checksumsCreated": "{0} für {1} erstellt",
+      "commentRemoved": "Kommentar entfernt",
+      "commentSaved": "Kommentar gespeichert",
       "compressed": "{0} komprimiert",
       "compressedInto": "{0} zu {1} komprimiert",
       "copied": "{0} kopiert",
@@ -1092,6 +1120,7 @@
       "extractedTo": "{0} nach {1} entpackt",
       "extractedToSeparate": "{0} in einzelne Ordner entpackt",
       "opened": "{0} geöffnet",
+      "originalsInTrash": "{0} erstellt und die Originale in den Papierkorb gelegt",
       "partly": "{0}/{1} ohne Probleme",
       "pasted": "{0} eingefügt",
       "renamed": "{0} in {1} umbenannt",

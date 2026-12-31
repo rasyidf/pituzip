@@ -139,6 +139,8 @@ internal sealed class MainMenu
             Separator,
             new(Tr.Get("menu.archive.addFiles"), vm.AddFilesCommand, Gesture: new KeyGesture(Key.A, commandShift)),
             new(Tr.Get("menu.archive.addFolders"), vm.AddFoldersCommand),
+            Separator,
+            new(Tr.Get("common.actions.comment"), vm.EditCommentCommand),
         ];
 
         // Most of these have keys too, but only while a list has the focus: text boxes need the same keys.

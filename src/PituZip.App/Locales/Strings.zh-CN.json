@@ -13,6 +13,7 @@
       "cancel": "取消",
       "close": "关闭",
       "closeArchive": "关闭压缩包",
+      "comment": "注释…",
       "copy": "复制",
       "copyPath": "复制路径",
       "createSha256": "创建 SHA-256 文件",
@@ -184,6 +185,10 @@
       "titleAll": "校验和",
       "titleOne": "{0} 校验和"
     },
+    "comment": {
+      "hint": "任何拥有此压缩包的人都能看到，即使没有密码。留空可将其删除。",
+      "title": "压缩包注释"
+    },
     "compress": {
       "buttons": {
         "create": "创建"
@@ -196,16 +201,20 @@
         "path": "请输入包含文件名的完整路径。",
         "split": "请输入带单位的分卷大小，例如 100 MB。最小为 64 KB。"
       },
-      "groups": {
-        "format": "格式和压缩"
+      "existing": {
+        "add": "添加并替换文件",
+        "newer": "仅添加新文件和较新的文件",
+        "replace": "替换"
       },
       "heading": "将 {0} 压缩到：",
       "hints": {
+        "commentZip": "只有 zip 压缩包可以有注释。",
         "fileName": "文件将命名为 {0}。",
         "memory": "创建约需 {0} 内存，解压约需 {1}。"
       },
       "labels": {
         "dictionary": "字典大小",
+        "existing": "如果压缩包已存在",
         "modelOrder": "模型阶数",
         "parameters": "7-Zip 参数",
         "passwordOptional": "密码（可选）",
@@ -213,15 +222,18 @@
         "repeatPassword": "重复密码",
         "solidBlock": "固实数据大小",
         "split": "分卷大小",
+        "stamp": "名称中的日期",
         "threads": "CPU 线程数",
         "wordSize": "单词大小"
       },
       "options": {
         "hideNames": "同时隐藏文件名",
+        "selfExtracting": "自解压 (.exe)",
         "skipSystemFiles": "排除系统文件",
         "solid": "将文件一起压缩",
         "sort": "按类型对文件排序",
-        "test": "完成后测试压缩包"
+        "test": "完成后测试压缩包",
+        "trash": "将原文件移到废纸篓"
       },
       "placeholders": {
         "parameters": "例如 mc=1000"
@@ -243,16 +255,19 @@
         "dictionary": "越大压缩包越小，但创建和解压需要更多内存",
         "hideNames": "没有密码，任何人都看不到压缩包的内容",
         "parameters": "与 7-Zip 的“参数”框或 -m 开关后的内容相同。它们会取代上面的选项",
+        "selfExtracting": "可自行解压的 Windows 程序。无法在其他系统上运行，并且由于没有签名，Windows 可能会发出警告",
         "skipSystemFiles": ".DS_Store、Thumbs.db 及类似文件",
         "solid": "更小，但解压或修改单个文件较慢",
         "solidBlock": "一起压缩的数据量。较小的块解压单个文件更快",
         "sort": "对同一文件的多个版本通常更小，但有时更大",
         "split": "带单位的大小，例如 100 MB。留空则为单个文件",
+        "trash": "仅当新压缩包包含全部内容并通过测试时才会执行。仅添加较新的文件时不可用",
         "wordSize": "越大可能使压缩包略小，但耗时更长"
       },
       "title": "新建压缩包",
       "values": {
         "automatic": "自动",
+        "noStamp": "无",
         "ppmd": "PPMd（适合文本）",
         "wholeFile": "{0}（整个文件）"
       }
@@ -478,6 +493,7 @@
     },
     "create": {
       "cannotEncrypt": {
+        "existing": "{0} 没有密码，因此无法保护所有文件。未添加任何内容。请将密码留空，或创建新的压缩包。",
         "noPassword": "请输入用于加密压缩包的密码。",
         "split": "使用此加密方式的压缩包无法分卷。",
         "title": "无法加密"
@@ -561,7 +577,14 @@
       "missing": "{0} 不存在。",
       "noApp": "此计算机上没有可打开 {0} 的应用。"
     },
-    "title": "出了点问题"
+    "title": "出了点问题",
+    "trash": {
+      "failed": "无法将 {0} 移到废纸篓。{1}",
+      "incomplete": "新压缩包未包含全部内容，或未通过测试。",
+      "isInside": "新压缩包位于将要移到废纸篓的某个文件夹中。",
+      "noGio": "缺少程序 gio。",
+      "title": "已保留原文件"
+    }
   },
   "extracting": {
     "overwrite": {
@@ -756,11 +779,13 @@
     },
     "title": "预设",
     "values": {
+      "dated": "名称含日期",
       "dictionary": "{0} MB 字典",
       "missingFormat": "{0}（缺失）",
       "namesHidden": "隐藏文件名",
       "notSolid": "文件单独压缩",
       "parts": "每卷 {0}",
+      "selfExtracting": "自解压",
       "tested": "测试"
     }
   },
@@ -1054,6 +1079,7 @@
       "adding": "正在添加到 {0}…",
       "analyzing": "正在分析 {0}…",
       "checking": "正在校验文件…",
+      "commenting": "正在更改 {0} 的注释…",
       "copying": "正在复制 {0}…",
       "creating": "正在创建 {0}…",
       "deleting": "正在从 {0} 中删除…",
@@ -1075,6 +1101,8 @@
     "done": {
       "added": "已添加 {0}",
       "checksumsCreated": "已为 {1}创建 {0}",
+      "commentRemoved": "已删除注释",
+      "commentSaved": "已保存注释",
       "compressed": "已压缩 {0}",
       "compressedInto": "已将 {0}压缩为 {1}",
       "copied": "已复制 {0}",
@@ -1084,6 +1112,7 @@
       "extractedTo": "已将 {0}解压到 {1}",
       "extractedToSeparate": "已将 {0}解压到各自的文件夹",
       "opened": "已打开 {0}",
+      "originalsInTrash": "已创建 {0}，并将原文件移到废纸篓",
       "partly": "{1}中的 {0} 个（无问题）",
       "pasted": "已粘贴 {0}",
       "renamed": "已将 {0} 重命名为 {1}",

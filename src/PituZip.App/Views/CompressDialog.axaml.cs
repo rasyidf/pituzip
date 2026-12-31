@@ -44,6 +44,13 @@ public sealed partial class CompressDialog : Window
 
     // For a preset, the window has a name in place of the file and the password, and closes with a CompressPreset.
     private readonly bool _isForPreset;
+
+    // The time stays the same while the window is open.
+    private readonly DateTime _now = DateTime.Now;
+
+    // What this dialog put into PathBox: all of it, and what belongs to the choices at its end.
+    private string _shownPath;
+    private string _shownEnding;
     private readonly ExtensionRegistry _extensions;
     private CompressPreset? _used;
 
@@ -83,13 +90,16 @@ public sealed partial class CompressDialog : Window
         Fill(DictionaryBox, DictionarySizes, Megabytes);
         Fill(BlockBox, BlockSizes, Megabytes);
         Fill(ThreadsBox, ThreadCounts, n => n.ToString(CultureInfo.CurrentCulture));
+        StampBox.ItemsSource = Enum.GetValues<NameStamp>().Select(s => s == NameStamp.None ? Tr.Get("dialogs.compress.values.noStamp") : TextOf(s)).ToList();
+        StampBox.SelectedIndex = 0;
         VolumePresets.Flyout = CreateVolumeSizes();
         ShowPresets();
         ShowFormats();
         ShowMethods();
         ShowEncryptions();
         Prompt.Text = Tr.Get("dialogs.compress.heading", itemsText);
-        PathBox.Text = $"{BasePath(_format)}.{_format.Extension}";
+        _shownEnding = Ending;
+        PathBox.Text = _shownPath = SuggestPath();
 
         LevelBox.LevelChanged += (_, _) => OnLevelChanged();
         FormatBox.SelectionChanged += (_, _) => OnFormatChanged();
@@ -106,6 +116,16 @@ public sealed partial class CompressDialog : Window
 
         EncryptionBox.SelectionChanged += (_, _) => Update(() => _pickedEncryption = SelectedEncryption);
         SolidBox.IsCheckedChanged += (_, _) => Update(null);
+        ExistingBox.SelectionChanged += (_, _) => Update(null);
+        CommentBox.TextChanged += (_, _) => Update(null);
+        StampBox.SelectionChanged += (_, _) => Update(ShowPath);
+        SelfExtractingBox.IsCheckedChanged += (_, _) => Update(ShowPath);
+        TrashBox.IsCheckedChanged += (_, _) => Update(ShowPath);
+        foreach (RadioButton tab in new[] { GeneralTab, ProtectionTab, OptionsTab, CommentTab })
+        {
+            tab.IsCheckedChanged += (_, _) => ShowPage();
+        }
+
         Validate();
     }
 
@@ -138,7 +158,24 @@ public sealed partial class CompressDialog : Window
         return dialog;
     }
 
+    /// <summary>Adds the date and time to a name. Without a colon, which Windows does not allow in names.</summary>
+    private string TextOf(NameStamp stamp) => stamp switch
+    {
+        NameStamp.Date => _now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        NameStamp.DateAndTime => _now.ToString("yyyy-MM-dd HH.mm", CultureInfo.InvariantCulture),
+        _ => string.Empty,
+    };
+
     private ControlLevel Level => LevelBox.Level;
+
+    private bool IsAdvanced => Level >= ControlLevel.Advanced;
+
+    private NameStamp Stamp => IsAdvanced ? (NameStamp)StampBox.SelectedIndex : NameStamp.None;
+
+    private bool IsSelfExtracting => IsAdvanced && _format.Options.HasFlag(FormatOptions.SelfExtracting) && SelfExtractingBox.IsChecked == true;
+
+    /// <summary>The end of the name that depends on the choices: the date and the extension.</summary>
+    private string Ending => (Stamp == NameStamp.None ? string.Empty : " " + TextOf(Stamp)) + "." + (IsSelfExtracting ? SelfExtractor.Extension : _format.Extension);
 
     private CompressionStrength Strength => Strengths[StrengthBox.SelectedIndex];
 
@@ -166,7 +203,7 @@ public sealed partial class CompressDialog : Window
         foreach (string size in VolumeSize.Presets.Prepend(Tr.Get("dialogs.compress.split.none")))
         {
             var item = new MenuItem { Header = size == "4095 MB" ? Tr.Get("dialogs.compress.split.fat32") : size };
-            item.Click += (_, _) => VolumeBox.Text = size == "Not split" ? string.Empty : size;
+            item.Click += (_, _) => VolumeBox.Text = VolumeSize.Presets.Contains(size) ? size : string.Empty;
             menu.Items.Add(item);
         }
 
@@ -245,23 +282,59 @@ public sealed partial class CompressDialog : Window
             _settings.Level = Level;
         }
 
-        Update(ShowFormats);
+        Update(() =>
+        {
+            ShowFormats();
+            ShowPath();
+        });
+    }
+
+    /// <summary>Shows the part of the choices that belongs to the chosen tab. The simplest level has no tabs.</summary>
+    private void ShowPage()
+    {
+        Tabs.IsVisible = IsAdvanced;
+
+        // About as high as the highest page, so that the buttons below stay where they are.
+        Pages.MinHeight = Level switch { ControlLevel.Simple => 0, ControlLevel.Advanced => 208, _ => 174 };
+        GeneralPage.IsVisible = !IsAdvanced || GeneralTab.IsChecked == true;
+        ProtectionPage.IsVisible = !IsAdvanced || ProtectionTab.IsChecked == true;
+        OptionsPage.IsVisible = IsAdvanced && OptionsTab.IsChecked == true;
+        CommentPage.IsVisible = IsAdvanced && CommentTab.IsChecked == true;
     }
 
     private void OnFormatChanged() => Update(() => SetFormat(_formats[FormatBox.SelectedIndex]));
 
     private void SetFormat(IOutputFormat format)
     {
-        IOutputFormat old = _format;
         _format = format;
         ShowMethods();
         ShowEncryptions();
-
-        // Swap only an extension this dialog put there, so "report.v2" keeps its ".v2".
-        string path = PathBox.Text ?? string.Empty;
-        string stem = path.EndsWith("." + old.Extension, StringComparison.OrdinalIgnoreCase) ? path[..^(old.Extension.Length + 1)] : path;
-        PathBox.Text = $"{(stem == BasePath(old) ? BasePath(_format) : stem)}.{_format.Extension}";
+        ShowPath();
     }
+
+    /// <summary>Changes the name to fit the choices. What the user typed stays, also a ".v2" that looks like an extension.</summary>
+    private void ShowPath()
+    {
+        string path = PathBox.Text ?? string.Empty;
+        string suggested = SuggestPath();
+        if (path != _shownPath && Ending != _shownEnding)
+        {
+            // Only the extension may be left of the ending, if the user removed the date.
+            string old = path.EndsWith(_shownEnding, StringComparison.OrdinalIgnoreCase) ? _shownEnding : Path.GetExtension(_shownEnding);
+            path = (path.EndsWith(old, StringComparison.OrdinalIgnoreCase) ? path[..^old.Length] : path) + Ending;
+        }
+        else if (path == _shownPath)
+        {
+            path = suggested;
+        }
+
+        _shownPath = path == suggested ? suggested : string.Empty;
+        _shownEnding = Ending;
+        PathBox.Text = path;
+    }
+
+    /// <summary>The name for these choices.</summary>
+    private string SuggestPath() => BasePath(_format) + Ending;
 
     private void ShowPresets()
     {
@@ -346,7 +419,10 @@ public sealed partial class CompressDialog : Window
             EncryptNames = EncryptNamesBox.IsVisible && EncryptNamesBox.IsChecked == true,
             Parameters = request.Parameters,
             SkipSystemFiles = request.SkipSystemFiles,
-            TestAfterCreate = request.TestAfterCreate,
+            TestAfterCreate = _format.CanOpen && TestBox.IsChecked == true,
+            Stamp = Stamp,
+            Existing = request.Existing,
+            SelfExtracting = request.SelfExtracting,
         };
     }
 
@@ -362,6 +438,9 @@ public sealed partial class CompressDialog : Window
         LevelBox.Level = preset.Level > Level ? preset.Level : Level;
         Update(() =>
         {
+            StampBox.SelectedIndex = (int)preset.Stamp;
+            ExistingBox.SelectedIndex = (int)preset.Existing;
+            SelfExtractingBox.IsChecked = preset.SelfExtracting;
             SetFormat(format);
             ShowFormats();
             StrengthBox.SelectedIndex = Array.IndexOf(Strengths, preset.Strength);
@@ -394,13 +473,11 @@ public sealed partial class CompressDialog : Window
     private void Validate()
     {
         bool Has(FormatOptions option) => _format.Options.HasFlag(option);
-        bool advanced = Level >= ControlLevel.Advanced;
+        bool advanced = IsAdvanced;
         bool professional = Level == ControlLevel.Professional;
         LevelSwitch.Resize(this, Level);
         Fields.Columns = PasswordFields.Columns = PasswordOptions.Columns = OptionFields.Columns = LevelSwitch.Columns(Level);
-        FormatHeader.IsVisible = advanced;
-        PasswordHeader.IsVisible = advanced;
-        OptionsPanel.IsVisible = advanced;
+        ShowPage();
         bool compresses = _format.Compresses && Strength != CompressionStrength.Store;
 
         StrengthBox.IsEnabled = _format.Compresses;
@@ -431,6 +508,28 @@ public sealed partial class CompressDialog : Window
         PasswordPanel.IsVisible &= !_isForPreset || EncryptionField.IsVisible || EncryptNamesBox.IsVisible;
         TestBox.IsVisible = _format.CanOpen;
 
+        // Parts, a program and an encryption around everything are written as a whole, so there is nothing to add to.
+        SelfExtractingBox.IsVisible = advanced && Has(FormatOptions.SelfExtracting);
+        NameFields.IsVisible = advanced;
+        StampField.IsVisible = advanced;
+        ExistingField.IsVisible = advanced && Has(FormatOptions.Update);
+        ExistingBox.IsEnabled = !IsSelfExtracting && (OuterEncryption is null || (Password is null && !_isForPreset));
+        VolumeField.IsEnabled = !IsSelfExtracting && Existing == ExistingArchive.Replace;
+
+        // An older file on disk is not the one in the archive then, so it must not go.
+        TrashBox.IsVisible = advanced && !_isForPreset && _format.CanOpen;
+        TrashBox.IsEnabled = Existing != ExistingArchive.AddNewer;
+        TestBox.IsEnabled = !IsTrashing;
+        CommentTab.IsVisible = !_isForPreset;
+        ProtectionTab.IsVisible = PasswordPanel.IsVisible;
+        if (new[] { ProtectionTab, CommentTab }.Any(t => t is { IsVisible: false, IsChecked: true }))
+        {
+            GeneralTab.IsChecked = true;
+        }
+
+        CommentBox.IsEnabled = Has(FormatOptions.Comment);
+        CommentNote.IsVisible = !CommentBox.IsEnabled;
+
         CompressRequest request = CreateRequest();
         MemoryEstimate? memory = professional ? _format.EstimateMemory(request) : null;
         MemoryText.IsVisible = memory is not null;
@@ -457,20 +556,9 @@ public sealed partial class CompressDialog : Window
                 : FindProblemWithChoices(request);
         }
 
-        if (!Path.IsPathFullyQualified(request.Path) || Path.GetFileName(request.Path).Length == 0)
+        if (FindProblemWithPath(request) is { } path)
         {
-            return Tr.Get("dialogs.compress.errors.path");
-        }
-
-        string final = FinalPath(request);
-        if (Directory.Exists(final))
-        {
-            return Tr.Get("dialogs.compress.errors.isFolder");
-        }
-
-        if (_singleFile is not null && string.Equals(final, _singleFile, StringComparison.OrdinalIgnoreCase))
-        {
-            return Tr.Get("dialogs.compress.errors.isSource");
+            return path;
         }
 
         if (FindProblemWithChoices(request) is { } choice)
@@ -488,9 +576,30 @@ public sealed partial class CompressDialog : Window
         return password;
     }
 
+    private string? FindProblemWithPath(CompressRequest request)
+    {
+        if (!Path.IsPathFullyQualified(request.Path) || Path.GetFileName(request.Path).Length == 0)
+        {
+            return Tr.Get("dialogs.compress.errors.path");
+        }
+
+        string final = FinalPath(request);
+        if (Directory.Exists(final))
+        {
+            return Tr.Get("dialogs.compress.errors.isFolder");
+        }
+
+        if (_singleFile is not null && string.Equals(final, _singleFile, StringComparison.OrdinalIgnoreCase))
+        {
+            return Tr.Get("dialogs.compress.errors.isSource");
+        }
+
+        return null;
+    }
+
     private string? FindProblemWithChoices(CompressRequest request)
     {
-        if (VolumeField.IsVisible && !VolumeSize.TryParse(VolumeBox.Text, out _))
+        if (VolumeField is { IsVisible: true, IsEnabled: true } && !VolumeSize.TryParse(VolumeBox.Text, out _))
         {
             return Tr.Get("dialogs.compress.errors.split");
         }
@@ -500,20 +609,25 @@ public sealed partial class CompressDialog : Window
             return Tr.Get("errors.create.cannotEncrypt.split");
         }
 
-        return CreateOptions.CheckParameters(request.Parameters);
+        return CreateOptions.CheckParameters(request.Parameters) ?? (request.Comment is null ? null : ZipComment.Check(request.Comment));
     }
 
     /// <summary>The file that will be written: an outer encryption adds its extension.</summary>
     private string FinalPath(CompressRequest request) =>
         request.OuterEncryption is not null && OuterEncryption is { } outer ? $"{request.Path}.{outer.Extension}" : request.Path;
 
-    private CompressRequest CreateRequest()
+    private ExistingArchive Existing => ExistingField.IsVisible && ExistingBox.IsEnabled ? (ExistingArchive)ExistingBox.SelectedIndex : ExistingArchive.Replace;
+
+    private bool IsTrashing => TrashBox is { IsVisible: true, IsEnabled: true, IsChecked: true };
+
+    /// <summary>The choices as they are now.</summary>
+    internal CompressRequest CreateRequest()
     {
         static T? Chosen<T>(Control field, ComboBox box, T?[] values) where T : struct =>
             field.IsVisible && box.IsEnabled && box.SelectedIndex > 0 ? values[box.SelectedIndex] : null;
 
         long? volume = null;
-        if (VolumeField.IsVisible)
+        if (VolumeField is { IsVisible: true, IsEnabled: true })
         {
             VolumeSize.TryParse(VolumeBox.Text, out volume);
         }
@@ -533,7 +647,11 @@ public sealed partial class CompressDialog : Window
             OuterEncryption = Password is null ? null : OuterEncryption?.Id,
             Parameters = ParametersField.IsVisible ? ParametersBox.Text?.Trim() ?? string.Empty : string.Empty,
             SkipSystemFiles = SkipSystemFilesBox.IsChecked == true,
-            TestAfterCreate = _format.CanOpen && TestBox.IsChecked == true,
+            TestAfterCreate = _format.CanOpen && (TestBox.IsChecked == true || IsTrashing),
+            Existing = Existing,
+            DeleteOriginals = IsTrashing,
+            SelfExtracting = IsSelfExtracting,
+            Comment = IsAdvanced && CommentTab.IsVisible && CommentBox.IsEnabled && !string.IsNullOrWhiteSpace(CommentBox.Text) ? CommentBox.Text : null,
         };
     }
 

@@ -51,6 +51,45 @@ public sealed class FakeDialogs : IDialogService
 
     public CompressPreset? UsedPreset { get; private set; }
 
+    public string? Comment { get; set; }
+
+    public string? OldComment { get; private set; }
+
+    public Task<string?> AskCommentAsync(string current)
+    {
+        OldComment = current;
+        return Task.FromResult(Comment);
+    }
+
+    /// <summary>What is wrong with the trash, or null if it works.</summary>
+    public string? TrashProblem { get; set; }
+
+    public List<string> Trashed { get; } = [];
+
+    /// <summary>Deletes the files, so that their names are free as with a real trash.</summary>
+    public Task<string?> MoveToTrashAsync(IReadOnlyList<string> paths)
+    {
+        if (TrashProblem is not null)
+        {
+            return Task.FromResult<string?>(TrashProblem);
+        }
+
+        foreach (string path in paths)
+        {
+            Trashed.Add(path);
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, recursive: true);
+            }
+            else
+            {
+                File.Delete(path);
+            }
+        }
+
+        return Task.FromResult<string?>(null);
+    }
+
     public List<string> Revealed { get; } = [];
 
     public string? Copied { get; private set; }

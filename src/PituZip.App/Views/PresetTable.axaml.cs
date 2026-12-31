@@ -44,6 +44,8 @@ public sealed class PresetRow(CompressPreset preset, IReadOnlyList<IOutputFormat
         preset.OuterEncryption ?? preset.Encryption,
         preset.EncryptNames ? Tr.Get("presets.values.namesHidden") : null,
         preset.Solid ? null : Tr.Get("presets.values.notSolid"),
+        preset.SelfExtracting ? Tr.Get("presets.values.selfExtracting") : null,
+        preset.Stamp != NameStamp.None ? Tr.Get("presets.values.dated") : null,
         preset.TestAfterCreate ? Tr.Get("presets.values.tested") : null,
         preset.Parameters.Length > 0 ? preset.Parameters : null,
     }.OfType<string>());

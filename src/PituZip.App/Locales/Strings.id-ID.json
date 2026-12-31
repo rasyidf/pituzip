@@ -13,6 +13,7 @@
       "cancel": "Batal",
       "close": "Tutup",
       "closeArchive": "Tutup arsip",
+      "comment": "Komentar…",
       "copy": "Salin",
       "copyPath": "Salin jalur",
       "createSha256": "Buat berkas SHA-256",
@@ -184,6 +185,10 @@
       "titleAll": "Checksum",
       "titleOne": "Checksum {0}"
     },
+    "comment": {
+      "hint": "Siapa pun yang memiliki arsip dapat membacanya, juga tanpa kata sandi. Kosongkan untuk menghapusnya.",
+      "title": "Komentar arsip"
+    },
     "compress": {
       "buttons": {
         "create": "Buat"
@@ -196,16 +201,20 @@
         "path": "Masukkan jalur lengkap dengan nama berkas.",
         "split": "Masukkan ukuran bagian dengan satuan, seperti 100 MB. Terkecil 64 KB."
       },
-      "groups": {
-        "format": "Format dan kompresi"
+      "existing": {
+        "add": "Tambahkan dan ganti file",
+        "newer": "Tambahkan hanya file baru dan yang lebih baru",
+        "replace": "Ganti"
       },
       "heading": "Kompres {0} ke:",
       "hints": {
+        "commentZip": "Hanya arsip zip yang bisa memiliki komentar.",
         "fileName": "Berkas akan bernama {0}.",
         "memory": "Perlu sekitar {0} memori untuk membuat dan {1} untuk mengekstrak."
       },
       "labels": {
         "dictionary": "Kamus",
+        "existing": "Jika arsip sudah ada",
         "modelOrder": "Orde model",
         "parameters": "Parameter 7-Zip",
         "passwordOptional": "Kata sandi (opsional)",
@@ -213,15 +222,18 @@
         "repeatPassword": "Ulangi kata sandi",
         "solidBlock": "Ukuran blok solid",
         "split": "Bagi menjadi bagian sebesar",
+        "stamp": "Tanggal pada nama",
         "threads": "Thread CPU",
         "wordSize": "Ukuran kata"
       },
       "options": {
         "hideNames": "Sembunyikan nama berkas",
+        "selfExtracting": "Ekstrak sendiri (.exe)",
         "skipSystemFiles": "Lewati berkas sistem",
         "solid": "Arsip solid",
         "sort": "Urutkan berkas menurut tipe",
-        "test": "Uji arsip setelah selesai"
+        "test": "Uji arsip setelah selesai",
+        "trash": "Pindahkan file asli ke tempat sampah"
       },
       "placeholders": {
         "parameters": "Misalnya mc=1000"
@@ -243,16 +255,19 @@
         "dictionary": "Makin besar membuat arsip makin kecil, tetapi perlu lebih banyak memori untuk membuat dan mengekstrak",
         "hideNames": "Tanpa kata sandi, tidak ada yang dapat melihat isi arsip",
         "parameters": "Sama seperti di kotak Parameter 7-Zip atau setelah opsi -m. Ini menggantikan pilihan di atas",
+        "selfExtracting": "Program Windows yang mengekstrak dirinya sendiri. Tidak berjalan di sistem lain, dan Windows mungkin memberi peringatan karena tidak ditandatangani",
         "skipSystemFiles": ".DS_Store, Thumbs.db, dan berkas serupa",
         "solid": "Lebih kecil, tetapi lebih lambat untuk mengekstrak atau mengubah satu berkas",
         "solidBlock": "Seberapa banyak yang dikompres bersama. Blok lebih kecil lebih cepat untuk mengekstrak satu berkas",
         "sort": "Sering lebih kecil untuk beberapa versi berkas yang sama, tetapi kadang lebih besar",
         "split": "Ukuran dengan satuan, seperti 100 MB. Kosongkan untuk satu berkas",
+        "trash": "Hanya jika arsip baru berisi semuanya dan lulus pengujian. Tidak bisa jika hanya file yang lebih baru ditambahkan",
         "wordSize": "Makin besar dapat membuat arsip sedikit lebih kecil, tetapi lebih lama"
       },
       "title": "Arsip baru",
       "values": {
         "automatic": "Otomatis",
+        "noStamp": "Tidak ada",
         "ppmd": "PPMd (untuk teks)",
         "wholeFile": "{0} (untuk seluruh berkas)"
       }
@@ -478,6 +493,7 @@
     },
     "create": {
       "cannotEncrypt": {
+        "existing": "{0} tidak memiliki kata sandi, jadi tidak semua file akan terlindungi. Tidak ada yang ditambahkan. Kosongkan kata sandi, atau buat arsip baru.",
         "noPassword": "Masukkan kata sandi untuk mengenkripsi arsip.",
         "split": "Arsip dengan enkripsi ini tidak dapat dibagi menjadi beberapa bagian.",
         "title": "Tidak dapat mengenkripsi"
@@ -561,7 +577,14 @@
       "missing": "{0} tidak ada.",
       "noApp": "Tidak ada aplikasi di komputer ini yang dapat membuka {0}."
     },
-    "title": "Terjadi kesalahan"
+    "title": "Terjadi kesalahan",
+    "trash": {
+      "failed": "{0} tidak bisa dipindahkan ke tempat sampah. {1}",
+      "incomplete": "Arsip baru tidak berisi semuanya, atau tidak lulus pengujian.",
+      "isInside": "Arsip baru berada di dalam salah satu folder yang akan dipindahkan ke tempat sampah.",
+      "noGio": "Program gio tidak ditemukan.",
+      "title": "File asli tetap ada"
+    }
   },
   "extracting": {
     "overwrite": {
@@ -756,11 +779,13 @@
     },
     "title": "Preset",
     "values": {
+      "dated": "tanggal pada nama",
       "dictionary": "kamus {0} MB",
       "missingFormat": "{0} (tidak ada)",
       "namesHidden": "nama disembunyikan",
       "notSolid": "berkas terpisah",
       "parts": "bagian {0}",
+      "selfExtracting": "ekstrak sendiri",
       "tested": "diuji"
     }
   },
@@ -1054,6 +1079,7 @@
       "adding": "Menambahkan ke {0}…",
       "analyzing": "Menganalisis {0}…",
       "checking": "Memeriksa berkas…",
+      "commenting": "Mengubah komentar {0}…",
       "copying": "Menyalin {0}…",
       "creating": "Membuat {0}…",
       "deleting": "Menghapus dari {0}…",
@@ -1075,6 +1101,8 @@
     "done": {
       "added": "{0} telah ditambahkan",
       "checksumsCreated": "{0} telah dibuat untuk {1}",
+      "commentRemoved": "Komentar dihapus",
+      "commentSaved": "Komentar disimpan",
       "compressed": "{0} telah dikompres",
       "compressedInto": "{0} telah dikompres menjadi {1}",
       "copied": "{0} telah disalin",
@@ -1084,6 +1112,7 @@
       "extractedTo": "{0} telah diekstrak ke {1}",
       "extractedToSeparate": "{0} telah diekstrak ke folder terpisah",
       "opened": "{0} telah dibuka",
+      "originalsInTrash": "{0} dibuat dan file asli dipindahkan ke tempat sampah",
       "partly": "{0} dari {1} tanpa masalah",
       "pasted": "{0} telah ditempel",
       "renamed": "{0} diganti nama menjadi {1}",

@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Rasyidf.Localization"
+        x:Class="PituZip.App.Views.CommentDialog"
+        Title="{l:Tr dialogs.comment.title}" Width="480"
+        Classes="dialog" WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="footer">
+      <StackPanel>
+        <Button Content="{l:Tr common.actions.cancel}" IsCancel="True" Click="OnCancel" />
+        <Button x:Name="SaveButton" Content="{l:Tr common.actions.save}" Classes="accent" Click="OnSave" />
+      </StackPanel>
+    </Border>
+    <StackPanel Margin="20" Spacing="8">
+      <TextBox x:Name="CommentBox" AcceptsReturn="True" VerticalContentAlignment="Top" TextWrapping="Wrap" Height="180" AutomationProperties.Name="{l:Tr details.labels.comment}" />
+      <TextBlock Classes="caption" Text="{l:Tr dialogs.comment.hint}" TextWrapping="Wrap" />
+      <TextBlock x:Name="Problem" Classes="error" TextWrapping="Wrap" IsVisible="False" />
+    </StackPanel>
+  </DockPanel>
+</Window>

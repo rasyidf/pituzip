@@ -112,6 +112,7 @@
                 <Separator />
                 <MenuItem Header="{l:Tr pages.explorer.menu.addFiles}" Command="{Binding AddFilesCommand}" IsVisible="{Binding !HasItemsSelected}" />
                 <MenuItem Header="{l:Tr pages.explorer.menu.addFolders}" Command="{Binding AddFoldersCommand}" IsVisible="{Binding !HasItemsSelected}" />
+                <MenuItem Header="{l:Tr common.actions.comment}" Command="{Binding EditCommentCommand}" IsVisible="{Binding !HasItemsSelected}" />
                 <MenuItem Header="{l:Tr common.actions.renameAsk}" Command="{Binding RenameCommand}" IsVisible="{Binding HasOneItemSelected}" />
                 <MenuItem Header="{l:Tr common.actions.deleteAsk}" Command="{Binding DeleteCommand}" IsVisible="{Binding HasItemsSelected}" />
                 <Separator />

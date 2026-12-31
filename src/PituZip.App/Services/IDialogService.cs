@@ -28,6 +28,19 @@ public sealed record ExtractRequest(string Destination, OverwriteMode Overwrite)
     public string Exclude { get; init; } = string.Empty;
 }
 
+/// <summary>What to do if the archive to create exists already.</summary>
+public enum ExistingArchive
+{
+    /// <summary>Replace the whole archive.</summary>
+    Replace,
+
+    /// <summary>Keep it, and add the files. Those with the same name are replaced.</summary>
+    AddAndReplace,
+
+    /// <summary>Keep it, and add files that are missing or newer.</summary>
+    AddNewer,
+}
+
 /// <summary>What the user chose in the compress dialog.</summary>
 public sealed record CompressRequest : CompressionSettings
 {
@@ -63,6 +76,12 @@ public sealed record CompressRequest : CompressionSettings
 
     /// <summary>Test the archive after writing it.</summary>
     public bool TestAfterCreate { get; init; }
+
+    /// <summary>What to do if the archive exists already.</summary>
+    public ExistingArchive Existing { get; init; }
+
+    /// <summary>Move what was compressed to the trash, but only if the new archive has everything and passes a test.</summary>
+    public bool DeleteOriginals { get; init; }
 }
 
 /// <summary>The pages of the settings.</summary>
@@ -128,6 +147,13 @@ public interface IDialogService
     /// <param name="singleFile">The path of the file if it is just one, for formats that hold one file.</param>
     /// <param name="preset">The choices to start with, or null for the remembered ones.</param>
     Task<CompressRequest?> AskCompressAsync(string suggestedPath, string itemsText, string? singleFile, CompressPreset? preset = null);
+
+    /// <summary>Asks for the comment of an archive. An empty one removes it.</summary>
+    /// <param name="current">The comment it has.</param>
+    Task<string?> AskCommentAsync(string current);
+
+    /// <summary>Moves files and folders to the trash. Returns what went wrong, or null if all of them are there.</summary>
+    Task<string?> MoveToTrashAsync(IReadOnlyList<string> paths);
 
     /// <summary>Shows a file or folder in the system's file manager.</summary>
     Task RevealAsync(string path);
