@@ -15,6 +15,12 @@ esac
 [ -f "native/$rid/$library" ] || { echo "error: build the engine first" >&2; exit 1; }
 [ -f native/sfx/7z.sfx ] || { echo "error: run scripts/fetch-sfx.sh first" >&2; exit 1; }
 
+if [ "$platform" = win32 ]; then
+  # Visual Studio looks for vswhere on the PATH. If it is not there, the error message ends up in the linker command.
+  PATH="$PATH:$(cygpath -F 42)/Microsoft Visual Studio/Installer" # 42 is "Program Files (x86)".
+  export PATH
+fi
+
 app=dist/PituZip
 rm -rf "$app"
 mkdir -p dist
