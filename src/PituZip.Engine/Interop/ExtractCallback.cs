@@ -24,6 +24,7 @@ internal sealed unsafe partial class ExtractCallback(
     private const int AskSkip = 2;
 
     private readonly List<EntryIssue> _issues = [];
+    private readonly HashSet<string> _knownFolders = new(StringComparer.Ordinal);
     private int _succeeded;
     private ulong _total;
     private volatile ArchiveEntry? _current;
@@ -153,7 +154,7 @@ internal sealed unsafe partial class ExtractCallback(
         }
 
         PendingFile? file = null;
-        TryWrite(entry, () => file = PendingFile.Create(target, overwrite, downloadMark));
+        TryWrite(entry, () => file = PendingFile.Create(target, overwrite, downloadMark, _knownFolders));
         return file;
     }
 
