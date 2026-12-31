@@ -42,6 +42,7 @@ internal struct PropVariant
     [FieldOffset(8)] public ulong UInt64;
     [FieldOffset(8)] public nint Pointer;
 
+    private const ushort VtEmpty = 0;
     private const ushort VtBstr = 8;
     private const ushort VtBool = 11;
     private const ushort VtUi1 = 17;
@@ -51,7 +52,12 @@ internal struct PropVariant
     private const ushort VtUi8 = 21;
     private const ushort VtFileTime = 64;
 
-    public readonly string? AsString() => Type == VtBstr ? NativeString.Read(Pointer) : null;
+    /// <summary>True unless the value is known to be a plain number, time or nothing, which need no clearing.</summary>
+    public readonly bool MayOwnMemory => Type is not (VtEmpty or VtBool or VtUi1 or VtUi2 or VtUi4 or VtI8 or VtUi8 or VtFileTime);
+
+    /// <summary>The text, or null if this is something else.</summary>
+    /// <param name="known">A string that is returned instead of a new one if it is the same text.</param>
+    public readonly string? AsString(string? known = null) => Type == VtBstr ? NativeString.Read(Pointer, known) : null;
 
     public readonly byte[]? AsBytes() => Type == VtBstr ? NativeString.ReadBytes(Pointer) : null;
 

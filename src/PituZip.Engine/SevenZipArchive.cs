@@ -514,44 +514,103 @@ public sealed unsafe class SevenZipArchive : IDisposable
         var entries = new List<ArchiveEntry>(checked((int)count));
         for (uint i = 0; i < count; i++)
         {
-            entries.Add(ReadEntry(i));
+            entries.Add(ReadEntry(i, entries.Count > 0 ? entries[^1].Method : null));
         }
 
         return entries;
     }
 
-    private ArchiveEntry ReadEntry(uint index)
+    /// <param name="index">Number of the item.</param>
+    /// <param name="knownMethod">Method of the item before, which most often is the same text.</param>
+    private ArchiveEntry ReadEntry(uint index, string? knownMethod)
     {
-        T Get<T>(PropId id, Func<PropVariant, T> convert) =>
-            Read(p => _archive.GetProperty(index, id, (PropVariant*)p), convert);
-
-        uint attributes = (uint)(Get(PropId.Attrib, v => v.AsUInt64()) ?? 0);
-        uint? unixMode = (uint?)Get(PropId.PosixAttrib, v => v.AsUInt64())
+        uint attributes = (uint)(ReadNumber(index, PropId.Attrib) ?? 0);
+        uint? unixMode = (uint?)ReadNumber(index, PropId.PosixAttrib)
             ?? ((attributes & UnixExtensionFlag) != 0 ? attributes >> 16 : null);
         bool isLink = (unixMode & UnixTypeMask) == UnixTypeLink
             || (attributes & WindowsReparsePoint) != 0
-            || !string.IsNullOrEmpty(Get(PropId.SymLink, v => v.AsString()))
-            || !string.IsNullOrEmpty(Get(PropId.HardLink, v => v.AsString()));
+            || !string.IsNullOrEmpty(ReadText(index, PropId.SymLink))
+            || !string.IsNullOrEmpty(ReadText(index, PropId.HardLink));
 
         // Single-file formats such as xz store no name.
-        string path = Get(PropId.Path, v => v.AsString()) is { Length: > 0 } stored ? stored : DefaultName();
+        string path = ReadText(index, PropId.Path) is { Length: > 0 } stored ? stored : DefaultName();
 
         return new ArchiveEntry(
             (int)index,
             path,
-            Get(PropId.IsDir, v => v.AsBool()) ?? false,
-            (long?)Get(PropId.Size, v => v.AsUInt64()),
-            (long?)Get(PropId.PackSize, v => v.AsUInt64()),
-            Get(PropId.MTime, v => v.AsDateTimeUtc()),
-            Get(PropId.Encrypted, v => v.AsBool()) ?? false,
-            (uint?)Get(PropId.Crc, v => v.AsUInt64()),
-            Get(PropId.Method, v => v.AsString()),
+            ReadFlag(index, PropId.IsDir),
+            (long?)ReadNumber(index, PropId.Size),
+            (long?)ReadNumber(index, PropId.PackSize),
+            ReadTime(index, PropId.MTime),
+            ReadFlag(index, PropId.Encrypted),
+            (uint?)ReadNumber(index, PropId.Crc),
+            ReadText(index, PropId.Method, knownMethod),
             isLink,
             (UnixFileMode?)(unixMode & 0xFFF))
         {
-            Comment = Get(PropId.Comment, v => v.AsString()) is { Length: > 0 } comment ? comment : null,
-            IsSpecial = (Get(PropId.IsAltStream, v => v.AsBool()) ?? false) || (Get(PropId.IsAnti, v => v.AsBool()) ?? false),
+            Comment = ReadText(index, PropId.Comment) is { Length: > 0 } comment ? comment : null,
+            IsSpecial = ReadFlag(index, PropId.IsAltStream) || ReadFlag(index, PropId.IsAnti),
         };
+    }
+
+    // These run many times for each item of an archive, so they do without delegates.
+    private ulong? ReadNumber(uint index, PropId id)
+    {
+        PropVariant value = default;
+        ReadItemProperty(index, id, &value);
+        ulong? result = value.AsUInt64();
+        ClearIfNeeded(&value);
+        return result;
+    }
+
+    private bool ReadFlag(uint index, PropId id)
+    {
+        PropVariant value = default;
+        ReadItemProperty(index, id, &value);
+        bool result = value.AsBool() ?? false;
+        ClearIfNeeded(&value);
+        return result;
+    }
+
+    private DateTime? ReadTime(uint index, PropId id)
+    {
+        PropVariant value = default;
+        ReadItemProperty(index, id, &value);
+        DateTime? result = value.AsDateTimeUtc();
+        ClearIfNeeded(&value);
+        return result;
+    }
+
+    private string? ReadText(uint index, PropId id, string? known = null)
+    {
+        PropVariant value = default;
+        ReadItemProperty(index, id, &value);
+        try
+        {
+            return value.AsString(known);
+        }
+        finally
+        {
+            ClearIfNeeded(&value);
+        }
+    }
+
+    private void ReadItemProperty(uint index, PropId id, PropVariant* value)
+    {
+        int hr = _archive.GetProperty(index, id, value);
+        if (hr != HResult.Ok)
+        {
+            _library.Clear(value);
+            throw new SevenZipException(Tr.Get("errors.engine.detailsFailed"), hr);
+        }
+    }
+
+    private void ClearIfNeeded(PropVariant* value)
+    {
+        if (value->MayOwnMemory)
+        {
+            _library.Clear(value);
+        }
     }
 
     private string DefaultName()

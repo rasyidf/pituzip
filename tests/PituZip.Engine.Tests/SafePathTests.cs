@@ -26,6 +26,11 @@ public sealed class SafePathTests
         Assert.Equal(expected?.Split('|'), SafePath.Split(path, windows: true));
 
     [Fact]
-    public void Decodes_both_forms_of_wide_characters() =>
+    public void Decodes_both_forms_of_wide_characters()
+    {
         Assert.Equal("a😀😀", NativeString.DecodeWide([0x61, 0x1F600, 0xD83D, 0xDE00]));
+        Assert.Equal("ü文😀", NativeString.DecodeWide([0xFC, 0x6587, 0xD83D, 0xDE00]));
+        Assert.Equal("\uFFFD", NativeString.DecodeWide([0x110000]));
+        Assert.Equal("", NativeString.DecodeWide([]));
+    }
 }
