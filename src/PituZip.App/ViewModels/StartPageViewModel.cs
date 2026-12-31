@@ -13,7 +13,7 @@ public sealed partial class StartPageViewModel : ObservableObject
     private readonly RecentFiles _recentFiles;
     private readonly AppSettings _settings;
     private readonly string _home;
-    private int _request;
+    private TaskCompletionSource? _latestLoad;
 
     /// <summary>Creates the page. It is empty until <see cref="RefreshAsync"/> runs.</summary>
     /// <param name="recentFiles">The stored list of recent archives.</param>
@@ -218,10 +218,24 @@ public sealed partial class StartPageViewModel : ObservableObject
         }
     }
 
+    /// <summary>Reads the current folder. When this is done, the list shows it, also if another call took over in the meantime.</summary>
     private async Task LoadAsync()
     {
+        var load = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _latestLoad = load;
+        try
+        {
+            await LoadAsync(load);
+        }
+        finally
+        {
+            load.SetResult();
+        }
+    }
+
+    private async Task LoadAsync(TaskCompletionSource load)
+    {
         // Off the UI thread: folders can be slow, and macOS blocks the call while it asks for access.
-        int request = ++_request;
         string path = CurrentPath;
         bool showHidden = _settings.ShowHidden;
         IReadOnlyList<string> encryptions = EncryptionExtensions;
@@ -243,9 +257,10 @@ public sealed partial class StartPageViewModel : ObservableObject
             message = Tr.Get("pages.explorer.empty.unreadable");
         }
 
-        // Skip the result if another folder was chosen in the meantime.
-        if (request != _request)
+        // Another folder was chosen in the meantime, or this one is read again. Only the latest result counts.
+        if (_latestLoad is { } latest && latest != load)
         {
+            await latest.Task;
             return;
         }
 

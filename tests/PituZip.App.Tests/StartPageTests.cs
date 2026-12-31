@@ -38,6 +38,20 @@ public sealed class StartPageTests : AppTestBase
         Assert.Null(Item("zoo").Size);
     }
 
+    [AvaloniaFact]
+    public async Task Shows_the_file_even_if_a_refresh_starts_meanwhile()
+    {
+        string file = AddFile("a/b.txt");
+        for (int i = 0; i < 50; i++)
+        {
+            Task show = Start.ShowFileAsync(file);
+            Task refresh = Start.RefreshAsync();
+            await show;
+            Assert.Equal(file, Start.ItemToShow?.Path);
+            await refresh;
+        }
+    }
+
     [Fact]
     public async Task Browses_into_folders_and_back_up()
     {
