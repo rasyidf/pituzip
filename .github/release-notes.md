@@ -17,7 +17,7 @@ PituZip now speaks five languages, is about a third of the size to download, and
 - Changed: plugins made by others can no longer be installed or loaded. The settings list what is built in
 - Fixed: the buttons on the View tab work, and show whether they are on
 
-PituZip is an early version around a proven core, the 7-Zip library. The Windows and Linux versions are new and untested by hand. Keep a copy of archives you can't replace before you edit them.
+PituZip is an early version around a proven core, the 7-Zip library. The Windows and Linux versions are new. The Windows version has been tried by hand on one computer with Windows 11, and the Linux version is untested by hand. Keep a copy of archives you can't replace before you edit them.
 
 **Coming from 0.3.0?** Replace the old app with the new one. Your settings, recent archives and saved passwords stay. A Mac may ask once whether PituZip can use the passwords in the Keychain.
 

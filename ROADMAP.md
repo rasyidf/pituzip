@@ -114,11 +114,13 @@ Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with 
 
 ### Before the release
 
-- [ ] Run the tests on Windows. The download mark there has not been tried yet.
-- [ ] Try the app by hand on Windows and Linux.
-- [ ] Start a self-extracting file on Windows, with and without a password. So far only the tests on macOS opened one.
+- [x] Run the tests on Windows, and try the download mark there. The mark was tried with the command line, not in the window.
+- [x] Try the app by hand on Windows. This was one computer with Windows 11.
+- [ ] Try the app by hand on Linux.
+- [x] Start a self-extracting file on Windows, with and without a password.
 - [ ] Extract symbolic links on Windows, with and without Developer Mode.
-- [ ] Move originals to the trash on Windows, and on Linux, where it needs `gio`. Only macOS has been tried.
+- [x] Move originals to the trash on Windows. This was tried when converting an archive, not when creating one.
+- [ ] Move originals to the trash on Linux, where it needs `gio`.
 
 ### Later
 

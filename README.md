@@ -37,7 +37,8 @@ An archive manager for macOS, Windows and Linux, free for noncommercial use. Bro
 
 PituZip is an early version of an app around an old and proven core. The 7-Zip library by Igor Pavlov reads all formats, and
 packs and encrypts nearly everything. PituZip adds the window around it, and writes ordinary zip files itself, on all processor cores.
-The Windows and Linux versions are new and untested by hand; so far only automated tests have run there.
+The Windows and Linux versions are new. The Windows version has been tried by hand on one computer with Windows 11. The Linux
+version is untested by hand; so far only automated tests have run there.
 
 ## Install
 
