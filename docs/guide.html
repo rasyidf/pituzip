@@ -33,12 +33,15 @@
 <div class="wrap guide">
   <nav class="toc" aria-label="On this page"><ul>
     <li><a href="#install">Install</a></li>
+    <li><a href="#tasks">Common tasks</a></li>
     <li><a href="#open">Open and extract</a></li>
     <li><a href="#create">Create</a></li>
+    <li><a href="#convert">Convert</a></li>
     <li><a href="#edit">Edit</a></li>
     <li><a href="#passwords">Passwords</a></li>
     <li><a href="#settings">Settings</a></li>
     <li><a href="#shortcuts">Shortcuts</a></li>
+    <li><a href="#command-line">Command line</a></li>
     <li><a href="#formats">Formats</a></li>
     <li><a href="#plugins">Plugins</a></li>
     <li><a href="#data">Your data</a></li>
@@ -67,18 +70,39 @@
       </ol>
       <h3>Linux</h3>
       <p>You need a 64-bit desktop with glibc 2.35 or later, such as Ubuntu 22.04, Debian 12 or Fedora 36. Download PituZip for <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-linux-x64.tar.gz">Intel and AMD</a> or <a href="https://github.com/rasyidf/pituzip/releases/latest/download/PituZip-linux-arm64.tar.gz">ARM</a>, unpack it and run <code>./install.sh</code> in the PituZip folder. It installs the app for you only and adds it to the app menu. You can also run <code>./pituzip</code> without installing.</p>
+      <h3>Update</h3>
+      <p>PituZip doesn’t look for new versions itself. They are on the <a href="https://github.com/rasyidf/pituzip/releases">releases page</a>. Quit PituZip, then put the new app in the place of the old one: drag it to Applications and choose Replace on a Mac, replace the PituZip folder on Windows, or run <code>./install.sh</code> from the new download on Linux. Your settings, presets, recent archives and saved passwords stay. A Mac may block the new version once, as in steps 3 and 4 above.</p>
       <h3>Check and remove</h3>
       <p>Each release has a <code>SHA256SUMS</code> file to compare your download with. Put both in one folder and double-click <code>SHA256SUMS</code> in PituZip. It says which files match; those you didn’t download are listed as not found.</p>
       <p>To remove PituZip, delete the app, or run <code>./install.sh --remove</code> on Linux. Then delete the folder under <a href="#data">Your data</a>.</p>
+    </section>
+
+    <section id="tasks">
+      <h2>Common tasks</h2>
+      <div class="scroll"><table>
+        <tr><th scope="row">Unpack an archive</th><td>Right-click it in the explorer and choose Extract to “name”. The files go to a new folder beside it.</td></tr>
+        <tr><th scope="row">Send files to anyone</th><td>Select them, choose Compress and take zip. It opens on nearly every computer.</td></tr>
+        <tr><th scope="row">Protect files with a password</th><td>Choose 7z, enter a password and turn on Hide file names too. Tell the other person the password in another way than you send the file.</td></tr>
+        <tr><th scope="row">Make the smallest file</th><td>Choose 7z with Ultra. It is slow and needs a lot of memory. Photos, videos and music hardly get smaller, because they are compressed already.</td></tr>
+        <tr><th scope="row">Finish as fast as possible</th><td>Choose zip with Fastest or Normal.</td></tr>
+        <tr><th scope="row">Fit a file on a FAT32 drive</th><td>At the Advanced level, choose 4095 MB under Split into parts of.</td></tr>
+        <tr><th scope="row">Keep a backup up to date</th><td>Compress the same folder to the same 7z, zip or tar file, and choose Add only new and newer files under If the archive exists. Files you deleted from the folder stay in the archive.</td></tr>
+        <tr><th scope="row">Keep a backup for each day</th><td>Turn on Date in the name and save the choices as a preset. Then right-click the folder and choose Compress with preset.</td></tr>
+        <tr><th scope="row">Turn a rar file into a zip file</th><td>Select it, choose Convert and take zip.</td></tr>
+        <tr><th scope="row">See why a folder is large</th><td>Open it in the explorer and choose Analyze.</td></tr>
+        <tr><th scope="row">Check a download</th><td>Put the file and its <code>.sha256</code> list in one folder, and double-click the list.</td></tr>
+      </table></div>
+      <p>The choices are explained under <a href="#create">Create</a>.</p>
     </section>
 
     <section id="open">
       <h2>Open and extract</h2>
       <p>The first tab, Start, has large buttons to open and create archives, and the archives you opened last. The other tabs belong to the explorer, which lists folders and archives in one place: an archive opens like a folder, and the path above the list leads back to the disk. PituZip shows the explorer by itself when you open an archive. If you go back to Start, the archive stays open. Home has the commands you need most, for folders and archives alike. The Archive tab has everything for the open archive, and PituZip goes to it when you open one.</p>
       <p>Double-click an archive in the explorer, drop it on the window, or choose Open With &gt; PituZip in your file manager.</p>
-      <p>Select the files and folders you want and choose Extract, or select nothing to extract everything. You choose the folder, and what happens to files that are already there: keep the existing file, replace it, keep both, or decide for each file.</p>
+      <p>Select the files and folders you want and choose Extract, or select nothing to extract everything. You choose the folder, and what happens to files that are already there: keep the existing file, replace it, keep both, or decide for each file. Keep both can give a new name to the new file or to the old one.</p>
       <p>More and Less at the top of the dialog change how much you can choose. Advanced lets you leave out folders, avoid a folder inside a folder of the same name, and enter the password at once. Professional adds name patterns, such as <code>*.jpg; *.png</code>, for what to extract and what to leave out. A pattern also fits the name of a folder.</p>
       <p>Test checks that an archive is undamaged without writing any files.</p>
+      <p>Some archives need a lot of memory to unpack. PituZip asks first if one needs more than 4 GB, or more than half of the memory of your computer. It can’t tell for Zstandard, and for LZMA in zip files.</p>
       <h3>Right-click menu</h3>
       <p>Right-click a file or folder in the explorer to see what you can do with it. For archives on your disk, Extract here puts the files next to the archive, and Extract to “name” puts them in a new folder with the name of the archive. Both start at once and ask before they replace a file. Right-click an empty part of the list for the folder or archive you are looking at.</p>
       <p>For other files, Compress to “name” makes an archive next to them at once, and Compress with preset uses choices you saved. Properties shows everything PituZip knows about a file, folder or archive, and Copy all copies it as text.</p>
@@ -94,10 +118,10 @@
       <p>Double-click a file that isn’t an archive, or select any file and press Space. In the settings you can make the double-click open the usual app instead. PituZip shows text, pictures and the list of files in an archive without another app, and everything else as bytes. Of a long text it shows the first 4 MB. If a file on your disk is an archive with an unusual name, right-click it and choose Open as archive.</p>
       <p>The arrows below the preview, or the arrow keys, go to the previous and next file. Below a picture you can also zoom: press <kbd>+</kbd> and <kbd>−</kbd>, <kbd>1</kbd> for the actual size and <kbd>0</kbd> to see all of it.</p>
       <h3>Drag, copy and paste</h3>
-      <p>Drag files and folders from the list to the desktop, a folder or another app. For files in an archive, PituZip unpacks a copy first. If you let go before it is ready, drag once more. Copy (<kbd>⌘C</kbd>) works the same way: paste in your file manager, before you quit PituZip.</p>
+      <p>Drag files and folders from the list to the desktop, a folder or another app. For files in an archive, PituZip unpacks a copy first, and the status bar says when it is ready. If you let go before it is ready, drag once more. Copy (<kbd>⌘C</kbd>) works the same way: paste in your file manager, before you quit PituZip.</p>
       <p>Paste (<kbd>⌘V</kbd>) adds files you copied elsewhere to the open 7z, zip or tar archive, or to the folder you are looking at. In a folder, a file with a name that is taken gets a new one, such as “photo (2).jpg”.</p>
       <h3>Comments</h3>
-      <p>If the archive or the selected file has a comment, the details on the right show it. PituZip can’t change comments.</p>
+      <p>If the archive or the selected file has a comment, the details on the right show it. To write, change or remove the comment of a zip archive, open the archive and choose Comment in the menu, or right-click an empty part of the list. Everyone who has the archive can read the comment, also without the password. It can be up to 63 KB long.</p>
       <h3>Open in another app</h3>
       <p>Choose Open in default app in the preview or the right-click menu. In the preview, the arrow beside the button has the other apps that can open the file. For a file in an archive, PituZip unpacks a copy to a temporary folder and removes it when you quit, so save changes somewhere else. If the file looks like a program, PituZip asks first, and then unpacks the whole archive so that the program finds its files.</p>
       <h3>Archives in an archive</h3>
@@ -105,14 +129,14 @@
       <h3>Archives in several parts</h3>
       <p>Put all parts in one folder and open any of them. This works for rar (<code>.part1.rar</code>, <code>.r00</code>) and for files cut into numbered parts (<code>.001</code>).</p>
       <h3>Search</h3>
-      <p>Type part of a name to find it in the current folder and all folders below. Use <code>*</code> and <code>?</code> for patterns, such as <code>*.jpg</code>.</p>
+      <p>Type part of a name to find it in the current folder and all folders below. Use <code>*</code> and <code>?</code> for patterns, such as <code>*.jpg</code>. Press Esc to empty the search field. PituZip searches names, not the text in files.</p>
       <h3>Analyze</h3>
       <p>Analyze on the Home or Archive tab shows which types of files take the space, the largest files, and how well everything compresses. It looks at the selected items, or at the whole folder or archive. Click a column title in a table to sort by it.</p>
       <p>For a folder on your disk, the compressed size is an estimate for a zip file, made from samples of the files. For an archive it is the real size. Many 7z and rar archives compress files together, and then only the total is known.</p>
       <h3>Checksums</h3>
-      <p>File &gt; Checksum shows the checksum of the open archive or the selected file. Create SHA-256 File writes the checksums of all selected files to a <code>.sha256</code> file next to them. To check files later, double-click that file. Lists from <code>sha256sum</code>, <code>shasum</code> and <code>md5sum</code> work too.</p>
+      <p>File &gt; Checksum shows the checksum of the open archive or the selected file: CRC-32, MD5, SHA-1, SHA-256 or SHA-512, or all of them. Create SHA-256 File writes the checksums of all selected files to a <code>.sha256</code> file next to them. To check files later, double-click that file. Lists from <code>sha256sum</code>, <code>shasum</code> and <code>md5sum</code> work too. Use SHA-256 if you can choose: MD5 and SHA-1 still find damage, but not every change made on purpose.</p>
       <h3>Columns and views</h3>
-      <p>On the View tab, Columns adds the packed size, CRC-32, method, permissions and more to the list. Show items as lists the files of all folders together.</p>
+      <p>On the View tab, Columns adds the packed size, CRC-32, method, permissions and more to the list. Usual columns goes back to the ones PituZip starts with. Show items as lists the files of all folders together.</p>
     </section>
 
     <section id="create">
@@ -130,12 +154,20 @@
         <tr><th scope="row">wim</th><td>Professional. The format of Windows disk images.</td></tr>
       </table></div>
       <h3>Advanced</h3>
+      <p>From here on, the dialog has tabs: General, Protection, Options and Comment. Comments are for zip archives only.</p>
       <div class="scroll"><table>
         <tr><th scope="row">Method</th><td>LZMA2, LZMA, PPMd or BZip2 for 7z. Deflate, Deflate64, BZip2 or LZMA for zip. PPMd is good at plain text.</td></tr>
         <tr><th scope="row">Dictionary</th><td>Larger can make the archive smaller, but needs more memory to create and extract.</td></tr>
-        <tr><th scope="row">CPU threads</th><td>Fewer threads leave more of the processor for other apps.</td></tr>
+        <tr><th scope="row">Compression</th><td>More makes the archive smaller, but takes longer. For zip, Fastest, Fast and Normal use all processor cores even for one large file. Maximum and Ultra use one core for each file. For 7z, xz and tar.xz, Normal also uses more cores than Maximum and Ultra, which make smaller files.</td></tr>
+        <tr><th scope="row">CPU threads</th><td>Fewer threads leave more of the processor for other apps, and can need less memory.</td></tr>
         <tr><th scope="row">Split into parts of</th><td>Cuts the archive into files of this size, such as <code>100 MB</code>, with names that end in <code>.001</code>, <code>.002</code> and so on. The other person needs all parts. You can’t edit a split archive.</td></tr>
         <tr><th scope="row">Compress files together</th><td>7z only. Smaller, but slower when you extract or change single files.</td></tr>
+        <tr><th scope="row">If the archive exists</th><td>7z, zip and tar. Replace it, add the files to it, or add only files that are new or newer than those in the archive. Files that are only in the archive stay. To add files with a password, the archive must have one already.</td></tr>
+        <tr><th scope="row">Date in the name</th><td>Adds the date, or the date and time, such as “Photos 2026-12-31.zip”. In a preset, every new archive gets the date of its day.</td></tr>
+        <tr><th scope="row">Self-extracting (.exe)</th><td>7z only. Makes a Windows program that unpacks itself, for people without an app for archives. It doesn’t run on a Mac or on Linux. Windows may warn about it, and some mail services block such files. It can’t be larger than 4 GB or split into parts.</td></tr>
+        <tr><th scope="row">Move the originals to the trash</th><td>Only happens if the new archive has everything and passes a test. It doesn’t work together with adding only newer files. PituZip never remembers this choice. On Linux it needs the program <code>gio</code>.</td></tr>
+        <tr><th scope="row">Leave out system files</th><td>Skips <code>.DS_Store</code>, <code>Thumbs.db</code> and similar files.</td></tr>
+        <tr><th scope="row">Test the archive when done</th><td>Reads the new archive again to check that nothing is damaged. Takes a little longer.</td></tr>
         <tr><th scope="row">Sort files by type</th><td>7z only. Puts files of the same type next to each other. Try it for folders with several versions of the same files, where it can save a lot. For other folders it can make the archive a little larger.</td></tr>
       </table></div>
       <h3>Professional</h3>
@@ -148,15 +180,23 @@
       <p>At this level the dialog also shows how much memory it takes to create and extract the archive.</p>
     </section>
 
+    <section id="convert">
+      <h2>Convert</h2>
+      <p>Select one or more archives, or open one, and choose Convert. You can change the format, the compression and the password. The dialog has the same levels as for new archives.</p>
+      <p>Each new archive goes beside the old one, and gets a number if its name is taken. PituZip tests it before you see it. If something can’t be unpacked, there is no new archive, and the old one stays as it is.</p>
+      <p>Move the old archive to the trash is under Options, from Advanced on. The old archive stays if the new one doesn’t have everything, for example because PituZip skipped a link that leads out of the archive. If the old archive has a password and you don’t enter one for the new archive, PituZip asks first.</p>
+      <p>PituZip unpacks the files to a temporary folder for this, so it needs free disk space for them. It deletes them when it is done.</p>
+    </section>
+
     <section id="edit">
       <h2>Edit</h2>
-      <p>Open a 7z, zip or tar archive, then use Add, Rename or Delete. Files you add go into the folder you are looking at. Other formats, damaged archives and self-extracting archives are read-only.</p>
+      <p>Open a 7z, zip or tar archive, then use Add, Rename or Delete. Files you add go into the folder you are looking at. Other formats, damaged archives and self-extracting archives are read-only. So are archives in several parts, age files, and archives inside another archive.</p>
       <p>Every edit writes the archive again, so large archives take a while and need free disk space for a second copy. The original is only replaced once the new file has been checked. Deleting from an archive can’t be undone.</p>
     </section>
 
     <section id="passwords">
       <h2>Passwords</h2>
-      <p>7z and zip archives can have a password, with AES-256 encryption. File names stay visible unless you choose “Hide file names too”, which works for 7z only. Some older programs, including the unzip tool in macOS, can’t open zip files with AES-256. For those, the Professional level has the weak ZipCrypto.</p>
+      <p>7z and zip archives can have a password, with AES-256 encryption. File names stay visible unless you choose “Hide file names too”, which works for 7z only. A zip password can have up to 99 characters, and only plain English letters, digits and symbols. Some older programs, including the unzip tool in macOS, can’t open zip files with AES-256. For those, the Professional level has the weak ZipCrypto.</p>
       <h3>Encrypt the whole file with age</h3>
       <p>Other formats, such as tar.gz, have no encryption of their own. At the Advanced level you can enter a password for them too, and PituZip encrypts the finished archive in the <a href="https://age-encryption.org">age</a> format. The file is then named <code>photos.tar.gz.age</code>, for example, and hides the file names as well. For 7z and zip, choose age under Encryption at the Professional level.</p>
       <p>The other person needs PituZip or another program for age files. You can’t split these files into parts, and to change one you have to extract it first. PituZip opens age files with a password, but not those made for a key.</p>
@@ -200,11 +240,14 @@
         <tr><th scope="row"><kbd>⌘T</kbd></th><td>Test</td></tr>
         <tr><th scope="row"><kbd>Space</kbd></th><td>Preview</td></tr>
         <tr><th scope="row"><kbd>⌘L</kbd></th><td>Analyze</td></tr>
+        <tr><th scope="row"><kbd>Enter</kbd></th><td>Open the selected folder, archive or file</td></tr>
+        <tr><th scope="row"><kbd>⌥Enter</kbd></th><td>Properties. On Windows and Linux, Alt+Enter</td></tr>
+        <tr><th scope="row"><kbd>Esc</kbd></th><td>Cancel the work, or empty the search field</td></tr>
         <tr><th scope="row"><kbd>⌘C</kbd>, <kbd>⌘V</kbd></th><td>Copy, paste files</td></tr>
         <tr><th scope="row"><kbd>⇧⌘A</kbd></th><td>Add files</td></tr>
         <tr><th scope="row"><kbd>F2</kbd></th><td>Rename</td></tr>
-        <tr><th scope="row"><kbd>⌘⌫</kbd></th><td>Delete from the archive</td></tr>
-        <tr><th scope="row"><kbd>⌘↑</kbd></th><td>Up one folder</td></tr>
+        <tr><th scope="row"><kbd>⌘⌫</kbd>, <kbd>Delete</kbd></th><td>Delete from the archive</td></tr>
+        <tr><th scope="row"><kbd>⌘↑</kbd>, <kbd>⌫</kbd></th><td>Up one folder</td></tr>
         <tr><th scope="row"><kbd>⇧⌘R</kbd></th><td>Show in Finder, or your file manager</td></tr>
         <tr><th scope="row"><kbd>⌘B</kbd></th><td>List folders, or all files together</td></tr>
         <tr><th scope="row"><kbd>⌘I</kbd></th><td>Show or hide details</td></tr>
@@ -213,11 +256,44 @@
         <tr><th scope="row"><kbd>⌘,</kbd></th><td>Settings</td></tr>
         <tr><th scope="row"><kbd>⌘W</kbd></th><td>Close the archive</td></tr>
       </table></div>
+      <p>In the preview, the left and right arrows go to the previous and next file, and <kbd>⌘C</kbd> copies text. For pictures, <kbd>+</kbd>, <kbd>−</kbd>, <kbd>1</kbd> and <kbd>0</kbd> zoom.</p>
+    </section>
+
+    <section id="command-line">
+      <h2>Command line</h2>
+      <p>These commands work in a terminal or a script, without a window. They are new in version 0.4, and always in English.</p>
+      <ul>
+        <li><code>pituzip list photos.7z</code><br>Shows what is in the archive. With <code class="option">--names</code>, only the paths.</li>
+        <li><code>pituzip test photos.7z backup.zip</code><br>Checks that the archives aren’t damaged.</li>
+        <li><code>pituzip extract photos.7z backup.zip -o out</code><br>Extracts one or more archives to the folder <code>out</code>, or without <code class="option">-o</code> into the current folder. <code class="option">--own-folder</code> gives each archive a folder with its name. <code>--only "*.jpg"</code> extracts only the pictures. Files that exist stay, unless you add <code class="option">--overwrite</code> or <code class="option">--rename</code>.</li>
+        <li><code>pituzip create photos.7z photos notes.txt</code><br>Creates an archive. Its name says the format, such as <code>.zip</code> or <code>.tar.gz</code>. <code class="option">--level</code> takes store, fastest, fast, normal, maximum or ultra.</li>
+        <li><code>pituzip add photos.7z new.jpg</code><br>Adds files to a 7z, zip or tar archive. With <code class="option">--newer</code>, only new and newer files.</li>
+        <li><code>pituzip delete photos.7z old "*.tmp"</code><br>Deletes files and folders from a 7z, zip or tar archive. You can’t undo this, so look first with <code class="option">--dry-run</code>. If one of the names fits nothing, PituZip deletes nothing.</li>
+        <li><code>pituzip convert photos.zip photos.7z</code><br>Writes the archive again in another format, and tests the new one. The old one stays. If the old one has a password, add <code class="option">--password</code> for the new one, or <code class="option">--no-password</code> to go without.</li>
+      </ul>
+      <p><code>pituzip help</code> lists all options.</p>
+      <h3>Passwords</h3>
+      <p>PituZip asks for a password when it needs one. To protect a new archive, add <code class="option">--password</code>, or end its name with <code>.age</code> to encrypt any format as a whole. In a script, put the password in the variable <code>PITUZIP_PASSWORD</code>. If a converted archive gets another password, put that in <code>PITUZIP_NEW_PASSWORD</code>. A password can’t be part of the command, where other users of the computer could see it.</p>
+      <h3>In scripts</h3>
+      <p>The exit code is 0 if all went well, 1 if something was left out or is damaged, and 2 if it failed. Problems go to the error output.</p>
+      <h3>Where the program is</h3>
+      <ul>
+        <li>Mac: <code>/Applications/PituZip.app/Contents/MacOS/PituZip</code>. For a short name, add this line to <code>~/.zshrc</code>: <code>alias pituzip=/Applications/PituZip.app/Contents/MacOS/PituZip</code></li>
+        <li>Linux: <code>install.sh</code> puts <code>pituzip</code> in <code>~/.local/bin</code>.</li>
+        <li>Windows: write the path of <code>PituZip.com</code>, which is beside <code>PituZip.exe</code>, or add their folder to <code>Path</code>. Keep both files together.</li>
+      </ul>
+      <h3>Start with the window</h3>
+      <ul>
+        <li><code>pituzip photos.7z</code><br>Opens the archive. If a file has the name of a command, write <code>./list</code>.</li>
+        <li><code>pituzip --extract-here photos.7z</code><br>Extracts it into the folder it is in, and asks before it replaces a file. You can name several archives.</li>
+        <li><code>pituzip --extract-to-folder photos.7z</code><br>Extracts it to a new folder with its name. With several archives, each gets its own.</li>
+        <li><code>pituzip --compress photos notes.txt</code><br>Shows the dialog for a new archive with these files and folders.</li>
+      </ul>
     </section>
 
     <section id="formats">
       <h2>Formats</h2>
-      <p>PituZip opens what the 7-Zip 26.06 engine opens. It creates the formats under <a href="#create">Create</a>, and edits 7z, zip and tar.</p>
+      <p>PituZip opens what the 7-Zip 26.06 engine opens. It creates the formats under <a href="#create">Create</a>, and edits 7z, zip and tar. It can’t create rar files, because the licence of the RAR code doesn’t allow it.</p>
       <div class="scroll"><table>
         <tr><th scope="row">Archives</th><td>7z, ar, arj, cab, cpio, lzh, rar, tar, wim, xar, zip</td></tr>
         <tr><th scope="row">Compressed files</th><td>bz2, gz, lzma, xz, Z, zst, also with a tar archive inside (tar.gz, tgz, tar.xz and so on)</td></tr>
@@ -247,7 +323,19 @@
       <h3>The right password doesn’t work, or an archive seems damaged</h3>
       <p>For some 7z archives a wrong password looks the same as damaged data. Try the password again, and check the keyboard layout.</p>
       <h3>Some files weren’t extracted</h3>
-      <p>PituZip skips symbolic and hard links, and files whose path would put them outside the folder you chose. It lists what it skipped.</p>
+      <p>PituZip skips files whose path would put them outside the folder you chose, symbolic links that lead out of it, and hard links. It lists what it skipped. Windows only creates symbolic links for administrators, or with Developer Mode on.</p>
+      <h3>A link in an archive leads nowhere</h3>
+      <p>PituZip stores a symbolic link as a link in 7z, zip and tar archives, without the file or folder behind it. Add that file or folder too if you need it. wim archives can’t have links, so PituZip lists them instead.</p>
+      <h3>A new archive is hardly smaller than the files</h3>
+      <p>Photos, videos, music and other archives are compressed already. <a href="#open">Analyze</a> shows which files get smaller.</p>
+      <h3>It needs too much memory</h3>
+      <p>A 7z archive with a large dictionary needs much memory to create, and some to extract. Choose fewer CPU threads, a smaller dictionary or a lower compression. The Professional level shows how much each choice needs.</p>
+      <h3>The originals weren’t moved to the trash</h3>
+      <p>PituZip keeps them if a file was skipped, if the test found a problem, or if the new archive is in a folder that would go to the trash. On Linux it also needs the program <code>gio</code>.</p>
+      <h3>A folder on a Mac looks empty or can’t be read</h3>
+      <p>Allow PituZip to read it in System Settings &gt; Privacy &amp; Security &gt; Files and Folders.</p>
+      <h3>Passwords can’t be saved on Linux</h3>
+      <p>This needs libsecret and a running keyring, such as GNOME Keyring or KWallet.</p>
       <h3>Something else</h3>
       <p><a href="https://github.com/rasyidf/pituzip/issues">Report it on GitHub</a>. Say which system and version you use and which format the archive has. Issues are public, so don’t attach private files.</p>
     </section>

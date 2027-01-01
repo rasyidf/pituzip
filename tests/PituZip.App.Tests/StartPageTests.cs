@@ -14,7 +14,8 @@ public sealed class StartPageTests : AppTestBase
 {
     private string AddFile(string relativePath, string content = "x")
     {
-        string path = Path.Combine(Home, relativePath);
+        // The full path has the separators of the system, like the paths in the list.
+        string path = Path.GetFullPath(Path.Combine(Home, relativePath));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, content);
         return path;
@@ -36,6 +37,20 @@ public sealed class StartPageTests : AppTestBase
         Assert.True(Item("A.zip").IsArchive);
         Assert.True(Item("b.txt").IsPlainFile);
         Assert.Null(Item("zoo").Size);
+    }
+
+    [AvaloniaFact]
+    public async Task Shows_the_file_even_if_a_refresh_starts_meanwhile()
+    {
+        string file = AddFile("a/b.txt");
+        for (int i = 0; i < 50; i++)
+        {
+            Task show = Start.ShowFileAsync(file);
+            Task refresh = Start.RefreshAsync();
+            await show;
+            Assert.Equal(file, Start.ItemToShow?.Path);
+            await refresh;
+        }
     }
 
     [Fact]

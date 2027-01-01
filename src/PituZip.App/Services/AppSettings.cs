@@ -79,7 +79,8 @@ public sealed partial class AppSettings : ObservableObject
         Apply(values);
         PreviousApps = values.PreviousApps ?? new Dictionary<string, string>();
         Presets = [.. (values.Presets ?? []).OfType<CompressPreset>().Where(p => p is { Name.Length: > 0, Format: not null, Volumes: not null, Parameters: not null }
-            && Enum.IsDefined(p.Level) && Enum.IsDefined(p.Strength) && Enum.IsDefined(p.Method))];
+            && Enum.IsDefined(p.Level) && Enum.IsDefined(p.Strength) && Enum.IsDefined(p.Method)
+            && Enum.IsDefined(p.Stamp) && Enum.IsDefined(p.Existing))];
 
         // Set last, so that loading does not write the file again.
         _filePath = filePath;

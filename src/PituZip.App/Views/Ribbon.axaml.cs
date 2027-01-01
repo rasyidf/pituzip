@@ -3,8 +3,10 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 using FluentAvalonia.UI.Controls;
 
@@ -52,10 +54,24 @@ public sealed partial class Ribbon : UserControl
     {
         if (new[] { HomeCommands, ArchiveCommands, ViewCommands }.FirstOrDefault(c => c.IsVisible) is { } commands)
         {
+            Classes.Set("snug", false);
             Classes.Set("narrow", false);
-            commands.Measure(Size.Infinity);
-            Classes.Set("narrow", commands.DesiredSize.Width + SpareWidth > Bounds.Width);
+            Classes.Set("snug", !Fits(commands));
+            Classes.Set("narrow", Classes.Contains("snug") && !Fits(commands));
         }
+    }
+
+    private bool Fits(StackPanel commands)
+    {
+        // Commands that were just shown can still have the size from before their labels came back or went away.
+        foreach (Layoutable part in commands.GetVisualDescendants().OfType<Layoutable>())
+        {
+            part.InvalidateMeasure();
+        }
+
+        commands.InvalidateMeasure();
+        commands.Measure(Size.Infinity);
+        return commands.DesiredSize.Width + SpareWidth <= Bounds.Width;
     }
 
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;

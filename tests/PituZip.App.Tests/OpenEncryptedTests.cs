@@ -8,6 +8,7 @@ using PituZip.App.Plugins;
 using PituZip.App.Services;
 using PituZip.App.ViewModels;
 using PituZip.Engine;
+using PituZip.Modules.Encryption;
 using PituZip.Plugins;
 
 namespace PituZip.App.Tests;

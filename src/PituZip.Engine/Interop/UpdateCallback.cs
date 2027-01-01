@@ -17,6 +17,7 @@ internal sealed unsafe partial class UpdateCallback(
     private const uint UnixExtensionFlag = 0x8000;
     private const uint UnixTypeFolder = 0x4000;
     private const uint UnixTypeFile = 0x8000;
+    private const uint UnixTypeLink = 0xA000;
 
     private readonly ConcurrentQueue<EntryIssue> _issues = new();
     private readonly ConcurrentQueue<SourceFileStream> _streams = new();
@@ -75,7 +76,11 @@ internal sealed unsafe partial class UpdateCallback(
         value->Type = 0;
         return context.Run(() =>
         {
-            if (propId == PropId.Path)
+            if (propId == PropId.SymLink && item.Source?.LinkTarget is { } link)
+            {
+                PropVariant.SetString(value, library.AllocateString(link));
+            }
+            else if (propId == PropId.Path)
             {
                 string path = item.NewPath ?? item.Source!.ArchivePath;
                 PropVariant.SetString(value, library.AllocateString(path.Replace('/', Path.DirectorySeparatorChar)));
@@ -96,6 +101,12 @@ internal sealed unsafe partial class UpdateCallback(
             SourceItem file = items[(int)index].Source!;
             if (file.IsDirectory)
             {
+                return;
+            }
+
+            if (file.LinkData is { } link)
+            {
+                result = new InStreamAdapter(new MemoryStream(link)) { Context = context };
                 return;
             }
 
@@ -173,7 +184,7 @@ internal sealed unsafe partial class UpdateCallback(
 
     private static void Describe(SourceItem file, PropId propId, PropVariant* value)
     {
-        uint? unixMode = file.UnixMode is { } mode ? (uint)mode | (file.IsDirectory ? UnixTypeFolder : UnixTypeFile) : null;
+        uint? unixMode = file.UnixMode is { } mode ? (uint)mode | (file.LinkTarget is not null ? UnixTypeLink : file.IsDirectory ? UnixTypeFolder : UnixTypeFile) : null;
         switch (propId)
         {
             case PropId.IsDir:
@@ -289,7 +300,9 @@ internal sealed class SourceFileStream : Stream
         base.Dispose(disposing);
     }
 
-    private static FileStream Open(string path) => new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+    // Without a buffer, as the engine has its own.
+    private static FileStream Open(string path) => new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete,
+        bufferSize: 0);
 
     private static void Close(ref FileStream? file)
     {

@@ -25,6 +25,7 @@
                     IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
           <MenuItem Header="{Binding Start.TestLabel}" Command="{Binding TestSelectedCommand}"
                     IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
+          <MenuItem Header="{l:Tr common.actions.convert}" Command="{Binding ConvertCommand}" IsVisible="{Binding Start.HasOnlyArchivesSelected}" />
           <MenuItem Header="{Binding Start.CompressLabel}" Command="{Binding CompressSelectedCommand}"
                     IsVisible="{Binding Start.HasSelection}" />
           <MenuItem Header="{Binding CompressQuicklyLabel}" Command="{Binding CompressQuicklyCommand}"

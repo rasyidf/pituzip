@@ -54,6 +54,9 @@ public sealed unsafe class SevenZipArchive : IDisposable
     /// <summary>Full path of the archive file; for a split archive, of its first part.</summary>
     public string FilePath { get; }
 
+    /// <summary>All files on disk that belong to the archive: one, or every part of a split archive.</summary>
+    public IReadOnlyList<string> FilePaths => _volumes.Paths;
+
     /// <summary>Size of the archive on disk; for a split archive, of all parts together.</summary>
     public long FileSize { get; }
 
@@ -78,6 +81,9 @@ public sealed unsafe class SevenZipArchive : IDisposable
     /// </summary>
     public bool CanEdit { get; }
 
+    /// <summary>True if <see cref="SetComment"/> works on this archive.</summary>
+    public bool CanSetComment => CanEdit && Format.Profile is { CanHaveComment: true };
+
     /// <summary>True if any item, or the list of names, is encrypted. Added items are then encrypted too.</summary>
     public bool IsEncrypted => _namesEncrypted || Entries.Any(e => e.IsEncrypted);
 
@@ -92,7 +98,8 @@ public sealed unsafe class SevenZipArchive : IDisposable
 
     /// <summary>Extracts items into a folder, which is created if needed.</summary>
     /// <remarks>
-    /// Problems with single items are listed in the result. Items with unsafe paths and all links are never written.
+    /// Problems with single items are listed in the result. Items with unsafe paths, hard links, and
+    /// symbolic links that lead out of the folder are never written.
     /// If the archive is marked as downloaded, so is what comes out of it; see <see cref="DownloadMark"/>.
     /// </remarks>
     /// <param name="destination">Target folder.</param>
@@ -166,7 +173,33 @@ public sealed unsafe class SevenZipArchive : IDisposable
             }
 
             VerifyPassword(cancellationToken);
-            return ArchiveWriter.Update(_library, this, _archive, plan, _namesEncrypted, SetReadContext, progress, cancellationToken);
+            return ArchiveWriter.Update(_library, this, _archive, plan, edit.Settings, _namesEncrypted, SetReadContext, progress, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Writes, replaces or removes the comment. Like <see cref="Update"/>, it works on a copy and closes this object at the end.
+    /// </summary>
+    /// <param name="comment">The new comment, or null or empty for none.</param>
+    /// <param name="progress">Optional progress receiver.</param>
+    /// <param name="cancellationToken">Stops the run and keeps the original.</param>
+    /// <exception cref="SevenZipException">The archive cannot have a comment, or it is too long.</exception>
+    public void SetComment(string? comment, IProgress<OperationProgress>? progress = null, CancellationToken cancellationToken = default)
+    {
+        lock (_lock)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (!CanSetComment)
+            {
+                throw new SevenZipException(Tr.Get("errors.engine.commentUnsupported", Format.Name));
+            }
+
+            if (ReadFileState(FilePath) != _fileState)
+            {
+                throw new SevenZipException(Tr.Get("errors.engine.changedOutside"));
+            }
+
+            ArchiveWriter.SetComment(_library, this, comment ?? string.Empty, progress, cancellationToken);
         }
     }
 
@@ -227,14 +260,30 @@ public sealed unsafe class SevenZipArchive : IDisposable
         }
     }
 
-    private static List<ArchiveFormat> FindCandidates(SevenZipLibrary library, string path, Stream stream) =>
-        library.Formats
+    private static List<ArchiveFormat> FindCandidates(SevenZipLibrary library, string path, Stream stream)
+    {
+        List<ArchiveFormat> candidates = [.. library.Formats
             .Select(format => (Format: format,
                 Score: (format.MatchesSignature(stream) ? 2 : 0) + (format.MatchesExtension(path) ? 1 : 0)))
             .Where(c => c.Score > 0)
             .OrderByDescending(c => c.Score)
-            .Select(c => c.Format)
-            .ToList();
+            .Select(c => c.Format)];
+
+        // The archive in a self-extracting file is of more use than the parts of the program before it.
+        if (IsProgram(stream) && library.Formats.FirstOrDefault(f => f.Profile is { CanSelfExtract: true }) is { } inside && !candidates.Contains(inside))
+        {
+            candidates.Insert(0, inside);
+        }
+
+        return candidates;
+    }
+
+    private static bool IsProgram(Stream stream)
+    {
+        Span<byte> start = stackalloc byte[2];
+        stream.Position = 0;
+        return stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false) == start.Length && start.SequenceEqual("MZ"u8);
+    }
 
     private static SevenZipArchive? TryOpen(SevenZipLibrary library, string path, ArchiveFormat format,
         Volumes volumes, string? password, CancellationToken cancellationToken)
@@ -293,25 +342,31 @@ public sealed unsafe class SevenZipArchive : IDisposable
             ArchiveEntry[] items = indices is null ? [.. Entries] : [.. indices.Select(i => Entries[(int)i])];
             IReadOnlyList<ArchiveEntry>[] shares = ExtractShares.Divide(items, Format, Password is not null, destination, options, placement);
             string? downloadMark = destination is null ? null : DownloadMark.Read(FilePath);
+            PendingLinks? links = destination is null ? null : new PendingLinks(destination, options);
+            OperationSummary summary;
             if (shares.Length > 1 && TryOpenCopies(shares.Length - 1, cancellationToken) is { } copies)
             {
                 try
                 {
-                    return RunShares(shares, copies, destination, options, placement, downloadMark, progress, cancellationToken);
+                    summary = RunShares(shares, copies, destination, options, placement, links, downloadMark, progress, cancellationToken);
                 }
                 finally
                 {
                     copies.ForEach(c => c.Dispose());
                 }
             }
+            else
+            {
+                summary = RunOne(_archive, _volumes, indices, destination, options, placement, links, downloadMark, progress, cancellationToken);
+            }
 
-            return RunOne(_archive, _volumes, indices, destination, options, placement, downloadMark, progress, cancellationToken);
+            return links?.Create(summary, cancellationToken) ?? summary;
         }
     }
 
     /// <summary>Extracts each share on a thread of its own: the first with this archive, the others with a copy.</summary>
     private OperationSummary RunShares(IReadOnlyList<ArchiveEntry>[] shares, List<Copy> copies, string? destination, ExtractOptions options,
-        ExtractPlacement placement, string? downloadMark, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+        ExtractPlacement placement, PendingLinks? links, string? downloadMark, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         ulong total = shares.SelectMany(s => s).Aggregate(0ul, (sum, e) => unchecked(sum + (ulong)(e.Size ?? 0)));
         SharedProgress? shared = progress is null ? null : new SharedProgress(progress, total);
@@ -342,7 +397,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
                 // The engine requires ascending indices.
                 uint[] indices = [.. shares[number].Select(e => (uint)e.Index).Order()];
                 using SharedProgress.Part? part = shared?.AddPart();
-                summaries[number] = RunOne(archive, volumes, indices, destination, options, placement, downloadMark, part, stop.Token);
+                summaries[number] = RunOne(archive, volumes, indices, destination, options, placement, links, downloadMark, part, stop.Token);
             }
             catch (Exception e)
             {
@@ -354,10 +409,10 @@ public sealed unsafe class SevenZipArchive : IDisposable
     }
 
     private OperationSummary RunOne(IInArchive archive, Volumes volumes, uint[]? indices, string? destination, ExtractOptions options,
-        ExtractPlacement placement, string? downloadMark, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+        ExtractPlacement placement, PendingLinks? links, string? downloadMark, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         var context = new OperationContext(_library, Password, cancellationToken);
-        using var callback = new ExtractCallback(context, Entries, destination, options, placement, downloadMark, progress);
+        using var callback = new ExtractCallback(context, Entries, destination, options, placement, links, downloadMark, progress);
         volumes.Context = context;
         try
         {
@@ -476,27 +531,8 @@ public sealed unsafe class SevenZipArchive : IDisposable
         }
 
         // A zip file does not say how its comment is encoded. The engine assumes an old code page, but most are UTF-8 today.
-        return Format.Name == "zip" && !Ascii.IsValid(comment) && ReadZipComment(_volumes.First) is { } bytes && Utf8.IsValid(bytes)
+        return Format.Name == "zip" && !Ascii.IsValid(comment) && ZipComment.Read(_volumes.First) is { } bytes && Utf8.IsValid(bytes)
             ? Encoding.UTF8.GetString(bytes) : comment;
-    }
-
-    /// <summary>Finds the comment at the end of a zip file, or returns null.</summary>
-    private static byte[]? ReadZipComment(Stream file)
-    {
-        const int recordLength = 22;
-        var end = new byte[Math.Min(file.Length, recordLength + ushort.MaxValue)];
-        file.Position = file.Length - end.Length;
-        file.ReadExactly(end);
-        for (int start = end.Length - recordLength; start >= 0; start--)
-        {
-            ReadOnlySpan<byte> record = end.AsSpan(start);
-            if (record.StartsWith("PK\x05\x06"u8) && BinaryPrimitives.ReadUInt16LittleEndian(record[20..]) == record.Length - recordLength)
-            {
-                return record[recordLength..].ToArray();
-            }
-        }
-
-        return null;
     }
 
     private T ReadArchiveProperty<T>(PropId id, Func<PropVariant, T> convert) =>
@@ -514,44 +550,106 @@ public sealed unsafe class SevenZipArchive : IDisposable
         var entries = new List<ArchiveEntry>(checked((int)count));
         for (uint i = 0; i < count; i++)
         {
-            entries.Add(ReadEntry(i));
+            entries.Add(ReadEntry(i, entries.Count > 0 ? entries[^1].Method : null));
         }
 
         return entries;
     }
 
-    private ArchiveEntry ReadEntry(uint index)
+    /// <param name="index">Number of the item.</param>
+    /// <param name="knownMethod">Method of the item before, which most often is the same text.</param>
+    private ArchiveEntry ReadEntry(uint index, string? knownMethod)
     {
-        T Get<T>(PropId id, Func<PropVariant, T> convert) =>
-            Read(p => _archive.GetProperty(index, id, (PropVariant*)p), convert);
-
-        uint attributes = (uint)(Get(PropId.Attrib, v => v.AsUInt64()) ?? 0);
-        uint? unixMode = (uint?)Get(PropId.PosixAttrib, v => v.AsUInt64())
+        uint attributes = (uint)(ReadNumber(index, PropId.Attrib) ?? 0);
+        uint? unixMode = (uint?)ReadNumber(index, PropId.PosixAttrib)
             ?? ((attributes & UnixExtensionFlag) != 0 ? attributes >> 16 : null);
-        bool isLink = (unixMode & UnixTypeMask) == UnixTypeLink
+        string? linkTarget = ReadText(index, PropId.SymLink) is { Length: > 0 } target ? target : null;
+        bool isSymbolicLink = (unixMode & UnixTypeMask) == UnixTypeLink || linkTarget is not null;
+        bool isLink = isSymbolicLink
             || (attributes & WindowsReparsePoint) != 0
-            || !string.IsNullOrEmpty(Get(PropId.SymLink, v => v.AsString()))
-            || !string.IsNullOrEmpty(Get(PropId.HardLink, v => v.AsString()));
+            || !string.IsNullOrEmpty(ReadText(index, PropId.HardLink));
 
         // Single-file formats such as xz store no name.
-        string path = Get(PropId.Path, v => v.AsString()) is { Length: > 0 } stored ? stored : DefaultName();
+        string path = ReadText(index, PropId.Path) is { Length: > 0 } stored ? stored : DefaultName();
 
         return new ArchiveEntry(
             (int)index,
             path,
-            Get(PropId.IsDir, v => v.AsBool()) ?? false,
-            (long?)Get(PropId.Size, v => v.AsUInt64()),
-            (long?)Get(PropId.PackSize, v => v.AsUInt64()),
-            Get(PropId.MTime, v => v.AsDateTimeUtc()),
-            Get(PropId.Encrypted, v => v.AsBool()) ?? false,
-            (uint?)Get(PropId.Crc, v => v.AsUInt64()),
-            Get(PropId.Method, v => v.AsString()),
+            ReadFlag(index, PropId.IsDir),
+            (long?)ReadNumber(index, PropId.Size),
+            (long?)ReadNumber(index, PropId.PackSize),
+            ReadTime(index, PropId.MTime),
+            ReadFlag(index, PropId.Encrypted),
+            (uint?)ReadNumber(index, PropId.Crc),
+            ReadText(index, PropId.Method, knownMethod),
             isLink,
             (UnixFileMode?)(unixMode & 0xFFF))
         {
-            Comment = Get(PropId.Comment, v => v.AsString()) is { Length: > 0 } comment ? comment : null,
-            IsSpecial = (Get(PropId.IsAltStream, v => v.AsBool()) ?? false) || (Get(PropId.IsAnti, v => v.AsBool()) ?? false),
+            Comment = ReadText(index, PropId.Comment) is { Length: > 0 } comment ? comment : null,
+            IsSpecial = ReadFlag(index, PropId.IsAltStream) || ReadFlag(index, PropId.IsAnti),
+            IsSymbolicLink = isSymbolicLink,
+            LinkTarget = linkTarget,
         };
+    }
+
+    // These run many times for each item of an archive, so they do without delegates.
+    private ulong? ReadNumber(uint index, PropId id)
+    {
+        PropVariant value = default;
+        ReadItemProperty(index, id, &value);
+        ulong? result = value.AsUInt64();
+        ClearIfNeeded(&value);
+        return result;
+    }
+
+    private bool ReadFlag(uint index, PropId id)
+    {
+        PropVariant value = default;
+        ReadItemProperty(index, id, &value);
+        bool result = value.AsBool() ?? false;
+        ClearIfNeeded(&value);
+        return result;
+    }
+
+    private DateTime? ReadTime(uint index, PropId id)
+    {
+        PropVariant value = default;
+        ReadItemProperty(index, id, &value);
+        DateTime? result = value.AsDateTimeUtc();
+        ClearIfNeeded(&value);
+        return result;
+    }
+
+    private string? ReadText(uint index, PropId id, string? known = null)
+    {
+        PropVariant value = default;
+        ReadItemProperty(index, id, &value);
+        try
+        {
+            return value.AsString(known);
+        }
+        finally
+        {
+            ClearIfNeeded(&value);
+        }
+    }
+
+    private void ReadItemProperty(uint index, PropId id, PropVariant* value)
+    {
+        int hr = _archive.GetProperty(index, id, value);
+        if (hr != HResult.Ok)
+        {
+            _library.Clear(value);
+            throw new SevenZipException(Tr.Get("errors.engine.detailsFailed"), hr);
+        }
+    }
+
+    private void ClearIfNeeded(PropVariant* value)
+    {
+        if (value->MayOwnMemory)
+        {
+            _library.Clear(value);
+        }
     }
 
     private string DefaultName()

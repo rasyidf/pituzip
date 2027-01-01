@@ -8,6 +8,8 @@ using PituZip.App.ViewModels;
 using PituZip.App.Views;
 using PituZip.Engine;
 
+using Rasyidf.Localization;
+
 namespace PituZip.App.Tests;
 
 public sealed class ProgressTests : AppTestBase
@@ -60,6 +62,27 @@ public sealed class ProgressTests : AppTestBase
     }
 
     [Fact]
+    public void Counting_files_opens_the_window_before_there_is_a_total()
+    {
+        var progress = new ProgressViewModel(_clock);
+        progress.Begin("Analyzing…", countsBytes: false);
+        _clock.Advance(60);
+        progress.Update(new OperationProgress(1234, 0, "photos/a.jpg"), openWindow: true);
+        Assert.True(progress is { IsWindowOpen: true, IsTotalUnknown: true, CountsBytes: false, FileName: "photos/a.jpg" });
+        Assert.Equal(Tr.Count("common.count.files", 1234), progress.SizeText);
+
+        // Then samples are compressed, with a total. The minute of counting does not make the estimate longer.
+        progress.Update(new OperationProgress(1, 100, "b"), openWindow: true);
+        _clock.Advance(1);
+        progress.Update(new OperationProgress(11, 100, "b"), openWindow: true);
+        Assert.Equal((11, false, "", "–", "10 seconds"),
+            (progress.TotalPercent, progress.IsTotalUnknown, progress.SizeText, progress.SpeedText, progress.RemainingText));
+
+        progress.Begin("Testing…");
+        Assert.True(progress.CountsBytes);
+    }
+
+    [Fact]
     public void Estimates_speed_and_time()
     {
         var progress = new ProgressViewModel(_clock);
@@ -104,14 +127,20 @@ public sealed class ProgressTests : AppTestBase
         string source = Path.Combine(Home, "big.bin"), target = Path.Combine(Root, "big.7z");
         File.WriteAllBytes(source, content);
         Dialogs.Compress = new CompressRequest(target, "7z", CompressionStrength.Fast, null, false);
-        Task work = ViewModel.AddOrCompressAsync([source]);
-        while (ViewModel.Progress.IsTotalUnknown || !ViewModel.IsBusy)
-        {
-            Assert.False(work.IsCompleted);
-            await Task.Delay(5, TestContext.Current.CancellationToken);
-        }
 
-        ViewModel.TogglePauseCommand.Execute(null);
+        // Pauses as the step begins. A slow computer could finish all of it before a test that waits for progress gets its turn.
+        var held = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        ViewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ViewModel.IsBusy) && ViewModel.IsBusy && ViewModel.Status.StartsWith("Creating", StringComparison.Ordinal)
+                && !held.Task.IsCompleted)
+            {
+                ViewModel.TogglePauseCommand.Execute(null);
+                held.SetResult();
+            }
+        };
+        Task work = ViewModel.AddOrCompressAsync([source]);
+        await held.Task.WaitAsync(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
         Assert.StartsWith("Paused", ViewModel.Status);
 
         // Threads finish what they are working on, then nothing is written any more.

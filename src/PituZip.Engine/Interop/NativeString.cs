@@ -15,7 +15,10 @@ internal static unsafe class NativeString
     public static byte[] ReadBytes(nint bstr) =>
         bstr == 0 ? [] : new ReadOnlySpan<byte>((void*)bstr, checked((int)*((uint*)bstr - 1))).ToArray();
 
-    public static string Read(nint bstr)
+    /// <summary>Reads a BSTR.</summary>
+    /// <param name="bstr">The string, or 0 for an empty one.</param>
+    /// <param name="known">A string that is returned instead of a new one if it is the same text.</param>
+    public static string Read(nint bstr, string? known = null)
     {
         if (bstr == 0)
         {
@@ -23,9 +26,14 @@ internal static unsafe class NativeString
         }
 
         int byteLength = checked((int)*((uint*)bstr - 1));
-        return CharSize == 2
-            ? new string((char*)bstr, 0, byteLength / 2)
-            : DecodeWide(new ReadOnlySpan<uint>((void*)bstr, byteLength / 4));
+        if (CharSize == 2)
+        {
+            var text = new ReadOnlySpan<char>((void*)bstr, byteLength / 2);
+            return known is not null && text.SequenceEqual(known) ? known : new string(text);
+        }
+
+        var units = new ReadOnlySpan<uint>((void*)bstr, byteLength / 4);
+        return known is not null && IsSame(units, known) ? known : DecodeWide(units);
     }
 
     /// <summary>Reads a zero-terminated wchar_t string.</summary>
@@ -49,6 +57,17 @@ internal static unsafe class NativeString
     // UTF-32 decoder would replace. Passing units up to 0xFFFF through as-is rejoins the pairs.
     internal static string DecodeWide(ReadOnlySpan<uint> units)
     {
+        if (!units.ContainsAnyExceptInRange(0u, 0xFFFFu))
+        {
+            return string.Create(units.Length, units, static (chars, source) =>
+            {
+                for (int i = 0; i < chars.Length; i++)
+                {
+                    chars[i] = (char)source[i];
+                }
+            });
+        }
+
         var result = new StringBuilder(units.Length);
         foreach (uint unit in units)
         {
@@ -63,6 +82,24 @@ internal static unsafe class NativeString
         }
 
         return result.ToString();
+    }
+
+    private static bool IsSame(ReadOnlySpan<uint> units, string text)
+    {
+        if (units.Length != text.Length)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < units.Length; i++)
+        {
+            if (units[i] != text[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Allocates a BSTR that the engine will free.</summary>

@@ -54,6 +54,7 @@ public sealed class DetailsAndOptionsTests : AppTestBase
         Assert.Equal("1 file, 1 folder", Detail("Contains"));
         Start.SelectedItems = [Start.Items.Single(i => i.Name == "a.zip")];
         Assert.True(ViewModel.Details.IsArchive);
+        Assert.Equal("ZIP file", ViewModel.Details.Kind);
         Assert.Equal(Home, Detail("Location"));
 
         await ViewModel.CopyPathCommand.ExecuteAsync(null);

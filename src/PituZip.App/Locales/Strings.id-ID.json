@@ -13,6 +13,8 @@
       "cancel": "Batal",
       "close": "Tutup",
       "closeArchive": "Tutup arsip",
+      "comment": "Komentar…",
+      "convert": "Konversi…",
       "copy": "Salin",
       "copyPath": "Salin jalur",
       "createSha256": "Buat berkas SHA-256",
@@ -184,6 +186,10 @@
       "titleAll": "Checksum",
       "titleOne": "Checksum {0}"
     },
+    "comment": {
+      "hint": "Siapa pun yang memiliki arsip dapat membacanya, juga tanpa kata sandi. Kosongkan untuk menghapusnya.",
+      "title": "Komentar arsip"
+    },
     "compress": {
       "buttons": {
         "create": "Buat"
@@ -196,16 +202,20 @@
         "path": "Masukkan jalur lengkap dengan nama berkas.",
         "split": "Masukkan ukuran bagian dengan satuan, seperti 100 MB. Terkecil 64 KB."
       },
-      "groups": {
-        "format": "Format dan kompresi"
+      "existing": {
+        "add": "Tambahkan dan ganti file",
+        "newer": "Tambahkan hanya file baru dan yang lebih baru",
+        "replace": "Ganti"
       },
       "heading": "Kompres {0} ke:",
       "hints": {
+        "commentZip": "Hanya arsip zip yang bisa memiliki komentar.",
         "fileName": "Berkas akan bernama {0}.",
         "memory": "Perlu sekitar {0} memori untuk membuat dan {1} untuk mengekstrak."
       },
       "labels": {
         "dictionary": "Kamus",
+        "existing": "Jika arsip sudah ada",
         "modelOrder": "Orde model",
         "parameters": "Parameter 7-Zip",
         "passwordOptional": "Kata sandi (opsional)",
@@ -213,15 +223,18 @@
         "repeatPassword": "Ulangi kata sandi",
         "solidBlock": "Ukuran blok solid",
         "split": "Bagi menjadi bagian sebesar",
+        "stamp": "Tanggal pada nama",
         "threads": "Thread CPU",
         "wordSize": "Ukuran kata"
       },
       "options": {
         "hideNames": "Sembunyikan nama berkas",
+        "selfExtracting": "Ekstrak sendiri (.exe)",
         "skipSystemFiles": "Lewati berkas sistem",
         "solid": "Arsip solid",
         "sort": "Urutkan berkas menurut tipe",
-        "test": "Uji arsip setelah selesai"
+        "test": "Uji arsip setelah selesai",
+        "trash": "Pindahkan file asli ke tempat sampah"
       },
       "placeholders": {
         "parameters": "Misalnya mc=1000"
@@ -243,18 +256,37 @@
         "dictionary": "Makin besar membuat arsip makin kecil, tetapi perlu lebih banyak memori untuk membuat dan mengekstrak",
         "hideNames": "Tanpa kata sandi, tidak ada yang dapat melihat isi arsip",
         "parameters": "Sama seperti di kotak Parameter 7-Zip atau setelah opsi -m. Ini menggantikan pilihan di atas",
+        "selfExtracting": "Program Windows yang mengekstrak dirinya sendiri. Tidak berjalan di sistem lain, dan Windows mungkin memberi peringatan karena tidak ditandatangani",
         "skipSystemFiles": ".DS_Store, Thumbs.db, dan berkas serupa",
         "solid": "Lebih kecil, tetapi lebih lambat untuk mengekstrak atau mengubah satu berkas",
         "solidBlock": "Seberapa banyak yang dikompres bersama. Blok lebih kecil lebih cepat untuk mengekstrak satu berkas",
         "sort": "Sering lebih kecil untuk beberapa versi berkas yang sama, tetapi kadang lebih besar",
         "split": "Ukuran dengan satuan, seperti 100 MB. Kosongkan untuk satu berkas",
+        "trash": "Hanya jika arsip baru berisi semuanya dan lulus pengujian. Tidak bisa jika hanya file yang lebih baru ditambahkan",
         "wordSize": "Makin besar dapat membuat arsip sedikit lebih kecil, tetapi lebih lama"
       },
       "title": "Arsip baru",
       "values": {
         "automatic": "Otomatis",
+        "noStamp": "Tidak ada",
         "ppmd": "PPMd (untuk teks)",
         "wholeFile": "{0} (untuk seluruh berkas)"
+      }
+    },
+    "convert": {
+      "beside": "Setiap arsip baru diletakkan di samping yang lama.",
+      "button": "Konversi",
+      "exists": "File dengan nama ini sudah ada. Masukkan nama lain.",
+      "heading": "Konversi {0} menjadi:",
+      "headingSeveral": "Konversi {0}:",
+      "isOld": "Ini adalah arsip yang akan dikonversi. Masukkan nama lain, atau pindahkan arsip lama ke tempat sampah.",
+      "title": "Konversi",
+      "trashOne": "Pindahkan arsip lama ke tempat sampah",
+      "trashSeveral": "Pindahkan arsip-arsip lama ke tempat sampah",
+      "unprotected": {
+        "button": "Konversi tanpa kata sandi",
+        "message": "{0} memiliki kata sandi, tetapi arsip baru tidak. Siapa pun bisa membukanya.",
+        "title": "Tanpa kata sandi"
       }
     },
     "delete": {
@@ -296,6 +328,11 @@
         "patterns": "Pola untuk berkas atau folder, dipisahkan titik koma"
       },
       "titleSeveral": "{0}, masing-masing di foldernya sendiri,"
+    },
+    "memory": {
+      "button": "Lanjutkan",
+      "message": "{0} memerlukan sekitar {1} memori untuk diekstrak. Komputer ini memiliki {2}. Komputer bisa menjadi sangat lambat, atau aplikasi tertutup. Lanjutkan hanya jika Anda memercayai asal arsip ini.",
+      "title": "Perlu banyak memori"
     },
     "openProgram": {
       "message": "{0} mungkin berupa program atau skrip. Buka hanya jika Anda memercayai asal arsip ini. Seluruh arsip diekstrak ke folder sementara terlebih dahulu agar program menemukan berkasnya.",
@@ -460,18 +497,24 @@
   "errors": {
     "batch": {
       "damaged": "rusak, sebagian item mungkin hilang",
+      "needsMemory": "dilewati karena memerlukan sekitar {0} memori",
       "needsPassword": "dilewati karena memerlukan kata sandi"
     },
     "checksums": {
       "listTooLarge": "{0} terlalu besar untuk sebuah daftar checksum."
     },
+    "convert": {
+      "incomplete": "tidak dikonversi, karena tidak semuanya bisa diekstrak dan dikemas lagi",
+      "oldStays": "arsip lama tetap ada, karena yang baru tidak berisi semuanya",
+      "unprotected": "tidak dikonversi, karena arsip baru tidak akan memiliki kata sandi"
+    },
     "copy": {
       "intoItself": "Folder tidak dapat disalin ke dalam dirinya sendiri.",
-      "linkSkipped": "{0}: tautan, dilewati",
       "message": "{0} tidak dapat disalin:"
     },
     "create": {
       "cannotEncrypt": {
+        "existing": "{0} tidak memiliki kata sandi, jadi tidak semua file akan terlindungi. Tidak ada yang ditambahkan. Kosongkan kata sandi, atau buat arsip baru.",
         "noPassword": "Masukkan kata sandi untuk mengenkripsi arsip.",
         "split": "Arsip dengan enkripsi ini tidak dapat dibagi menjadi beberapa bagian.",
         "title": "Tidak dapat mengenkripsi"
@@ -499,6 +542,8 @@
       "alreadyExists": "'{0}' sudah ada.",
       "changedOutside": "Arsip telah diubah oleh program lain. Buka lagi terlebih dahulu.",
       "checkFailed": "Arsip baru tidak lolos pemeriksaan dan dibuang.",
+      "commentTooLong": "Komentar terlalu panjang. Maksimal {0} KB.",
+      "commentUnsupported": "Arsip {0} tidak bisa memiliki komentar.",
       "createUnsupported": "Pembuatan arsip {0} tidak didukung.",
       "detailsFailed": "Tidak dapat membaca detail arsip",
       "duplicateName": "Dua item memiliki nama yang sama.",
@@ -512,6 +557,7 @@
       "methodUnsupported": "{0} tidak dapat digunakan dengan arsip {1}.",
       "nameInArchive": "'{0}' sudah ada di dalam arsip.",
       "noPasswords": "Arsip {0} tidak dapat memiliki kata sandi.",
+      "noSfxModule": "Program untuk file ekstrak sendiri (7z.sfx) tidak ditemukan.",
       "notAParameter": "'{0}' bukan parameter. Tuliskan sebagai nama=nilai, dipisahkan spasi.",
       "notAnArchive": "'{0}' bukan arsip yang didukung, atau rusak.",
       "notEditable": "Arsip ini tidak dapat diubah.",
@@ -519,6 +565,8 @@
       "operationFailed": "Operasi gagal",
       "passwordRequired": "Kata sandi diperlukan.",
       "settingsRejected": "Pengaturan kompresi ditolak",
+      "sfxTooLarge": "Windows tidak bisa menjalankan program yang lebih besar dari 4 GB. Buat arsip biasa saja.",
+      "sfxUnsupported": "Hanya arsip 7z dalam satu file yang bisa mengekstrak sendiri.",
       "wholeDrive": "Seluruh drive tidak dapat ditambahkan.",
       "writeFailed": "Arsip tidak dapat ditulis",
       "wrongPassword": "Kata sandi salah, atau arsip rusak.",
@@ -535,6 +583,7 @@
       "exists": "sudah ada, berkas yang ada dipertahankan",
       "link": "tautan, dilewati",
       "linkOnTheWay": "Sebuah folder di jalurnya adalah tautan.",
+      "linkOutside": "Tautan ini mengarah ke luar folder.",
       "message": "{0} berhasil. {1} gagal:",
       "readFailed": "tidak dapat dibaca",
       "special": "item khusus, dilewati",
@@ -550,7 +599,14 @@
       "missing": "{0} tidak ada.",
       "noApp": "Tidak ada aplikasi di komputer ini yang dapat membuka {0}."
     },
-    "title": "Terjadi kesalahan"
+    "title": "Terjadi kesalahan",
+    "trash": {
+      "failed": "{0} tidak bisa dipindahkan ke tempat sampah. {1}",
+      "incomplete": "Arsip baru tidak berisi semuanya, atau tidak lulus pengujian.",
+      "isInside": "Arsip baru berada di dalam salah satu folder yang akan dipindahkan ke tempat sampah.",
+      "noGio": "Program gio tidak ditemukan.",
+      "title": "File asli tetap ada"
+    }
   },
   "extracting": {
     "overwrite": {
@@ -745,11 +801,13 @@
     },
     "title": "Preset",
     "values": {
+      "dated": "tanggal pada nama",
       "dictionary": "kamus {0} MB",
       "missingFormat": "{0} (tidak ada)",
       "namesHidden": "nama disembunyikan",
       "notSolid": "berkas terpisah",
       "parts": "bagian {0}",
+      "selfExtracting": "ekstrak sendiri",
       "tested": "diuji"
     }
   },
@@ -834,6 +892,7 @@
       "checksum": "Tampilkan, tulis, dan periksa checksum",
       "closeArchive": "Tutup arsip dan tampilkan foldernya",
       "compress": "Masukkan item yang dipilih ke arsip baru",
+      "convert": "Tulis ulang arsip dalam format lain, atau dengan kompresi atau kata sandi lain",
       "copyFiles": "Salin berkas",
       "create": "Buat arsip",
       "darkMode": "Gunakan mode gelap",
@@ -1043,6 +1102,8 @@
       "adding": "Menambahkan ke {0}…",
       "analyzing": "Menganalisis {0}…",
       "checking": "Memeriksa berkas…",
+      "commenting": "Mengubah komentar {0}…",
+      "converting": "Mengonversi {0}…",
       "copying": "Menyalin {0}…",
       "creating": "Membuat {0}…",
       "deleting": "Menghapus dari {0}…",
@@ -1064,8 +1125,11 @@
     "done": {
       "added": "{0} telah ditambahkan",
       "checksumsCreated": "{0} telah dibuat untuk {1}",
+      "commentRemoved": "Komentar dihapus",
+      "commentSaved": "Komentar disimpan",
       "compressed": "{0} telah dikompres",
       "compressedInto": "{0} telah dikompres menjadi {1}",
+      "converted": "{0} dikonversi",
       "copied": "{0} telah disalin",
       "deleted": "{0} telah dihapus",
       "extracted": "{0} telah diekstrak",
@@ -1073,6 +1137,7 @@
       "extractedTo": "{0} telah diekstrak ke {1}",
       "extractedToSeparate": "{0} telah diekstrak ke folder terpisah",
       "opened": "{0} telah dibuka",
+      "originalsInTrash": "{0} dibuat dan file asli dipindahkan ke tempat sampah",
       "partly": "{0} dari {1} tanpa masalah",
       "pasted": "{0} telah ditempel",
       "renamed": "{0} diganti nama menjadi {1}",

@@ -13,6 +13,8 @@
       "cancel": "取消",
       "close": "关闭",
       "closeArchive": "关闭压缩包",
+      "comment": "注释…",
+      "convert": "转换…",
       "copy": "复制",
       "copyPath": "复制路径",
       "createSha256": "创建 SHA-256 文件",
@@ -184,6 +186,10 @@
       "titleAll": "校验和",
       "titleOne": "{0} 校验和"
     },
+    "comment": {
+      "hint": "任何拥有此压缩包的人都能看到，即使没有密码。留空可将其删除。",
+      "title": "压缩包注释"
+    },
     "compress": {
       "buttons": {
         "create": "创建"
@@ -196,16 +202,20 @@
         "path": "请输入包含文件名的完整路径。",
         "split": "请输入带单位的分卷大小，例如 100 MB。最小为 64 KB。"
       },
-      "groups": {
-        "format": "格式和压缩"
+      "existing": {
+        "add": "添加并替换文件",
+        "newer": "仅添加新文件和较新的文件",
+        "replace": "替换"
       },
       "heading": "将 {0} 压缩到：",
       "hints": {
+        "commentZip": "只有 zip 压缩包可以有注释。",
         "fileName": "文件将命名为 {0}。",
         "memory": "创建约需 {0} 内存，解压约需 {1}。"
       },
       "labels": {
         "dictionary": "字典大小",
+        "existing": "如果压缩包已存在",
         "modelOrder": "模型阶数",
         "parameters": "7-Zip 参数",
         "passwordOptional": "密码（可选）",
@@ -213,15 +223,18 @@
         "repeatPassword": "重复密码",
         "solidBlock": "固实数据大小",
         "split": "分卷大小",
+        "stamp": "名称中的日期",
         "threads": "CPU 线程数",
         "wordSize": "单词大小"
       },
       "options": {
         "hideNames": "同时隐藏文件名",
+        "selfExtracting": "自解压 (.exe)",
         "skipSystemFiles": "排除系统文件",
         "solid": "将文件一起压缩",
         "sort": "按类型对文件排序",
-        "test": "完成后测试压缩包"
+        "test": "完成后测试压缩包",
+        "trash": "将原文件移到废纸篓"
       },
       "placeholders": {
         "parameters": "例如 mc=1000"
@@ -243,18 +256,37 @@
         "dictionary": "越大压缩包越小，但创建和解压需要更多内存",
         "hideNames": "没有密码，任何人都看不到压缩包的内容",
         "parameters": "与 7-Zip 的“参数”框或 -m 开关后的内容相同。它们会取代上面的选项",
+        "selfExtracting": "可自行解压的 Windows 程序。无法在其他系统上运行，并且由于没有签名，Windows 可能会发出警告",
         "skipSystemFiles": ".DS_Store、Thumbs.db 及类似文件",
         "solid": "更小，但解压或修改单个文件较慢",
         "solidBlock": "一起压缩的数据量。较小的块解压单个文件更快",
         "sort": "对同一文件的多个版本通常更小，但有时更大",
         "split": "带单位的大小，例如 100 MB。留空则为单个文件",
+        "trash": "仅当新压缩包包含全部内容并通过测试时才会执行。仅添加较新的文件时不可用",
         "wordSize": "越大可能使压缩包略小，但耗时更长"
       },
       "title": "新建压缩包",
       "values": {
         "automatic": "自动",
+        "noStamp": "无",
         "ppmd": "PPMd（适合文本）",
         "wholeFile": "{0}（整个文件）"
+      }
+    },
+    "convert": {
+      "beside": "每个新压缩包都放在旧压缩包旁边。",
+      "button": "转换",
+      "exists": "已存在同名文件。请输入其他名称。",
+      "heading": "将 {0} 转换为：",
+      "headingSeveral": "转换 {0}：",
+      "isOld": "这是要转换的压缩包。请输入其他名称，或将旧压缩包移到废纸篓。",
+      "title": "转换",
+      "trashOne": "将旧压缩包移到废纸篓",
+      "trashSeveral": "将所有旧压缩包移到废纸篓",
+      "unprotected": {
+        "button": "不使用密码转换",
+        "message": "{0} 有密码，但新压缩包没有密码。任何人都可以打开它。",
+        "title": "没有密码"
       }
     },
     "delete": {
@@ -296,6 +328,11 @@
         "patterns": "文件或文件夹的匹配模式，用分号分隔"
       },
       "titleSeveral": "{0}（各自放入单独的文件夹）"
+    },
+    "memory": {
+      "button": "继续",
+      "message": "解压 {0} 约需 {1} 内存。此电脑的内存为 {2}。电脑可能会变得很慢，或者应用可能会关闭。请仅在您信任压缩包来源时继续。",
+      "title": "需要大量内存"
     },
     "openProgram": {
       "message": "{0} 可能是程序或脚本。请仅在您信任压缩包来源时打开。整个压缩包会先解压到临时文件夹，以便程序找到所需文件。",
@@ -460,18 +497,24 @@
   "errors": {
     "batch": {
       "damaged": "已损坏，可能缺少部分项目",
+      "needsMemory": "已跳过，因为约需 {0} 内存",
       "needsPassword": "已跳过，因为需要密码"
     },
     "checksums": {
       "listTooLarge": "{0} 太大，不可能是校验和列表。"
     },
+    "convert": {
+      "incomplete": "未转换，因为无法将全部内容解压并重新压缩",
+      "oldStays": "保留了旧压缩包，因为新压缩包未包含全部内容",
+      "unprotected": "未转换，因为新压缩包将没有密码"
+    },
     "copy": {
       "intoItself": "无法将文件夹复制到其自身中。",
-      "linkSkipped": "{0}：链接，已跳过",
       "message": "{0}无法复制："
     },
     "create": {
       "cannotEncrypt": {
+        "existing": "{0} 没有密码，因此无法保护所有文件。未添加任何内容。请将密码留空，或创建新的压缩包。",
         "noPassword": "请输入用于加密压缩包的密码。",
         "split": "使用此加密方式的压缩包无法分卷。",
         "title": "无法加密"
@@ -499,6 +542,8 @@
       "alreadyExists": "“{0}”已存在。",
       "changedOutside": "压缩包已被其他程序修改。请先重新打开。",
       "checkFailed": "新压缩包未通过检查，已被丢弃。",
+      "commentTooLong": "注释过长。最多 {0} KB。",
+      "commentUnsupported": "{0} 压缩包不能有注释。",
       "createUnsupported": "不支持创建 {0} 压缩包。",
       "detailsFailed": "无法读取压缩包的详细信息",
       "duplicateName": "两个项目重名。",
@@ -512,6 +557,7 @@
       "methodUnsupported": "{0} 不适用于 {1} 压缩包。",
       "nameInArchive": "“{0}”已存在于压缩包中。",
       "noPasswords": "{0} 压缩包不能设置密码。",
+      "noSfxModule": "缺少用于自解压文件的程序 (7z.sfx)。",
       "notAParameter": "“{0}”不是参数。请写成 名称=值，并用空格分隔。",
       "notAnArchive": "“{0}”不是受支持的压缩包，或已损坏。",
       "notEditable": "无法编辑此压缩包。",
@@ -519,6 +565,8 @@
       "operationFailed": "操作失败",
       "passwordRequired": "需要密码。",
       "settingsRejected": "压缩设置被拒绝",
+      "sfxTooLarge": "Windows 无法运行大于 4 GB 的程序。请改为创建普通压缩包。",
+      "sfxUnsupported": "只有未分卷的 7z 压缩包才能自解压。",
       "wholeDrive": "无法添加整个驱动器。",
       "writeFailed": "无法写入压缩包",
       "wrongPassword": "密码错误，或压缩包已损坏。",
@@ -535,6 +583,7 @@
       "exists": "已存在，保留了现有文件",
       "link": "链接，已跳过",
       "linkOnTheWay": "路径中的某个文件夹是链接。",
+      "linkOutside": "它指向文件夹之外。",
       "message": "{0}成功。{1}失败：",
       "readFailed": "无法读取",
       "special": "特殊项目，已跳过",
@@ -550,7 +599,14 @@
       "missing": "{0} 不存在。",
       "noApp": "此计算机上没有可打开 {0} 的应用。"
     },
-    "title": "出了点问题"
+    "title": "出了点问题",
+    "trash": {
+      "failed": "无法将 {0} 移到废纸篓。{1}",
+      "incomplete": "新压缩包未包含全部内容，或未通过测试。",
+      "isInside": "新压缩包位于将要移到废纸篓的某个文件夹中。",
+      "noGio": "缺少程序 gio。",
+      "title": "已保留原文件"
+    }
   },
   "extracting": {
     "overwrite": {
@@ -745,11 +801,13 @@
     },
     "title": "预设",
     "values": {
+      "dated": "名称含日期",
       "dictionary": "{0} MB 字典",
       "missingFormat": "{0}（缺失）",
       "namesHidden": "隐藏文件名",
       "notSolid": "文件单独压缩",
       "parts": "每卷 {0}",
+      "selfExtracting": "自解压",
       "tested": "测试"
     }
   },
@@ -834,6 +892,7 @@
       "checksum": "显示、写入和校验校验和",
       "closeArchive": "关闭压缩包并显示其所在文件夹",
       "compress": "将所选项目放入新的压缩包",
+      "convert": "以其他格式、压缩方式或密码重新写入压缩包",
       "copyFiles": "复制文件",
       "create": "创建压缩包",
       "darkMode": "使用深色模式",
@@ -1043,6 +1102,8 @@
       "adding": "正在添加到 {0}…",
       "analyzing": "正在分析 {0}…",
       "checking": "正在校验文件…",
+      "commenting": "正在更改 {0} 的注释…",
+      "converting": "正在转换 {0}…",
       "copying": "正在复制 {0}…",
       "creating": "正在创建 {0}…",
       "deleting": "正在从 {0} 中删除…",
@@ -1064,8 +1125,11 @@
     "done": {
       "added": "已添加 {0}",
       "checksumsCreated": "已为 {1}创建 {0}",
+      "commentRemoved": "已删除注释",
+      "commentSaved": "已保存注释",
       "compressed": "已压缩 {0}",
       "compressedInto": "已将 {0}压缩为 {1}",
+      "converted": "已转换 {0}",
       "copied": "已复制 {0}",
       "deleted": "已删除 {0}",
       "extracted": "已解压 {0}",
@@ -1073,6 +1137,7 @@
       "extractedTo": "已将 {0}解压到 {1}",
       "extractedToSeparate": "已将 {0}解压到各自的文件夹",
       "opened": "已打开 {0}",
+      "originalsInTrash": "已创建 {0}，并将原文件移到废纸篓",
       "partly": "{1}中的 {0} 个（无问题）",
       "pasted": "已粘贴 {0}",
       "renamed": "已将 {0} 重命名为 {1}",

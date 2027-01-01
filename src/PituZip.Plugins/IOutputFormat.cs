@@ -36,6 +36,15 @@ public enum FormatOptions
 
     /// <summary>Free text parameters.</summary>
     Parameters = 16,
+
+    /// <summary>Add to an existing archive instead of replacing it. The app does this with the engine, not with the format.</summary>
+    Update = 32,
+
+    /// <summary>A comment for the whole archive.</summary>
+    Comment = 64,
+
+    /// <summary>A Windows program that unpacks itself.</summary>
+    SelfExtracting = 128,
 }
 
 /// <summary>Everything a format needs to write one archive.</summary>

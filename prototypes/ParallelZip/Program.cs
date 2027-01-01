@@ -4,6 +4,9 @@ using System.Globalization;
 using PituZip.Engine;
 using PituZip.Prototypes.ParallelZip;
 
+// The deprecated writer is still needed to compare levels and sizes of pieces.
+#pragma warning disable CS0618
+
 // Usage: see README.md. Prints one Markdown table for creating and one for extracting.
 if (args is not [var source, var work, .. var rest] || !Path.Exists(source))
 {
@@ -39,9 +42,11 @@ foreach (SourceItem item in scan.Items.Where(i => !i.IsDirectory))
     ? [.. new[] { 128, 256, 512, 1024, 4096, 16384 }.Select(kb => ($"{kb} KiB pieces.zip", Prototype(6, kb << 10)))]
     :
     [
-        ("7-Zip zip level 1.zip", Engine(zip, CompressionStrength.Fastest)),
-        ("7-Zip zip level 5.zip", Engine(zip, CompressionStrength.Normal)),
-        ("7-Zip zip level 5, 1 thread.zip", Engine(zip, CompressionStrength.Normal, 1)),
+        ("7-Zip zip level 1.zip", Engine(zip, CompressionStrength.Fastest, "x=1")),
+        ("7-Zip zip level 5.zip", Engine(zip, CompressionStrength.Normal, "x=5")),
+        ("App zip Fastest.zip", Engine(zip, CompressionStrength.Fastest)),
+        ("App zip Normal.zip", Engine(zip, CompressionStrength.Normal)),
+        ("App zip Normal, 1 thread.zip", Engine(zip, CompressionStrength.Normal, threads: 1)),
         ("Prototype zip level 1.zip", Prototype(1)),
         ("Prototype zip level 6.zip", Prototype(6)),
         ("Prototype zip level 9.zip", Prototype(9)),
@@ -114,8 +119,9 @@ foreach ((string name, _) in extractors)
 
 return 0;
 
-Action<string> Engine(ArchiveFormat format, CompressionStrength strength, int? threads = null) => path =>
-    Check(library.Create(path, scan.Items, new CreateOptions(format) { Strength = strength, Threads = threads }));
+// A parameter makes the engine leave the work to the 7-Zip library.
+Action<string> Engine(ArchiveFormat format, CompressionStrength strength, string parameters = "", int? threads = null) => path =>
+    Check(library.Create(path, scan.Items, new CreateOptions(format) { Strength = strength, Parameters = parameters, Threads = threads }));
 
 Action<string> Prototype(int level, int chunk = 1 << 20) => path =>
 {

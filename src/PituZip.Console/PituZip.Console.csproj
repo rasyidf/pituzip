@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Windows does not let a program with windows use the terminal it was started from. The package has this one beside the app,
+       as PituZip.com, which a terminal prefers to PituZip.exe. Other systems do not need it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PituZip.ConsoleProgram</RootNamespace>
+    <ApplicationIcon>../../packaging/windows/PituZip.ico</ApplicationIcon>
+    <PublishAot>true</PublishAot>
+    <OptimizationPreference>Size</OptimizationPreference>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Rasyidf.Localization" />
+  </ItemGroup>
+
+  <!-- The command line is in English. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../PituZip.App/Locales/Strings.en-US.json" LogicalName="Strings.en-US.json" WithCulture="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../PituZip.CommandLine/PituZip.CommandLine.csproj" />
+  </ItemGroup>
+
+</Project>

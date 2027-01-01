@@ -9,6 +9,7 @@ internal sealed class PendingFile : IDisposable
     private readonly string _target;
     private readonly string _temporary;
     private readonly OverwriteMode _overwrite;
+    private bool _isMoved;
 
     private PendingFile(string target, string temporary, OverwriteMode overwrite, FileStream stream)
     {
@@ -20,56 +21,88 @@ internal sealed class PendingFile : IDisposable
 
     public FileStream Stream { get; }
 
-    public static PendingFile Create(string target, OverwriteMode overwrite, string? downloadMark)
+    /// <summary>Opens a temporary file beside the target.</summary>
+    /// <param name="target">Full path the file gets in the end.</param>
+    /// <param name="overwrite">What to do with an existing file.</param>
+    /// <param name="downloadMark">Mark for the file and new folders, if the archive has one.</param>
+    /// <param name="knownFolders">Folders this run has created or found, so that each is looked at once. Gets the new ones.</param>
+    public static PendingFile Create(string target, OverwriteMode overwrite, string? downloadMark, HashSet<string> knownFolders)
     {
         string folder = Path.GetDirectoryName(target)!;
-        DownloadMark.CreateDirectory(folder, downloadMark);
+        if (!knownFolders.Contains(folder))
+        {
+            DownloadMark.CreateDirectory(folder, downloadMark);
+            knownFolders.Add(folder);
+        }
+
         string temporary = Path.Combine(folder, $".{Guid.NewGuid():N}.7zpart");
-        var file = new PendingFile(target, temporary, overwrite, new FileStream(temporary, FileMode.CreateNew, FileAccess.Write));
+        var file = new PendingFile(target, temporary, overwrite, Open());
 
         // Now, because the item's permissions may make it read-only later.
         DownloadMark.Write(temporary, downloadMark);
         return file;
+
+        FileStream Open()
+        {
+            try
+            {
+                return new FileStream(temporary, FileMode.CreateNew, FileAccess.Write);
+            }
+            catch (DirectoryNotFoundException)
+            {
+                // Someone deleted the folder after it was created.
+                DownloadMark.CreateDirectory(folder, downloadMark);
+                return new FileStream(temporary, FileMode.CreateNew, FileAccess.Write);
+            }
+        }
     }
 
     /// <summary>Applies the item's time and permissions and moves the file to its final name.</summary>
     public void Commit(ArchiveEntry entry)
     {
-        Stream.Dispose();
-        if (entry.ModifiedUtc is { } modified)
+        // Closes the file even if the last write fails, so that Dispose does not try it again.
+        using (Stream)
         {
-            File.SetLastWriteTimeUtc(_temporary, modified);
-        }
+            // Everything has to be written before the time is set, because writing changes it.
+            Stream.Flush();
+            if (entry.ModifiedUtc is { } modified)
+            {
+                File.SetLastWriteTimeUtc(Stream.SafeFileHandle, modified);
+            }
 
-        if (!OperatingSystem.IsWindows() && entry.UnixMode is { } mode)
-        {
-            // Never take setuid, setgid, sticky or group/other write from an untrusted archive.
-            const UnixFileMode allowed = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
-                | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute;
-            File.SetUnixFileMode(_temporary, (mode & allowed) | UnixFileMode.UserRead);
+            if (!OperatingSystem.IsWindows() && entry.UnixMode is { } mode)
+            {
+                // Never take setuid, setgid, sticky or group/other write from an untrusted archive.
+                const UnixFileMode allowed = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+                    | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute;
+                File.SetUnixFileMode(Stream.SafeFileHandle, (mode & allowed) | UnixFileMode.UserRead);
+            }
         }
 
         if (_overwrite == OverwriteMode.Rename)
         {
-            File.Move(_temporary, FindFreeName(), overwrite: false);
+            File.Move(_temporary, FindFreeName(_target), overwrite: false);
+            _isMoved = true;
             return;
         }
 
         if (_overwrite == OverwriteMode.RenameExisting && File.Exists(_target))
         {
-            File.Move(_target, FindFreeName(), overwrite: false);
+            File.Move(_target, FindFreeName(_target), overwrite: false);
         }
 
         File.Move(_temporary, _target, _overwrite == OverwriteMode.Overwrite);
+        _isMoved = true;
     }
 
-    private string FindFreeName()
+    /// <summary>Adds a number to the name if it is taken.</summary>
+    internal static string FindFreeName(string target)
     {
-        string candidate = _target;
+        string candidate = target;
         for (int i = 1; Path.Exists(candidate); i++)
         {
-            string name = $"{Path.GetFileNameWithoutExtension(_target)} ({i}){Path.GetExtension(_target)}";
-            candidate = Path.Combine(Path.GetDirectoryName(_target)!, name);
+            string name = $"{Path.GetFileNameWithoutExtension(target)} ({i}){Path.GetExtension(target)}";
+            candidate = Path.Combine(Path.GetDirectoryName(target)!, name);
         }
 
         return candidate;
@@ -79,6 +112,9 @@ internal sealed class PendingFile : IDisposable
     public void Dispose()
     {
         Stream.Dispose();
-        File.Delete(_temporary);
+        if (!_isMoved)
+        {
+            File.Delete(_temporary);
+        }
     }
 }

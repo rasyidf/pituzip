@@ -89,6 +89,21 @@ public sealed class TransferTests : AppTestBase
         Assert.Empty(Directory.GetFileSystemEntries(inner));
     }
 
+    [Fact]
+    public void Links_are_copied_as_links()
+    {
+        string source = Directory.CreateDirectory(Path.Combine(Home, "a", "sub")).Parent!.FullName, target = Directory.CreateDirectory(Path.Combine(Home, "to")).FullName;
+        File.WriteAllText(Path.Combine(source, "file.txt"), "x");
+        File.CreateSymbolicLink(Path.Combine(source, "link"), "file.txt");
+        Directory.CreateSymbolicLink(Path.Combine(source, "sub", "loop"), "..");
+        var problems = new List<string>();
+        string copy = FileCopy.Copy(source, target, problems, CancellationToken.None);
+        Assert.Empty(problems);
+        Assert.Equal("file.txt", new FileInfo(Path.Combine(copy, "link")).LinkTarget);
+        Assert.Equal("..", new DirectoryInfo(Path.Combine(copy, "sub", "loop")).LinkTarget);
+        Assert.Equal("file.txt", new FileInfo(FileCopy.Copy(Path.Combine(source, "link"), target, problems, CancellationToken.None)).LinkTarget);
+    }
+
     [AvaloniaFact]
     public async Task Dragging_takes_the_whole_selection()
     {

@@ -21,6 +21,8 @@ public sealed class FormatProfile
             AutomaticMethod = CompressionMethod.Lzma2,
             CanEdit = true,
             SupportsSolid = true,
+            CanSelfExtract = true,
+            CanHoldLinks = true,
             Encryptions = [Aes256],
             MethodProperty = "0",
             EncryptionProperty = settings => ("he", settings.EncryptNames),
@@ -30,11 +32,13 @@ public sealed class FormatProfile
             Methods = [CompressionMethod.Automatic, CompressionMethod.Deflate, CompressionMethod.Deflate64, CompressionMethod.BZip2, CompressionMethod.Lzma],
             AutomaticMethod = CompressionMethod.Deflate,
             CanEdit = true,
+            CanHaveComment = true,
+            CanHoldLinks = true,
             Encryptions = [Aes256, ZipCrypto],
             PasswordRule = CheckZipPassword,
             EncryptionProperty = settings => ("em", settings.Encryption ?? Aes256.Id),
         },
-        new("tar") { Compresses = false, CanEdit = true, CanBeEmpty = false },
+        new("tar") { Compresses = false, CanEdit = true, CanBeEmpty = false, CanHoldLinks = true },
         new("gzip") { AutomaticMethod = CompressionMethod.Deflate, HoldsOneFile = true },
         new("bzip2") { AutomaticMethod = CompressionMethod.BZip2, HoldsOneFile = true },
         new("xz") { AutomaticMethod = CompressionMethod.Lzma2, HoldsOneFile = true },
@@ -58,6 +62,15 @@ public sealed class FormatProfile
 
     /// <summary>True if files can be compressed together in solid blocks.</summary>
     public bool SupportsSolid { get; private init; }
+
+    /// <summary>True if this library can write a comment into archives of this format.</summary>
+    public bool CanHaveComment { get; private init; }
+
+    /// <summary>True if there is a program that unpacks archives of this format behind it.</summary>
+    public bool CanSelfExtract { get; private init; }
+
+    /// <summary>True if archives of this format can have symbolic links.</summary>
+    public bool CanHoldLinks { get; private init; }
 
     /// <summary>Encryption the format has, the default first. Empty if it cannot have a password.</summary>
     public IReadOnlyList<EncryptionMethod> Encryptions { get; private init; } = [];
@@ -92,6 +105,19 @@ public sealed class FormatProfile
         CompressionMethod.Deflate or CompressionMethod.Deflate64 => DeflateWords,
         _ => [],
     };
+
+    /// <summary>
+    /// How much data one encoder takes at a time, in megabytes, or null for the engine's choice. That is 128 MB at Normal, which
+    /// leaves most cores without work: a file of 100 MB would use two. Blocks as large as the dictionary make the archive 1 to 5 %
+    /// larger, and smaller blocks a lot more. The stronger levels are for the smallest size, and keep the engine's choice.
+    /// </summary>
+    internal int? BlockMegabytes(CompressionSettings settings)
+    {
+        // The engine gives each encoder two threads, so with fewer than four there is only one.
+        bool hasSeveralEncoders = (settings.Threads ?? Environment.ProcessorCount) >= 4;
+        return hasSeveralEncoders && Resolve(settings.Method) == CompressionMethod.Lzma2
+            && settings is { Strength: CompressionStrength.Normal, DictionaryMegabytes: null, Parameters: "" } ? 32 : null;
+    }
 
     /// <summary>Explains why the format cannot use a password, or returns null if it can.</summary>
     public string? CheckPassword(string password) =>

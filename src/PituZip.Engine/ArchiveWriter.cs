@@ -15,7 +15,7 @@ internal static unsafe class ArchiveWriter
             throw new SevenZipException(Tr.Get("errors.engine.createUnsupported", options.Format.Name));
         }
 
-        if (options.Format.HoldsOneFile && items is not [{ IsDirectory: false }])
+        if (options.Format.HoldsOneFile && items is not [{ IsDirectory: false, LinkTarget: null }])
         {
             throw new SevenZipException(Tr.Get("errors.engine.oneFileOnly", options.Format.Name));
         }
@@ -27,7 +27,23 @@ internal static unsafe class ArchiveWriter
             throw new IOException(Tr.Get("errors.engine.alreadyExists", first));
         }
 
-        UpdatePlan plan = UpdatePlan.Create([], new ArchiveEdit { Add = items });
+        CheckExtras(options);
+        IReadOnlyList<SourceItem> links = options.Format.Profile is { CanHoldLinks: true } ? [] : [.. items.Where(i => i.LinkTarget is not null)];
+        UpdatePlan plan = UpdatePlan.Create([], new ArchiveEdit { Add = links.Count == 0 ? items : [.. items.Except(links)] });
+        if (links.Count > 0)
+        {
+            plan = plan with { Issues = [.. plan.Issues, .. links.Select(l => new EntryIssue(l.DiskPath, EntryStatus.LinkSkipped))] };
+        }
+
+        if (ParallelZipWriter.LevelFor(options) is { } level)
+        {
+            using var output = new TemporaryArchive(path, null);
+            OperationSummary summary = WriteAndCheck(library, plan, output, null, stream => ParallelZipWriter.Write(stream,
+                [.. plan.Items.Select(i => i.Source!)], level, ParallelZipWriter.ThreadsFor(options), progress, cancellationToken), options, cancellationToken);
+            output.MoveIntoPlace(overwrite);
+            return summary;
+        }
+
         IOutArchive native = library.CreateHandler<IOutArchive>(options.Format);
         try
         {
@@ -44,14 +60,17 @@ internal static unsafe class ArchiveWriter
 
     /// <summary>Rewrites an open archive and replaces its file. Closes <paramref name="archive"/> on success.</summary>
     public static OperationSummary Update(SevenZipLibrary library, SevenZipArchive archive, IInArchive native, UpdatePlan plan,
-        bool encryptNames, Action<OperationContext?> setReadContext, IProgress<OperationProgress>? progress,
+        CompressionSettings? settings, bool encryptNames, Action<OperationContext?> setReadContext, IProgress<OperationProgress>? progress,
         CancellationToken cancellationToken)
     {
-        var options = new CreateOptions(archive.Format)
+        var options = new CreateOptions(archive.Format, settings ?? new CompressionSettings())
         {
             Password = archive.IsEncrypted ? archive.Password : null,
             EncryptNames = encryptNames,
+            VolumeBytes = null,
+            SelfExtracting = false,
         };
+        CheckExtras(options);
 
         // Replace the real file, not a link that points to it.
         string target = File.ResolveLinkTarget(archive.FilePath, returnFinalTarget: true)?.FullName ?? archive.FilePath;
@@ -66,6 +85,45 @@ internal static unsafe class ArchiveWriter
             setReadContext(null);
         }
 
+        Replace(archive, target, output);
+        return summary with { ArchiveReplaced = true };
+    }
+
+    /// <summary>Writes a copy of a zip archive with another comment and replaces the file. Closes <paramref name="archive"/> on success.</summary>
+    public static void SetComment(SevenZipLibrary library, SevenZipArchive archive, string comment, IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        string target = File.ResolveLinkTarget(archive.FilePath, returnFinalTarget: true)?.FullName ?? archive.FilePath;
+        using var output = new TemporaryArchive(target, null);
+        using (var source = new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (var copy = (FileStream)output.Create())
+        {
+            var buffer = new byte[1 << 20];
+            for (int read; (read = source.Read(buffer)) > 0;)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                copy.Write(buffer, 0, read);
+                progress?.Report(new OperationProgress((ulong)copy.Position, (ulong)source.Length, null));
+            }
+
+            ZipComment.Write(copy, comment);
+            copy.Flush(flushToDisk: true);
+        }
+
+        using (SevenZipArchive written = library.Open(output.Path, archive.Password, cancellationToken))
+        {
+            if (written.HasErrors || written.Entries.Count != archive.Entries.Count || (written.Comment ?? string.Empty) != comment)
+            {
+                throw new SevenZipException(Tr.Get("errors.engine.checkFailed"));
+            }
+        }
+
+        Replace(archive, target, output);
+    }
+
+    /// <summary>Puts the new file in the place of the old one, with the same permissions and download mark.</summary>
+    private static void Replace(SevenZipArchive archive, string target, TemporaryArchive output)
+    {
         if (!OperatingSystem.IsWindows())
         {
             File.SetUnixFileMode(output.Path, File.GetUnixFileMode(target));
@@ -76,7 +134,25 @@ internal static unsafe class ArchiveWriter
         // Windows cannot replace an open file.
         archive.Dispose();
         output.MoveIntoPlace(overwrite: true);
-        return summary with { ArchiveReplaced = true };
+    }
+
+    /// <summary>Refuses a comment or a self-extracting file where the format has none, before anything is written.</summary>
+    private static void CheckExtras(CreateOptions options)
+    {
+        if (!string.IsNullOrEmpty(options.Comment))
+        {
+            string? problem = options.Format.Profile is { CanHaveComment: true } ? ZipComment.Check(options.Comment)
+                : Tr.Get("errors.engine.commentUnsupported", options.Format.Name);
+            if (problem is not null)
+            {
+                throw new SevenZipException(problem);
+            }
+        }
+
+        if (options.SelfExtracting && (options.Format.Profile is not { CanSelfExtract: true } || options.VolumeBytes is not null))
+        {
+            throw new SevenZipException(Tr.Get("errors.engine.sfxUnsupported"));
+        }
     }
 
     private static OperationSummary Write(SevenZipLibrary library, IOutArchive native, IInArchive? source, UpdatePlan plan,
@@ -115,13 +191,32 @@ internal static unsafe class ArchiveWriter
         var context = new OperationContext(library, options.Password, cancellationToken);
         setReadContext?.Invoke(context);
         using var callback = new UpdateCallback(context, library, source, plan.Items, options.Password is not null, progress);
-        using (Stream stream = output.Create())
+        return WriteAndCheck(library, plan, output, options.Password, stream =>
         {
             int hr = native.UpdateItems(new SeekableOutStreamAdapter(context, stream), (uint)plan.Items.Count, callback);
             context.ThrowIfStopped();
-            if (hr != HResult.Ok)
+            return hr == HResult.Ok ? callback.Issues : throw new SevenZipException(Tr.Get("errors.engine.writeFailed"), hr);
+        }, options, cancellationToken);
+    }
+
+    /// <summary>Writes the temporary archive, and reads it back before it replaces anything.</summary>
+    /// <param name="library">The library that reads it.</param>
+    /// <param name="plan">What should be in it.</param>
+    /// <param name="output">Where to write.</param>
+    /// <param name="password">Password to read it with.</param>
+    /// <param name="write">Writes the archive, and returns the files that could not be read.</param>
+    /// <param name="options">Say whether there is a program before the archive, and a comment behind it.</param>
+    /// <param name="cancellationToken">Stops the check.</param>
+    private static OperationSummary WriteAndCheck(SevenZipLibrary library, UpdatePlan plan, TemporaryArchive output, string? password,
+        Func<Stream, IReadOnlyCollection<EntryIssue>> write, CreateOptions options, CancellationToken cancellationToken)
+    {
+        IReadOnlyCollection<EntryIssue> issues;
+        using (Stream stream = output.Create())
+        {
+            issues = options.SelfExtracting ? SelfExtractor.Write(stream, write) : write(stream);
+            if (!string.IsNullOrEmpty(options.Comment))
             {
-                throw new SevenZipException(Tr.Get("errors.engine.writeFailed"), hr);
+                ZipComment.Write(stream, options.Comment);
             }
 
             if (stream is FileStream file)
@@ -134,16 +229,15 @@ internal static unsafe class ArchiveWriter
             }
         }
 
-        // Read the result back before it replaces anything.
-        using (SevenZipArchive written = library.Open(output.Path, options.Password, cancellationToken))
+        using (SevenZipArchive written = library.Open(output.Path, password, cancellationToken))
         {
-            if (written.HasErrors || written.Entries.Count != plan.Items.Count - callback.Issues.Count)
+            if (written.HasErrors || written.Entries.Count != plan.Items.Count - issues.Count)
             {
                 throw new SevenZipException(Tr.Get("errors.engine.checkFailed"));
             }
         }
 
-        return new OperationSummary(plan.ChangeCount - callback.Issues.Count, [.. plan.Issues, .. callback.Issues]);
+        return new OperationSummary(plan.ChangeCount - issues.Count, [.. plan.Issues, .. issues]);
     }
 
     private static void SetProperties(SevenZipLibrary library, IOutArchive native, FormatProfile profile, CreateOptions options)
@@ -250,6 +344,11 @@ internal static unsafe class ArchiveWriter
         if (options.DictionaryMegabytes is { } size && profile.UsesDictionary(options.Method))
         {
             properties.Add(("d", $"{size}m"));
+        }
+
+        if (profile.BlockMegabytes(options) is { } blockSize)
+        {
+            properties.Add(("c", $"{blockSize}m"));
         }
 
         if (options.WordSize is { } word && profile.WordSizes(options.Method).Count > 0)

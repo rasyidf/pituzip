@@ -3,6 +3,9 @@ using System.IO.Compression;
 using PituZip.Engine;
 using PituZip.Prototypes.ParallelZip;
 
+// The writer is deprecated, but the benchmark still uses it.
+#pragma warning disable CS0618
+
 namespace ParallelZip.Tests;
 
 public sealed class ParallelZipTests : IDisposable

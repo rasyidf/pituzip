@@ -25,6 +25,18 @@ internal static class RarBuilder
         WriteBlock(output, 5, 0, null, [0]);
     }
 
+    /// <summary>Writes an archive that only claims to be compressed. It can be listed, but not extracted.</summary>
+    /// <param name="path">Where to write it.</param>
+    /// <param name="compression">Version, method and size of the dictionary, as in the header of a file.</param>
+    public static void WriteClaim(string path, ulong compression)
+    {
+        using FileStream output = File.Create(path);
+        output.Write(Signature);
+        WriteBlock(output, 1, 0, null, [0]);
+        WriteFile(output, "a.txt", [1], 1, 0, 0, compression);
+        WriteBlock(output, 5, 0, null, [0]);
+    }
+
     /// <summary>Writes one file spread over several parts.</summary>
     public static void WriteParts(IReadOnlyList<string> paths, string name, byte[] content)
     {
@@ -44,14 +56,14 @@ internal static class RarBuilder
         }
     }
 
-    private static void WriteFile(Stream output, string name, byte[] data, int fullSize, uint checksum, ulong flags)
+    private static void WriteFile(Stream output, string name, byte[] data, int fullSize, uint checksum, ulong flags, ulong compression = 0)
     {
         var body = new MemoryStream();
         WriteNumber(body, 0x04); // Has a CRC-32.
         WriteNumber(body, (ulong)fullSize);
         WriteNumber(body, 0x81A4); // -rw-r--r--
         body.Write(BitConverter.GetBytes(checksum));
-        WriteNumber(body, 0); // Stored.
+        WriteNumber(body, compression); // 0 is stored.
         WriteNumber(body, 1); // Made on Unix.
         byte[] nameBytes = Encoding.UTF8.GetBytes(name);
         WriteNumber(body, (ulong)nameBytes.Length);

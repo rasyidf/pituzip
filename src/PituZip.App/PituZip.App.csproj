@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Rasyidf.Localization.Avalonia/Rasyidf.Localization.Avalonia.csproj" />
+    <ProjectReference Include="../PituZip.CommandLine/PituZip.CommandLine.csproj" />
     <ProjectReference Include="../PituZip.Engine/PituZip.Engine.csproj" />
     <ProjectReference Include="../PituZip.Modules.Encryption/PituZip.Modules.Encryption.csproj" />
     <ProjectReference Include="../PituZip.Modules.Formats/PituZip.Modules.Formats.csproj" />

@@ -10,7 +10,7 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | --- | --- | --- |
 | 7-Zip | Small 7z archives, many formats, exact control | Its library does the packing. Same methods and parameters, `.sha256` files, flat view |
 | NanaZip | Safe defaults and a modern look on Windows | Marks all files from downloads, unpacks everything around a program, stays with standard 7z |
-| WinRAR | Repair of damaged archives, and time savers | Named presets, a folder for each of several archives. Shows comments. Still to come: converting, dates in names |
+| WinRAR | Repair of damaged archives, and time savers | Named presets, a folder for each of several archives. Converts archives, puts the date in names, edits comments |
 | PituZip | The same app on macOS, Windows and Linux; three dialog levels; age encryption for every format | |
 
 ## Comparison
@@ -23,12 +23,12 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | | PituZip | 7-Zip | NanaZip | WinRAR |
 | --- | --- | --- | --- | --- |
 | App with a graphical interface | macOS, Windows, Linux | Windows | Windows 10 and 11 | Windows, Android |
-| Command line | No | Windows, Linux, macOS | Windows | Windows, Linux, macOS, FreeBSD |
+| Command line | Windows, Linux, macOS | Windows, Linux, macOS | Windows | Windows, Linux, macOS, FreeBSD |
 | Price | Free for noncommercial use, source available | Free, open source | Free, open source | Paid, 40-day trial |
 | Creates | 7z, zip, tar, tar.gz, tar.xz, tar.bz2, gz, xz, bz2, wim | 7z, zip, tar, gz, xz, bz2, wim | The same as 7-Zip, and Zstandard, Brotli, LZ4, LZ5, Lizard | rar, zip |
 | Opens rar | Yes | Yes | Yes\* | Yes |
 | Splits into parts | Yes | Yes | Yes\* | Yes |
-| Self-extracting files | No | Yes | Yes | Yes |
+| Self-extracting files | 7z, for Windows | Yes | Yes | Yes |
 
 ### Safety
 
@@ -37,8 +37,8 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | Password with AES-256 | 7z, zip | 7z, zip | 7z, zip\* | rar, zip |
 | Password for other formats | Yes, with age | No | No\* | No |
 | Keeps the download mark | Always | Option | All files by default | Option |
-| Links in archives | Skipped and listed | Extracted, with checks | Extracted, with checks\* | Extracted, with checks |
-| Asks before using a lot of memory to extract | No | For rar above 4 GB | Yes\* | For rar, limit can be set |
+| Links in archives | Symbolic links extracted, with checks. Hard links skipped and listed | Extracted, with checks | Extracted, with checks\* | Extracted, with checks |
+| Asks before using a lot of memory to extract | Above 4 GB, or half of the memory. Not for Zstandard, or LZMA in zip | For rar above 4 GB | Yes\* | For rar, limit can be set |
 | Repairs damaged archives | No | No, only by hand | No\* | Yes, if the archive has recovery data |
 | Deletes leftover temporary files | At every start | Menu item | Menu item\* | Some, at a later start |
 | Saved passwords | Option, kept by the system | ? | ? | Yes |
@@ -59,10 +59,10 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | Searches | Names | ? | ? | Names and content |
 | Right-click menu of the file manager | Windows | Windows | Windows, also the new menu of Windows 11 | Windows |
 | Drag files out | Yes | Yes | Yes\* | ? |
-| Archive comments | Shows them | ? | ? | Yes |
-| Converts archives | No | ? | ? | Yes |
-| Date in the archive name | No | ? | ? | Yes |
-| Deletes the originals after packing | No | Option | Option\* | Option |
+| Archive comments | Yes, for zip | ? | ? | Yes |
+| Converts archives | Yes | ? | ? | Yes |
+| Date in the archive name | Yes | ? | ? | Yes |
+| Deletes the originals after packing | Option, after a test, into the trash | Option | Option\* | Option |
 | Dark mode | Yes | ? | Yes | Yes |
 | Languages | 5 | 87 | Several | Many |
 
@@ -99,12 +99,28 @@ Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with 
 | 0.4: Pause | 7-Zip, WinRAR |
 | 0.4: Table of presets, properties, and commands that compress at once | WinRAR |
 | 0.4: Types of archives that open in the app, right-click menu in File Explorer | all three |
+| 0.4: Asks before using a lot of memory to extract | 7-Zip, WinRAR |
 | 0.4: App compiled ahead of time, about a quarter of the size | |
+| 0.4: New zip files are written on all cores, also from one large file. See [Speed](#speed) | |
+| 0.4: Converts archives to another format, compression or password, several at once | WinRAR |
+| 0.4: Archive comments for zip can be written and changed | WinRAR |
+| 0.4: Date in the archive name, also in presets | WinRAR |
+| 0.4: Adds to an existing archive, or only newer files | 7-Zip, WinRAR |
+| 0.4: Moves the originals to the trash after a test | 7-Zip, WinRAR |
+| 0.4: Self-extracting 7z files for Windows | all three |
+| 0.4: Symbolic links are stored and extracted, unless they lead out of the folder | all three |
+| 0.4: Command line without a window: list, test, extract, create, add, delete, convert | all three |
+| 0.4: 7z, xz and tar.xz at Normal use more cores. See [Smaller blocks](#smaller-blocks-for-7z-and-xz) | |
 
 ### Before the release
 
-- [ ] Run the tests on Windows. The download mark there has not been tried yet.
-- [ ] Try the app by hand on Windows and Linux.
+- [x] Run the tests on Windows, and try the download mark there. The mark was tried with the command line, not in the window.
+- [x] Try the app by hand on Windows. This was one computer with Windows 11.
+- [ ] Try the app by hand on Linux.
+- [x] Start a self-extracting file on Windows, with and without a password.
+- [ ] Extract symbolic links on Windows, with and without Developer Mode.
+- [x] Move originals to the trash on Windows. This was tried when converting an archive, not when creating one.
+- [ ] Move originals to the trash on Linux, where it needs `gio`.
 
 ### Later
 
@@ -112,12 +128,7 @@ In the suggested order: the most use for the least work first. None of these is 
 
 | Feature | Seen in | Size | Notes |
 | --- | --- | --- | --- |
-| Ask before using a lot of memory to extract | 7-Zip, WinRAR | Small | The create dialog has an estimate already |
-| Create zip files on several cores, also from one large file | | Medium | Works in the prototype. Still needs passwords, parts, progress and skipped files. See [Speed](#speed) |
 | Assembler code in the Linux x64 library | 7-Zip | Small | The build leaves it out, because it needs an extra tool. The gain is not measured |
-| Date in the archive name | WinRAR | Small | Fits into presets |
-| Change archive comments | WinRAR | Medium | Showing them works already |
-| Convert archives | WinRAR | Medium | Unpack and pack again, for several at once |
 | Right-click menu in Finder, and the first menu of Windows 11 | NanaZip | Large | Both need a separate signed part |
 | Create tar.zst | NanaZip (Zstandard) | Medium | The 7-Zip library only unpacks Zstandard, so this needs another library |
 | More languages | all three | Small | One JSON file for each language, and someone who speaks it |
@@ -125,8 +136,6 @@ In the suggested order: the most use for the least work first. None of these is 
 
 ### To decide
 
-- **Delete the originals after packing.** 7-Zip and WinRAR have it. If PituZip gets it, only after a successful test, and
-  into the trash.
 - **Search in the content of files**, as in WinRAR.
 
 ### Not planned
@@ -137,7 +146,7 @@ In the suggested order: the most use for the least work first. None of these is 
 | Creating rar | The licence of the RAR code in 7-Zip does not allow it |
 | Extra compression and encryption inside 7z | Other programs could not open the files. NanaZip stopped offering these in 7.0 |
 | Compressing on the graphics card (GPU) or NPU | LZMA2 decodes one bit after another, which does not fit a GPU. Deflate could, but needs separate code for each brand. An NPU only does the maths of neural networks. More processor cores bring more for less work |
-| Self-extracting files, benchmark, dozens of checksums | Little use for most people |
+| Benchmark, dozens of checksums | Little use for most people |
 
 ## Speed
 
@@ -147,16 +156,21 @@ cores, on battery. Each time is the median of 3 runs with the files already in m
 - **Folder:** the .NET SDK, 4906 files, 675 MB
 - **Large file:** the same folder as one tar file, 690 MB
 
+The app rows for creating zip files, and the memory, were measured on 31 December 2026 on the same computer, plugged in, with
+679 MB in the large file. 7-Zip was measured again then and took the same time within 7 %.
+
 ### Create
 
 | | Folder: time | Cores used | Size | Large file: time | Cores used | Size |
 | --- | --- | --- | --- | --- | --- | --- |
 | zip, 7-Zip level 1 | 0.80 s | 9.0 | 36.3 % | 5.54 s | 1.0 | 34.0 % |
-| zip, 7-Zip level 5 (what the app does now) | 3.17 s | 10.5 | 34.7 % | 31.07 s | 1.0 | 32.4 % |
+| zip, 7-Zip level 5 | 3.17 s | 10.5 | 34.7 % | 31.07 s | 1.0 | 32.4 % |
+| zip, app at Fastest and Fast (zlib level 6) | 0.57 s | 10.6 | 36.4 % | 0.44 s | 13.0 | 34.5 % |
+| zip, app at Normal (zlib level 9) | 1.23 s | 12.3 | 35.5 % | 1.14 s | 13.4 | 33.6 % |
 | zip, prototype level 6 | 0.52 s | 11.5 | 36.3 % | 0.41 s | 14.1 | 34.1 % |
 | zip, prototype level 9 | 1.13 s | 13.3 | 35.5 % | 1.10 s | 14.4 | 33.2 % |
 | 7z, level 1 | 1.66 s | 9.1 | 27.3 % | 1.12 s | 13.6 | 27.1 % |
-| 7z, level 5 (what the app does now) | 18.87 s | 5.2 | 19.9 % | 15.21 s | 6.9 | 20.3 % |
+| 7z, level 5 (the app before smaller blocks) | 18.87 s | 5.2 | 19.9 % | 15.21 s | 6.9 | 20.3 % |
 
 ### Extract
 
@@ -166,8 +180,27 @@ cores, on battery. Each time is the median of 3 runs with the files already in m
 | zip, up to 8 threads (what the app does now) | 0.57 s | 7.0 | 1.60 s | 1.0 |
 | 7z, 7-Zip | 1.76 s | 2.3 | 0.87 s | 4.0 |
 
+### Smaller blocks for 7z and xz
+
+Measured on 31 December 2026 with the engine of the app, on the same computer, plugged in, one run each. The folder is another
+.NET SDK, with 654 MB. "Before" is the choice of 7-Zip at level 5: blocks of 128 MB. Now they have 32 MB.
+
+| | Create: before | Now | Test: before | Now | Size |
+| --- | --- | --- | --- | --- | --- |
+| File of 105 MB | 7.7 s | 2.7 s | 0.59 s | 0.20 s | 0.9 % larger |
+| File of 679 MB | 15.4 s | 10.4 s | 0.82 s | 0.47 s | 3.9 % larger |
+| Folder | 20.2 s | 12.4 s | 1.00 s | 0.62 s | 5.3 % larger |
+| Folder as tar.xz | 17.6 s | 11.2 s | 0.83 s | 0.42 s | 2.4 % larger |
+
+For xz, the two files were measured with `7zz` and took the same time and size as for 7z. `xz` and the `tar` of macOS read the
+tar.xz file.
+
 ### What this means
 
+- **The app writes plain new zip files itself.** At Normal, one large file takes 1.1 s instead of 30 s, and a folder 1.2 s
+  instead of 3.4 s. The files are 2.3 to 2.6 % larger. The folder needs 250 MB of memory instead of 480 MB, and the
+  large file 185 MB instead of 60 MB. Maximum, Ultra, passwords, parts, a word size, parameters and other methods still use
+  the 7-Zip library, and so does every edit.
 - **7-Zip uses one core for one large file in a zip.** That is where the prototype gains most: 13 times as fast as 7-Zip
   level 1 at the same size, and 28 times as fast as level 5 with a file that is 2.5 % larger (level 9).
 - **7-Zip already uses many cores for a folder.** At the same size, the prototype is only 1.5 times as fast as level 1.
@@ -178,11 +211,14 @@ cores, on battery. Each time is the median of 3 runs with the files already in m
   It stays with one core for parts, for names that clash, for questions about existing files, and for methods that may need
   a lot of memory, such as LZMA.
 - **Cutting into pieces costs little.** Pieces of 1 MiB make the file 0.2 % larger than pieces of 16 MiB.
-- **7z at level 5 leaves about half of the cores unused.** Using them may need more memory. This is not tested.
+- **7z at level 5 left many cores unused.** 7-Zip gives each block of 128 MB two threads, so a file of 100 MB used two cores.
+  With blocks of 32 MB, the size of the dictionary, more of them have work. The file of 105 MB then needs about 1.2 GB of
+  memory instead of 0.4 GB; the large ones need about as much as before. Up to 32 MB nothing changes. Smaller blocks are no option: with
+  16 MB, a file of 30 MB became 28 % larger. Maximum, Ultra, a chosen dictionary and parameters keep the blocks of 7-Zip.
 
 The archives passed `unzip`, `7zz`, Python and macOS `ditto` for the folder. The first three also read one with 70,000 files
-and one with 4.8 GB of data. Archives that are themselves over 4 GB, Windows, Linux, slow disks and computers with fewer
-cores are not tested.
+and one with 4.8 GB of data. The same programs also read what the app writes, also an archive of 4.6 GB. Windows, Linux, slow
+disks and computers with fewer cores are not tested.
 
 ## Keeping this up to date
 

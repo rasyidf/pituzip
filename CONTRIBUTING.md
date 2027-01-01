@@ -10,11 +10,15 @@ licence of PituZip.
 ## Code
 
 - `src/PituZip.Engine` wraps the 7-Zip library: list, extract, test, create and edit, with passwords, progress and cancel.
-  Everything that differs between the formats it can write is in `FormatProfile.cs`
+  Everything that differs between the formats it can write is in `FormatProfile.cs`. `ParallelZipWriter.cs` writes plain new zip
+  files without the library, because that is faster. `SelfExtractor.cs` puts `native/sfx/7z.sfx` in front of a 7z archive;
+  `scripts/fetch-sfx.sh` gets that file, and the tests need it
 - `src/PituZip.Plugins` has the interfaces for formats, columns, views, panels, checksums and encryption. Its
   [README](src/PituZip.Plugins/README.md) explains how to write a plugin
 - `src/PituZip.Modules.Formats`, `src/PituZip.Modules.Views` and `src/PituZip.Modules.Encryption` are the built-in formats,
   views and encryption. They use the same interfaces as plugins, so add new ones there and not in the app
+- `src/PituZip.CommandLine` has the commands that work without a window, in English only. The app runs them before it starts Avalonia.
+  Windows gives an app with windows no terminal, so `src/PituZip.Console` runs them there; its package has it as `PituZip.com`
 - `src/Rasyidf.Localization.Core` finds the texts in the language of the user, and `src/Rasyidf.Localization.Avalonia` is its XAML
   part. The texts are in `src/PituZip.App/Locales`. Put a new one in every file, and use its key: `Tr.Get("status.found", …)`
   or `{l:Tr common.actions.copy}`. The tests list keys that are missing
@@ -23,7 +27,11 @@ licence of PituZip.
 - `prototypes` has experiments with their benchmarks. The app does not use them
 - `src/PituZip.App` is the Avalonia app. `Plugins` finds, checks and loads plugins (deprecated). `Views/MainMenu.cs` defines the menu once, for the macOS menu bar and for a menu
   button in the window on other systems. `Views/Ribbon.axaml` has the tabs and commands, `Views/SettingsDialog.axaml` the settings
-- `docs` is the website, served by GitHub Pages as it is
+- `tests` has the tests of the engine and the app. The app tests run the real windows without a screen
+- `scripts` builds the 7-Zip library and the packages, and `packaging` has what goes into them
+- `specs` has the design of an own format that was shelved. Do not implement it
+- `docs` is the website, served by GitHub Pages as it is. If you change what the app does, change `docs/guide.html` and
+  [CHANGELOG.md](CHANGELOG.md) too
 
 Before you open a pull request, run:
 
@@ -57,15 +65,24 @@ archive.Update(new ArchiveEdit { Delete = [archive.Entries[0]] }); // closes the
 ```
 
 `CreateOptions` also sets the strength, method, dictionary and word size, solid blocks, sorting by type, number of threads,
-size of the parts and free-text parameters. `ExtractOptions` sets which folders to create, what to do
-with existing files, and how many files of a zip archive to extract at the same time. Edits use the engine's
-defaults for added files, because an archive does not record how it was made. Calls block, so run them off the UI thread.
+size of the parts, comment, self-extracting files and free-text parameters. With `ArchiveEdit.OnlyNewer`, files that are not newer than
+those in the archive stay as they are. `SevenZipArchive.SetComment` changes the comment of a zip archive.
+
+`ExtractOptions` sets which folders to create, what to do with existing files, and how many files of a zip archive to extract
+at the same time. Edits use the engine's defaults for added files, because an archive does not record how it was made. Calls
+block, so run them off the UI thread.
 
 If the archive is marked as downloaded, `Extract` marks the files too: `com.apple.quarantine` on macOS, `Zone.Identifier` on
 Windows. Code that copies the content of an archive in another way has to call `DownloadMark.Copy`.
 
 The app unpacks and decrypts to a `TemporaryFolder`. It holds an open lock file, so the next start can delete what a crash left
 behind without touching the folder of another running app.
+
+## Speed and memory
+
+`ParallelZipWriter` writes plain zip files up to Normal on all cores. For 7z and xz, `FormatProfile.BlockMegabytes` picks smaller
+blocks at Normal, so that more cores have work. `MemoryEstimate` has to know about such a change, because the dialog shows its
+result. Measure before and after with real files, and put the numbers into the [roadmap](ROADMAP.md#speed).
 
 ## Encryption
 

@@ -1,10 +1,10 @@
-namespace PituZip.App.Services;
+namespace PituZip.Engine;
 
 /// <summary>
 /// A folder for unpacked and decrypted copies that only this user can read. It holds an open lock file while it is in use,
 /// so that a later start can tell what a crash left behind from what another running app still needs.
 /// </summary>
-internal sealed class TemporaryFolder : IDisposable
+public sealed class TemporaryFolder : IDisposable
 {
     private const string Prefix = "pituzip-";
     private const string LockName = ".lock";

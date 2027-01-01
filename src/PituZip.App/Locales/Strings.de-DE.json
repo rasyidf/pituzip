@@ -13,6 +13,8 @@
       "cancel": "Abbrechen",
       "close": "Schließen",
       "closeArchive": "Archiv schließen",
+      "comment": "Kommentar…",
+      "convert": "Umwandeln…",
       "copy": "Kopieren",
       "copyPath": "Pfad kopieren",
       "createSha256": "SHA-256-Datei erstellen",
@@ -192,6 +194,10 @@
       "titleAll": "Prüfsummen",
       "titleOne": "{0}-Prüfsumme"
     },
+    "comment": {
+      "hint": "Jeder, der das Archiv hat, kann ihn lesen, auch ohne Passwort. Leer lassen, um ihn zu entfernen.",
+      "title": "Archivkommentar"
+    },
     "compress": {
       "buttons": {
         "create": "Erstellen"
@@ -204,16 +210,20 @@
         "path": "Geben Sie einen vollständigen Pfad mit Dateinamen ein.",
         "split": "Geben Sie die Größe der Teile mit Einheit ein, etwa 100 MB. Das Minimum ist 64 KB."
       },
-      "groups": {
-        "format": "Format und Komprimierung"
+      "existing": {
+        "add": "Dateien hinzufügen und ersetzen",
+        "newer": "Nur neue und neuere Dateien hinzufügen",
+        "replace": "Ersetzen"
       },
       "heading": "{0} komprimieren nach:",
       "hints": {
+        "commentZip": "Nur zip-Archive können einen Kommentar haben.",
         "fileName": "Die Datei wird {0} heißen.",
         "memory": "Braucht etwa {0} Arbeitsspeicher zum Erstellen und {1} zum Entpacken."
       },
       "labels": {
         "dictionary": "Wörterbuch",
+        "existing": "Wenn das Archiv existiert",
         "modelOrder": "Modellordnung",
         "parameters": "7-Zip-Parameter",
         "passwordOptional": "Passwort (optional)",
@@ -221,15 +231,18 @@
         "repeatPassword": "Passwort wiederholen",
         "solidBlock": "Größe solider Blöcke",
         "split": "Aufteilen in Teile zu",
+        "stamp": "Datum im Namen",
         "threads": "CPU-Threads",
         "wordSize": "Wortgröße"
       },
       "options": {
         "hideNames": "Auch Dateinamen verbergen",
+        "selfExtracting": "Selbstentpackend (.exe)",
         "skipSystemFiles": "Systemdateien weglassen",
         "solid": "Solides Archiv",
         "sort": "Dateien nach Typ sortieren",
-        "test": "Archiv danach prüfen"
+        "test": "Archiv danach prüfen",
+        "trash": "Originale in den Papierkorb"
       },
       "placeholders": {
         "parameters": "Zum Beispiel mc=1000"
@@ -251,18 +264,37 @@
         "dictionary": "Größer macht Archive kleiner, braucht aber mehr Arbeitsspeicher beim Erstellen und Entpacken",
         "hideNames": "Ohne das Passwort sieht niemand, was im Archiv ist",
         "parameters": "Wie im Feld „Parameter“ von 7-Zip oder nach dem Schalter -m. Sie ersetzen die Auswahl oben",
+        "selfExtracting": "Ein Windows-Programm, das sich selbst entpackt. Es läuft nicht auf anderen Systemen, und Windows warnt vielleicht davor, weil es nicht signiert ist",
         "skipSystemFiles": ".DS_Store, Thumbs.db und ähnliche Dateien",
         "solid": "Kleiner, aber einzelne Dateien lassen sich langsamer entpacken oder ändern",
         "solidBlock": "Wie viel zusammen komprimiert wird. Kleinere Blöcke lassen einzelne Dateien schneller entpacken",
         "sort": "Oft kleiner bei mehreren Versionen derselben Dateien, manchmal aber größer",
         "split": "Eine Größe mit Einheit, etwa 100 MB. Leer lassen für eine einzige Datei",
+        "trash": "Nur wenn das neue Archiv alles enthält und einen Test besteht. Nicht möglich, wenn nur neuere Dateien hinzugefügt werden",
         "wordSize": "Größer kann Archive etwas kleiner machen, dauert aber länger"
       },
       "title": "Neues Archiv",
       "values": {
         "automatic": "Automatisch",
+        "noStamp": "Keines",
         "ppmd": "PPMd (für Text)",
         "wholeFile": "{0} (für die ganze Datei)"
+      }
+    },
+    "convert": {
+      "beside": "Jedes neue Archiv kommt neben das alte.",
+      "button": "Umwandeln",
+      "exists": "Eine Datei mit diesem Namen existiert bereits. Geben Sie einen anderen Namen ein.",
+      "heading": "{0} umwandeln in:",
+      "headingSeveral": "{0} umwandeln:",
+      "isOld": "Das ist das Archiv, das umgewandelt wird. Geben Sie einen anderen Namen ein, oder legen Sie das alte Archiv in den Papierkorb.",
+      "title": "Umwandeln",
+      "trashOne": "Altes Archiv in den Papierkorb",
+      "trashSeveral": "Alte Archive in den Papierkorb",
+      "unprotected": {
+        "button": "Ohne Passwort umwandeln",
+        "message": "{0} hat ein Passwort, das neue Archiv hätte aber keines. Jeder könnte es öffnen.",
+        "title": "Kein Passwort"
       }
     },
     "delete": {
@@ -304,6 +336,11 @@
         "patterns": "Muster für Dateien oder Ordner, mit Semikolon getrennt"
       },
       "titleSeveral": "{0} jeweils in einen eigenen Ordner"
+    },
+    "memory": {
+      "button": "Fortfahren",
+      "message": "{0} braucht zum Entpacken etwa {1} Arbeitsspeicher. Dieser Computer hat {2}. Er kann sehr langsam werden, oder die App wird beendet. Fahren Sie nur fort, wenn Sie der Herkunft des Archivs vertrauen.",
+      "title": "Viel Arbeitsspeicher nötig"
     },
     "openProgram": {
       "message": "{0} könnte ein Programm oder Skript sein. Öffnen Sie es nur, wenn Sie der Herkunft des Archivs vertrauen. Das ganze Archiv wird zuerst in einen temporären Ordner entpackt, damit es seine Dateien findet.",
@@ -468,18 +505,24 @@
   "errors": {
     "batch": {
       "damaged": "beschädigt, einige Elemente fehlen möglicherweise",
+      "needsMemory": "übersprungen, weil etwa {0} Arbeitsspeicher nötig sind",
       "needsPassword": "übersprungen, weil ein Passwort nötig ist"
     },
     "checksums": {
       "listTooLarge": "{0} ist zu groß für eine Liste mit Prüfsummen."
     },
+    "convert": {
+      "incomplete": "nicht umgewandelt, weil nicht alles entpackt und wieder gepackt werden konnte",
+      "oldStays": "das alte Archiv bleibt, weil das neue nicht alles enthält",
+      "unprotected": "nicht umgewandelt, weil das neue Archiv kein Passwort hätte"
+    },
     "copy": {
       "intoItself": "Ein Ordner kann nicht in sich selbst kopiert werden.",
-      "linkSkipped": "{0}: Verknüpfung, übersprungen",
       "message": "{0} konnten nicht kopiert werden:"
     },
     "create": {
       "cannotEncrypt": {
+        "existing": "{0} hat kein Passwort, also wären nicht alle Dateien geschützt. Es wurde nichts hinzugefügt. Lassen Sie das Passwort leer, oder erstellen Sie ein neues Archiv.",
         "noPassword": "Geben Sie ein Passwort ein, um das Archiv zu verschlüsseln.",
         "split": "Ein Archiv mit dieser Verschlüsselung kann nicht aufgeteilt werden.",
         "title": "Verschlüsseln nicht möglich"
@@ -507,6 +550,8 @@
       "alreadyExists": "„{0}“ existiert bereits.",
       "changedOutside": "Das Archiv wurde von einem anderen Programm geändert. Öffnen Sie es zuerst neu.",
       "checkFailed": "Das neue Archiv hat die Prüfung nicht bestanden und wurde verworfen.",
+      "commentTooLong": "Der Kommentar ist zu lang. Er kann bis zu {0} KB haben.",
+      "commentUnsupported": "{0}-Archive können keinen Kommentar haben.",
       "createUnsupported": "Das Erstellen von {0}-Archiven wird nicht unterstützt.",
       "detailsFailed": "Die Details des Archivs können nicht gelesen werden",
       "duplicateName": "Zwei Elemente haben denselben Namen.",
@@ -520,6 +565,7 @@
       "methodUnsupported": "{0} funktioniert nicht mit {1}-Archiven.",
       "nameInArchive": "„{0}“ existiert bereits im Archiv.",
       "noPasswords": "{0}-Archive können kein Passwort haben.",
+      "noSfxModule": "Das Programm für selbstentpackende Dateien (7z.sfx) fehlt.",
       "notAParameter": "„{0}“ ist kein Parameter. Schreiben Sie sie als name=wert, durch Leerzeichen getrennt.",
       "notAnArchive": "„{0}“ ist kein unterstütztes Archiv oder ist beschädigt.",
       "notEditable": "Dieses Archiv kann nicht bearbeitet werden.",
@@ -527,6 +573,8 @@
       "operationFailed": "Der Vorgang ist fehlgeschlagen",
       "passwordRequired": "Ein Passwort ist erforderlich.",
       "settingsRejected": "Die Einstellungen für die Komprimierung wurden abgelehnt",
+      "sfxTooLarge": "Windows kann keine Programme ausführen, die größer als 4 GB sind. Erstellen Sie stattdessen ein normales Archiv.",
+      "sfxUnsupported": "Nur ein 7z-Archiv in einer Datei kann selbstentpackend sein.",
       "wholeDrive": "Ein ganzes Laufwerk kann nicht hinzugefügt werden.",
       "writeFailed": "Das Archiv konnte nicht geschrieben werden",
       "wrongPassword": "Das Passwort ist falsch, oder das Archiv ist beschädigt.",
@@ -543,6 +591,7 @@
       "exists": "existiert bereits, vorhandene Datei behalten",
       "link": "Verknüpfung, übersprungen",
       "linkOnTheWay": "Ein Ordner auf dem Weg ist eine Verknüpfung.",
+      "linkOutside": "Sie führt aus dem Ordner hinaus.",
       "message": "Erfolgreich: {0}. Nicht erfolgreich: {1}:",
       "readFailed": "konnte nicht gelesen werden",
       "special": "besonderes Element, übersprungen",
@@ -558,7 +607,14 @@
       "missing": "{0} existiert nicht.",
       "noApp": "Keine App auf diesem Computer öffnet {0}."
     },
-    "title": "Etwas ist schiefgegangen"
+    "title": "Etwas ist schiefgegangen",
+    "trash": {
+      "failed": "{0} konnte nicht in den Papierkorb gelegt werden. {1}",
+      "incomplete": "Das neue Archiv enthält nicht alles oder hat den Test nicht bestanden.",
+      "isInside": "Das neue Archiv liegt in einem der Ordner, die in den Papierkorb kämen.",
+      "noGio": "Das Programm gio fehlt.",
+      "title": "Die Originale bleiben"
+    }
   },
   "extracting": {
     "overwrite": {
@@ -753,11 +809,13 @@
     },
     "title": "Vorlagen",
     "values": {
+      "dated": "Datum im Namen",
       "dictionary": "{0} MB Wörterbuch",
       "missingFormat": "{0} (fehlt)",
       "namesHidden": "Namen verborgen",
       "notSolid": "Dateien getrennt",
       "parts": "Teile zu {0}",
+      "selfExtracting": "selbstentpackend",
       "tested": "geprüft"
     }
   },
@@ -842,6 +900,7 @@
       "checksum": "Prüfsummen anzeigen, speichern und vergleichen",
       "closeArchive": "Archiv schließen und seinen Ordner anzeigen",
       "compress": "Ausgewählte Elemente in ein neues Archiv packen",
+      "convert": "Ein Archiv in einem anderen Format, mit anderer Kompression oder anderem Passwort neu schreiben",
       "copyFiles": "Dateien kopieren",
       "create": "Archiv erstellen",
       "darkMode": "Dunkel anzeigen",
@@ -1051,6 +1110,8 @@
       "adding": "Zu {0} wird hinzugefügt…",
       "analyzing": "{0} wird analysiert…",
       "checking": "Dateien werden geprüft…",
+      "commenting": "Kommentar von {0} wird geändert…",
+      "converting": "{0} wird umgewandelt…",
       "copying": "{0} werden kopiert…",
       "creating": "{0} wird erstellt…",
       "deleting": "Aus {0} wird gelöscht…",
@@ -1072,8 +1133,11 @@
     "done": {
       "added": "{0} hinzugefügt",
       "checksumsCreated": "{0} für {1} erstellt",
+      "commentRemoved": "Kommentar entfernt",
+      "commentSaved": "Kommentar gespeichert",
       "compressed": "{0} komprimiert",
       "compressedInto": "{0} zu {1} komprimiert",
+      "converted": "{0} umgewandelt",
       "copied": "{0} kopiert",
       "deleted": "{0} gelöscht",
       "extracted": "{0} entpackt",
@@ -1081,6 +1145,7 @@
       "extractedTo": "{0} nach {1} entpackt",
       "extractedToSeparate": "{0} in einzelne Ordner entpackt",
       "opened": "{0} geöffnet",
+      "originalsInTrash": "{0} erstellt und die Originale in den Papierkorb gelegt",
       "partly": "{0}/{1} ohne Probleme",
       "pasted": "{0} eingefügt",
       "renamed": "{0} in {1} umbenannt",

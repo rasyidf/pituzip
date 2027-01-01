@@ -74,6 +74,7 @@ internal static class ExtractShares
         // Many disks see upper and lower case, or two ways to write an accent, as the same name.
         var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        HashSet<string>.AlternateLookup<ReadOnlySpan<char>> foldersBySpan = folders.GetAlternateLookup<ReadOnlySpan<char>>();
         bool needsFreePlace = options.Overwrite is not (OverwriteMode.Skip or OverwriteMode.Overwrite);
         foreach (ArchiveEntry item in items)
         {
@@ -103,7 +104,7 @@ internal static class ExtractShares
                 return false;
             }
 
-            for (int end = path.LastIndexOf('/'); end > 0 && folders.Add(path[..end]); end = path.LastIndexOf('/', end - 1))
+            for (int end = path.LastIndexOf('/'); end > 0 && foldersBySpan.Add(path.AsSpan(0, end)); end = path.LastIndexOf('/', end - 1))
             {
             }
         }

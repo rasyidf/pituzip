@@ -30,4 +30,10 @@ public sealed record ArchiveEntry(
 
     /// <summary>True for alternate streams and delete markers, which are not real files.</summary>
     internal bool IsSpecial { get; init; }
+
+    /// <summary>True for symbolic links, which can be extracted. Hard links cannot.</summary>
+    internal bool IsSymbolicLink { get; init; }
+
+    /// <summary>Where the link leads, if the format lists that. In others, such as 7z and zip, it is the content of the item.</summary>
+    internal string? LinkTarget { get; init; }
 }

@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using PituZip.App.Models;
 using PituZip.App.Services;
 using PituZip.Engine;
+using PituZip.Modules.Encryption;
 using PituZip.Plugins;
 
 namespace PituZip.App.ViewModels;
@@ -138,6 +139,9 @@ public sealed partial class MainWindowViewModel
     private async Task<string?> UnpackToTemporaryAsync(ArchiveEntry entry, bool withOthers = false)
     {
         SevenZipArchive archive = _archive!;
+
+        // A link needs the file that it leads to.
+        withOthers |= entry.IsLink;
         string folder;
         try
         {
@@ -343,7 +347,8 @@ public sealed partial class MainWindowViewModel
         TemporaryFolder.DeleteQuietly(Path.GetDirectoryName(archive.FilePath)!);
     }
 
-    private static bool CanRun(ArchiveNode node) => RunnableExtensions.Contains(Path.GetExtension(node.Name))
+    // The name of a link does not say what is behind it.
+    private static bool CanRun(ArchiveNode node) => node.Entry is { IsLink: true } || RunnableExtensions.Contains(Path.GetExtension(node.Name))
         || (node.Entry?.UnixMode & (UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute)) > 0;
 
     /// <summary>The encrypted file that an open archive was decrypted from.</summary>

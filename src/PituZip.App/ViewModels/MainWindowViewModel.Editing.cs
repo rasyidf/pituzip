@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using PituZip.App.Models;
 using PituZip.App.Services;
 using PituZip.Engine;
+using PituZip.Modules.Encryption;
 using PituZip.Plugins;
 
 namespace PituZip.App.ViewModels;
@@ -204,6 +205,12 @@ public sealed partial class MainWindowViewModel
             : outer is null ? request.Path : $"{request.Path}.{outer.Extension}");
         string name = Path.GetFileName(target);
         bool exists = File.Exists(target);
+        if (exists && request.Existing != ExistingArchive.Replace && request is { VolumeBytes: null, SelfExtracting: false } && outer is null)
+        {
+            await AddToExistingAsync(paths, request, target);
+            return;
+        }
+
         if (exists && !await _dialogs.ConfirmAsync(Tr.Get("dialogs.replace.archive.title"), Tr.Get("dialogs.replace.message", name), Tr.Get("common.actions.replace")))
         {
             return;
@@ -215,8 +222,7 @@ public sealed partial class MainWindowViewModel
         }
 
         string whole = Path.GetFullPath(request.Path);
-        IReadOnlyList<SourceItem> sources = [.. scan.Items.Where(i => !(request.SkipSystemFiles && IsSystemFile(i))
-            && !(request.VolumeBytes is not null && SplitFile.IsPartOf(i.DiskPath, whole)))];
+        IReadOnlyList<SourceItem> sources = [.. WithoutSystemFiles(scan, request).Where(i => !(request.VolumeBytes is not null && SplitFile.IsPartOf(i.DiskPath, whole)))];
         OperationSummary? summary = null;
         Func<Task>? reopen = CloseToReplace(target);
         bool completed = await RunAsync(Tr.Get("status.busy.creating", name), (progress, token) =>
@@ -252,11 +258,134 @@ public sealed partial class MainWindowViewModel
 
         await ShowResultAsync(n => Tr.Get("status.done.compressed", n), summary!.SucceededCount, [.. scan.Issues, .. summary.Issues],
             n => Tr.Get("status.done.compressedInto", n, name));
-        if (request.TestAfterCreate && format.CanOpen && OutermostPath == target)
+        await FinishAsync(paths, request, target, hasEverything: scan.Issues.Count + summary.Issues.Count == 0);
+    }
+
+    /// <summary>Opens an archive that is there already, and adds files to it instead of replacing it.</summary>
+    private async Task AddToExistingAsync(IReadOnlyList<string> paths, CompressRequest request, string target)
+    {
+        if (await ScanAsync(paths, string.Empty, target) is not { } scan)
         {
-            await TestAsync();
+            return;
+        }
+
+        await OpenPathAsync(target, request.Password, string.Empty);
+        if (OutermostPath != target)
+        {
+            return;
+        }
+
+        if (!CanEdit)
+        {
+            await _dialogs.ShowMessageAsync(Tr.Get("errors.title"), Tr.Get("errors.engine.notEditable"));
+            return;
+        }
+
+        if (request.Password is not null && !_archive!.IsEncrypted)
+        {
+            // The files would not get the password the user expects, or only some of them would.
+            await _dialogs.ShowMessageAsync(Tr.Get("errors.create.cannotEncrypt.title"), Tr.Get("errors.create.cannotEncrypt.existing", Path.GetFileName(target)));
+            return;
+        }
+
+        var edit = new ArchiveEdit
+        {
+            Add = [.. WithoutSystemFiles(scan, request)],
+            OnlyNewer = request.Existing == ExistingArchive.AddNewer,
+            Settings = request,
+        };
+        if (await EditAsync(n => Tr.Get("status.busy.adding", n), edit) is { } summary)
+        {
+            await ShowResultAsync(n => Tr.Get("status.done.added", n), summary.SucceededCount, [.. scan.Issues, .. summary.Issues]);
+            await FinishAsync(paths, request, target, hasEverything: scan.Issues.Count + summary.Issues.Count == 0);
         }
     }
+
+    /// <summary>Tests the new archive that is shown now, and moves the originals to the trash if the user wants that.</summary>
+    /// <param name="paths">The originals.</param>
+    /// <param name="request">The choices.</param>
+    /// <param name="target">The new archive.</param>
+    /// <param name="hasEverything">False if something could not be added.</param>
+    private async Task FinishAsync(IReadOnlyList<string> paths, CompressRequest request, string target, bool hasEverything)
+    {
+        if (!request.DeleteOriginals)
+        {
+            if (request.TestAfterCreate && OutermostPath == target)
+            {
+                await TestAsync();
+            }
+
+            return;
+        }
+
+        // An archive inside one of the folders would go to the trash with it.
+        bool isInside = paths.Any(p => target.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(p)) + Path.DirectorySeparatorChar,
+            StringComparison.OrdinalIgnoreCase));
+        if (!hasEverything || isInside || OutermostPath != target || !await PassesTestAsync(_archive!))
+        {
+            if (!_disposed)
+            {
+                await _dialogs.ShowMessageAsync(Tr.Get("errors.trash.title"),
+                    isInside ? Tr.Get("errors.trash.isInside") : Tr.Get("errors.trash.incomplete"));
+            }
+
+            return;
+        }
+
+        if (await _dialogs.MoveToTrashAsync(paths) is { } problem)
+        {
+            await _dialogs.ShowMessageAsync(Tr.Get("errors.trash.title"), problem);
+        }
+        else
+        {
+            Status = Tr.Get("status.done.originalsInTrash", Path.GetFileName(target));
+        }
+
+        await Start.RefreshAsync();
+    }
+
+    /// <summary>Unpacks everything without writing it. Returns false if anything is wrong, or if the user stopped it.</summary>
+    private async Task<bool> PassesTestAsync(SevenZipArchive archive)
+    {
+        OperationSummary? summary = null;
+        return await RunAsync(Tr.Get("status.busy.testing", NameOf(archive)), (progress, token) =>
+        {
+            try
+            {
+                summary = archive.Test(null, progress, token);
+            }
+            catch (ArchivePasswordException)
+            {
+                // Then it did not pass.
+            }
+        }) && summary is { IsSuccess: true } && !archive.HasErrors && !_disposed;
+    }
+
+    /// <summary>Writes, changes or removes the comment of the open archive.</summary>
+    [RelayCommand(CanExecute = nameof(CanEditComment))]
+    private async Task EditCommentAsync()
+    {
+        string old = _archive!.Comment ?? string.Empty;
+        if (await _dialogs.AskCommentAsync(old) is not { } comment || comment == old || !CanEditComment)
+        {
+            return;
+        }
+
+        comment = string.IsNullOrWhiteSpace(comment) ? string.Empty : comment;
+        if (await EditAsync(n => Tr.Get("status.busy.commenting", n), (archive, progress, token) =>
+        {
+            archive.SetComment(comment, progress, token);
+            return new OperationSummary(1, []);
+        }, needsPassword: false) is not null)
+        {
+            Status = comment.Length == 0 ? Tr.Get("status.done.commentRemoved") : Tr.Get("status.done.commentSaved");
+        }
+    }
+
+    private bool CanEditComment => CanEdit && _archive!.CanSetComment;
+
+    private static IEnumerable<SourceItem> WithoutSystemFiles(SourceScan scan, CompressRequest request) =>
+        scan.Items.Where(i => !(request.SkipSystemFiles && IsSystemFile(i)));
 
     /// <summary>
     /// Closes the open archive if a new one will take its place, as Windows does not replace a file that is in use.
@@ -285,16 +414,8 @@ public sealed partial class MainWindowViewModel
     {
         // A folder, so the archive keeps its name: formats such as tar.gz name what is inside after it.
         string folder = Path.Combine(Path.GetDirectoryName(target)!, $".{Guid.NewGuid():N}.7zpart");
-        if (OperatingSystem.IsWindows())
-        {
-            Directory.CreateDirectory(folder);
-        }
-        else
-        {
-            // Others who can read the target's folder must not see the plain archive in the meantime.
-            Directory.CreateDirectory(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
-
+        // Others who can read the target's folder must not see the plain archive in the meantime.
+        CreatePrivateFolder(folder);
         try
         {
             string plain = Path.Combine(folder, Path.GetFileName(job.Path));
@@ -326,7 +447,7 @@ public sealed partial class MainWindowViewModel
         if (scan!.Items.Count == 0)
         {
             Status = string.Empty;
-            await _dialogs.ShowMessageAsync(Tr.Get("errors.create.nothingToAdd.title"), Tr.Get("errors.create.nothingToAdd.message"), [.. scan.Issues.Select(Describe)]);
+            await _dialogs.ShowMessageAsync(Tr.Get("errors.create.nothingToAdd.title"), Tr.Get("errors.create.nothingToAdd.message"), [.. scan.Issues.Select(i => i.Describe())]);
             return null;
         }
 
@@ -335,12 +456,16 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>Applies changes, asking for the password when needed, and shows the updated archive in the same folder.</summary>
     /// <returns>The outcome, or null if the archive was not changed.</returns>
-    private async Task<OperationSummary?> EditAsync(Func<string, string> activity, ArchiveEdit edit)
+    private Task<OperationSummary?> EditAsync(Func<string, string> activity, ArchiveEdit edit) =>
+        EditAsync(activity, (archive, progress, token) => archive.Update(edit, progress, token), needsPassword: true);
+
+    private async Task<OperationSummary?> EditAsync(Func<string, string> activity,
+        Func<SevenZipArchive, IProgress<OperationProgress>, CancellationToken, OperationSummary> change, bool needsPassword)
     {
         SevenZipArchive archive = _archive!;
         string name = Path.GetFileName(archive.FilePath);
         string folder = CurrentFolder!.FullPath;
-        bool? wrongPassword = archive is { IsEncrypted: true, Password: null } ? false : null;
+        bool? wrongPassword = needsPassword && archive is { IsEncrypted: true, Password: null } ? false : null;
         OperationSummary? summary = null;
         PasswordFinder finder = FindPasswordFor(name);
         while (summary is null)
@@ -361,7 +486,7 @@ public sealed partial class MainWindowViewModel
             {
                 try
                 {
-                    summary = archive.Update(edit, progress, token);
+                    summary = change(archive, progress, token);
                 }
                 catch (ArchivePasswordException e)
                 {

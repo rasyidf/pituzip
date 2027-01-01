@@ -12,6 +12,9 @@ namespace PituZip.App.ViewModels;
 /// <summary>Opens an archive, browses its folders and extracts or tests its items.</summary>
 public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 {
+    // The archive that may use a lot of memory, because the user said so.
+    private SevenZipArchive? _memoryAllowedFor;
+
     private const string AppName = "PituZip";
     private static readonly TimeSpan ProgressInterval = TimeSpan.FromMilliseconds(100);
 
@@ -77,7 +80,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         nameof(ExtractHereLabel), nameof(TestHereLabel))]
     [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(UpCommand), nameof(GoUpCommand), nameof(ExtractHereCommand),
         nameof(TestHereCommand), nameof(ExtractCommand), nameof(TestCommand), nameof(AddFilesCommand),
-        nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand), nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand))]
+        nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand), nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand),
+        nameof(ConvertCommand), nameof(EditCommentCommand))]
     public partial ArchiveNode? CurrentFolder { get; private set; }
 
     [ObservableProperty]
@@ -110,7 +114,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         nameof(TestCommand), nameof(CancelCommand), nameof(TogglePauseCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
         nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
         nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand), nameof(ShowPropertiesCommand),
-        nameof(CompressQuicklyCommand), nameof(CompressWithPresetCommand))]
+        nameof(CompressQuicklyCommand), nameof(CompressWithPresetCommand), nameof(ConvertCommand), nameof(EditCommentCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
@@ -146,6 +150,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     /// <summary>True while an archive is shown. Those of a batch are not.</summary>
     public bool HasArchive => CurrentFolder is not null && _batch is null;
+
+    /// <summary>Extracting asks first if it needs more bytes than this: half of the memory, but at most 4 GB.</summary>
+    internal long MemoryLimit { get; set; } = MemoryEstimate.DefaultLimit;
+
+    // Less than the computer has if the system limits this app.
+    private static long InstalledMemory => GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
 
     /// <summary>True when no operation is running.</summary>
     public bool IsIdle => !IsBusy;
@@ -440,6 +450,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         Func<IEnumerable<ArchiveEntry>, IProgress<OperationProgress>, CancellationToken, OperationSummary> operation, Func<string, string>? success = null)
     {
         string name = NameOf(archive);
+        if (!await AllowsMemoryAsync(archive, entries, name))
+        {
+            Status = Tr.Get("status.cancelled");
+            return false;
+        }
+
         var issues = new List<EntryIssue>();
         int succeeded = 0;
 
@@ -509,6 +525,29 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         return true;
     }
 
+    /// <summary>
+    /// Asks before work that needs a lot of memory, as a small archive can claim any amount. Asks once for each open archive.
+    /// </summary>
+    private async Task<bool> AllowsMemoryAsync(SevenZipArchive archive, ArchiveEntry[] entries, string name)
+    {
+        long needed = MemoryEstimate.ToExtract(entries);
+        if (needed <= MemoryLimit || _memoryAllowedFor == archive)
+        {
+            return true;
+        }
+
+        string neededText = ArchiveNode.FormatSize(needed);
+        if (!await _dialogs.ConfirmAsync(Tr.Get("dialogs.memory.title"),
+            Tr.Get("dialogs.memory.message", name, neededText, ArchiveNode.FormatSize(InstalledMemory)), Tr.Get("dialogs.memory.button")))
+        {
+            _batch?.Add(Tr.Get("errors.batch.needsMemory", neededText));
+            return false;
+        }
+
+        _memoryAllowedFor = archive;
+        return !_disposed;
+    }
+
     private PasswordFinder FindPasswordFor(string fileName) => new(_dialogs, _passwords, fileName);
 
     private async Task ShowResultAsync(Func<string, string> done, int succeeded, IReadOnlyList<EntryIssue> issues, Func<string, string>? success = null)
@@ -524,13 +563,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         await ReportAsync(
             Tr.Get("status.finishedWithProblems"),
             Tr.Get("errors.items.message", items, CountItems(issues.Count)),
-            [.. issues.Select(Describe)]);
+            [.. issues.Select(i => i.Describe())]);
     }
 
     /// <summary>Runs work off the UI thread with progress and cancel. Returns false if it failed or was cancelled.</summary>
     /// <param name="status">What it does.</param>
     /// <param name="work">The work.</param>
-    /// <param name="countsBytes">False if the progress is in other units. Then only the status bar shows it.</param>
+    /// <param name="countsBytes">False if the progress is a number of files, which may have no total for a while.</param>
     private async Task<bool> RunAsync(string status, Action<IProgress<OperationProgress>, CancellationToken> work, bool countsBytes = true)
     {
         using var cancellation = new CancellationTokenSource();
@@ -540,7 +579,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         Status = status;
         ProgressPercent = 0;
         IsProgressUnknown = true;
-        Progress.Begin(status);
+        Progress.Begin(status, countsBytes);
         IsBusy = true;
         string error;
         try
@@ -550,15 +589,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             // The engine reports far more often than the screen needs, so sample instead of forwarding.
             while (await Task.WhenAny(task, Task.Delay(ProgressInterval)) != task)
             {
-                if (progress.Value is { Total: > 0 } value && !cancellation.IsCancellationRequested && !Progress.IsPaused)
+                if (progress.Value is var value && (value.Total > 0 || !countsBytes) && !cancellation.IsCancellationRequested && !Progress.IsPaused)
                 {
-                    IsProgressUnknown = false;
-                    ProgressPercent = Math.Min(100, 100.0 * value.Completed / value.Total);
-                    Status = value.CurrentPath is null ? status : $"{status} {value.CurrentPath}";
-                    if (countsBytes)
-                    {
-                        Progress.Update(value, Settings.ShowProgressWindow);
-                    }
+                    IsProgressUnknown = value.Total == 0;
+                    ProgressPercent = value.Total == 0 ? 0 : Math.Min(100, 100.0 * value.Completed / value.Total);
+                    Progress.Update(value, Settings.ShowProgressWindow);
+                    string? detail = countsBytes ? value.CurrentPath : Progress.SizeText;
+                    Status = string.IsNullOrEmpty(detail) ? status : $"{status} {detail}";
                 }
             }
 
@@ -665,6 +702,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
         CloseOuter();
         _archive = null;
+        _memoryAllowedFor = null;
     }
 
     private void ShowFolderStatus()
@@ -705,26 +743,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private static string CountFiles(int count) => Tr.Count("common.count.files", count);
 
     private static string CountArchives(int count) => Tr.Count("common.count.archives", count);
-
-    private static string Describe(EntryIssue issue)
-    {
-        string reason = issue.Status switch
-        {
-            EntryStatus.UnsupportedMethod => Tr.Get("errors.items.unsupportedMethod"),
-            EntryStatus.DataError or EntryStatus.CrcError or EntryStatus.HeadersError => Tr.Get("errors.items.damagedData"),
-            EntryStatus.UnexpectedEnd => Tr.Get("errors.items.unexpectedEnd"),
-            EntryStatus.Unavailable => Tr.Get("errors.items.unavailable"),
-            EntryStatus.WrongPassword => Tr.Get("errors.items.wrongPassword"),
-            EntryStatus.UnsafePath => Tr.Get("errors.items.unsafePath"),
-            EntryStatus.LinkSkipped => Tr.Get("errors.items.link"),
-            EntryStatus.SpecialItemSkipped => Tr.Get("errors.items.special"),
-            EntryStatus.AlreadyExists => Tr.Get("errors.items.exists"),
-            EntryStatus.WriteError => Tr.Get("errors.items.writeFailed"),
-            EntryStatus.ReadError => Tr.Get("errors.items.readFailed"),
-            _ => Tr.Get("errors.items.unknown"),
-        };
-        return $"{issue.Path}: {reason}{(issue.Message is null ? "" : $" ({issue.Message})")}";
-    }
 
     /// <param name="gate">Closed while the user holds the work.</param>
     /// <param name="cancellationToken">Ends the waiting.</param>

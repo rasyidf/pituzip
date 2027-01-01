@@ -10,6 +10,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="System.IO.Hashing" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../Rasyidf.Localization.Core/Rasyidf.Localization.Core.csproj" />
   </ItemGroup>
 
@@ -20,6 +24,9 @@
   <!-- Built by scripts/build-engine.sh or build-engine.ps1. Kept as a separate, replaceable library (LGPL). -->
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)../../native/$(NETCoreSdkPortableRuntimeIdentifier)/**"
+          CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" LinkBase="." Visible="false" />
+    <!-- From scripts/fetch-sfx.sh. The same Windows program for every system. -->
+    <None Include="$(MSBuildThisFileDirectory)../../native/sfx/7z.sfx"
           CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" LinkBase="." Visible="false" />
   </ItemGroup>
 

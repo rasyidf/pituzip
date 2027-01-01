@@ -18,17 +18,30 @@ internal static class SafePath
             return null;
         }
 
-        string[] segments = entryPath
-            .Split(windows ? ['/', '\\'] : ['/'], StringSplitOptions.RemoveEmptyEntries)
-            .Where(s => s != ".")
-            .ToArray();
+        string[] segments = entryPath.Split(windows ? ['/', '\\'] : ['/'], StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Contains("."))
+        {
+            segments = [.. segments.Where(s => s != ".")];
+        }
+
         return segments.Contains("..") || (windows && !segments.All(IsValidOnWindows)) ? null : segments;
     }
 
     /// <summary>Spelling-independent form of an archive path, for comparing names inside one archive.</summary>
-    internal static string Normalize(string entryPath) =>
-        string.Join('/', (OperatingSystem.IsWindows() ? entryPath.Replace('\\', '/') : entryPath)
-            .Split('/', StringSplitOptions.RemoveEmptyEntries).Where(s => s != "."));
+    internal static string Normalize(string entryPath)
+    {
+        string path = OperatingSystem.IsWindows() ? entryPath.Replace('\\', '/') : entryPath;
+        foreach (Range range in path.AsSpan().Split('/'))
+        {
+            if (path.AsSpan(range) is "" or ".")
+            {
+                return string.Join('/', path.Split('/', StringSplitOptions.RemoveEmptyEntries).Where(s => s != "."));
+            }
+        }
+
+        // Nearly all paths are in this form already.
+        return path;
+    }
 
     /// <summary>True if any existing folder between the root and the target is a link that could lead elsewhere.</summary>
     internal static bool CrossesLink(string root, ReadOnlySpan<string> folders)
@@ -38,7 +51,7 @@ internal static class SafePath
         {
             current = Path.Combine(current, folder);
             var info = new DirectoryInfo(current);
-            if (info.LinkTarget is not null)
+            if (info.IsLink)
             {
                 return true;
             }
@@ -50,6 +63,26 @@ internal static class SafePath
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// True if a link leads to a place below the destination. Going up is only allowed at the start: after a name, "a/.." could
+    /// first follow another link, and then mean a folder somewhere else.
+    /// </summary>
+    /// <param name="depth">Number of folders between the destination and the link.</param>
+    /// <param name="target">Where the link leads.</param>
+    /// <param name="windows">True for the rules of Windows.</param>
+    internal static bool StaysInside(int depth, string target, bool windows)
+    {
+        if (target.Length == 0 || target[0] == '/' || target.Contains('\0') || (windows && target[0] == '\\'))
+        {
+            return false;
+        }
+
+        string[] segments = [.. target.Split(windows ? ['/', '\\'] : ['/'], StringSplitOptions.RemoveEmptyEntries).Where(s => s != ".")];
+        int up = segments.TakeWhile(s => s == "..").Count();
+        string[] rest = segments[up..];
+        return up <= depth && !rest.Contains("..") && (!windows || rest.All(IsValidOnWindows));
     }
 
     private static bool IsValidOnWindows(string segment)

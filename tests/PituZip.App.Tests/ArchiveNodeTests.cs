@@ -53,4 +53,14 @@ public sealed class ArchiveNodeTests
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         Assert.Equal(expected, ArchiveNode.FormatSize(size));
     }
+
+    [Fact]
+    public void Build_handles_odd_paths_and_items_without_content()
+    {
+        ArchiveNode root = ArchiveNode.Build("a.zip", [Entry(0, "./a//b/./c.txt", 1), Entry(1, "."), Entry(2, "a/d/", folder: true)]);
+        Assert.Equal(["a", "a/d", "a/b", "a/b/c.txt"], root.SelfAndDescendants().Skip(1).Select(n => n.FullPath));
+        Assert.Empty(root.FindFolder("a/d").Children);
+        Assert.Same(root.Children[0], root.FindFolder("a/none"));
+        Assert.Empty(ArchiveNode.Build("empty.zip", []).Children);
+    }
 }

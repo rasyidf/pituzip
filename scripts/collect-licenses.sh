@@ -17,7 +17,7 @@ dotnet_root=$(dotnet msbuild "$project" -getProperty:NetCoreRoot | tr -d '\r' | 
 cp "$dotnet_root/LICENSE.txt" "$target/dotnet-LICENSE.txt"
 cp "$dotnet_root/ThirdPartyNotices.txt" "$target/dotnet-ThirdPartyNotices.txt"
 
-ids="skiasharp.nativeassets.$platform harfbuzzsharp.nativeassets.$platform communitytoolkit.mvvm"
+ids="skiasharp.nativeassets.$platform harfbuzzsharp.nativeassets.$platform communitytoolkit.mvvm system.io.hashing"
 # What the encryption module brings. AgeSharp and SSH.NET have no licence file; theirs are in packaging/licenses.
 ids="$ids agesharp bouncycastle.cryptography microsoft.extensions.dependencyinjection.abstractions"
 ids="$ids microsoft.extensions.logging.abstractions"

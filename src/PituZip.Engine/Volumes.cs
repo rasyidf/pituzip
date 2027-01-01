@@ -10,11 +10,13 @@ internal sealed partial class Volumes : IDisposable
 {
     private readonly string _folder;
     private readonly List<(Stream Stream, InStreamAdapter Adapter)> _files = [];
+    private readonly List<string> _paths;
 
     public Volumes(string path)
     {
         _folder = Path.GetDirectoryName(path)!;
         FirstName = Path.GetFileName(path);
+        _paths = [path];
         First = Add(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read));
     }
 
@@ -26,6 +28,7 @@ internal sealed partial class Volumes : IDisposable
         _folder = Path.GetDirectoryName(wholePath)!;
         FirstName = Path.GetFileName(wholePath);
         IsJoined = true;
+        _paths = [.. parts];
         First = Add(SplitFile.OpenRead(parts));
     }
 
@@ -37,6 +40,9 @@ internal sealed partial class Volumes : IDisposable
 
     /// <summary>True if numbered parts are read as one file.</summary>
     public bool IsJoined { get; }
+
+    /// <summary>All files on disk that belong to the archive, the first one first.</summary>
+    public IReadOnlyList<string> Paths => _paths;
 
     /// <summary>Size of all files together.</summary>
     public long TotalLength => _files.Sum(f => f.Stream.Length);
@@ -70,6 +76,7 @@ internal sealed partial class Volumes : IDisposable
         }
 
         Add(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read));
+        _paths.Add(path);
         _files[^1].Adapter.Context = Context;
         return _files[^1].Adapter;
     }
@@ -83,6 +90,10 @@ internal sealed partial class Volumes : IDisposable
         }
 
         _files.RemoveRange(1, _files.Count - 1);
+        if (!IsJoined)
+        {
+            _paths.RemoveRange(1, _paths.Count - 1);
+        }
     }
 
     public void Dispose() => _files.ForEach(f => f.Stream.Dispose());

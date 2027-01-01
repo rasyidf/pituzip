@@ -3,6 +3,19 @@ using PituZip.Plugins;
 
 namespace PituZip.App.Services;
 
+/// <summary>What to add to the name of a new archive.</summary>
+public enum NameStamp
+{
+    /// <summary>Nothing.</summary>
+    None,
+
+    /// <summary>The date, such as 2026-12-31. It sorts by itself.</summary>
+    Date,
+
+    /// <summary>The date and the time, such as 2026-12-31 14.30.</summary>
+    DateAndTime,
+}
+
 /// <summary>Choices of the create dialog that are kept under a name. Passwords and file names are never part of one.</summary>
 /// <param name="Name">Name that the user gave it.</param>
 /// <param name="Format">Id of the format. It may belong to a plugin that is gone.</param>
@@ -55,4 +68,13 @@ public sealed record CompressPreset(string Name, string Format)
 
     /// <summary>Test the archive after writing it.</summary>
     public bool TestAfterCreate { get; set; }
+
+    /// <summary>What to add to the name.</summary>
+    public NameStamp Stamp { get; set; }
+
+    /// <summary>What to do if the archive exists already.</summary>
+    public ExistingArchive Existing { get; set; }
+
+    /// <summary>Make a Windows program that unpacks itself.</summary>
+    public bool SelfExtracting { get; set; }
 }

@@ -13,6 +13,8 @@
       "cancel": "Cancel",
       "close": "Close",
       "closeArchive": "Close archive",
+      "comment": "Comment…",
+      "convert": "Convert…",
       "copy": "Copy",
       "copyPath": "Copy path",
       "createSha256": "Create SHA-256 file",
@@ -192,6 +194,10 @@
       "titleAll": "Checksums",
       "titleOne": "{0} checksum"
     },
+    "comment": {
+      "hint": "Everyone who has the archive can read it, also without the password. Leave it empty to remove it.",
+      "title": "Archive comment"
+    },
     "compress": {
       "buttons": {
         "create": "Create"
@@ -204,16 +210,20 @@
         "path": "Enter a full path with a file name.",
         "split": "Enter the size of the parts with a unit, such as 100 MB. The smallest is 64 KB."
       },
-      "groups": {
-        "format": "Format and compression"
+      "existing": {
+        "add": "Add and replace files",
+        "newer": "Add only new and newer files",
+        "replace": "Replace it"
       },
       "heading": "Compress {0} to:",
       "hints": {
+        "commentZip": "Only zip archives can have a comment.",
         "fileName": "The file will be named {0}.",
         "memory": "Needs about {0} of memory to create, and {1} to extract."
       },
       "labels": {
         "dictionary": "Dictionary",
+        "existing": "If the archive exists",
         "modelOrder": "Model order",
         "parameters": "7-Zip parameters",
         "passwordOptional": "Password (optional)",
@@ -221,15 +231,18 @@
         "repeatPassword": "Repeat password",
         "solidBlock": "Solid block size",
         "split": "Split into parts of",
+        "stamp": "Date in the name",
         "threads": "CPU threads",
         "wordSize": "Word size"
       },
       "options": {
         "hideNames": "Hide file names too",
+        "selfExtracting": "Self-extracting (.exe)",
         "skipSystemFiles": "Leave out system files",
         "solid": "Compress files together",
         "sort": "Sort files by type",
-        "test": "Test the archive when done"
+        "test": "Test the archive when done",
+        "trash": "Move the originals to the trash"
       },
       "placeholders": {
         "parameters": "Such as mc=1000"
@@ -251,18 +264,37 @@
         "dictionary": "Larger makes archives smaller, but needs more memory to create and extract them",
         "hideNames": "Without the password, nobody can see what is in the archive",
         "parameters": "The same as in 7-Zip's Parameters box or after its -m switch. They replace the choices above",
+        "selfExtracting": "A Windows program that unpacks itself. It does not run on other systems, and Windows may warn about it because it is not signed",
         "skipSystemFiles": ".DS_Store, Thumbs.db and similar files",
         "solid": "Smaller, but slower to extract or change single files",
         "solidBlock": "How much is compressed together. Smaller blocks are faster to extract single files from",
         "sort": "Often smaller for several versions of the same files, but sometimes larger",
         "split": "A size with a unit, such as 100 MB. Leave empty for one file",
+        "trash": "Only if the new archive has everything and passes a test. Not possible if only newer files are added",
         "wordSize": "Larger can make archives a little smaller, but takes longer"
       },
       "title": "New archive",
       "values": {
         "automatic": "Automatic",
+        "noStamp": "None",
         "ppmd": "PPMd (for text)",
         "wholeFile": "{0} (for the whole file)"
+      }
+    },
+    "convert": {
+      "beside": "Each new archive is put beside the old one.",
+      "button": "Convert",
+      "exists": "A file with this name already exists. Enter another name.",
+      "heading": "Convert {0} to:",
+      "headingSeveral": "Convert {0}:",
+      "isOld": "This is the archive to convert. Enter another name, or move the old archive to the trash.",
+      "title": "Convert",
+      "trashOne": "Move the old archive to the trash",
+      "trashSeveral": "Move the old archives to the trash",
+      "unprotected": {
+        "button": "Convert without password",
+        "message": "{0} has a password, but the new archive would have none. Anyone could open it.",
+        "title": "No password"
       }
     },
     "delete": {
@@ -304,6 +336,11 @@
         "patterns": "Patterns for files or folders, separated by semicolons"
       },
       "titleSeveral": "{0}, each in its own folder,"
+    },
+    "memory": {
+      "button": "Continue",
+      "message": "{0} needs about {1} of memory to unpack. This computer has {2}. It may become very slow, or the app may close. Only continue if you trust where the archive came from.",
+      "title": "Much memory needed"
     },
     "openProgram": {
       "message": "{0} may be a program or script. Only open it if you trust where the archive came from. The whole archive is unpacked to a temporary folder first, so that it finds its files.",
@@ -468,18 +505,24 @@
   "errors": {
     "batch": {
       "damaged": "damaged, some items may be missing",
+      "needsMemory": "skipped, because it needs about {0} of memory",
       "needsPassword": "skipped, because it needs a password"
     },
     "checksums": {
       "listTooLarge": "{0} is too large to be a list of checksums."
     },
+    "convert": {
+      "incomplete": "not converted, because not everything could be unpacked and packed again",
+      "oldStays": "the old archive was kept, because the new one does not have everything",
+      "unprotected": "not converted, because the new archive would have no password"
+    },
     "copy": {
       "intoItself": "A folder cannot be copied into itself.",
-      "linkSkipped": "{0}: link, skipped",
       "message": "{0} could not be copied:"
     },
     "create": {
       "cannotEncrypt": {
+        "existing": "{0} has no password, so the files would not all be protected. Nothing was added. Leave the password empty, or create a new archive.",
         "noPassword": "Enter a password to encrypt the archive.",
         "split": "An archive with this encryption cannot be split into parts.",
         "title": "Cannot encrypt"
@@ -507,6 +550,8 @@
       "alreadyExists": "'{0}' already exists.",
       "changedOutside": "The archive was changed by another program. Open it again first.",
       "checkFailed": "The new archive did not pass the check and was discarded.",
+      "commentTooLong": "The comment is too long. It can have up to {0} KB.",
+      "commentUnsupported": "{0} archives cannot have a comment.",
       "createUnsupported": "Creating {0} archives is not supported.",
       "detailsFailed": "Cannot read archive details",
       "duplicateName": "Two items have the same name.",
@@ -520,6 +565,7 @@
       "methodUnsupported": "{0} does not work with {1} archives.",
       "nameInArchive": "'{0}' already exists in the archive.",
       "noPasswords": "{0} archives cannot have a password.",
+      "noSfxModule": "The program for self-extracting files (7z.sfx) is missing.",
       "notAParameter": "'{0}' is not a parameter. Write them as name=value, separated by spaces.",
       "notAnArchive": "'{0}' is not a supported archive, or it is damaged.",
       "notEditable": "This archive cannot be edited.",
@@ -527,6 +573,8 @@
       "operationFailed": "The operation failed",
       "passwordRequired": "A password is required.",
       "settingsRejected": "The compression settings were rejected",
+      "sfxTooLarge": "Windows cannot run programs larger than 4 GB. Create a normal archive instead.",
+      "sfxUnsupported": "Only a 7z archive in one file can be self-extracting.",
       "wholeDrive": "A whole drive cannot be added.",
       "writeFailed": "The archive could not be written",
       "wrongPassword": "The password is wrong, or the archive is damaged.",
@@ -543,6 +591,7 @@
       "exists": "already exists, kept the existing one",
       "link": "link, skipped",
       "linkOnTheWay": "A folder on the way is a link.",
+      "linkOutside": "It leads out of the folder.",
       "message": "{0} succeeded. {1} did not:",
       "readFailed": "could not be read",
       "special": "special item, skipped",
@@ -558,7 +607,14 @@
       "missing": "{0} does not exist.",
       "noApp": "No app on this computer opens {0}."
     },
-    "title": "Something went wrong"
+    "title": "Something went wrong",
+    "trash": {
+      "failed": "{0} could not be moved to the trash. {1}",
+      "incomplete": "The new archive does not have everything, or did not pass the test.",
+      "isInside": "The new archive is in one of the folders that would go to the trash.",
+      "noGio": "The program gio is missing.",
+      "title": "The originals were kept"
+    }
   },
   "extracting": {
     "overwrite": {
@@ -753,11 +809,13 @@
     },
     "title": "Presets",
     "values": {
+      "dated": "date in the name",
       "dictionary": "{0} MB dictionary",
       "missingFormat": "{0} (missing)",
       "namesHidden": "names hidden",
       "notSolid": "files separate",
       "parts": "parts of {0}",
+      "selfExtracting": "self-extracting",
       "tested": "tested"
     }
   },
@@ -842,6 +900,7 @@
       "checksum": "Show, write and check checksums",
       "closeArchive": "Close the archive and show its folder",
       "compress": "Put the selected items in a new archive",
+      "convert": "Write an archive again in another format, or with other compression or another password",
       "copyFiles": "Copy files",
       "create": "Create an archive",
       "darkMode": "Use dark mode",
@@ -1051,6 +1110,8 @@
       "adding": "Adding to {0}…",
       "analyzing": "Analyzing {0}…",
       "checking": "Checking files…",
+      "commenting": "Changing the comment of {0}…",
+      "converting": "Converting {0}…",
       "copying": "Copying {0}…",
       "creating": "Creating {0}…",
       "deleting": "Deleting from {0}…",
@@ -1072,8 +1133,11 @@
     "done": {
       "added": "Added {0}",
       "checksumsCreated": "Created {0} for {1}",
+      "commentRemoved": "Removed the comment",
+      "commentSaved": "Saved the comment",
       "compressed": "Compressed {0}",
       "compressedInto": "Compressed {0} into {1}",
+      "converted": "Converted {0}",
       "copied": "Copied {0}",
       "deleted": "Deleted {0}",
       "extracted": "Extracted {0}",
@@ -1081,6 +1145,7 @@
       "extractedTo": "Extracted {0} to {1}",
       "extractedToSeparate": "Extracted {0} to separate folders",
       "opened": "Opened {0}",
+      "originalsInTrash": "Created {0} and moved the originals to the trash",
       "partly": "{0} of {1} without problems",
       "pasted": "Pasted {0}",
       "renamed": "Renamed {0} to {1}",

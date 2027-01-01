@@ -14,7 +14,8 @@ public sealed partial class MainWindowViewModel
         nameof(ExtractHereLabel), nameof(TestHereLabel), nameof(IsStatusVisible), nameof(StatusText), nameof(StatusFacts))]
     [NotifyCanExecuteChangedFor(nameof(GoUpCommand), nameof(ExtractHereCommand), nameof(TestHereCommand), nameof(ExtractCommand),
         nameof(TestCommand), nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
-        nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand))]
+        nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand),
+        nameof(ConvertCommand), nameof(EditCommentCommand))]
     public partial bool IsExplorer { get; private set; }
 
     /// <summary>True while the explorer lists an archive.</summary>
@@ -111,6 +112,7 @@ public sealed partial class MainWindowViewModel
                 OnPropertyChanged(nameof(CompressQuicklyLabel));
                 ExtractHereCommand.NotifyCanExecuteChanged();
                 TestHereCommand.NotifyCanExecuteChanged();
+                ConvertCommand.NotifyCanExecuteChanged();
                 PreviewCommand.NotifyCanExecuteChanged();
                 OpenInDefaultAppCommand.NotifyCanExecuteChanged();
                 CopyCommand.NotifyCanExecuteChanged();

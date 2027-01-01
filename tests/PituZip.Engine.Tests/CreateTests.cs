@@ -244,15 +244,16 @@ public sealed class CreateTests : WriteTestBase
     }
 
     [Fact]
-    public void Scan_skips_links_and_the_archive_itself()
+    public void Scan_does_not_follow_links_and_skips_the_archive_itself()
     {
         WriteSource("a.txt", "a");
         string own = WriteSource("own.7z", "");
         Directory.CreateSymbolicLink(Path.Combine(Source, "loop"), Source);
 
         SourceScan scan = SourceScan.Run([Source + "/"], "in/here", own);
-        Assert.Equal(["in/here/src", "in/here/src/a.txt"], scan.Items.Select(i => i.ArchivePath));
-        Assert.Equal(EntryStatus.LinkSkipped, Assert.Single(scan.Issues).Status);
+        Assert.Equal(["in/here/src", "in/here/src/a.txt", "in/here/src/loop"], scan.Items.Select(i => i.ArchivePath));
+        Assert.Equal(Source.Replace('\\', '/'), scan.Items[2].LinkTarget);
+        Assert.Empty(scan.Issues);
         Assert.Equal(EntryStatus.ReadError, Assert.Single(SourceScan.Run([Path.Combine(Root, "none")]).Issues).Status);
     }
 

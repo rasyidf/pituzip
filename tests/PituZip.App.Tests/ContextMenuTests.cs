@@ -85,7 +85,7 @@ public sealed class ContextMenuTests : AppTestBase
         FlyoutBase menu = list.Grid.ContextFlyout!;
         string[] Click(string name) => RightClick(window, menu, RowOf(window, list.Grid, i => ((DiskItem)i).Name == name));
 
-        Assert.Equal(["Open", "Preview", "Extract…", "Extract here", "Extract to “photos”", "Test", "Compress…", "Compress to “photos (2).7z”", "Checksums…", "Create SHA-256 file",
+        Assert.Equal(["Open", "Preview", "Extract…", "Extract here", "Extract to “photos”", "Test", "Convert…", "Compress…", "Compress to “photos (2).7z”", "Checksums…", "Create SHA-256 file",
             "Copy", "Analyze…", FileManager, "Copy path", "Properties…"], Click("photos.7z"));
         Assert.Equal("photos.7z", Assert.Single(Start.SelectedItems).Name);
         Assert.Equal(["Open", "Compress…", "Compress to “folder.7z”", "Copy", "Analyze…", FileManager, "Copy path", "Properties…"], Click("folder"));
@@ -128,7 +128,7 @@ public sealed class ContextMenuTests : AppTestBase
         Assert.Equal(["Open", "Extract…", "Test", "Rename…", "Delete…", "Copy", "Analyze…", "Copy path", "Properties…"],
             RightClick(window, grid.ContextFlyout!, RowOf(window, grid, _ => true)));
         Assert.Single(ViewModel.SelectedItems);
-        Assert.Equal(["Extract all…", "Test all", "Add files…", "Add folders…", "Paste", "Analyze…", FileManager, "Copy path", "Properties…", "Close archive"],
+        Assert.Equal(["Extract all…", "Test all", "Add files…", "Add folders…", "Convert…", "Comment…", "Paste", "Analyze…", FileManager, "Copy path", "Properties…", "Close archive"],
             RightClick(window, grid.ContextFlyout!, EmptyPart(window, grid)));
         Assert.Empty(ViewModel.SelectedItems);
         window.Close();

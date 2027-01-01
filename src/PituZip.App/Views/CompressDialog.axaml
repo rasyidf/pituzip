@@ -30,106 +30,143 @@
           <TextBox x:Name="PathBox" AutomationProperties.Name="{l:Tr dialogs.compress.labels.path}" />
           <Button Grid.Column="1" Content="{l:Tr common.actions.browse}" Click="OnBrowse" ToolTip.Tip="{l:Tr dialogs.compress.tips.browse}" />
         </Grid>
-        <!-- Fields that do not apply are left out, and the next one moves up. The level sets the number of columns. -->
-        <Border Classes="card" Padding="16,14">
-          <StackPanel Spacing="10">
-            <TextBlock x:Name="FormatHeader" Classes="section" Text="{l:Tr dialogs.compress.groups.format}" />
-            <views:FieldGrid x:Name="Fields">
-              <StackPanel Classes="field">
-                <TextBlock Text="{l:Tr common.labels.format}" />
-                <ComboBox x:Name="FormatBox" AutomationProperties.Name="{l:Tr common.labels.format}" />
-              </StackPanel>
-              <StackPanel Classes="field">
-                <TextBlock Text="{l:Tr common.labels.compression}" />
-                <ComboBox x:Name="StrengthBox" SelectedIndex="3" AutomationProperties.Name="{l:Tr common.labels.compression}">
-                  <ComboBoxItem Content="{l:Tr compression.levels.none}" />
-                  <ComboBoxItem Content="{l:Tr compression.levels.fastest}" />
-                  <ComboBoxItem Content="{l:Tr compression.levels.fast}" />
-                  <ComboBoxItem Content="{l:Tr compression.levels.normal}" />
-                  <ComboBoxItem Content="{l:Tr compression.levels.maximum}" />
-                  <ComboBoxItem Content="{l:Tr compression.levels.ultraSlow}" />
-                </ComboBox>
-              </StackPanel>
-              <StackPanel x:Name="MethodField" Classes="field">
-                <TextBlock Text="{l:Tr common.labels.method}" />
-                <ComboBox x:Name="MethodBox" AutomationProperties.Name="{l:Tr common.labels.method}" />
-              </StackPanel>
-              <StackPanel x:Name="DictionaryField" Classes="field">
-                <TextBlock Text="{l:Tr dialogs.compress.labels.dictionary}" />
-                <ComboBox x:Name="DictionaryBox" AutomationProperties.Name="{l:Tr dialogs.compress.labels.dictionary}"
-                          ToolTip.Tip="{l:Tr dialogs.compress.tips.dictionary}" />
-              </StackPanel>
-              <StackPanel x:Name="WordField" Classes="field">
-                <TextBlock x:Name="WordLabel" Text="{l:Tr dialogs.compress.labels.wordSize}" />
-                <ComboBox x:Name="WordBox" AutomationProperties.Name="{l:Tr dialogs.compress.labels.wordSize}"
-                          ToolTip.Tip="{l:Tr dialogs.compress.tips.wordSize}" />
-              </StackPanel>
-              <StackPanel x:Name="BlockField" Classes="field">
-                <TextBlock Text="{l:Tr dialogs.compress.labels.solidBlock}" />
-                <ComboBox x:Name="BlockBox" AutomationProperties.Name="{l:Tr dialogs.compress.labels.solidBlock}"
-                          ToolTip.Tip="{l:Tr dialogs.compress.tips.solidBlock}" />
-              </StackPanel>
-              <StackPanel x:Name="ThreadsField" Classes="field">
-                <TextBlock Text="{l:Tr dialogs.compress.labels.threads}" />
-                <ComboBox x:Name="ThreadsBox" AutomationProperties.Name="{l:Tr dialogs.compress.labels.threads}" />
-              </StackPanel>
-              <StackPanel x:Name="VolumeField" Classes="field">
-                <TextBlock Text="{l:Tr dialogs.compress.labels.split}" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
-                  <TextBox x:Name="VolumeBox" PlaceholderText="{l:Tr dialogs.compress.split.none}" AutomationProperties.Name="{l:Tr dialogs.compress.labels.split}"
-                           ToolTip.Tip="{l:Tr dialogs.compress.tips.split}" />
-                  <DropDownButton x:Name="VolumePresets" Grid.Column="1" MinWidth="0" AutomationProperties.Name="{l:Tr dialogs.compress.split.common}"
-                                  ToolTip.Tip="{l:Tr dialogs.compress.split.common}" />
-                </Grid>
-              </StackPanel>
-            </views:FieldGrid>
+        <views:FieldGrid x:Name="NameFields">
+          <StackPanel x:Name="ExistingField" Classes="field">
+            <TextBlock Text="{l:Tr dialogs.compress.labels.existing}" />
+            <ComboBox x:Name="ExistingBox" SelectedIndex="0" AutomationProperties.Name="{l:Tr dialogs.compress.labels.existing}">
+              <ComboBoxItem Content="{l:Tr dialogs.compress.existing.replace}" />
+              <ComboBoxItem Content="{l:Tr dialogs.compress.existing.add}" />
+              <ComboBoxItem Content="{l:Tr dialogs.compress.existing.newer}" />
+            </ComboBox>
           </StackPanel>
-        </Border>
+          <StackPanel x:Name="StampField" Classes="field">
+            <TextBlock Text="{l:Tr dialogs.compress.labels.stamp}" />
+            <ComboBox x:Name="StampBox" AutomationProperties.Name="{l:Tr dialogs.compress.labels.stamp}" />
+          </StackPanel>
+        </views:FieldGrid>
+        <!-- The simplest level has everything on one page. -->
+        <StackPanel x:Name="Tabs" Classes="segments" Margin="0,4,0,0">
+          <RadioButton x:Name="GeneralTab" GroupName="CompressTabs" Content="{l:Tr common.groups.general}" IsChecked="True" />
+          <RadioButton x:Name="ProtectionTab" GroupName="CompressTabs" Content="{l:Tr common.groups.protection}" />
+          <RadioButton x:Name="OptionsTab" GroupName="CompressTabs" Content="{l:Tr common.groups.options}" />
+          <RadioButton x:Name="CommentTab" GroupName="CompressTabs" Content="{l:Tr details.labels.comment}" />
+        </StackPanel>
+        <StackPanel x:Name="Pages" Spacing="10">
+          <!-- Fields that do not apply are left out, and the next one moves up. The level sets the number of columns. -->
+          <Panel x:Name="GeneralPage">
+            <Border Classes="card" Padding="16,14">
+              <views:FieldGrid x:Name="Fields">
+                <StackPanel Classes="field">
+                  <TextBlock Text="{l:Tr common.labels.format}" />
+                  <ComboBox x:Name="FormatBox" AutomationProperties.Name="{l:Tr common.labels.format}" />
+                </StackPanel>
+                <StackPanel Classes="field">
+                  <TextBlock Text="{l:Tr common.labels.compression}" />
+                  <ComboBox x:Name="StrengthBox" SelectedIndex="3" AutomationProperties.Name="{l:Tr common.labels.compression}">
+                    <ComboBoxItem Content="{l:Tr compression.levels.none}" />
+                    <ComboBoxItem Content="{l:Tr compression.levels.fastest}" />
+                    <ComboBoxItem Content="{l:Tr compression.levels.fast}" />
+                    <ComboBoxItem Content="{l:Tr compression.levels.normal}" />
+                    <ComboBoxItem Content="{l:Tr compression.levels.maximum}" />
+                    <ComboBoxItem Content="{l:Tr compression.levels.ultraSlow}" />
+                  </ComboBox>
+                </StackPanel>
+                <StackPanel x:Name="MethodField" Classes="field">
+                  <TextBlock Text="{l:Tr common.labels.method}" />
+                  <ComboBox x:Name="MethodBox" AutomationProperties.Name="{l:Tr common.labels.method}" />
+                </StackPanel>
+                <StackPanel x:Name="DictionaryField" Classes="field">
+                  <TextBlock Text="{l:Tr dialogs.compress.labels.dictionary}" />
+                  <ComboBox x:Name="DictionaryBox" AutomationProperties.Name="{l:Tr dialogs.compress.labels.dictionary}"
+                            ToolTip.Tip="{l:Tr dialogs.compress.tips.dictionary}" />
+                </StackPanel>
+                <StackPanel x:Name="WordField" Classes="field">
+                  <TextBlock x:Name="WordLabel" Text="{l:Tr dialogs.compress.labels.wordSize}" />
+                  <ComboBox x:Name="WordBox" AutomationProperties.Name="{l:Tr dialogs.compress.labels.wordSize}"
+                            ToolTip.Tip="{l:Tr dialogs.compress.tips.wordSize}" />
+                </StackPanel>
+                <StackPanel x:Name="BlockField" Classes="field">
+                  <TextBlock Text="{l:Tr dialogs.compress.labels.solidBlock}" />
+                  <ComboBox x:Name="BlockBox" AutomationProperties.Name="{l:Tr dialogs.compress.labels.solidBlock}"
+                            ToolTip.Tip="{l:Tr dialogs.compress.tips.solidBlock}" />
+                </StackPanel>
+                <StackPanel x:Name="ThreadsField" Classes="field">
+                  <TextBlock Text="{l:Tr dialogs.compress.labels.threads}" />
+                  <ComboBox x:Name="ThreadsBox" AutomationProperties.Name="{l:Tr dialogs.compress.labels.threads}" />
+                </StackPanel>
+                <StackPanel x:Name="VolumeField" Classes="field">
+                  <TextBlock Text="{l:Tr dialogs.compress.labels.split}" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                    <TextBox x:Name="VolumeBox" PlaceholderText="{l:Tr dialogs.compress.split.none}" AutomationProperties.Name="{l:Tr dialogs.compress.labels.split}"
+                             ToolTip.Tip="{l:Tr dialogs.compress.tips.split}" />
+                    <DropDownButton x:Name="VolumePresets" Grid.Column="1" MinWidth="0" AutomationProperties.Name="{l:Tr dialogs.compress.split.common}"
+                                    ToolTip.Tip="{l:Tr dialogs.compress.split.common}" />
+                  </Grid>
+                </StackPanel>
+              </views:FieldGrid>
+            </Border>
+          </Panel>
 
-        <Border x:Name="PasswordPanel" Classes="card" Padding="16,14">
-          <StackPanel Spacing="10">
-            <TextBlock x:Name="PasswordHeader" Classes="section" Text="{l:Tr common.groups.protection}" />
-            <views:FieldGrid x:Name="PasswordFields">
-              <StackPanel x:Name="PasswordField" Classes="field">
-                <TextBlock Text="{l:Tr dialogs.compress.labels.passwordOptional}" />
-                <TextBox x:Name="PasswordBox" PasswordChar="•" AutomationProperties.Name="{l:Tr common.labels.password}" />
+          <Panel x:Name="ProtectionPage">
+            <Border x:Name="PasswordPanel" Classes="card" Padding="16,14">
+              <StackPanel Spacing="10">
+                <views:FieldGrid x:Name="PasswordFields">
+                  <StackPanel x:Name="PasswordField" Classes="field">
+                    <TextBlock Text="{l:Tr dialogs.compress.labels.passwordOptional}" />
+                    <TextBox x:Name="PasswordBox" PasswordChar="•" AutomationProperties.Name="{l:Tr common.labels.password}" />
+                  </StackPanel>
+                  <StackPanel x:Name="RepeatField" Classes="field">
+                    <TextBlock Text="{l:Tr dialogs.compress.labels.repeatPassword}" />
+                    <TextBox x:Name="RepeatBox" PasswordChar="•" RevealPassword="{Binding #PasswordBox.RevealPassword}"
+                             AutomationProperties.Name="{l:Tr dialogs.compress.labels.repeatPassword}" />
+                  </StackPanel>
+                  <StackPanel x:Name="EncryptionField" Classes="field">
+                    <TextBlock Text="{l:Tr common.labels.encryption}" />
+                    <ComboBox x:Name="EncryptionBox" AutomationProperties.Name="{l:Tr common.labels.encryption}" />
+                  </StackPanel>
+                </views:FieldGrid>
+                <views:FieldGrid x:Name="PasswordOptions">
+                  <CheckBox x:Name="RevealBox" Content="{l:Tr common.labels.showPassword}" IsChecked="{Binding #PasswordBox.RevealPassword}" />
+                  <CheckBox x:Name="EncryptNamesBox" Content="{l:Tr dialogs.compress.options.hideNames}" ToolTip.Tip="{l:Tr dialogs.compress.tips.hideNames}" />
+                </views:FieldGrid>
               </StackPanel>
-              <StackPanel x:Name="RepeatField" Classes="field">
-                <TextBlock Text="{l:Tr dialogs.compress.labels.repeatPassword}" />
-                <TextBox x:Name="RepeatBox" PasswordChar="•" RevealPassword="{Binding #PasswordBox.RevealPassword}"
-                         AutomationProperties.Name="{l:Tr dialogs.compress.labels.repeatPassword}" />
-              </StackPanel>
-              <StackPanel x:Name="EncryptionField" Classes="field">
-                <TextBlock Text="{l:Tr common.labels.encryption}" />
-                <ComboBox x:Name="EncryptionBox" AutomationProperties.Name="{l:Tr common.labels.encryption}" />
-              </StackPanel>
-            </views:FieldGrid>
-            <views:FieldGrid x:Name="PasswordOptions">
-              <CheckBox x:Name="RevealBox" Content="{l:Tr common.labels.showPassword}" IsChecked="{Binding #PasswordBox.RevealPassword}" />
-              <CheckBox x:Name="EncryptNamesBox" Content="{l:Tr dialogs.compress.options.hideNames}" ToolTip.Tip="{l:Tr dialogs.compress.tips.hideNames}" />
-            </views:FieldGrid>
-          </StackPanel>
-        </Border>
+            </Border>
+          </Panel>
 
-        <Border x:Name="OptionsPanel" Classes="card" Padding="16,14">
-          <StackPanel Spacing="10">
-            <TextBlock Classes="section" Text="{l:Tr common.groups.options}" />
-            <views:FieldGrid x:Name="OptionFields">
-              <CheckBox x:Name="SolidBox" Content="{l:Tr dialogs.compress.options.solid}" IsChecked="True"
-                        ToolTip.Tip="{l:Tr dialogs.compress.tips.solid}" />
-              <CheckBox x:Name="SortBox" Content="{l:Tr dialogs.compress.options.sort}"
-                        ToolTip.Tip="{l:Tr dialogs.compress.tips.sort}" />
-              <CheckBox x:Name="SkipSystemFilesBox" Content="{l:Tr dialogs.compress.options.skipSystemFiles}"
-                        ToolTip.Tip="{l:Tr dialogs.compress.tips.skipSystemFiles}" />
-              <CheckBox x:Name="TestBox" Content="{l:Tr dialogs.compress.options.test}" />
-            </views:FieldGrid>
-            <StackPanel x:Name="ParametersField" Classes="field">
-              <TextBlock Text="{l:Tr dialogs.compress.labels.parameters}" />
-              <TextBox x:Name="ParametersBox" PlaceholderText="{l:Tr dialogs.compress.placeholders.parameters}" AutomationProperties.Name="{l:Tr dialogs.compress.labels.parameters}"
-                       ToolTip.Tip="{l:Tr dialogs.compress.tips.parameters}" />
-            </StackPanel>
-          </StackPanel>
-        </Border>
+          <Panel x:Name="OptionsPage">
+            <Border Classes="card" Padding="16,14">
+              <StackPanel Spacing="10">
+                <views:FieldGrid x:Name="OptionFields">
+                  <CheckBox x:Name="SolidBox" Content="{l:Tr dialogs.compress.options.solid}" IsChecked="True"
+                            ToolTip.Tip="{l:Tr dialogs.compress.tips.solid}" />
+                  <CheckBox x:Name="SortBox" Content="{l:Tr dialogs.compress.options.sort}"
+                            ToolTip.Tip="{l:Tr dialogs.compress.tips.sort}" />
+                  <CheckBox x:Name="SkipSystemFilesBox" Content="{l:Tr dialogs.compress.options.skipSystemFiles}"
+                            ToolTip.Tip="{l:Tr dialogs.compress.tips.skipSystemFiles}" />
+                  <CheckBox x:Name="TestBox" Content="{l:Tr dialogs.compress.options.test}" />
+                  <CheckBox x:Name="SelfExtractingBox" Content="{l:Tr dialogs.compress.options.selfExtracting}"
+                            ToolTip.Tip="{l:Tr dialogs.compress.tips.selfExtracting}" />
+                  <CheckBox x:Name="TrashBox" Content="{l:Tr dialogs.compress.options.trash}"
+                            ToolTip.Tip="{l:Tr dialogs.compress.tips.trash}" ToolTip.ShowOnDisabled="True" />
+                </views:FieldGrid>
+                <StackPanel x:Name="ParametersField" Classes="field">
+                  <TextBlock Text="{l:Tr dialogs.compress.labels.parameters}" />
+                  <TextBox x:Name="ParametersBox" PlaceholderText="{l:Tr dialogs.compress.placeholders.parameters}" AutomationProperties.Name="{l:Tr dialogs.compress.labels.parameters}"
+                           ToolTip.Tip="{l:Tr dialogs.compress.tips.parameters}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </Panel>
+
+          <Panel x:Name="CommentPage">
+            <Border Classes="card" Padding="16,14">
+              <StackPanel Spacing="8">
+                <TextBox x:Name="CommentBox" AcceptsReturn="True" VerticalContentAlignment="Top" TextWrapping="Wrap" Height="120" AutomationProperties.Name="{l:Tr details.labels.comment}" />
+                <TextBlock x:Name="CommentNote" Classes="caption" TextWrapping="Wrap" Text="{l:Tr dialogs.compress.hints.commentZip}" />
+              </StackPanel>
+            </Border>
+          </Panel>
+        </StackPanel>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

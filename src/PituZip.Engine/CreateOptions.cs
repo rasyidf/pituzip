@@ -103,6 +103,12 @@ public record CompressionSettings
     /// More engine parameters, separated by spaces, as in 7-Zip's own Parameters box: "fb=64 mc=1000". They are applied last.
     /// </summary>
     public string Parameters { get; init; } = string.Empty;
+
+    /// <summary>Comment of the archive, or null for none. Only for zip; see <see cref="ZipComment"/>.</summary>
+    public string? Comment { get; init; }
+
+    /// <summary>Makes a Windows program that unpacks itself. Only for 7z, and not together with parts; see <see cref="SelfExtractor"/>.</summary>
+    public bool SelfExtracting { get; init; }
 }
 
 /// <summary>Settings for a new archive.</summary>
@@ -136,6 +142,15 @@ public sealed record ArchiveEdit
 {
     /// <summary>Files and folders to add. A file replaces an existing file with the same path.</summary>
     public IReadOnlyList<SourceItem> Add { get; init; } = [];
+
+    /// <summary>Leave out files of <see cref="Add"/> that are not newer than the ones in the archive.</summary>
+    public bool OnlyNewer { get; init; }
+
+    /// <summary>
+    /// How to compress added files, or null for the engine's defaults. The archive keeps its own password. A comment replaces the
+    /// one in the archive.
+    /// </summary>
+    public CompressionSettings? Settings { get; init; }
 
     /// <summary>Items to delete. Folders do not include their content; list that too.</summary>
     public IReadOnlyCollection<ArchiveEntry> Delete { get; init; } = [];
