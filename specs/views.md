@@ -157,9 +157,9 @@ out, and `DropAdd` takes the whole area. Dragging out is in `Views/DragOut.cs`, 
 ### Ribbon
 
 `TabRow` has the menu button (not on macOS), the tabs, the title (macOS only), `ThemeButton` and `SettingsButton`. `CommandRow`
-has the commands of the chosen tab and is hidden on the start page.
+has the commands of the chosen tab, always with the same height, and is hidden on the start page.
 
-- **Start** (`StartTab`) shows the start page. The other tabs show the explorer.
+- **Start** (`StartTab`), a house without a label, shows the start page. The other tabs show the explorer.
 - **Home** (`HomeCommands`): Open…, open from link, New (from files or folders), Extract, Test, Compress on disk or Add in an
   archive, Preview, Analyze, Copy, Paste.
 - **Archive** (`ArchiveCommands`): Extract, Test, Add, Rename…, Delete…, Convert…, Save whole files (only if damaged), Analyze,
@@ -434,7 +434,8 @@ Shared styles are in `Styles/AppStyles.axaml`, colours in `App.axaml`. Use a cla
 
 ## Menu and keys
 
-`Views/MainMenu.cs` defines the menu once. It is the menu bar on macOS and a menu behind `MenuButton` on other systems. While a
+`Views/MainMenu.cs` defines the menu once. It is the menu bar on macOS and a menu behind `MenuButton` on other systems,
+with Settings…, About and Exit at its end. While a
 dialog is open, a choice from the menu bar brings that dialog to the front instead.
 
 | Keys | Does |

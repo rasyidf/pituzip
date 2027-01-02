@@ -38,6 +38,8 @@ A clearer window: sidebars you can resize and arrange, a path you can type, and 
 - Tabs, choices, switched-on buttons and the keyboard focus look different from each other
 - The settings have headings, and the list of saved passwords says why it is empty
 - The start page has Open archive…, Open from link… and Create archive…
+- A house in front of the tabs leads to the start page, and the row below the tabs no longer changes its height
+- On Windows and Linux, Settings…, About and Exit are in the menu itself, no longer inside File and Help
 - For plugins: `ListColumn.IsNumber` puts a column at the right
 
 ### Fixed
@@ -46,7 +48,7 @@ A clearer window: sidebars you can resize and arrange, a path you can type, and 
 - Properties… in the details sidebar was off until the first work was done
 - A typed name such as photos.7z no longer becomes photos.7z.7z if you choose the format after it
 - The places find Desktop, Documents and Downloads in every language of PituZip
-- Some labels in Properties were always in English
+- Some labels in Properties were always in English, and so were the themes and levels in the menu
 
 ## 0.5.0 (2 January 2027)
 

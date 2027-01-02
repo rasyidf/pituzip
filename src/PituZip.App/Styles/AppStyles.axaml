@@ -399,7 +399,9 @@
     <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
     <Setter Property="BorderThickness" Value="0,1" />
-    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="Padding" Value="12,4" />
+    <!-- The same for each tab. The views side by side are higher than buttons, and the content below must not move. -->
+    <Setter Property="Height" Value="41" />
   </Style>
   <Style Selector="StackPanel.commands">
     <Setter Property="Orientation" Value="Horizontal" />

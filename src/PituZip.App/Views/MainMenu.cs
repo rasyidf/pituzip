@@ -24,25 +24,28 @@ internal sealed class MainMenu
     private readonly MainWindow _window;
     private readonly MainWindowViewModel _viewModel;
     private readonly Button _menuButton;
+    private readonly bool _isSystemMenu;
     private readonly NativeMenu _nativeMenu = [];
     private IReadOnlyList<Item> _items = [];
 
-    private MainMenu(MainWindow window, MainWindowViewModel viewModel, Button menuButton)
+    private MainMenu(MainWindow window, MainWindowViewModel viewModel, Button menuButton, bool isSystemMenu)
     {
         _window = window;
         _viewModel = viewModel;
         _menuButton = menuButton;
+        _isSystemMenu = isSystemMenu;
     }
 
     /// <summary>Adds the menu to a window and keeps it up to date.</summary>
     /// <param name="window">The main window.</param>
     /// <param name="viewModel">Its view model.</param>
     /// <param name="menuButton">Gets the menu and is shown where there is no system menu bar.</param>
-    public static MainMenu Attach(MainWindow window, MainWindowViewModel viewModel, Button menuButton)
+    /// <param name="isSystemMenu">True for the menu bar of the system, false for the button. Only tests choose: null is what this system has.</param>
+    public static MainMenu Attach(MainWindow window, MainWindowViewModel viewModel, Button menuButton, bool? isSystemMenu = null)
     {
-        var menu = new MainMenu(window, viewModel, menuButton);
+        var menu = new MainMenu(window, viewModel, menuButton, isSystemMenu ?? OperatingSystem.IsMacOS());
         menu.Rebuild();
-        if (OperatingSystem.IsMacOS())
+        if (menu._isSystemMenu)
         {
             NativeMenu.SetMenu(window, menu._nativeMenu);
         }
@@ -85,7 +88,7 @@ internal sealed class MainMenu
     private void Rebuild()
     {
         _items = Build();
-        if (OperatingSystem.IsMacOS())
+        if (_isSystemMenu)
         {
             // The system keeps the first menu it was given, so refill that one.
             _nativeMenu.Items.Clear();
@@ -175,20 +178,25 @@ internal sealed class MainMenu
             new(Tr.Get("common.labels.columns"), Children: [.. vm.Extensions.Columns.Select(c =>
                 new Item(c.Header, vm.ToggleColumnCommand, c, IsChecked: vm.IsColumnShown(c)))]),
             new(Tr.Get("menu.view.dialogControls"), Children: [.. Enum.GetValues<ControlLevel>().Select(l =>
-                new Item(l.ToString(), vm.SetLevelCommand, l, IsChecked: settings.Level == l))]),
+                new Item(LevelLabel(l), vm.SetLevelCommand, l, IsChecked: settings.Level == l))]),
             Separator,
             new(Tr.Get("common.labels.theme"), Children: [.. Enum.GetValues<AppTheme>().Select(t =>
-                new Item(t == AppTheme.System ? Tr.Get("menu.view.themeSystem") : t.ToString(), vm.SetThemeCommand, t, IsChecked: settings.Theme == t))]),
+                new Item(ThemeLabel(t), vm.SetThemeCommand, t, IsChecked: settings.Theme == t))]),
             new(Tr.Get("menu.view.plugins"), vm.ShowSettingsCommand, SettingsPage.Plugins),
         ];
 
         List<Item> items = [new(Tr.Get("menu.file.title"), Children: file), new(Tr.Get("menu.edit.title"), Children: edit), new(Tr.Get("menu.archive.title"), Children: archive), new(Tr.Get("menu.view.title"), Children: view)];
-        if (!OperatingSystem.IsMacOS())
+        if (!_isSystemMenu)
         {
             // macOS has these in the application menu.
-            file.AddRange([Separator, new Item(Tr.Get("menu.app.settings"), vm.ShowSettingsCommand, Gesture: new KeyGesture(Key.OemComma, command)), Separator, new Item(Tr.Get("menu.file.exit"), new RelayCommand(_window.Close))]);
-            items.Add(new Item(Tr.Get("menu.help.title"), Children:
-                [new Item(Tr.Get("menu.app.about"), new AsyncRelayCommand(() => ((App)Application.Current!).ShowAboutAsync()))]));
+            items.AddRange(
+            [
+                Separator,
+                new Item(Tr.Get("menu.app.settings"), vm.ShowSettingsCommand, Gesture: new KeyGesture(Key.OemComma, command)),
+                new Item(Tr.Get("menu.app.about"), new AsyncRelayCommand(() => ((App)Application.Current!).ShowAboutAsync())),
+                Separator,
+                new Item(Tr.Get("menu.file.exit"), new RelayCommand(_window.Close)),
+            ]);
         }
 
         return items;
@@ -197,6 +205,20 @@ internal sealed class MainMenu
     /// <summary>Name of the command that shows a file in the system's file manager.</summary>
     public static string FileManagerLabel => OperatingSystem.IsMacOS() ? Tr.Get("menu.file.showInFinder")
         : OperatingSystem.IsWindows() ? Tr.Get("menu.file.showInExplorer") : Tr.Get("menu.file.showInFileManager");
+
+    private static string LevelLabel(ControlLevel level) => level switch
+    {
+        ControlLevel.Simple => Tr.Get("levels.simple"),
+        ControlLevel.Advanced => Tr.Get("levels.advanced"),
+        _ => Tr.Get("levels.professional"),
+    };
+
+    private static string ThemeLabel(AppTheme theme) => theme switch
+    {
+        AppTheme.Light => Tr.Get("settings.appearance.theme.light"),
+        AppTheme.Dark => Tr.Get("settings.appearance.theme.dark"),
+        _ => Tr.Get("menu.view.themeSystem"),
+    };
 
     private void FillNative(NativeMenu menu, IEnumerable<Item> items)
     {

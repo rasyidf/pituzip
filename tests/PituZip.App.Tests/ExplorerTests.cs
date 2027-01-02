@@ -454,4 +454,47 @@ public sealed class ExplorerTests : AppTestBase
         await ViewModel.ShowSettingsCommand.ExecuteAsync(null);
         Assert.Equal(SettingsPage.General, Dialogs.ShownSettings);
     }
+
+    [AvaloniaFact]
+    public void The_row_of_commands_has_the_same_height_for_each_tab()
+    {
+        ViewModel.ShowExplorerCommand.Execute(null);
+        var window = new MainWindow { DataContext = ViewModel };
+        window.Show();
+        Ribbon ribbon = window.FindControl<Ribbon>("RibbonView")!;
+        double[] heights = [.. new[] { "HomeTab", "ViewTab", "ArchiveTab" }.Select(name =>
+        {
+            ribbon.FindControl<RadioButton>(name)!.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            return ribbon.FindControl<Control>("CommandRow")!.Bounds.Height;
+        })];
+        Assert.Single(heights.Distinct());
+        Assert.True(heights[0] > 0);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void The_menu_button_has_the_whole_menu_where_the_system_has_no_menu_bar()
+    {
+        var window = new MainWindow { DataContext = ViewModel };
+        window.Show();
+        Button button = window.FindControl<Ribbon>("RibbonView")!.Menu;
+        MainMenu.Attach(window, ViewModel, button, isSystemMenu: false);
+        Assert.True(button.IsVisible);
+        Assert.Equal(["File", "Edit", "Archive", "View", "-", "Settings…", "About PituZip", "-", "Exit"],
+            Assert.IsType<MenuFlyout>(button.Flyout).ItemsSource!.Cast<Control>().Select(i => i is MenuItem item ? item.Header : "-"));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void The_about_page_says_who_made_the_app()
+    {
+        string? built = System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Reflection.AssemblyCopyrightAttribute>(typeof(AboutPage).Assembly)?.Copyright;
+        string shown = new AboutPage().FindControl<SelectableTextBlock>("CopyrightText")!.Text!;
+        foreach (string name in new[] { "Muhammad Fahmi Rasyid (rasyidf)", "BWDX Studio" })
+        {
+            Assert.Contains(name, shown);
+            Assert.Contains(name, built);
+        }
+    }
 }

@@ -753,9 +753,6 @@
       "showInFinder": "在访达中显示",
       "title": "文件"
     },
-    "help": {
-      "title": "帮助"
-    },
     "view": {
       "details": "详细信息侧栏",
       "dialogControls": "对话框控件",
@@ -1044,7 +1041,7 @@
       "rescue": "将此损坏压缩包中仍然完好的文件写入旁边的新压缩包。损坏的压缩包会保留",
       "showInFileManager": "在文件管理器中显示",
       "showItemsAs": "压缩包的列出方式",
-      "start": "打开、压缩和最近的压缩包",
+      "start": "开始页：打开、压缩和最近的压缩包",
       "statusBar": "底部显示信息和进度的栏",
       "test": "不解压即可检查数据是否完好"
     }

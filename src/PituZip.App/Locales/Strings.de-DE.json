@@ -761,9 +761,6 @@
       "showInFinder": "Im Finder zeigen",
       "title": "Datei"
     },
-    "help": {
-      "title": "Hilfe"
-    },
     "view": {
       "details": "Seitenleiste „Details“",
       "dialogControls": "Optionen in Dialogen",
@@ -1052,7 +1049,7 @@
       "rescue": "Die noch heilen Dateien dieses beschädigten Archivs in ein neues daneben schreiben. Das beschädigte bleibt",
       "showInFileManager": "Im Dateimanager anzeigen",
       "showItemsAs": "Wie Archive aufgelistet werden",
-      "start": "Öffnen, komprimieren und letzte Archive",
+      "start": "Startseite: Öffnen, komprimieren und letzte Archive",
       "statusBar": "Die Leiste unten mit Angaben und Fortschritt",
       "test": "Prüfen, ob die Daten unversehrt sind, ohne sie zu entpacken"
     }

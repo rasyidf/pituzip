@@ -18,11 +18,15 @@ public sealed partial class AboutPage : UserControl
     {
         InitializeComponent();
         NameText.Text = Title;
+        CopyrightText.Text = Copyright;
         AboutText.Text = Text;
     }
 
     /// <summary>Name and version of the app.</summary>
     internal static string Title => $"PituZip {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)}";
+
+    /// <summary>Who made the app. Names are the same in every language.</summary>
+    internal const string Copyright = "Copyright © 2026 Muhammad Fahmi Rasyid (rasyidf), BWDX Studio";
 
     /// <summary>What the licences ask to say.</summary>
     internal static string Text { get; } =

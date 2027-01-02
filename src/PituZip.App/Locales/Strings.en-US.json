@@ -761,9 +761,6 @@
       "showInFinder": "Show in Finder",
       "title": "File"
     },
-    "help": {
-      "title": "Help"
-    },
     "view": {
       "details": "Details Sidebar",
       "dialogControls": "Dialog Controls",
@@ -1052,7 +1049,7 @@
       "rescue": "Write the files of this damaged archive that are still whole to a new one beside it. The damaged one stays",
       "showInFileManager": "Show in file manager",
       "showItemsAs": "How archives are listed",
-      "start": "Open, compress and recent archives",
+      "start": "Start page: open, compress and recent archives",
       "statusBar": "The bar at the bottom, with facts and progress",
       "test": "Check that the data is intact without extracting it"
     }

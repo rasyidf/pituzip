@@ -21,8 +21,10 @@
           <ui:FASymbolIcon Symbol="Navigation" FontSize="15" />
         </Button>
         <StackPanel Grid.Column="1" Classes="tabs" VerticalAlignment="Stretch">
-          <RadioButton x:Name="StartTab" GroupName="Ribbon" Content="{l:Tr ribbon.tabs.start}" IsEnabled="{Binding IsIdle}"
-                       ToolTip.Tip="{l:Tr ribbon.tips.start}" />
+          <RadioButton x:Name="StartTab" GroupName="Ribbon" IsEnabled="{Binding IsIdle}"
+                       ToolTip.Tip="{l:Tr ribbon.tips.start}" AutomationProperties.Name="{l:Tr ribbon.tabs.start}">
+            <ui:FASymbolIcon Symbol="Home" FontSize="16" />
+          </RadioButton>
           <StackPanel x:Name="ExplorerTabs" Classes="tabs">
             <!-- Work in progress keeps the view that it was started in. -->
             <StackPanel.IsEnabled>

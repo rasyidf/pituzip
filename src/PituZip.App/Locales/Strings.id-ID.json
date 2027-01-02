@@ -753,9 +753,6 @@
       "showInFinder": "Tampilkan di Finder",
       "title": "Berkas"
     },
-    "help": {
-      "title": "Bantuan"
-    },
     "view": {
       "details": "Bilah Sisi Detail",
       "dialogControls": "Kontrol Dialog",
@@ -1044,7 +1041,7 @@
       "rescue": "Tulis file yang masih utuh dari arsip rusak ini ke arsip baru di sebelahnya. Arsip yang rusak tetap ada",
       "showInFileManager": "Tampilkan di manajer berkas",
       "showItemsAs": "Cara menampilkan daftar arsip",
-      "start": "Buka, kompres, dan arsip terbaru",
+      "start": "Halaman awal: buka, kompres, dan arsip terbaru",
       "statusBar": "Bilah di bawah, berisi informasi dan kemajuan",
       "test": "Periksa apakah data utuh tanpa mengekstraknya"
     }
