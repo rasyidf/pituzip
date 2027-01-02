@@ -25,10 +25,11 @@ public sealed class ViewsModule : IPituZipPlugin
 
     private static void AddColumns(IPluginContext context)
     {
-        context.AddColumn(new ListColumn("size", Tr.Get("common.labels.size"), i => FileSize.Format(i.Size)) { SortKey = i => i.Size, Width = 90, IsDefault = true });
+        context.AddColumn(new ListColumn("size", Tr.Get("common.labels.size"), i => FileSize.Format(i.Size)) { SortKey = i => i.Size, Width = 90, IsNumber = true, IsDefault = true });
         context.AddColumn(new ListColumn("packed", Tr.Get("columns.packed"), i => i.IsDirectory ? "" : FileSize.Format(i.Entry?.PackedSize))
         {
             SortKey = i => i.Entry?.PackedSize,
+            IsNumber = true,
             Width = 110,
         });
         context.AddColumn(new ListColumn("modified", Tr.Get("common.labels.modified"), i => i.ModifiedUtc?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "")

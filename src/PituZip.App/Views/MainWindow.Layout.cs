@@ -12,7 +12,7 @@ namespace PituZip.App.Views;
 public sealed partial class MainWindow
 {
     private const double SplitterWidth = 12;
-    private const double MinList = 260;
+    private const double MinList = 400;
     private static readonly (double Min, double Usual, double Max) PlacesRange = (160, 220, 420);
     private static readonly (double Min, double Usual, double Max) DetailsRange = (200, 280, 480);
 

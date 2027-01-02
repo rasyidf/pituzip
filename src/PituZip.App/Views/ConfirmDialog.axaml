@@ -7,8 +7,8 @@
   <DockPanel>
     <Border DockPanel.Dock="Bottom" Classes="footer">
       <StackPanel>
-        <Button Content="{l:Tr common.actions.cancel}" IsCancel="True" Click="OnCancel" />
-        <Button x:Name="ActionButton" Classes="accent" IsDefault="True" Click="OnConfirm" />
+        <Button x:Name="CancelButton" Content="{l:Tr common.actions.cancel}" IsCancel="True" Click="OnCancel" />
+        <Button x:Name="ActionButton" Click="OnConfirm" />
       </StackPanel>
     </Border>
     <StackPanel Margin="20" Spacing="16">

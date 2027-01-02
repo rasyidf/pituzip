@@ -33,6 +33,29 @@ public sealed class PasswordBookTests : AppTestBase
         base.Dispose();
     }
 
+    [AvaloniaTheory]
+    [InlineData(true, false, "No saved passwords yet")]
+    [InlineData(false, false, "Saving is off, and no passwords are saved")]
+    [InlineData(true, true, null)]
+    [InlineData(false, true, null)]
+    public async Task The_page_says_why_there_are_no_passwords(bool isSaving, bool hasOne, string? reason)
+    {
+        if (hasOne)
+        {
+            await _book.AddAsync(new SavedPassword("a.zip", "one"));
+        }
+
+        Settings.SavePasswords = isSaving;
+        var dialog = new SettingsDialog(Settings, PluginHost.Load(Path.Combine(Root, "data")), Dialogs, SettingsPage.Passwords, _book);
+        dialog.Show();
+        PasswordsPage page = dialog.FindControl<PasswordsPage>("PasswordView")!;
+        await page.Loading;
+        Assert.Equal(reason is not null, page.FindControl<Control>("EmptyPanel")!.IsVisible);
+        Assert.StartsWith(reason ?? "", page.FindControl<TextBlock>("EmptyText")!.Text ?? "");
+        Assert.Equal(hasOne && !isSaving, page.FindControl<Control>("NotUsedText")!.IsVisible);
+        dialog.Close();
+    }
+
     [Theory]
     [InlineData("backup-*.7z", "backup-2026.7z", true)]
     [InlineData("backup-*.7z", "BACKUP-2026.7Z", true)]

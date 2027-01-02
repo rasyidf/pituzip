@@ -134,6 +134,9 @@
     },
     "panelError": "Dieser Bereich funktioniert nicht.",
     "ratioTip": "Gepackte Größe im Vergleich zur ursprünglichen",
+    "tips": {
+      "fullPath": "Ganzen Pfad anzeigen"
+    },
     "title": "Details",
     "values": {
       "bytes": "{0} ({1:N0} Bytes)",
@@ -149,31 +152,30 @@
       "columns": {
         "compressed": "Komprimiert",
         "files": "Dateien",
-        "rateTip": "Anteil an der Originalgröße",
+        "rate": "Komprimierte Größe in % des Originals",
         "type": "Typ"
       },
       "largest": "Größte Dateien",
       "rate": {
         "compressed": "Komprimiert",
         "estimatedNote": "Aus Stichproben der Dateien geschätzt, für eine zip-Datei mit normaler Komprimierung. Eine 7z-Datei ist oft kleiner.",
-        "estimatedTitle": "Komprimierungsrate (für zip geschätzt)",
+        "estimatedTitle": "Komprimierte Größe in % des Originals (für zip geschätzt)",
         "ofOriginal": "des Originals",
         "saved": "Gespart",
         "solidNote": "Dieses Archiv komprimiert Dateien zusammen, daher ist nur die Rate des ganzen Archivs bekannt.",
-        "summary": "Komprimierungsrate: {0} {1}",
-        "title": "Komprimierungsrate",
+        "summary": "Komprimierte Größe: {0} {1}",
+        "title": "Komprimierte Größe in % des Originals",
         "unknown": "nicht bekannt"
       },
       "title": "Analyse",
       "types": {
         "byType": "Nach Dateiart",
-        "chart": "Anteil jeder Dateiart",
         "list": "Dateiarten",
         "noExtension": "Ohne Endung",
         "other": "Andere",
-        "title": "Was den Platz belegt"
+        "title": "Anteil jeder Dateiart an der entpackten Gesamtgröße"
       },
-      "unpacked": "entpackt"
+      "unpacked": "entpackt insgesamt"
     },
     "checksum": {
       "check": {
@@ -376,12 +378,16 @@
         "keepExisting": "Vorhandene behalten",
         "stop": "Stopp"
       },
+      "folder": "Ordner: {0}",
       "forAll": "Bei allen anderen Dateien genauso",
       "labels": {
-        "existing": "Vorhanden",
+        "existing": "Auf Datenträger",
         "inArchive": "Im Archiv"
       },
       "tips": {
+        "keepBoth": "Die Datei aus dem Archiv unter einem anderen Namen entpacken",
+        "keepExisting": "Die Datei auf dem Datenträger bleibt, die andere wird nicht entpackt",
+        "replace": "Die Datei auf dem Datenträger durch die aus dem Archiv ersetzen",
         "stop": "Entpacken beenden. Fertige Dateien bleiben"
       },
       "title": "Datei existiert bereits"
@@ -717,9 +723,6 @@
   "levels": {
     "advanced": "Erweitert",
     "leastTip": "Nur das Nötige anzeigen",
-    "less": "Weniger",
-    "lessTip": "Weniger Auswahl anzeigen",
-    "more": "Mehr",
     "moreTip": "Mehr Auswahl anzeigen",
     "mostTip": "Alle Optionen anzeigen",
     "professional": "Professionell",
@@ -827,10 +830,9 @@
     },
     "start": {
       "buttons": {
-        "create": "Neues Archiv",
-        "link": "Von einem Link",
+        "create": "Archiv erstellen…",
         "open": "Archiv öffnen…",
-        "showOpen": "Anzeigen"
+        "showOpen": "Archiv anzeigen"
       },
       "descriptions": {
         "create": "Dateien oder Ordner komprimieren",
@@ -1143,6 +1145,9 @@
         "description": "Wie viel Sie beim Erstellen und Entpacken einstellen können.",
         "title": "Optionen in Dialogen"
       },
+      "groups": {
+        "work": "Erstellen und Entpacken"
+      },
       "keepProgress": {
         "description": "Zeigt dort das Ergebnis, bis Sie es schließen.",
         "title": "Fortschrittsfenster danach offen lassen"
@@ -1197,8 +1202,12 @@
         "retry": "Erneut versuchen",
         "show": "Anzeigen"
       },
-      "empty": "Es sind keine Passwörter gespeichert.",
       "namesTip": "* steht für beliebige Zeichen und ? für eines. Trennen Sie mehrere Namen mit Semikolon.",
+      "none": {
+        "off": "Das Speichern ist ausgeschaltet, und es sind keine Passwörter gespeichert. Schalten Sie „Passwörter speichern“ ein, um eines hinzuzufügen.",
+        "on": "Noch keine gespeicherten Passwörter. Fügen Sie oben eines hinzu, oder speichern Sie eines, wenn PituZip danach fragt."
+      },
+      "notUsed": "Das Speichern ist ausgeschaltet. Diese bleiben gespeichert, werden aber nicht verwendet.",
       "save": {
         "description": "PituZip probiert dann die Passwörter, die zum Namen eines Archivs passen, bevor es fragt. Sie liegen hier: {0}. Wenn Sie dies ausschalten, bleiben die unten gespeicherten erhalten, werden aber nicht verwendet.",
         "title": "Passwörter speichern"
@@ -1249,7 +1258,8 @@
       "always": "Immer",
       "ask": "Jedes Mal fragen",
       "never": "Nie"
-    }
+    },
+    "whenDone": "Wenn fertig"
   },
   "status": {
     "archiveInTrash": "{0}. Vollständig Entpacktes liegt im Papierkorb",

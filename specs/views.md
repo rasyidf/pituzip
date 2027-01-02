@@ -123,7 +123,7 @@ path).
   `SearchInFilesCommand` and looks into the files. `CaseButton` ("Aa") is for upper and lower case.
 
 **`Shell`** is the grid with five columns: places, splitter, content, splitter, details. `UpdateSidebars` sets the widths from
-`PlacesWidth` (160 to 420, usually 220) and `DetailsWidth` (200 to 480, usually 280), and keeps at least 260 for the list.
+`PlacesWidth` (160 to 420, usually 220) and `DetailsWidth` (200 to 480, usually 280), and keeps at least 400 for the list.
 Dragging `PlacesSplitter` or `DetailsSplitter` stores the width, also with the arrow keys. A double-click brings back the usual
 one.
 
@@ -132,7 +132,9 @@ one.
 - `DiskView` is the [`DiskList`](#disklist).
 - `ItemsGrid` is a `DataGrid` of `ArchiveNode`. "Name" is in the XAML. All other columns come from `Extensions.Columns` and are
   added in `AddColumns`: Size, Packed, Modified, Kind, CRC-32, Method, Encrypted, Permissions, Folder. "Folder" also shows for a
-  search and for "All Files".
+  search and for "All Files". A column with `IsNumber` is at the right, with `NumberHeader` and the cell class `number`.
+- Both lists mark the whole row: a tint if it is selected, which is gray while the focus is elsewhere, and a line round the row
+  that the arrow keys start from. `RowFocus` gives that row the class `current`.
 - The context menu of `ItemsGrid` has only what fits the selection: open, preview, open in default app, extract, test, add,
   convert, comment, rename, delete, copy, paste, analyze, show in the file manager, copy path, properties and close.
 - `ProgramBar` is above the list if the archive is inside a program. It shows `ProgramNameText`, data between program and archive
@@ -143,9 +145,10 @@ one.
 progress window; `TryAgainButton` after a lost connection; `PauseButton`; `CancelButton`; `StatusRescueButton` ("Save whole
 files") for a damaged archive; `StatusFacts` with facts about the folder or archive while nothing runs.
 
-**Drag and drop.** While files are over the window, `DropHint` shows two halves. `DropOpen` on the left opens or extracts them, if
-they are archives. `DropAdd` on the right adds them to the open archive, or makes a new one. Dragging out is in
-`Views/DragOut.cs`, for both lists.
+**Drag and drop.** While files are over the window, `DropHint` covers the content with one backdrop and shows two halves.
+`DropOpen` on the left says "Open as archive", or "Extract all" for several. `DropAdd` on the right adds them to the open archive,
+or makes a new one. The one below the pointer has the class `target`. What cannot be opened, such as a folder, leaves `DropOpen`
+out, and `DropAdd` takes the whole area. Dragging out is in `Views/DragOut.cs`, for both lists.
 
 **Focus.** When the list changes between disk and archive, the focus moves to the new one, unless the user is in `SearchBox`.
 
@@ -164,20 +167,20 @@ has the commands of the chosen tab and is hidden on the start page.
 - **View** (`ViewCommands`): the views of `Extensions.Views` as `ViewSwitch`, `ColumnsButton`, and switches for places, details,
   status bar and hidden files.
 
-If the labels do not fit, `FitLabels` sets the class `snug`, then `narrow`. Buttons with the class `less` lose their label first,
-then those with `short`. Such buttons need `AutomationProperties.Name` and a tooltip. Menus are made once and must not be
+If the labels do not fit, `FitLabels` gives one button after another the class `iconOnly`, in the order of `ShrinkOrder`: first
+those whose icon says the most. Such buttons need `AutomationProperties.Name` and a tooltip. Menus are made once and must not be
 replaced, as macOS keeps the first items it was given.
 
 ### StartPage
 
-Logo and name; `OpenCard` if an archive is still open ("Show it", "Close"); three tiles `OpenAction`, `LinkAction` and
+Logo and name; `OpenCard` if an archive is still open ("Show archive", "Close"); three tiles `OpenAction`, `LinkAction` and
 `NewAction`; a hint about dropping files; and the `RecentList`.
 
 ### RecentList
 
 Used twice: on the start page, and in the sidebar with `CanCollapse="True"`, where the heading opens and closes it (`RecentOpen`).
-It shows up to 8 `RecentArchive` items with name and folder. A click opens one (`OpenRecentCommand`), the cross removes it, and
-"Clear" empties the list. The context menu has Open, show in the file manager, and Remove from this list. The setting
+It shows up to 8 `RecentArchive` items with name and folder. The whole line (`OpenRow`) opens one (`OpenRecentCommand`),
+the cross on top of it (`RemoveRow`) removes it and is a stop of its own for the Tab key, and "Clear" empties the list. The context menu has Open, show in the file manager, and Remove from this list. The setting
 `RememberRecent` turns the list off.
 
 ### PlacesPane
@@ -223,7 +226,9 @@ a checksum file as a check, any other file as `OpenFilesWith` says. Its context 
 ## Dialogs
 
 All dialogs are `Window`s with `Classes="dialog"`: fixed width, as high as their content, not in the taskbar, content above and a
-`Border.footer` with the buttons below. The main button has the class `accent` and is last. Escape is Cancel or Close.
+`Border.footer` with the buttons below. The main button has the class `accent` and is last. If it loses
+something for good, it has the class `danger` (`isDestructive` of `ConfirmAsync`), and Enter is
+Cancel. Escape is Cancel or Close.
 
 View models never make a dialog. They call `IDialogService`, which `Services/DialogService.cs` implements; tests use a fake from
 `AppTestBase.cs`. `DialogService.Owner` is the topmost open dialog, so a question appears above it. Null means that the user
@@ -250,7 +255,7 @@ Asks for everything about a new archive. It has three uses: a new archive (const
 "Convert"), and the choices of a preset (`ForPreset`, which has `PresetNameBox` in place of path and password, and returns a
 `CompressPreset`).
 
-`LevelBox` sets how much is shown. The level is stored in `Level` and shared with `ExtractDialog`.
+`LevelBox` at the top sets how much is shown, with the names of the settings. The level is stored in `Level` and shared with `ExtractDialog`.
 
 | Level | Width | Shows |
 | --- | --- | --- |
@@ -279,9 +284,10 @@ counts. A hidden field has its default value in the result. `PresetButton` appli
 
 ### OverwriteDialog
 
-"File already exists", asked while extracting with "Ask for each file". A table compares size and time of the existing file and
-the one in the archive. The buttons are Stop, Keep both, Keep existing and Replace. `ForAllBox` uses the answer for all other
-files.
+"File already exists", asked while extracting with "Ask for each file". `NameText` is the file. A table
+compares size and time of the one "On disk" and the one "In archive", and `FolderText` below it has the whole path, which can be
+selected. The buttons are Stop, Keep both, Keep existing and Replace. None is the default for Enter. `ForAllBox` above them uses
+the answer for all other files.
 
 ### PasswordDialog
 
@@ -347,17 +353,17 @@ offers a next step.
 
 - After one second, work is long (`IsLong`), and the window opens if `ShowProgressWindow` is on. Until then, only the status bar
   changes.
-- **`ProgressWindow`** is not modal. From the top: `Heading` with `CompactButton` ("Less", "More"); `FileRow` with the current
-  file; `TotalBar`; `Numbers` with elapsed, remaining and speed; `SpeedRow` with "Full speed" and "Gentle"; `KeepBox`.
-- Its footer has Run in background, Try again, Pause or Continue, and Cancel.
+- **`ProgressWindow`** is not modal. From the top: `Heading` with `StateBadge` beside it and `CompactButton` ("Less",
+  "More"); `Loss` with the reason and "Try again"; `TotalText`, `SizeText` and `TotalBar`; `FileRow` with the current file; `Numbers` with elapsed, remaining and speed; `SpeedRow` with "Full speed" and "Gentle"; `KeepBox`.
+- Its footer has Run in background, Pause or Continue, and Cancel.
 
 | State | What changes |
 | --- | --- |
 | Compact (`CompactProgress`) | `FileRow`, `Numbers` and the options are hidden |
 | Unknown total (`IsTotalUnknown`) | the bar moves without a percentage |
 | Not counted in bytes (`CountsBytes` is false) | no file bar and no speed |
-| Paused (`IsPaused`) | `StateText` says so; speed and remaining time are "–" |
-| Connection lost (`IsLost`) | `Loss` has the reason, and "Try again" shows |
+| Paused (`IsPaused`) | `StateBadge` says so, also in the compact form; "Continue" is the main button; speed and remaining time are "–" |
+| Connection lost (`IsLost`) | `StateBadge` says so, and `Loss` has the reason and "Try again", also in the compact form; no "Pause" |
 | Done (`IsDone`), only with `KeepProgressWindow` | "Done" and the result in `DoneText`, and "Close" in place of the other buttons |
 | In background (`IsInBackground`) | the app hides. On Linux, and on Windows without the icon, it is minimized |
 
@@ -383,7 +389,8 @@ order of the pages is that of the enum `SettingsPage` in `Services/IDialogServic
 | Plugins | `Plugins` | none |
 | About | `About` | none |
 
-- **`PasswordsPage`**: `SaveSwitch`; `AddPanel` with a name pattern and a password; `PasswordList`; `ErrorPanel` if the secret
+- **`PasswordsPage`**: `SaveSwitch`; `AddPanel` with a name pattern and a password; `PasswordList`; `EmptyPanel` if there are none, with what
+  to do; `NotUsedText` if there are some but saving is off; `ErrorPanel` if the secret
   store cannot be read.
 - **`IntegrationPage`**: the menu bar icon; `MenuPanel` for the right-click menu, where the system has one to set; `TypesPanel`
   with the file types that PituZip opens. `ObstacleText` says why it is not possible, such as for an app that is not installed.
@@ -399,8 +406,8 @@ Settings that only the window itself changes: `PlacesOpen`, `RecentOpen`, `Place
 | Control | For |
 | --- | --- |
 | `FieldGrid` | fields of a dialog in equal columns. Hidden fields take no space, and the next one moves up. Set `Columns` |
-| `LevelSwitch` | "Less" and "More" at the top of a dialog. `Resize` and `Columns` give the width and columns of a level |
-| `LevelPicker` | the three levels side by side, for the settings |
+| `LevelSwitch` | a `LevelPicker` at the top of a dialog. `Resize` and `Columns` give the width and columns of a level |
+| `LevelPicker` | the three levels side by side |
 | `SettingRow` | a line of the settings: `Header`, `Description` and a control |
 | `ItemIcon` | icon of a file or folder by `Kind`; an archive shows its format by `FileName`. `Size` is 36 at the top of a dialog |
 | `PieChart` | a ring of `PieSlice` items, with a tooltip for each part |
@@ -414,12 +421,16 @@ Settings that only the window itself changes: `PlacesOpen`, `RecentOpen`, `Place
 Shared styles are in `Styles/AppStyles.axaml`, colours in `App.axaml`. Use a class from here before writing a new style:
 
 - **Text**: `title`, `section`, `caption`, `error`, `code` (fixed width).
-- **Surfaces**: `card`; in it `tableHead` and `tableRow` (with `match`) for a small table; `footer`; `separator`; `drop`.
-- **Buttons**: `accent` for the main one, `flat` without a frame, `flat icon` and `flat icon small` for icons, `flat heading` for
+- **Surfaces**: `card`; in it `tableHead` and `tableRow` (with `match`) for a small table; `footer`; `separator`; `drop`
+  (with `target`); `state` (with `lost`) for a badge; `problem` for what went wrong together with the way out.
+- **Buttons**: `accent` for the main one, `danger` if it loses something for good, `flat` without a frame, `flat icon` and `flat icon small` for icons, `flat heading` for
   a heading that opens and closes, `crumb`, `slim`, `tile`. An icon with a text goes in a `StackPanel` with the class `label`.
-- **Groups**: `segments` for radio buttons that look like one control, `tabs` and `commands` in the ribbon, `field` for a label
+- **States** do not look alike: a tab has a line below it, the chosen part of `segments` is a raised chip in a track, a
+  `ToggleButton` that is on has a tint, and the keyboard focus is a ring round any of them.
+- **Groups**: `segments` for radio buttons that look like one control, `tabs` in the ribbon and, inside `Border.pages`, for the
+  pages of a dialog, `commands` in the ribbon, `field` for a label
   above a control, `page` for a page of the settings.
-- **Others**: `ListBox.compact`, `ProgressBar.rate`, `Border.address`, and `GridSplitter` with `gap columns` or `gap rows`.
+- **Others**: `ListBox.compact`, `ProgressBar.rate`, `total` and `detail`, `number` for texts at the right, `Border.address`, and `GridSplitter` with `gap columns` or `gap rows`.
 
 ## Menu and keys
 

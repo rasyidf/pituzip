@@ -154,7 +154,7 @@ public sealed partial class PresetTable : UserControl
         CompressPreset[] selected = Selected;
         string what = selected is [var only] ? only.Name : Tr.Count("common.count.presets", selected.Length);
         if (selected.Length > 0 && TopLevel.GetTopLevel(this) is Window window
-            && await new ConfirmDialog(Tr.Get("dialogs.removePresets.title"), Tr.Get("dialogs.removePresets.message", what), Tr.Get("common.actions.remove")).ShowDialog<bool>(window))
+            && await new ConfirmDialog(Tr.Get("dialogs.removePresets.title"), Tr.Get("dialogs.removePresets.message", what), Tr.Get("common.actions.remove"), isDestructive: true).ShowDialog<bool>(window))
         {
             _settings!.StorePresets(_settings.Presets.Except(selected));
         }

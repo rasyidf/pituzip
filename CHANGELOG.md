@@ -24,11 +24,27 @@ A clearer window: sidebars you can resize and arrange, a path you can type, and 
 
 - Checksums are in a table, with a button to copy each one. Paste a published checksum below it to see if it is the same
 - The details sidebar has groups, a bar for the compression, and buttons to copy paths
-- The question before a file is replaced compares both files in a table, and lists of problems can be copied
+- The question before a file is replaced compares the file on disk and the one in the archive in a table, with the whole path
+  below it. Lists of problems can be copied
+- The dialogs for compressing and extracting have Simple, Advanced and Professional at the top, as in the settings, in place of
+  Less and More
+- The progress window shows the total first. Paused or Connection lost is beside the title, and Try again is beside the reason
+- Buttons that lose something for good, such as Delete, are red, and Enter chooses Cancel there
+- Selected rows are marked over their whole width, also for the keyboard. Sizes are at the right
+- The commands in the explorer lose their labels one after another in a narrow window, not all at once
+- Long paths in the details sidebar are on one line, with a button for all of it
+- While you drag files in, the places to drop say what happens: Open as archive, or Add to the open one
+- The analysis says what its percentages are of
+- Tabs, choices, switched-on buttons and the keyboard focus look different from each other
+- The settings have headings, and the list of saved passwords says why it is empty
+- The start page has Open archive…, Open from link… and Create archive…
+- For plugins: `ListColumn.IsNumber` puts a column at the right
 
 ### Fixed
 
 - The buttons to remove recent archives no longer touch the scroll bar
+- Properties… in the details sidebar was off until the first work was done
+- A typed name such as photos.7z no longer becomes photos.7z.7z if you choose the format after it
 - The places find Desktop, Documents and Downloads in every language of PituZip
 - Some labels in Properties were always in English
 

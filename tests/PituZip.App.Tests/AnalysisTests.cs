@@ -156,7 +156,7 @@ public sealed class AnalysisTests : AppTestBase
         Assert.Equal(["BIG", "MID", "SMALL"], Sorted("Size"));
         Assert.Equal(["BIG", "SMALL", "MID"], Sorted("Files"));
         Assert.Equal(["SMALL", "BIG", "MID"], Sorted("Compressed"));
-        Assert.Equal(["SMALL", "BIG", "MID"], Sorted("Part of the original size"));
+        Assert.Equal(["SMALL", "BIG", "MID"], Sorted("Compressed size as % of original"));
         Assert.Equal(["BIG", "MID", "SMALL"], Sorted("Type"));
         dialog.Close();
     }

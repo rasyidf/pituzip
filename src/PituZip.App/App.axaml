@@ -23,6 +23,14 @@
       <ResourceDictionary.ThemeDictionaries>
         <!-- Colors of charts. Neighbors can be told apart with every kind of color vision, so keep the order. -->
         <ResourceDictionary x:Key="Light">
+          <!-- A button that loses something for good. White text can be read on each of them. -->
+          <SolidColorBrush x:Key="DangerBrush" Color="#C42B1C" />
+          <SolidColorBrush x:Key="DangerPointerOverBrush" Color="#B3271A" />
+          <SolidColorBrush x:Key="DangerPressedBrush" Color="#9C2217" />
+          <!-- Selected rows, and buttons that are switched on. -->
+          <SolidColorBrush x:Key="SelectionBrush" Color="#332F7FE0" />
+          <SolidColorBrush x:Key="SelectionPointerOverBrush" Color="#472F7FE0" />
+          <SolidColorBrush x:Key="ToggledBrush" Color="#262F7FE0" />
           <SolidColorBrush x:Key="ChartBrush1" Color="#257DE0" />
           <SolidColorBrush x:Key="ChartBrush2" Color="#F47230" />
           <SolidColorBrush x:Key="ChartBrush3" Color="#00B894" />
@@ -39,6 +47,14 @@
           <SolidColorBrush x:Key="ProgramIconBrush" Color="#5F6B7A" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
+          <!-- A button that loses something for good. White text can be read on each of them. -->
+          <SolidColorBrush x:Key="DangerBrush" Color="#CF3A2B" />
+          <SolidColorBrush x:Key="DangerPointerOverBrush" Color="#BD3425" />
+          <SolidColorBrush x:Key="DangerPressedBrush" Color="#A62D20" />
+          <!-- Selected rows, and buttons that are switched on. -->
+          <SolidColorBrush x:Key="SelectionBrush" Color="#592F7FE0" />
+          <SolidColorBrush x:Key="SelectionPointerOverBrush" Color="#732F7FE0" />
+          <SolidColorBrush x:Key="ToggledBrush" Color="#4D2F7FE0" />
           <SolidColorBrush x:Key="ChartBrush1" Color="#338CED" />
           <SolidColorBrush x:Key="ChartBrush2" Color="#E76624" />
           <SolidColorBrush x:Key="ChartBrush3" Color="#00A888" />

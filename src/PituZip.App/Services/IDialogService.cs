@@ -216,7 +216,7 @@ public interface IDialogService
     Task<string?> AskNameAsync(string currentName);
 
     /// <summary>Asks to go ahead with something that cannot be undone.</summary>
-    Task<bool> ConfirmAsync(string title, string message, string action);
+    Task<bool> ConfirmAsync(string title, string message, string action, bool isDestructive = false);
 
     /// <summary>Asks where and how to extract.</summary>
     /// <param name="suggestedDestination">Suggested folder.</param>

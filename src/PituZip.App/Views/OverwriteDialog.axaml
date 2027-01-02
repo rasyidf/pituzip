@@ -7,46 +7,49 @@
         Classes="dialog" WindowStartupLocation="CenterOwner">
   <DockPanel>
     <Border DockPanel.Dock="Bottom" Classes="footer">
-      <StackPanel>
-        <Button Content="{l:Tr dialogs.overwrite.buttons.stop}" IsCancel="True" Click="OnStop" ToolTip.Tip="{l:Tr dialogs.overwrite.tips.stop}" />
-        <Button x:Name="RenameButton" Content="{l:Tr dialogs.overwrite.buttons.keepBoth}" Click="OnRename" />
-        <Button x:Name="SkipButton" Content="{l:Tr dialogs.overwrite.buttons.keepExisting}" Click="OnSkip" />
-        <Button x:Name="ReplaceButton" Content="{l:Tr common.actions.replace}" Classes="accent" Click="OnReplace" />
-      </StackPanel>
+      <DockPanel>
+        <!-- It changes what each of the buttons does. -->
+        <CheckBox x:Name="ForAllBox" DockPanel.Dock="Top" Content="{l:Tr dialogs.overwrite.forAll}" Margin="0,-4,0,8" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button Content="{l:Tr dialogs.overwrite.buttons.stop}" IsCancel="True" Click="OnStop" ToolTip.Tip="{l:Tr dialogs.overwrite.tips.stop}" />
+          <Button x:Name="RenameButton" Content="{l:Tr dialogs.overwrite.buttons.keepBoth}" Click="OnRename" ToolTip.Tip="{l:Tr dialogs.overwrite.tips.keepBoth}" />
+          <Button x:Name="SkipButton" Content="{l:Tr dialogs.overwrite.buttons.keepExisting}" Click="OnSkip" ToolTip.Tip="{l:Tr dialogs.overwrite.tips.keepExisting}" />
+          <Button x:Name="ReplaceButton" Content="{l:Tr common.actions.replace}" Classes="accent" Click="OnReplace" ToolTip.Tip="{l:Tr dialogs.overwrite.tips.replace}" />
+        </StackPanel>
+      </DockPanel>
     </Border>
     <StackPanel Margin="20" Spacing="12">
       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
         <views:ItemIcon x:Name="FileIcon" Size="36" VerticalAlignment="Center" />
-        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-          <TextBlock x:Name="NameText" TextWrapping="Wrap" FontSize="15" FontWeight="SemiBold" />
-          <TextBlock x:Name="FolderText" Classes="caption" TextWrapping="Wrap" />
-        </StackPanel>
+        <TextBlock x:Name="NameText" Grid.Column="1" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"
+                   FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
       </Grid>
       <Border Classes="card">
         <StackPanel>
           <Border Classes="tableHead">
-            <Grid ColumnDefinitions="120,*,*" ColumnSpacing="12">
-              <TextBlock Grid.Column="1" Classes="section" Text="{l:Tr common.labels.size}" />
-              <TextBlock Grid.Column="2" Classes="section" Text="{l:Tr common.labels.modified}" />
+            <Grid ColumnDefinitions="*,Auto,140" ColumnSpacing="20">
+              <TextBlock Grid.Column="1" Classes="section number" TextAlignment="Right" Text="{l:Tr common.labels.size}" />
+              <TextBlock Grid.Column="2" Classes="section number" TextAlignment="Right" Text="{l:Tr common.labels.modified}" />
             </Grid>
           </Border>
           <Border Classes="tableRow">
-            <Grid ColumnDefinitions="120,*,*" ColumnSpacing="12">
-              <TextBlock Text="{l:Tr dialogs.overwrite.labels.existing}" TextWrapping="Wrap" />
-              <TextBlock x:Name="ExistingSize" Grid.Column="1" TextWrapping="Wrap" />
-              <TextBlock x:Name="ExistingTime" Grid.Column="2" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,Auto,140" ColumnSpacing="20">
+              <TextBlock Text="{l:Tr dialogs.overwrite.labels.existing}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock x:Name="ExistingSize" Grid.Column="1" Classes="number" TextAlignment="Right" />
+              <TextBlock x:Name="ExistingTime" Grid.Column="2" Classes="number" TextAlignment="Right" TextWrapping="Wrap" />
             </Grid>
           </Border>
           <Border Classes="tableRow" BorderThickness="0">
-            <Grid ColumnDefinitions="120,*,*" ColumnSpacing="12">
-              <TextBlock Text="{l:Tr dialogs.overwrite.labels.inArchive}" TextWrapping="Wrap" />
-              <TextBlock x:Name="NewSize" Grid.Column="1" TextWrapping="Wrap" />
-              <TextBlock x:Name="NewTime" Grid.Column="2" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,Auto,140" ColumnSpacing="20">
+              <TextBlock Text="{l:Tr dialogs.overwrite.labels.inArchive}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock x:Name="NewSize" Grid.Column="1" Classes="number" TextAlignment="Right" />
+              <TextBlock x:Name="NewTime" Grid.Column="2" Classes="number" TextAlignment="Right" TextWrapping="Wrap" />
             </Grid>
           </Border>
         </StackPanel>
       </Border>
-      <CheckBox x:Name="ForAllBox" Content="{l:Tr dialogs.overwrite.forAll}" />
+      <!-- Below the comparison, so that a long path does not push it away. All of it can be read and copied. -->
+      <SelectableTextBlock x:Name="FolderText" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
     </StackPanel>
   </DockPanel>
 </Window>

@@ -126,6 +126,9 @@
     },
     "panelError": "Panel ini tidak berfungsi.",
     "ratioTip": "Ukuran terkompresi dibandingkan ukuran asli",
+    "tips": {
+      "fullPath": "Tampilkan jalur lengkap"
+    },
     "title": "Detail",
     "values": {
       "bytes": "{0} ({1:N0} byte)",
@@ -141,31 +144,30 @@
       "columns": {
         "compressed": "Terkompresi",
         "files": "Berkas",
-        "rateTip": "Bagian dari ukuran asli",
+        "rate": "Ukuran terkompresi dalam % dari asli",
         "type": "Tipe"
       },
       "largest": "Berkas terbesar",
       "rate": {
         "compressed": "Terkompresi",
         "estimatedNote": "Diperkirakan dari sampel berkas, untuk berkas zip dengan kompresi normal. Berkas 7z sering kali lebih kecil.",
-        "estimatedTitle": "Tingkat kompresi (perkiraan untuk zip)",
+        "estimatedTitle": "Ukuran terkompresi dalam % dari asli (perkiraan untuk zip)",
         "ofOriginal": "dari ukuran asli",
         "saved": "Dihemat",
         "solidNote": "Arsip ini mengompres berkas bersama-sama, sehingga hanya tingkat seluruh arsip yang diketahui.",
-        "summary": "Tingkat kompresi: {0} {1}",
-        "title": "Tingkat kompresi",
+        "summary": "Ukuran terkompresi: {0} {1}",
+        "title": "Ukuran terkompresi dalam % dari asli",
         "unknown": "tidak diketahui"
       },
       "title": "Analisis",
       "types": {
         "byType": "Menurut jenis berkas",
-        "chart": "Porsi setiap jenis berkas",
         "list": "Jenis berkas",
         "noExtension": "Tanpa ekstensi",
         "other": "Lainnya",
-        "title": "Apa yang memakan ruang"
+        "title": "Porsi setiap jenis dari total ukuran setelah diekstrak"
       },
-      "unpacked": "setelah diekstrak"
+      "unpacked": "total setelah diekstrak"
     },
     "checksum": {
       "check": {
@@ -368,12 +370,16 @@
         "keepExisting": "Pertahankan yang ada",
         "stop": "Berhenti"
       },
+      "folder": "Folder: {0}",
       "forAll": "Lakukan hal yang sama untuk semua berkas lain",
       "labels": {
-        "existing": "Yang ada",
+        "existing": "Di disk",
         "inArchive": "Di dalam arsip"
       },
       "tips": {
+        "keepBoth": "Ekstrak berkas dari arsip dengan nama lain",
+        "keepExisting": "Biarkan berkas di disk apa adanya, dan jangan ekstrak yang lain",
+        "replace": "Ganti berkas di disk dengan berkas dari arsip",
         "stop": "Hentikan ekstraksi. Berkas yang sudah selesai tetap ada"
       },
       "title": "Berkas sudah ada"
@@ -709,9 +715,6 @@
   "levels": {
     "advanced": "Lanjutan",
     "leastTip": "Tampilkan yang diperlukan saja",
-    "less": "Lebih sedikit",
-    "lessTip": "Tampilkan lebih sedikit pilihan",
-    "more": "Lainnya",
     "moreTip": "Tampilkan lebih banyak pilihan",
     "mostTip": "Tampilkan semua pilihan",
     "professional": "Profesional",
@@ -819,10 +822,9 @@
     },
     "start": {
       "buttons": {
-        "create": "Arsip baru",
-        "link": "Dari tautan",
+        "create": "Buat arsip…",
         "open": "Buka arsip…",
-        "showOpen": "Tampilkan"
+        "showOpen": "Tampilkan arsip"
       },
       "descriptions": {
         "create": "Kompres berkas atau folder",
@@ -1135,6 +1137,9 @@
         "description": "Seberapa banyak yang dapat Anda atur saat membuat dan mengekstrak arsip.",
         "title": "Kontrol dalam dialog"
       },
+      "groups": {
+        "work": "Membuat dan mengekstrak"
+      },
       "keepProgress": {
         "description": "Tampilkan hasilnya di sana sampai Anda menutupnya.",
         "title": "Biarkan jendela kemajuan terbuka setelah selesai"
@@ -1189,8 +1194,12 @@
         "retry": "Coba lagi",
         "show": "Tampilkan"
       },
-      "empty": "Tidak ada kata sandi yang tersimpan.",
       "namesTip": "* berarti karakter apa pun dan ? berarti satu karakter. Pisahkan beberapa nama dengan titik koma.",
+      "none": {
+        "off": "Penyimpanan nonaktif, dan tidak ada kata sandi yang tersimpan. Aktifkan “Simpan kata sandi” untuk menambahkannya.",
+        "on": "Belum ada kata sandi tersimpan. Tambahkan di atas, atau simpan saat PituZip memintanya."
+      },
+      "notUsed": "Penyimpanan nonaktif. Ini tetap tersimpan, tetapi tidak digunakan PituZip.",
       "save": {
         "description": "PituZip akan mencoba kata sandi yang cocok dengan nama arsip sebelum bertanya. Kata sandi disimpan di: {0}. Jika Anda mematikannya, yang di bawah tetap tersimpan tetapi tidak digunakan.",
         "title": "Simpan kata sandi"
@@ -1241,7 +1250,8 @@
       "always": "Selalu",
       "ask": "Tanya setiap kali",
       "never": "Jangan pernah"
-    }
+    },
+    "whenDone": "Setelah selesai"
   },
   "status": {
     "archiveInTrash": "{0}. Arsip yang diekstrak sepenuhnya ada di tempat sampah",

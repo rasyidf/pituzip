@@ -52,6 +52,9 @@ public sealed record ListColumn(string Id, string Header, Func<IArchiveItem, str
     /// <summary>Width in pixels at first.</summary>
     public double Width { get; init; } = 100;
 
+    /// <summary>True if the text and its title are at the right, as for sizes and other numbers.</summary>
+    public bool IsNumber { get; init; }
+
     /// <summary>True if it is shown until the user hides it.</summary>
     public bool IsDefault { get; init; }
 

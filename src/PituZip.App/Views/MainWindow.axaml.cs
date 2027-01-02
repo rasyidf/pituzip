@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
@@ -130,6 +131,12 @@ public sealed partial class MainWindow : Window
                 CustomSortComparer = Comparer<object>.Create((a, b) =>
                     Comparer<IComparable?>.Default.Compare(Key((ArchiveNode)a), Key((ArchiveNode)b))),
             };
+            if (column.IsNumber)
+            {
+                control.HeaderTemplate = this.FindResource("NumberHeader") as IDataTemplate;
+                control.CellStyleClasses.Add("number");
+            }
+
             _columns.Add((column, control));
             ItemsGrid.Columns.Add(control);
         }
@@ -317,8 +324,11 @@ public sealed partial class MainWindow : Window
     {
         bool accept = !DragOut.IsActive && ViewModel is { IsBusy: false } && e.DataTransfer.Contains(DataFormat.File);
         bool open = IsOverOpen(e);
-        DropOpen.IsEnabled = CanOpen(e);
-        DropOpenText.Text = DropOpen.IsEnabled && LocalPaths(e).Length > 1 ? Tr.Get("ribbon.buttons.extractAll") : Tr.Get("common.actions.open");
+        // What cannot be opened has one place to go, so there is no second one to miss.
+        DropOpen.IsVisible = CanOpen(e);
+        DropOpenText.Text = LocalPaths(e).Length > 1 ? Tr.Get("ribbon.buttons.extractAll") : Tr.Get("pages.explorer.menu.openAsArchive");
+        Grid.SetColumn(DropAdd, DropOpen.IsVisible ? 1 : 0);
+        Grid.SetColumnSpan(DropAdd, DropOpen.IsVisible ? 1 : 2);
         DropOpen.Classes.Set("target", open);
         DropAdd.Classes.Set("target", !open);
         DropHint.IsVisible = accept;

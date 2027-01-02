@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 using PituZip.App.Models;
 using PituZip.App.ViewModels;
@@ -58,29 +59,28 @@ public sealed class StatusAndIconTests : AppTestBase
     }
 
     [AvaloniaFact]
-    public void Less_and_more_change_the_level_columns_and_width()
+    public void The_levels_have_the_names_of_the_settings_and_change_columns_and_width()
     {
         Settings.Level = ControlLevel.Simple;
         var dialog = new CompressDialog(Path.Combine(Root, "a"), "a", Settings);
         dialog.Show();
         LevelSwitch level = dialog.FindControl<LevelSwitch>("LevelBox")!;
         FieldGrid fields = dialog.FindControl<FieldGrid>("Fields")!;
-        Button less = level.FindControl<Button>("LessButton")!;
-        Button more = level.FindControl<Button>("MoreButton")!;
-        static void Click(Button button)
+        RadioButton[] names = [.. level.GetVisualDescendants().OfType<RadioButton>()];
+        void Choose(int index)
         {
-            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            names[index].IsChecked = true;
             Dispatcher.UIThread.RunJobs();
         }
 
-        Assert.Equal((false, true, 2, 460.0), (less.IsEnabled, more.IsEnabled, fields.Columns, dialog.Width));
-        Click(more);
+        Assert.Equal(["Simple", "Advanced", "Professional"], names.Select(n => n.Content));
+        Assert.Equal((true, 2, 460.0), (names[0].IsChecked, fields.Columns, dialog.Width));
+        Choose(1);
         Assert.Equal((ControlLevel.Advanced, 2, 560.0), (level.Level, fields.Columns, dialog.Width));
-        Click(more);
+        Choose(2);
         Assert.Equal((ControlLevel.Professional, 4, 940.0), (level.Level, fields.Columns, dialog.Width));
-        Assert.False(more.IsEnabled);
-        Click(less);
-        Assert.Equal((ControlLevel.Advanced, 2), (level.Level, fields.Columns));
+        Choose(0);
+        Assert.Equal((ControlLevel.Simple, 2, 460.0), (level.Level, fields.Columns, dialog.Width));
         dialog.Close();
     }
 }

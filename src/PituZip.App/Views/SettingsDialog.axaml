@@ -76,6 +76,7 @@
       <ScrollViewer x:Name="GeneralPage">
         <StackPanel Classes="page">
           <TextBlock Classes="title" Text="{l:Tr common.groups.general}" Margin="0,0,0,6" />
+          <TextBlock Classes="section first" Text="{l:Tr ribbon.tabs.start}" />
           <views:SettingRow Header="{l:Tr settings.general.startup.title}" Description="{l:Tr settings.general.startup.description}">
             <ComboBox x:Name="StartupBox">
               <ComboBoxItem Content="{l:Tr settings.general.startup.lastUsed}" />
@@ -83,6 +84,10 @@
               <ComboBoxItem Content="{l:Tr common.labels.explorer}" />
             </ComboBox>
           </views:SettingRow>
+          <views:SettingRow Header="{l:Tr settings.general.recent.title}" Description="{l:Tr settings.general.recent.description}">
+            <ToggleSwitch x:Name="RecentSwitch" IsChecked="{Binding RememberRecent}" />
+          </views:SettingRow>
+          <TextBlock Classes="section" Text="{l:Tr settings.general.groups.work}" />
           <views:SettingRow Header="{l:Tr settings.general.controls.title}" Description="{l:Tr settings.general.controls.description}">
             <views:LevelPicker x:Name="LevelBox" />
           </views:SettingRow>
@@ -91,9 +96,6 @@
           </views:SettingRow>
           <views:SettingRow Header="{l:Tr settings.general.keepProgress.title}" Description="{l:Tr settings.general.keepProgress.description}">
             <ToggleSwitch IsChecked="{Binding KeepProgressWindow}" />
-          </views:SettingRow>
-          <views:SettingRow Header="{l:Tr settings.general.recent.title}" Description="{l:Tr settings.general.recent.description}">
-            <ToggleSwitch x:Name="RecentSwitch" IsChecked="{Binding RememberRecent}" />
           </views:SettingRow>
         </StackPanel>
       </ScrollViewer>
@@ -115,13 +117,7 @@
       <ScrollViewer x:Name="ExplorerPage">
         <StackPanel Classes="page">
           <TextBlock Classes="title" Text="{l:Tr common.labels.explorer}" Margin="0,0,0,6" />
-          <views:SettingRow Header="{l:Tr settings.explorer.doubleClick.title}" Description="{l:Tr settings.explorer.doubleClick.description}">
-            <ComboBox x:Name="OpenFilesBox">
-              <ComboBoxItem Content="{l:Tr settings.explorer.doubleClick.preview}" />
-              <ComboBoxItem Content="{l:Tr common.actions.openInDefaultApp}" />
-            </ComboBox>
-          </views:SettingRow>
-          <TextBlock Classes="section" Text="{l:Tr settings.explorer.groups.window}" Margin="0,10,0,2" />
+          <TextBlock Classes="section first" Text="{l:Tr settings.explorer.groups.window}" />
           <views:SettingRow Header="{l:Tr settings.explorer.places.title}" Description="{l:Tr settings.explorer.places.description}">
             <ToggleSwitch IsChecked="{Binding ShowPlaces}" />
           </views:SettingRow>
@@ -131,17 +127,23 @@
           <views:SettingRow Header="{l:Tr common.labels.statusBar}" Description="{l:Tr settings.explorer.statusBar.description}">
             <ToggleSwitch x:Name="StatusSwitch" IsChecked="{Binding ShowStatusBar}" />
           </views:SettingRow>
-          <TextBlock Classes="section" Text="{l:Tr places.title}" Margin="0,10,0,2" />
+          <TextBlock Classes="section" Text="{l:Tr places.title}" />
           <TextBlock Classes="caption" Text="{l:Tr settings.explorer.placeList}" TextWrapping="Wrap" Margin="0,0,0,2" />
           <views:PlaceTable x:Name="PlaceView" />
-          <TextBlock Classes="section" Text="{l:Tr settings.explorer.groups.list}" Margin="0,10,0,2" />
+          <TextBlock Classes="section" Text="{l:Tr settings.explorer.groups.list}" />
+          <views:SettingRow Header="{l:Tr settings.explorer.doubleClick.title}" Description="{l:Tr settings.explorer.doubleClick.description}">
+            <ComboBox x:Name="OpenFilesBox">
+              <ComboBoxItem Content="{l:Tr settings.explorer.doubleClick.preview}" />
+              <ComboBoxItem Content="{l:Tr common.actions.openInDefaultApp}" />
+            </ComboBox>
+          </views:SettingRow>
           <views:SettingRow Header="{l:Tr common.labels.hiddenFiles}" Description="{l:Tr settings.explorer.hiddenFiles.description}">
             <ToggleSwitch IsChecked="{Binding ShowHidden}" />
           </views:SettingRow>
           <views:SettingRow Header="{l:Tr settings.explorer.showItemsAs}">
             <ComboBox x:Name="ViewBox" />
           </views:SettingRow>
-          <TextBlock Classes="section" Text="{l:Tr common.labels.columnsTip}" Margin="0,10,0,2" />
+          <TextBlock Classes="section" Text="{l:Tr common.labels.columnsTip}" />
           <Border Classes="card" Padding="16,8">
             <WrapPanel x:Name="ColumnList" ItemWidth="150" />
           </Border>
@@ -151,6 +153,7 @@
         <StackPanel Classes="page">
           <TextBlock Classes="title" Text="{l:Tr settings.create.title}" Margin="0,0,0,6" />
           <TextBlock Classes="caption" Text="{l:Tr settings.create.description}" TextWrapping="Wrap" Margin="0,0,0,6" />
+          <TextBlock Classes="section first" Text="{l:Tr ribbon.tabs.archive}" />
           <views:SettingRow Header="{l:Tr common.labels.format}">
             <ComboBox x:Name="FormatBox" />
           </views:SettingRow>
@@ -167,6 +170,7 @@
           <views:SettingRow Header="{l:Tr dialogs.compress.options.skipSystemFiles}" Description="{l:Tr settings.create.skipSystemFiles.description}">
             <ToggleSwitch IsChecked="{Binding SkipSystemFiles}" />
           </views:SettingRow>
+          <TextBlock Classes="section" Text="{l:Tr settings.whenDone}" />
           <views:SettingRow Header="{l:Tr dialogs.compress.options.test}">
             <ToggleSwitch IsChecked="{Binding TestAfterCreate}" />
           </views:SettingRow>
@@ -180,7 +184,7 @@
               <ComboBoxItem Content="{l:Tr settings.trash.always}" />
             </ComboBox>
           </views:SettingRow>
-          <TextBlock Classes="section" Text="{l:Tr presets.title}" Margin="0,10,0,2" />
+          <TextBlock Classes="section" Text="{l:Tr presets.title}" />
           <views:PresetTable x:Name="PresetList" />
         </StackPanel>
       </ScrollViewer>
@@ -188,6 +192,7 @@
         <StackPanel Classes="page">
           <TextBlock Classes="title" Text="{l:Tr settings.extract.title}" Margin="0,0,0,6" />
           <TextBlock Classes="caption" Text="{l:Tr settings.extract.description}" TextWrapping="Wrap" Margin="0,0,0,6" />
+          <TextBlock Classes="section first" Text="{l:Tr dialogs.extract.groups.files}" />
           <views:SettingRow Header="{l:Tr extracting.to}">
             <ComboBox x:Name="ExtractToBox">
               <ComboBoxItem Content="{l:Tr settings.extract.to.besideArchive}" />
@@ -213,6 +218,7 @@
           <views:SettingRow Header="{l:Tr settings.extract.avoidDouble}" Description="{l:Tr settings.extract.needsLevel}">
             <ToggleSwitch IsChecked="{Binding AvoidDuplicateRoot}" />
           </views:SettingRow>
+          <TextBlock Classes="section" Text="{l:Tr settings.whenDone}" />
           <views:SettingRow Header="{l:Tr extracting.showFolder}">
             <ToggleSwitch IsChecked="{Binding OpenAfterExtract}" />
           </views:SettingRow>

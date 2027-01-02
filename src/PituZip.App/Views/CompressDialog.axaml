@@ -20,11 +20,11 @@
     </StackPanel>
     <ScrollViewer MaxHeight="640">
       <StackPanel Margin="20,20,20,8" Spacing="10">
-        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-          <TextBlock x:Name="Prompt" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <views:LevelSwitch x:Name="LevelBox" />
           <DropDownButton x:Name="PresetButton" Grid.Column="1" Classes="flat" ToolTip.Tip="{l:Tr dialogs.compress.presets.tip}" />
-          <views:LevelSwitch x:Name="LevelBox" Grid.Column="2" />
         </Grid>
+        <TextBlock x:Name="Prompt" TextWrapping="Wrap" />
         <TextBox x:Name="PresetNameBox" PlaceholderText="{l:Tr dialogs.compress.presets.name}" AutomationProperties.Name="{l:Tr dialogs.compress.presets.name}" IsVisible="False" />
         <Grid x:Name="PathPanel" ColumnDefinitions="*,Auto" ColumnSpacing="8">
           <TextBox x:Name="PathBox" AutomationProperties.Name="{l:Tr dialogs.compress.labels.path}" />
@@ -45,12 +45,14 @@
           </StackPanel>
         </views:FieldGrid>
         <!-- The simplest level has everything on one page. -->
-        <StackPanel x:Name="Tabs" Classes="segments" Margin="0,4,0,0">
-          <RadioButton x:Name="GeneralTab" GroupName="CompressTabs" Content="{l:Tr common.groups.general}" IsChecked="True" />
-          <RadioButton x:Name="ProtectionTab" GroupName="CompressTabs" Content="{l:Tr common.groups.protection}" />
-          <RadioButton x:Name="OptionsTab" GroupName="CompressTabs" Content="{l:Tr common.groups.options}" />
-          <RadioButton x:Name="CommentTab" GroupName="CompressTabs" Content="{l:Tr details.labels.comment}" />
-        </StackPanel>
+        <Border x:Name="Tabs" Classes="pages">
+          <StackPanel Classes="tabs">
+            <RadioButton x:Name="GeneralTab" GroupName="CompressTabs" Content="{l:Tr common.groups.general}" IsChecked="True" />
+            <RadioButton x:Name="ProtectionTab" GroupName="CompressTabs" Content="{l:Tr common.groups.protection}" />
+            <RadioButton x:Name="OptionsTab" GroupName="CompressTabs" Content="{l:Tr common.groups.options}" />
+            <RadioButton x:Name="CommentTab" GroupName="CompressTabs" Content="{l:Tr details.labels.comment}" />
+          </StackPanel>
+        </Border>
         <StackPanel x:Name="Pages" Spacing="10">
           <!-- Fields that do not apply are left out, and the next one moves up. The level sets the number of columns. -->
           <Panel x:Name="GeneralPage">

@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 using PituZip.App.Models;
 using PituZip.App.Services;
@@ -245,6 +246,27 @@ public sealed class ProgressTests : AppTestBase
         Assert.True(progress.IsGentle);
         Click("FullButton");
         Assert.False(progress.IsGentle);
+        main.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_state_and_the_way_out_show_in_both_forms(bool isCompact)
+    {
+        Settings.CompactProgress = isCompact;
+        (MainWindow main, ProgressPresenter presenter, ProgressViewModel progress) = StartWork();
+        ProgressWindow window = presenter.Window!;
+        T Get<T>(string name) where T : Control => window.FindControl<T>(name)!;
+        Assert.False(Get<Control>("StateBadge").IsVisible);
+        progress.SetPaused(true);
+        Assert.Equal((true, "Paused"), (Get<Control>("StateBadge").IsVisible, Get<TextBlock>("StateText").Text));
+        Assert.Contains("accent", Get<Control>("PauseButton").Classes);
+        progress.SetPaused(false);
+        progress.ShowLoss("No answer", openWindow: true);
+        Assert.Equal((true, "Connection lost"), (Get<Control>("StateBadge").IsVisible, Get<TextBlock>("StateText").Text));
+        Assert.True(Get<Control>("Loss").IsVisible && Get<Control>("Loss").IsVisualAncestorOf(Get<Control>("TryAgainButton")));
+        Assert.False(Get<Control>("PauseButton").IsVisible);
         main.Close();
     }
 

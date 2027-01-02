@@ -189,7 +189,7 @@ public sealed class FakeDialogs : IDialogService
 
     public Task<string?> AskNameAsync(string currentName) => Task.FromResult(NewName);
 
-    public Task<bool> ConfirmAsync(string title, string message, string action)
+    public Task<bool> ConfirmAsync(string title, string message, string action, bool isDestructive = false)
     {
         Confirmations.Add(message);
         return Task.FromResult(Confirm);

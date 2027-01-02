@@ -78,8 +78,8 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
     public Task<string?> AskNameAsync(string currentName) => new RenameDialog(currentName).ShowDialog<string?>(Owner);
 
     /// <inheritdoc />
-    public Task<bool> ConfirmAsync(string title, string message, string action) =>
-        new ConfirmDialog(title, message, action).ShowDialog<bool>(Owner);
+    public Task<bool> ConfirmAsync(string title, string message, string action, bool isDestructive = false) =>
+        new ConfirmDialog(title, message, action, isDestructive).ShowDialog<bool>(Owner);
 
     /// <inheritdoc />
     public Task RevealAsync(string path)

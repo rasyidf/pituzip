@@ -12,9 +12,8 @@
       <StackPanel>
         <Button x:Name="BackgroundButton" Content="{l:Tr progress.buttons.background}" Click="OnBackground"
                 ToolTip.Tip="{l:Tr progress.tips.background}" IsVisible="{Binding !Progress.IsDone}" />
-        <Button x:Name="TryAgainButton" Content="{l:Tr progress.buttons.tryAgain}" Classes="accent" Command="{Binding TryAgainCommand}"
-                IsVisible="{Binding Progress.IsLost}" />
-        <Button x:Name="PauseButton" Content="{Binding Progress.PauseLabel}" Command="{Binding TogglePauseCommand}" IsVisible="{Binding Progress.CanPause}"
+        <!-- While the work is held, going on is the next step. -->
+        <Button x:Name="PauseButton" Classes.accent="{Binding Progress.IsPaused}" Content="{Binding Progress.PauseLabel}" Command="{Binding TogglePauseCommand}" IsVisible="{Binding Progress.CanPause}"
                 ToolTip.Tip="{l:Tr progress.tips.pause}" />
         <Button x:Name="CancelButton" Content="{l:Tr common.actions.cancel}" IsCancel="True" Command="{Binding CancelCommand}" IsVisible="{Binding !Progress.IsDone}" />
         <Button x:Name="CloseButton" Content="{l:Tr common.actions.close}" Classes="accent" IsDefault="True" IsCancel="True" Click="OnClose"
@@ -22,39 +21,61 @@
       </StackPanel>
     </Border>
     <StackPanel Margin="20" Spacing="16">
-      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" MinHeight="28">
-        <TextBlock x:Name="Heading" FontSize="15" FontWeight="SemiBold" Text="{Binding Progress.Heading}" ToolTip.Tip="{Binding Progress.Heading}"
-                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" IsVisible="{Binding !Progress.IsDone}" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="28">
+        <!-- As wide as its content, so that the state is right beside the name. A long name gets shorter, never the state. -->
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" HorizontalAlignment="Left" IsVisible="{Binding !Progress.IsDone}">
+          <TextBlock x:Name="Heading" FontSize="15" FontWeight="SemiBold" Text="{Binding Progress.Heading}" ToolTip.Tip="{Binding Progress.Heading}"
+                     TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+          <Border x:Name="StateBadge" Grid.Column="1" Classes="state" Classes.lost="{Binding Progress.IsLost}"
+                  IsVisible="{Binding Progress.StateText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Panel VerticalAlignment="Center">
+                <ui:FASymbolIcon Symbol="Pause" FontSize="11" IsVisible="{Binding !Progress.IsLost}" />
+                <ui:FASymbolIcon Symbol="Important" FontSize="11" IsVisible="{Binding Progress.IsLost}" />
+              </Panel>
+              <TextBlock x:Name="StateText" Text="{Binding Progress.StateText}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+          </Border>
+        </Grid>
         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Progress.IsDone}">
           <ui:FASymbolIcon Symbol="Accept" FontSize="18" VerticalAlignment="Center" Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
           <TextBlock Text="{l:Tr progress.states.done}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
-        <Button x:Name="CompactButton" Grid.Column="2" Classes="flat slim" Click="OnCompact" IsVisible="{Binding !Progress.IsDone}" />
-        <TextBlock x:Name="StateText" Grid.Column="1" Classes="caption" Text="{Binding Progress.StateText}" VerticalAlignment="Center" />
+        <Button x:Name="CompactButton" Grid.Column="1" Classes="flat slim" Click="OnCompact" IsVisible="{Binding !Progress.IsDone}" />
       </Grid>
-      <StackPanel x:Name="Loss" Spacing="2" IsVisible="{Binding Progress.IsLost}">
-        <TextBlock Classes="error" Text="{Binding Progress.LossReason}" TextWrapping="Wrap" />
-        <TextBlock Classes="caption" Text="{l:Tr progress.labels.kept}" TextWrapping="Wrap" />
-      </StackPanel>
+      <!-- What went wrong, what is kept and the way out stay together. -->
+      <Border x:Name="Loss" Classes="problem" IsVisible="{Binding Progress.IsLost}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <StackPanel Spacing="3" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Progress.LossReason}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Classes="caption" Text="{l:Tr progress.labels.kept}" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button x:Name="TryAgainButton" Grid.Column="1" Content="{l:Tr progress.buttons.tryAgain}" Classes="accent" Command="{Binding TryAgainCommand}"
+                  VerticalAlignment="Center" />
+        </Grid>
+      </Border>
       <SelectableTextBlock x:Name="DoneText" Text="{Binding Progress.DoneText}" TextWrapping="Wrap" MaxLines="6" IsVisible="{Binding Progress.IsDone}" />
-      <StackPanel x:Name="FileRow" Spacing="6">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-          <!-- A space keeps the line as high as with a name. -->
-          <TextBlock x:Name="FileName" Classes="caption" Text="{Binding Progress.FileName, TargetNullValue=' '}" ToolTip.Tip="{Binding Progress.FileName}"
-                     MinHeight="16" TextTrimming="PathSegmentEllipsis" />
-          <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Progress.FileText}" />
-        </Grid>
-        <ProgressBar x:Name="FileBar" Value="{Binding Progress.FilePercent}" IsIndeterminate="{Binding Progress.IsFileUnknown}" IsVisible="{Binding Progress.CountsBytes}"
-                     AutomationProperties.Name="{l:Tr progress.labels.currentFile}" />
-      </StackPanel>
+      <!-- The whole work comes first. The file below it is a detail. -->
       <StackPanel Spacing="6">
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-          <TextBlock Classes="caption" Text="{l:Tr progress.labels.total}" />
-          <TextBlock x:Name="SizeText" Grid.Column="1" Classes="caption" Text="{Binding Progress.SizeText}" />
-          <TextBlock Grid.Column="2" Classes="caption" Text="{Binding Progress.TotalText}" />
+        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+          <TextBlock x:Name="TotalText" Classes="number" FontSize="22" FontWeight="SemiBold" MinHeight="30" Text="{Binding Progress.TotalText}" />
+          <TextBlock Grid.Column="1" Classes="caption" Text="{l:Tr progress.labels.total}" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+          <TextBlock x:Name="SizeText" Grid.Column="2" Classes="number" Text="{Binding Progress.SizeText}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                     Margin="0,0,0,4" />
         </Grid>
-        <ProgressBar x:Name="TotalBar" Value="{Binding Progress.TotalPercent}" IsIndeterminate="{Binding Progress.IsTotalUnknown}"
+        <ProgressBar x:Name="TotalBar" Classes="total" Value="{Binding Progress.TotalPercent}" IsIndeterminate="{Binding Progress.IsTotalUnknown}"
                      AutomationProperties.Name="{l:Tr progress.labels.total}" />
+      </StackPanel>
+      <StackPanel x:Name="FileRow" Spacing="5">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <TextBlock Classes="caption" Text="{l:Tr progress.labels.currentFile}" />
+          <!-- A space keeps the line as high as with a name. -->
+          <TextBlock x:Name="FileName" Grid.Column="1" FontSize="12" Text="{Binding Progress.FileName, TargetNullValue=' '}" ToolTip.Tip="{Binding Progress.FileName}"
+                     MinHeight="16" TextTrimming="PathSegmentEllipsis" />
+          <TextBlock Grid.Column="2" Classes="caption number" Text="{Binding Progress.FileText}" />
+        </Grid>
+        <ProgressBar x:Name="FileBar" Classes="detail" Value="{Binding Progress.FilePercent}" IsIndeterminate="{Binding Progress.IsFileUnknown}" IsVisible="{Binding Progress.CountsBytes}"
+                     AutomationProperties.Name="{l:Tr progress.labels.currentFile}" />
       </StackPanel>
       <Grid x:Name="Numbers" ColumnDefinitions="*,*,*">
         <StackPanel Spacing="2">

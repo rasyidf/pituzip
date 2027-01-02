@@ -13,10 +13,8 @@
       </StackPanel>
     </Border>
     <StackPanel Margin="20" Spacing="12">
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
-        <TextBlock x:Name="Prompt" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <views:LevelSwitch x:Name="LevelBox" Grid.Column="1" />
-      </Grid>
+      <views:LevelSwitch x:Name="LevelBox" />
+      <TextBlock x:Name="Prompt" TextWrapping="Wrap" />
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
         <TextBox x:Name="DestinationBox" AutomationProperties.Name="{l:Tr dialogs.extract.labels.destination}" />
         <Button Grid.Column="1" Content="{l:Tr common.actions.browse}" Click="OnBrowse" />

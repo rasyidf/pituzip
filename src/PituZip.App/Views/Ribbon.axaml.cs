@@ -49,17 +49,39 @@ public sealed partial class Ribbon : UserControl
     /// <summary>Height of the title bar of macOS. The system puts the window buttons in the middle of that, whatever the app asks for.</summary>
     internal const double TitleBarHeight = 28;
 
+    private const string IconOnly = "iconOnly";
+
     /// <summary>Leaves out some labels if the shown commands do not fit. How wide they are depends on the language.</summary>
     private void FitLabels()
     {
         if (new[] { HomeCommands, ArchiveCommands, ViewCommands }.FirstOrDefault(c => c.IsVisible) is { } commands)
         {
-            Classes.Set("snug", false);
-            Classes.Set("narrow", false);
-            Classes.Set("snug", !Fits(commands));
-            Classes.Set("narrow", Classes.Contains("snug") && !Fits(commands));
+            Button[] buttons = [.. ShrinkOrder.Where(b => b.IsVisible && commands.IsVisualAncestorOf(b))];
+            foreach (Button button in buttons)
+            {
+                button.Classes.Remove(IconOnly);
+            }
+
+            foreach (Button button in buttons)
+            {
+                if (Fits(commands))
+                {
+                    break;
+                }
+
+                button.Classes.Add(IconOnly);
+            }
         }
     }
+
+    /// <summary>The buttons that can do without their label, in the order in which they lose it: first those whose icon
+    /// says the most, last those that only go in a narrow window in a language with long words.</summary>
+    private Button[] ShrinkOrder =>
+    [
+        LinkButton, PreviewButton, AnalyzeButton,
+        CloseButton, DeleteButton, ChecksumButton, ArchiveAnalyzeButton, RenameButton, ConvertButton, RescueButton,
+        ArchiveAddButton, ArchiveTestButton, AddButton, CompressButton, TestButton,
+    ];
 
     private bool Fits(StackPanel commands)
     {

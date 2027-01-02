@@ -3,8 +3,8 @@
              xmlns:l="using:Rasyidf.Localization"
              x:Class="PituZip.App.Views.LevelPicker">
   <StackPanel Classes="segments" AutomationProperties.Name="{l:Tr levels.title}">
-    <RadioButton x:Name="Simple" Content="{l:Tr levels.simple}" GroupName="Level" />
-    <RadioButton x:Name="Advanced" Content="{l:Tr levels.advanced}" GroupName="Level" />
-    <RadioButton x:Name="Professional" Content="{l:Tr levels.professional}" GroupName="Level" />
+    <RadioButton x:Name="Simple" ToolTip.Tip="{l:Tr levels.leastTip}" Content="{l:Tr levels.simple}" GroupName="Level" />
+    <RadioButton x:Name="Advanced" ToolTip.Tip="{l:Tr levels.moreTip}" Content="{l:Tr levels.advanced}" GroupName="Level" />
+    <RadioButton x:Name="Professional" ToolTip.Tip="{l:Tr levels.mostTip}" Content="{l:Tr levels.professional}" GroupName="Level" />
   </StackPanel>
 </UserControl>

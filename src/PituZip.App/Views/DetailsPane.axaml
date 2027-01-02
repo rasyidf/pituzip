@@ -49,12 +49,19 @@
                             <TextBlock Classes="caption" Text="{Binding Label}" TextWrapping="Wrap" />
                             <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" TextWrapping="Wrap" />
                           </Grid>
-                          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" IsVisible="{Binding IsWide}">
+                          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="2" IsVisible="{Binding IsWide}">
                             <StackPanel Spacing="2">
                               <TextBlock Classes="caption" Text="{Binding Label}" IsVisible="{Binding HasLabel}" />
-                              <SelectableTextBlock Text="{Binding Value}" FontSize="12" TextWrapping="Wrap" />
+                              <!-- On one line, a path loses folders in its middle but never the last name. -->
+                              <TextBlock Text="{Binding Value}" ToolTip.Tip="{Binding Value}" FontSize="12" TextTrimming="PathSegmentEllipsis"
+                                         IsVisible="{Binding !#FullPath.IsChecked}" />
+                              <SelectableTextBlock Text="{Binding Value}" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding #FullPath.IsChecked}" />
                             </StackPanel>
-                            <Button Grid.Column="1" Classes="flat icon small" VerticalAlignment="Top" Click="OnCopy"
+                            <ToggleButton x:Name="FullPath" Grid.Column="1" Classes="flat icon small" VerticalAlignment="Top"
+                                          ToolTip.Tip="{l:Tr details.tips.fullPath}" AutomationProperties.Name="{l:Tr details.tips.fullPath}">
+                              <ui:FASymbolIcon Symbol="ChevronDown" FontSize="10" />
+                            </ToggleButton>
+                            <Button Grid.Column="2" Classes="flat icon small" VerticalAlignment="Top" Click="OnCopy"
                                     ToolTip.Tip="{l:Tr common.actions.copy}" AutomationProperties.Name="{l:Tr common.actions.copy}">
                               <ui:FASymbolIcon Symbol="Copy" FontSize="12" />
                             </Button>

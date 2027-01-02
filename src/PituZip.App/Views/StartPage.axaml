@@ -32,7 +32,7 @@
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
           <ui:FASymbolIcon Symbol="OpenFolder" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
           <StackPanel Grid.Column="1" Spacing="2">
-            <TextBlock Text="{l:Tr pages.start.buttons.open}" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock Text="{l:Tr pages.start.buttons.open}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock Classes="caption" Text="{l:Tr pages.start.descriptions.open}" TextWrapping="Wrap" />
           </StackPanel>
         </Grid>
@@ -41,7 +41,7 @@
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
           <ui:FASymbolIcon Symbol="Globe" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
           <StackPanel Grid.Column="1" Spacing="2">
-            <TextBlock Text="{l:Tr pages.start.buttons.link}" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock Text="{l:Tr common.actions.openLinkAsk}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock Classes="caption" Text="{l:Tr pages.start.descriptions.link}" TextWrapping="Wrap" />
           </StackPanel>
         </Grid>
@@ -56,7 +56,7 @@
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
           <ui:FASymbolIcon Symbol="ZipFolder" Foreground="{DynamicResource ArchiveIconBrush}" />
           <StackPanel Grid.Column="1" Spacing="2">
-            <TextBlock Text="{l:Tr pages.start.buttons.create}" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock Text="{l:Tr pages.start.buttons.create}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock Classes="caption" Text="{l:Tr pages.start.descriptions.create}" TextWrapping="Wrap" />
           </StackPanel>
         </Grid>

@@ -87,6 +87,7 @@ public sealed partial class PreviewDialog : Window
         bool hasLines = preview.Kind is PreviewKind.Text or PreviewKind.Bytes;
         Title = preview.Name;
         InfoText.Text = preview.Kind == PreviewKind.Message ? null : preview.Info;
+        ToolTip.SetTip(InfoText, InfoText.Text);
         MessageText.Text = preview.Kind == PreviewKind.Message ? preview.Info : null;
         LineList.ItemsSource = preview.Lines;
         LineList.IsVisible = hasLines;

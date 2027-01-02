@@ -21,7 +21,8 @@ public sealed partial class OverwriteDialog : Window
     {
         var existing = new FileInfo(question.Path);
         NameText.Text = existing.Name;
-        FolderText.Text = existing.DirectoryName;
+        ToolTip.SetTip(NameText, existing.Name);
+        FolderText.Text = Tr.Get("dialogs.overwrite.folder", existing.DirectoryName);
         FileIcon.FileName = existing.Name;
         FileIcon.Kind = DiskItem.HasArchiveExtension(existing.Name) ? FileKind.Archive : FileKinds.Of(existing.Name);
         ExistingSize.Text = Size(existing.Exists ? existing.Length : null);

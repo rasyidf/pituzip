@@ -227,11 +227,12 @@
 
       <views:StartPage x:Name="StartView" IsVisible="{Binding !IsExplorer}" IsEnabled="{Binding IsIdle}" />
 
-      <Grid x:Name="DropHint" ColumnDefinitions="*,*" ColumnSpacing="8" Margin="12,0,12,12" IsVisible="False" IsHitTestVisible="False">
+      <!-- One backdrop over the whole area, so that nothing of the list shows between the places to drop. -->
+      <Grid x:Name="DropHint" ColumnDefinitions="*,*" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" IsVisible="False" IsHitTestVisible="False">
         <Border x:Name="DropOpen" Classes="drop">
           <StackPanel>
             <ui:FASymbolIcon Symbol="OpenFolder" />
-            <TextBlock x:Name="DropOpenText" Text="{l:Tr common.actions.open}" />
+            <TextBlock x:Name="DropOpenText" />
           </StackPanel>
         </Border>
         <Border x:Name="DropAdd" Grid.Column="1" Classes="drop">

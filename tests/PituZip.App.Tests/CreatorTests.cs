@@ -101,6 +101,30 @@ public sealed class CreatorTests : AppTestBase
     }
 
     [AvaloniaFact]
+    public void A_name_that_has_the_ending_already_does_not_get_it_twice()
+    {
+        CompressDialog dialog = Show();
+        TextBox path = Find<TextBox>(dialog, "PathBox");
+        ComboBox format = Find<ComboBox>(dialog, "FormatBox");
+        format.SelectedIndex = 1;
+        path.Text = Path.Combine(Root, "Studio Assets.7z");
+        format.SelectedIndex = 0;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Studio Assets.7z", Path.GetFileName(path.Text));
+
+        // Another level keeps what was typed and chosen.
+        Find<TextBox>(dialog, "PasswordBox").Text = "pä";
+        foreach (ControlLevel level in new[] { ControlLevel.Simple, ControlLevel.Professional, ControlLevel.Advanced })
+        {
+            Find<LevelSwitch>(dialog, "LevelBox").Level = level;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(("Studio Assets.7z", 0, "pä"), (Path.GetFileName(path.Text), format.SelectedIndex, Find<TextBox>(dialog, "PasswordBox").Text));
+        }
+
+        dialog.Close();
+    }
+
+    [AvaloniaFact]
     public void Choices_that_do_not_go_together_are_off()
     {
         CompressDialog dialog = Show();

@@ -2,6 +2,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="using:FluentAvalonia.UI.Controls"
         xmlns:views="using:PituZip.App.Views">
+  <Styles.Resources>
+    <!-- The title of a column of numbers, as HeaderTemplate. The cells get the class "number". -->
+    <DataTemplate x:Key="NumberHeader" x:DataType="x:String">
+      <TextBlock Classes="number" Text="{Binding}" FontSize="12" HorizontalAlignment="Right" />
+    </DataTemplate>
+  </Styles.Resources>
 
   <Style Selector="TextBlock.title">
     <Setter Property="FontSize" Value="18" />
@@ -92,6 +98,22 @@
     <Setter Property="MinHeight" Value="28" />
   </Style>
 
+  <!-- The button that loses something for good. "accent" is for the usual next step. -->
+  <Style Selector="Button.danger">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Style Selector="^ /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerPressedBrush}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="^:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource DangerPointerOverBrush}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource DangerPressedBrush}" />
+    </Style>
+  </Style>
+
   <!-- Buttons without a frame until the pointer is over them -->
   <Style Selector="Button.flat, DropDownButton.flat">
     <Setter Property="Background" Value="Transparent" />
@@ -105,12 +127,12 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
-  <Style Selector="Button.icon">
+  <Style Selector="Button.icon, ToggleButton.icon">
     <Setter Property="Padding" Value="0" />
     <Setter Property="Width" Value="28" />
     <Setter Property="Height" Value="28" />
   </Style>
-  <Style Selector="Button.icon.small">
+  <Style Selector="Button.icon.small, ToggleButton.icon.small">
     <Setter Property="Width" Value="22" />
     <Setter Property="Height" Value="22" />
     <Setter Property="MinHeight" Value="22" />
@@ -170,19 +192,33 @@
   <Style Selector="StackPanel.field > ComboBox">
     <Setter Property="HorizontalAlignment" Value="Stretch" />
   </Style>
+  <!--
+    Four states that must not look alike: a tab has a line below it, a part of a choice is a raised chip in a track, a button that
+    is switched on is tinted, and the keyboard focus is a ring round any of them.
+  -->
   <!-- Radio buttons that look like one control with parts. -->
   <Style Selector="StackPanel.segments">
     <Setter Property="Orientation" Value="Horizontal" />
-    <Setter Property="Spacing" Value="4" />
   </Style>
   <Style Selector="StackPanel.segments RadioButton">
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Border x:Name="Segment" Background="Transparent" CornerRadius="4" Padding="12,5" BorderThickness="1" BorderBrush="Transparent">
-          <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontSize="13" />
+        <Border x:Name="Track" Background="{DynamicResource ControlAltFillColorTertiaryBrush}" Padding="2">
+          <Border x:Name="Ring" CornerRadius="5" BorderThickness="2" BorderBrush="Transparent" Margin="-2" Padding="2">
+            <Border x:Name="Segment" Background="Transparent" CornerRadius="4" Padding="11,3" BorderThickness="1" BorderBrush="Transparent">
+              <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontSize="13" VerticalAlignment="Center" />
+            </Border>
+          </Border>
         </Border>
       </ControlTemplate>
     </Setter>
+  </Style>
+  <Style Selector="StackPanel.segments RadioButton:nth-child(1) /template/ Border#Track">
+    <Setter Property="CornerRadius" Value="6,0,0,6" />
+  </Style>
+  <Style Selector="StackPanel.segments RadioButton:nth-last-child(1) /template/ Border#Track">
+    <Setter Property="CornerRadius" Value="0,6,6,0" />
   </Style>
   <Style Selector="StackPanel.segments RadioButton:pointerover /template/ Border#Segment">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
@@ -191,8 +227,18 @@
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="StackPanel.segments RadioButton:checked /template/ Border#Segment">
-    <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ControlSolidFillColorDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
+  </Style>
+  <Style Selector="StackPanel.segments RadioButton:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+  </Style>
+  <Style Selector="StackPanel.segments RadioButton:checked:disabled /template/ Border#Segment">
+    <Setter Property="Background" Value="{DynamicResource ControlFillColorDisabledBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+  </Style>
+  <Style Selector="StackPanel.segments RadioButton:focus-visible /template/ Border#Ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource FocusStrokeColorOuterBrush}" />
   </Style>
   <Style Selector="Button.slim">
     <Setter Property="Padding" Value="8,0" />
@@ -218,6 +264,7 @@
     <Setter Property="FontSize" Value="12" />
     <Setter Property="MinHeight" Value="28" />
     <Setter Property="Padding" Value="12,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
   </Style>
   <!-- The states are needed: without one, the size in the template of the theme wins. -->
   <Style Selector="DataGridColumnHeader:sortascending /template/ ui|FAFontIcon#SortIcon, DataGridColumnHeader:sortdescending /template/ ui|FAFontIcon#SortIcon">
@@ -227,6 +274,65 @@
   <Style Selector="DataGridCell TextBlock">
     <Setter Property="FontSize" Value="13" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <!-- The whole row is selected and has the focus, never one cell. The tint is gray while the keys go somewhere else. -->
+  <Style Selector="DataGridCell:current">
+    <Setter Property="views:RowFocus.IsCurrent" Value="True" />
+  </Style>
+  <Style Selector="DataGridCell /template/ Rectangle#CurrencyVisual, DataGridCell /template/ Grid#FocusVisual">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+    <Setter Property="Fill" Value="{DynamicResource ControlAltFillColorQuarternaryBrush}" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="DataGrid:focus-within DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+    <Setter Property="Fill" Value="{DynamicResource SelectionBrush}" />
+  </Style>
+  <Style Selector="DataGrid:focus-within DataGridRow:selected:pointerover /template/ Rectangle#BackgroundRectangle">
+    <Setter Property="Fill" Value="{DynamicResource SelectionPointerOverBrush}" />
+  </Style>
+  <Style Selector="DataGrid:focus-within DataGridRow.current /template/ Rectangle#BackgroundRectangle">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="Stroke" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="StrokeThickness" Value="2" />
+  </Style>
+  <!-- Numbers are read from the right. -->
+  <Style Selector="DataGridCell.number TextBlock, DataGridColumnHeader TextBlock.number">
+    <Setter Property="TextAlignment" Value="Right" />
+  </Style>
+  <!-- The header keeps room for the arrow. Without one, the title goes to the edge, above the numbers. -->
+  <Style Selector="DataGridColumnHeader:not(:sortascending):not(:sortdescending) TextBlock.number">
+    <Setter Property="Margin" Value="0,0,-32,0" />
+  </Style>
+  <Style Selector="DataGridCell.number TextBlock, TextBlock.number">
+    <Setter Property="FontFeatures" Value="+tnum" />
+  </Style>
+  <!-- What the running work waits for, beside its name -->
+  <Style Selector="Border.state">
+    <Setter Property="Background" Value="{DynamicResource SystemFillColorCautionBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorCautionBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="8,1,9,2" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.state.lost">
+    <Setter Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+  </Style>
+  <Style Selector="Border.state TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <!-- A problem together with what helps -->
+  <Style Selector="Border.problem">
+    <Setter Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="14,12" />
   </Style>
 
   <!-- Dialogs: content above, buttons in a strip below -->
@@ -263,12 +369,15 @@
     <Setter Property="BorderThickness" Value="2" />
     <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
     <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
+    <Setter Property="Margin" Value="12,8,12,12" />
   </Style>
   <Style Selector="Border.drop.target">
     <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="BorderThickness" Value="3" />
+    <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
   </Style>
-  <Style Selector="Border.drop:disabled">
-    <Setter Property="Opacity" Value="0.5" />
+  <Style Selector="Border.drop.target TextBlock">
+    <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="Border.drop > StackPanel">
     <Setter Property="Spacing" Value="12" />
@@ -310,11 +419,13 @@
         <Panel Background="Transparent">
           <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontSize="13"
                             Margin="12,0" VerticalAlignment="Center" />
-          <Border x:Name="Mark" Height="2" Margin="12,0" CornerRadius="1" VerticalAlignment="Bottom"
+          <Border x:Name="Ring" Margin="4,3" CornerRadius="4" BorderThickness="2" BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}" IsVisible="False" />
+          <Border x:Name="Mark" Height="3" Margin="12,0" CornerRadius="1.5" VerticalAlignment="Bottom"
                   Background="{DynamicResource AccentFillColorDefaultBrush}" IsVisible="False" />
         </Panel>
       </ControlTemplate>
     </Setter>
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="VerticalAlignment" Value="Stretch" />
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
   </Style>
@@ -324,13 +435,31 @@
   <Style Selector="StackPanel.tabs RadioButton:checked /template/ Border#Mark">
     <Setter Property="IsVisible" Value="True" />
   </Style>
+  <Style Selector="StackPanel.tabs RadioButton:focus-visible /template/ Border#Ring">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
   <Style Selector="StackPanel.tabs RadioButton:disabled">
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+  </Style>
+  <!-- The pages of a dialog, above a line over its whole width -->
+  <Style Selector="Border.pages">
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Border.pages > StackPanel.tabs">
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Margin" Value="-12,0,0,-1" />
   </Style>
   <Style Selector="ToggleButton.flat">
     <Setter Property="FontSize" Value="13" />
     <Setter Property="Padding" Value="11,4" />
     <Setter Property="MinHeight" Value="28" />
+  </Style>
+  <Style Selector="ToggleButton.flat.icon">
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ToggleButton.flat.icon.small">
+    <Setter Property="MinHeight" Value="22" />
   </Style>
   <Style Selector="ToggleButton.flat StackPanel.label">
     <Setter Property="Orientation" Value="Horizontal" />
@@ -340,10 +469,17 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
-  <Style Selector="ToggleButton.flat:checked /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+  <Style Selector="ToggleButton:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ToggledBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+  </Style>
+  <Style Selector="ToggleButton:checked:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectionPointerOverBrush}" />
+  </Style>
+  <Style Selector="ToggleButton:checked:disabled /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ControlFillColorDisabledBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
   </Style>
   <Style Selector="Border.address">
     <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
@@ -415,8 +551,27 @@
     <Setter Property="Foreground" Value="{DynamicResource ChartBrush1}" />
     <Setter Property="Background" Value="{DynamicResource ChartTrackBrush}" />
   </Style>
+  <!-- The bar for the whole work, and the quiet one for the current file -->
+  <Style Selector="ProgressBar.total">
+    <Setter Property="MinHeight" Value="8" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="{DynamicResource ChartTrackBrush}" />
+  </Style>
+  <Style Selector="ProgressBar.detail">
+    <Setter Property="MinHeight" Value="3" />
+    <Setter Property="Height" Value="3" />
+    <Setter Property="Foreground" Value="{DynamicResource ChartOtherBrush}" />
+  </Style>
   <Style Selector="StackPanel.page">
     <Setter Property="Spacing" Value="6" />
     <Setter Property="Margin" Value="20" />
+  </Style>
+  <!-- A group is closer to its heading than to the group above it. -->
+  <Style Selector="StackPanel.page > TextBlock.section">
+    <Setter Property="Margin" Value="0,16,0,0" />
+  </Style>
+  <Style Selector="StackPanel.page > TextBlock.section.first">
+    <Setter Property="Margin" Value="0,4,0,0" />
   </Style>
 </Styles>

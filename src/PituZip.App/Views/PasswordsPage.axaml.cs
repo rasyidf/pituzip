@@ -1,3 +1,6 @@
+using System.ComponentModel;
+
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
@@ -33,6 +36,8 @@ public sealed partial class PasswordsPage : UserControl
     private PasswordBook? _book;
     private IDialogService? _dialogs;
     private Task _loading = Task.CompletedTask;
+    private AppSettings? _settings;
+    private int? _count;
 
     /// <summary>Creates an empty page. <see cref="Show"/> fills it.</summary>
     public PasswordsPage()
@@ -40,6 +45,46 @@ public sealed partial class PasswordsPage : UserControl
         InitializeComponent();
         PatternBox.TextChanged += (_, _) => UpdateAdd();
         PasswordBox.TextChanged += (_, _) => UpdateAdd();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        Connect(DataContext as AppSettings);
+        UpdateState();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        // The settings live longer than the dialog.
+        Connect(null);
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void Connect(AppSettings? settings)
+    {
+        _settings?.PropertyChanged -= OnSettingsChanged;
+        _settings = settings;
+        _settings?.PropertyChanged += OnSettingsChanged;
+    }
+
+    private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AppSettings.SavePasswords))
+        {
+            UpdateState();
+        }
+    }
+
+    /// <summary>Says why the list is empty, or that its passwords are not used. Nothing is said before the passwords are read.</summary>
+    private void UpdateState()
+    {
+        bool isOn = _settings?.SavePasswords == true;
+        EmptyPanel.IsVisible = _count == 0;
+        EmptyText.Text = isOn ? Tr.Get("settings.passwords.none.on") : Tr.Get("settings.passwords.none.off");
+        NotUsedText.IsVisible = _count > 0 && !isOn;
     }
 
     /// <summary>Finishes when the list shows the last change.</summary>
@@ -76,15 +121,17 @@ public sealed partial class PasswordsPage : UserControl
 
             IReadOnlyList<SavedPassword> saved = await book.ListAsync();
             PasswordList.ItemsSource = saved.Select(p => new PasswordRow(p)).ToList();
-            EmptyText.IsVisible = saved.Count == 0;
+            _count = saved.Count;
             ErrorPanel.IsVisible = false;
         }
         catch (SecretStoreException e)
         {
             ErrorText.Text = e.Message;
             ErrorPanel.IsVisible = true;
-            EmptyText.IsVisible = false;
+            _count = null;
         }
+
+        UpdateState();
     }
 
     private void OnTryAgain(object? sender, RoutedEventArgs e) => Load();
@@ -118,7 +165,7 @@ public sealed partial class PasswordsPage : UserControl
 
     private async Task RemoveAsync(SavedPassword saved)
     {
-        if (await _dialogs!.ConfirmAsync(Tr.Get("dialogs.removePassword.title"), Tr.Get("dialogs.removePassword.message", saved.Pattern), Tr.Get("common.actions.remove")))
+        if (await _dialogs!.ConfirmAsync(Tr.Get("dialogs.removePassword.title"), Tr.Get("dialogs.removePassword.message", saved.Pattern), Tr.Get("common.actions.remove"), isDestructive: true))
         {
             await RunAsync(book => book.RemoveAsync(saved));
         }
