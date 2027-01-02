@@ -144,6 +144,9 @@ public interface IDialogService
     /// <summary>Asks for an archive file to open.</summary>
     Task<string?> PickArchiveAsync();
 
+    /// <summary>Asks for a link to an archive.</summary>
+    Task<string?> AskLinkAsync();
+
     /// <summary>Asks for files to put in an archive. Empty if cancelled.</summary>
     Task<IReadOnlyList<string>> PickFilesAsync();
 

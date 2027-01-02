@@ -72,6 +72,9 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
     public Task<string?> MoveToTrashAsync(IReadOnlyList<string> paths) => Task.Run(() => Trash.Move(paths));
 
     /// <inheritdoc />
+    public Task<string?> AskLinkAsync() => new LinkDialog().ShowDialog<string?>(Owner);
+
+    /// <inheritdoc />
     public Task<string?> AskNameAsync(string currentName) => new RenameDialog(currentName).ShowDialog<string?>(Owner);
 
     /// <inheritdoc />

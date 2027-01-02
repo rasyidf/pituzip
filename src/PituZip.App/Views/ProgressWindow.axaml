@@ -11,7 +11,9 @@
       <StackPanel>
         <Button x:Name="BackgroundButton" Content="{l:Tr progress.buttons.background}" Click="OnBackground"
                 ToolTip.Tip="{l:Tr progress.tips.background}" />
-        <Button x:Name="PauseButton" Content="{Binding Progress.PauseLabel}" Command="{Binding TogglePauseCommand}"
+        <Button x:Name="TryAgainButton" Content="{l:Tr progress.buttons.tryAgain}" Classes="accent" Command="{Binding TryAgainCommand}"
+                IsVisible="{Binding Progress.IsLost}" />
+        <Button x:Name="PauseButton" Content="{Binding Progress.PauseLabel}" Command="{Binding TogglePauseCommand}" IsVisible="{Binding !Progress.IsLost}"
                 ToolTip.Tip="{l:Tr progress.tips.pause}" />
         <Button x:Name="CancelButton" Content="{l:Tr common.actions.cancel}" IsCancel="True" Command="{Binding CancelCommand}" />
       </StackPanel>
@@ -22,6 +24,10 @@
                    TextTrimming="CharacterEllipsis" />
         <TextBlock x:Name="StateText" Grid.Column="1" Classes="caption" Text="{Binding Progress.StateText}" VerticalAlignment="Center" />
       </Grid>
+      <StackPanel x:Name="Loss" Spacing="2" IsVisible="{Binding Progress.IsLost}">
+        <TextBlock Classes="error" Text="{Binding Progress.LossReason}" TextWrapping="Wrap" />
+        <TextBlock Classes="caption" Text="{l:Tr progress.labels.kept}" TextWrapping="Wrap" />
+      </StackPanel>
       <StackPanel Spacing="6">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
           <!-- A space keeps the line as high as with a name. -->

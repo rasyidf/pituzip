@@ -111,6 +111,7 @@ internal sealed class MainMenu
         List<Item> file =
         [
             new(Tr.Get("common.actions.openAsk"), vm.OpenCommand, Gesture: new KeyGesture(Key.O, command)),
+            new(Tr.Get("common.actions.openLinkAsk"), vm.OpenFromLinkCommand, Gesture: new KeyGesture(Key.O, commandShift)),
             new(Tr.Get("menu.file.openRecent"), Children: recent),
             Separator,
             new(Tr.Get("menu.file.newFromFiles"), vm.NewFromFilesCommand, Gesture: new KeyGesture(Key.N, command)),

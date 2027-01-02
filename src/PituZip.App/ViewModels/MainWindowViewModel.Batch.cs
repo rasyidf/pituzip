@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using PituZip.App.Models;
 using PituZip.App.Services;
 using PituZip.Engine;
+using PituZip.Links;
 
 namespace PituZip.App.ViewModels;
 
@@ -18,6 +19,12 @@ public sealed partial class MainWindowViewModel
     {
         if (IsBusy || _disposed || _batch is not null)
         {
+            return;
+        }
+
+        if (paths is [var link] && LinkSource.IsLink(link))
+        {
+            await OpenLinkAsync(link);
             return;
         }
 

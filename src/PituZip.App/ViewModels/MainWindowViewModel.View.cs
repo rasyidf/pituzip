@@ -105,7 +105,7 @@ public sealed partial class MainWindowViewModel
     private void SetTheme(AppTheme theme) => Settings.Theme = theme;
 
     /// <summary>Shows the open archive, the selected file or the current folder in the system's file manager.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasFile))]
     private Task RevealAsync() => OutermostPath is { } archive
         ? _dialogs.RevealAsync(archive)
         : _dialogs.RevealAsync(Start.SelectedItems is [var item, ..] ? item.Path : Start.CurrentPath);
@@ -116,7 +116,7 @@ public sealed partial class MainWindowViewModel
     {
         IEnumerable<string> paths = _archive is null ? Start.SelectedItems.Select(i => i.Path) : SelectedItems.Select(n => n.FullPath);
         string text = string.Join(Environment.NewLine, paths);
-        return _dialogs.CopyTextAsync(text.Length > 0 ? text : OutermostPath ?? Start.CurrentPath);
+        return _dialogs.CopyTextAsync(text.Length > 0 ? text : OutermostPath ?? Link?.Address.AbsoluteUri ?? Start.CurrentPath);
     }
 
     private void UpdateDetails()
@@ -126,7 +126,7 @@ public sealed partial class MainWindowViewModel
     }
 
     private ItemDetails CreateDetails() => _archive is { } archive && CurrentFolder is not null
-        ? ItemDetails.Of(archive, CurrentFolder.PathFromRoot()[0], SelectedItems, HasOuter ? OutermostPath : null,
-            EncryptionName, IsDecrypted && !HasOuter ? OutermostPath : null)
+        ? ItemDetails.Of(archive, CurrentFolder.PathFromRoot()[0], SelectedItems, HasOuter ? OutermostPath ?? NameOf(Outermost!) : null,
+            EncryptionName, IsCopyOrLink && !HasOuter ? OutermostPath : null, Link?.Address.Host)
         : ItemDetails.Of(Start.CurrentPath, Start.Items, Start.SelectedItems);
 }

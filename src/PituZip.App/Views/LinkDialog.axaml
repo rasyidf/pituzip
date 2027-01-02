@@ -1,0 +1,21 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Rasyidf.Localization"
+        x:Class="PituZip.App.Views.LinkDialog"
+        Title="{l:Tr dialogs.link.title}" Width="520"
+        Classes="dialog" WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="footer">
+      <StackPanel>
+        <Button Content="{l:Tr common.actions.cancel}" IsCancel="True" Click="OnCancel" />
+        <Button x:Name="OkButton" Content="{l:Tr common.actions.open}" Classes="accent" IsDefault="True" IsEnabled="False" Click="OnOk" />
+      </StackPanel>
+    </Border>
+    <StackPanel Margin="20" Spacing="12">
+      <TextBox x:Name="LinkBox" PlaceholderText="https://" AutomationProperties.Name="{l:Tr dialogs.link.label}" />
+      <TextBlock x:Name="Problem" Classes="error" Text="{l:Tr errors.links.notALink}" TextWrapping="Wrap" IsVisible="False" />
+      <TextBlock x:Name="Unprotected" Text="{l:Tr dialogs.link.unprotected}" TextWrapping="Wrap" IsVisible="False" />
+      <TextBlock Classes="caption" Text="{l:Tr dialogs.link.note}" TextWrapping="Wrap" />
+    </StackPanel>
+  </DockPanel>
+</Window>

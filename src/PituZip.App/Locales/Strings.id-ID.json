@@ -26,6 +26,7 @@
       "open": "Buka",
       "openAsk": "Buka…",
       "openInDefaultApp": "Buka di aplikasi bawaan",
+      "openLinkAsk": "Buka dari tautan…",
       "paste": "Tempel",
       "preview": "Pratinjau",
       "properties": "Properti…",
@@ -330,6 +331,19 @@
         "patterns": "Pola untuk berkas atau folder, dipisahkan titik koma"
       },
       "titleSeveral": "{0}, masing-masing di foldernya sendiri,"
+    },
+    "fetch": {
+      "button": "Ambil",
+      "title": "Ambil semuanya?",
+      "together": "File di {0} dikemas menjadi satu. Untuk ini, hingga {1} mungkin harus diambil.",
+      "unknown": "{0} tidak dapat dibaca sebagian. Semuanya harus diambil dulu, dan server tidak menyebutkan ukurannya.",
+      "whole": "{0} tidak dapat dibaca sebagian. Semuanya harus diambil dulu: {1}."
+    },
+    "link": {
+      "label": "Tautan ke arsip",
+      "note": "PituZip terhubung ke server ini dan, jika diizinkan, hanya mengambil yang Anda pakai. Tautannya tidak disimpan.",
+      "title": "Buka dari tautan",
+      "unprotected": "Tautan ini diawali http://, jadi pihak lain di perjalanan dapat melihat dan mengubah yang dikirim."
     },
     "memory": {
       "button": "Lanjutkan",
@@ -790,11 +804,13 @@
     "start": {
       "buttons": {
         "create": "Arsip baru",
+        "link": "Dari tautan",
         "open": "Buka arsip…",
         "showOpen": "Tampilkan"
       },
       "descriptions": {
         "create": "Kompres berkas atau folder",
+        "link": "Lihat isi arsip di server",
         "open": "Lihat isinya, ekstrak, atau ubah"
       },
       "drop": "Lepaskan arsip di sini untuk membukanya, atau berkas untuk mengompresnya",
@@ -889,11 +905,13 @@
     "buttons": {
       "background": "Jalankan di latar belakang",
       "continue": "Lanjutkan",
-      "pause": "Jeda"
+      "pause": "Jeda",
+      "tryAgain": "Coba lagi"
     },
     "labels": {
       "currentFile": "Berkas saat ini",
       "elapsed": "Berlalu",
+      "kept": "Yang sudah selesai tetap disimpan. Coba lagi melanjutkan dari tempat berhenti.",
       "remaining": "Tersisa, sekitar",
       "speed": "Kecepatan",
       "total": "Total"
@@ -907,6 +925,7 @@
       "seconds": "{0:N0} detik"
     },
     "states": {
+      "lost": "Koneksi terputus",
       "paused": "Dijeda",
       "pausedAt": "Dijeda pada {0}: {1}",
       "pausedWith": "Dijeda: {0}"
@@ -975,6 +994,7 @@
       "hiddenFiles": "Berkas tersembunyi dalam folder di disk",
       "lightMode": "Gunakan mode terang",
       "menu": "Menu",
+      "notForLinks": "Tidak dapat dilakukan pada arsip dari tautan",
       "pasteFiles": "Tempel berkas",
       "places": "Tempat dan arsip terbaru",
       "preview": "Lihat berkas yang dipilih tanpa aplikasi lain (Spasi)",
@@ -1186,12 +1206,14 @@
       "analyzing": "Menganalisis {0}…",
       "checking": "Memeriksa berkas…",
       "commenting": "Mengubah komentar {0}…",
+      "connecting": "Menghubungi {0}…",
       "converting": "Mengonversi {0}…",
       "copying": "Menyalin {0}…",
       "creating": "Membuat {0}…",
       "deleting": "Menghapus dari {0}…",
       "encrypting": "(mengenkripsi)",
       "extracting": "Mengekstrak {0}…",
+      "fetching": "Mengambil {0}…",
       "opening": "Membuka {0}…",
       "reading": "Membaca {0}…",
       "readingFiles": "Membaca berkas…",
@@ -1235,7 +1257,8 @@
     "facts": {
       "ofOriginalSize": "{0} dari ukuran asli",
       "selected": "{0:N0} dipilih",
-      "selectedWithSize": "{0:N0} dipilih, {1}"
+      "selectedWithSize": "{0:N0} dipilih, {1}",
+      "toFetch": "{0} perlu diambil"
     },
     "failed": "Gagal",
     "finishedWithProblems": "Selesai dengan masalah",

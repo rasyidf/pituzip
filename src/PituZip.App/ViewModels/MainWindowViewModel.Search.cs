@@ -144,11 +144,11 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>Shows checksums of the open archive or the selected file, to compare with published ones.</summary>
     /// <param name="algorithm">The algorithm, or null for SHA-256.</param>
-    [RelayCommand(CanExecute = nameof(IsIdle))]
+    [RelayCommand(CanExecute = nameof(CanReadFile))]
     private Task ChecksumAsync(ChecksumAlgorithm? algorithm) => ShowChecksumsAsync([algorithm ?? Extensions.Checksums.Single(c => c.Id == "sha256")]);
 
     /// <summary>Shows the checksums of all algorithms.</summary>
-    [RelayCommand(CanExecute = nameof(IsIdle))]
+    [RelayCommand(CanExecute = nameof(CanReadFile))]
     private Task AllChecksumsAsync() => ShowChecksumsAsync(Extensions.Checksums);
 
     private async Task ShowChecksumsAsync(IReadOnlyList<ChecksumAlgorithm> algorithms)
@@ -179,7 +179,7 @@ public sealed partial class MainWindowViewModel
     }
 
     /// <summary>Writes the SHA-256 checksums of the open archive or the selected files to a file next to them.</summary>
-    [RelayCommand(CanExecute = nameof(IsIdle))]
+    [RelayCommand(CanExecute = nameof(CanReadFile))]
     private async Task CreateChecksumFileAsync()
     {
         string title = Tr.Get("dialogs.checksum.create.title");

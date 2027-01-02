@@ -175,6 +175,10 @@ public sealed class FakeDialogs : IDialogService
         return Task.CompletedTask;
     }
 
+    public string? Link { get; set; }
+
+    public Task<string?> AskLinkAsync() => Task.FromResult(Link);
+
     public Task<string?> AskNameAsync(string currentName) => Task.FromResult(NewName);
 
     public Task<bool> ConfirmAsync(string title, string message, string action)

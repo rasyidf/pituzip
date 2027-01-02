@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using PituZip.App.Models;
 using PituZip.App.Services;
 using PituZip.Engine;
+using PituZip.Links;
 using PituZip.Modules.Encryption;
 using PituZip.Plugins;
 
@@ -25,32 +26,32 @@ public sealed partial class MainWindowViewModel
     private readonly List<(SevenZipArchive Archive, ArchiveNode Folder)> _outer = [];
     private TemporaryFolder? _temporary;
 
-    // The archives that are a decrypted copy, with the file the user opened.
-    private readonly ConditionalWeakTable<SevenZipArchive, EncryptedSource> _sources = [];
+    // The archives that are a decrypted copy or come from a link, with what the user opened.
+    private readonly ConditionalWeakTable<SevenZipArchive, ArchiveSource> _sources = [];
 
     // Held while a decrypted copy is written or opened.
     private readonly Lock _copyLock = new();
     private readonly string[] _encryptionExtensions;
 
     /// <summary>
-    /// True while the shown archive is a temporary copy, from inside another one or decrypted, so it can only be read.
+    /// True while the shown archive is from inside another one, decrypted or from a link, so it can only be read.
     /// </summary>
-    public bool IsNested => HasOuter || IsDecrypted;
+    public bool IsNested => HasOuter || IsCopyOrLink;
 
     private bool HasOuter => _outer.Count > 0;
 
-    private bool IsDecrypted => _archive is not null && SourceOf(_archive) is not null;
+    private bool IsCopyOrLink => _archive is not null && SourceOf(_archive) is not null;
 
-    /// <summary>The archive file on disk, also while an archive inside it or its decrypted copy is shown.</summary>
-    private string? OutermostPath => (HasOuter ? _outer[0].Archive : _archive) is { } outermost
-        ? SourceOf(outermost)?.Path ?? outermost.FilePath
-        : null;
+    private SevenZipArchive? Outermost => HasOuter ? _outer[0].Archive : _archive;
+
+    /// <summary>The archive file on disk, also while an archive inside it or its decrypted copy is shown. Null for one from a link.</summary>
+    private string? OutermostPath => Outermost is { } outermost && Link is null ? SourceOf(outermost)?.Path ?? outermost.FilePath : null;
 
     /// <summary>Name of the encryption around the shown archive or one around it, or null if there is none.</summary>
     private string? EncryptionName => _outer.Select(o => o.Archive).Append(_archive!).Reverse()
-        .Select(SourceOf).FirstOrDefault(s => s is not null)?.Encryption;
+        .Select(SourceOf).FirstOrDefault(s => s?.Encryption is not null)?.Encryption;
 
-    private EncryptedSource? SourceOf(SevenZipArchive archive) => _sources.TryGetValue(archive, out EncryptedSource? source) ? source : null;
+    private ArchiveSource? SourceOf(SevenZipArchive archive) => _sources.TryGetValue(archive, out ArchiveSource? source) ? source : null;
 
     private string NameOf(SevenZipArchive archive) => Path.GetFileName(SourceOf(archive)?.Path ?? archive.FilePath);
 
@@ -170,14 +171,14 @@ public sealed partial class MainWindowViewModel
     private string CreateTemporaryFolder() => (_temporary ??= new TemporaryFolder()).CreateSubfolder();
 
     /// <summary>Finds the encryption around a file. One that fails on it counts as not recognising it.</summary>
-    private IArchiveEncryption? FindEncryption(string path, CancellationToken token)
+    private IArchiveEncryption? FindEncryption(Func<IArchiveEncryption, bool> isUsed, CancellationToken token)
     {
         foreach (IArchiveEncryption encryption in Extensions.Encryptions)
         {
             token.ThrowIfCancellationRequested();
             try
             {
-                if (EncryptedFile.Find(path, [encryption]) is not null)
+                if (isUsed(encryption))
                 {
                     return encryption;
                 }
@@ -188,6 +189,7 @@ public sealed partial class MainWindowViewModel
             }
         }
 
+        token.ThrowIfCancellationRequested();
         return null;
     }
 
@@ -195,7 +197,7 @@ public sealed partial class MainWindowViewModel
     /// Decrypts a file to a new temporary folder, asking for the password until it is right. Returns null if that failed
     /// or was cancelled, and leaves nothing behind then.
     /// </summary>
-    private async Task<(string Copy, EncryptedSource Source)?> DecryptToTemporaryAsync(IArchiveEncryption encryption, string path,
+    private async Task<(string Copy, ArchiveSource Source)?> DecryptToTemporaryAsync(IArchiveEncryption encryption, string path,
         string? password, string previousStatus)
     {
         string name = Path.GetFileName(path);
@@ -210,7 +212,7 @@ public sealed partial class MainWindowViewModel
             return null;
         }
 
-        var source = new EncryptedSource(path, TryRead(() => encryption.Name) ?? Tr.Get("passwords.stores.unknown"));
+        var source = new ArchiveSource(path, TryRead(() => encryption.Name) ?? Tr.Get("passwords.stores.unknown"));
         string target = Path.Combine(folder, DecryptedName(name, TryRead(() => encryption.Extension)));
         bool decrypted = false;
         try
@@ -233,7 +235,7 @@ public sealed partial class MainWindowViewModel
                         token.ThrowIfCancellationRequested();
                         try
                         {
-                            Guard(source.Encryption, () =>
+                            Guard(source.Encryption!, () =>
                             {
                                 EncryptedFile.Decrypt(encryption, path, target, key, progress, token);
                                 return true;
@@ -339,10 +341,15 @@ public sealed partial class MainWindowViewModel
         _outer.Clear();
     }
 
-    /// <summary>Closes an archive that is a temporary copy, and deletes the copy.</summary>
+    /// <summary>Closes an archive that is a temporary copy, and deletes the copy. One that is read from a server has none.</summary>
     private static void CloseTemporary(SevenZipArchive archive)
     {
         archive.Dispose();
+        if (archive.IsStream)
+        {
+            return;
+        }
+
         TemporaryFolder.DeleteQuietly(Path.GetDirectoryName(archive.FilePath)!);
     }
 
@@ -350,8 +357,9 @@ public sealed partial class MainWindowViewModel
     private static bool CanRun(ArchiveNode node) => node.Entry is { IsLink: true } || RunnableExtensions.Contains(Path.GetExtension(node.Name))
         || (node.Entry?.UnixMode & (UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute)) > 0;
 
-    /// <summary>The encrypted file that an open archive was decrypted from.</summary>
-    /// <param name="Path">The file the user opened.</param>
-    /// <param name="Encryption">Name of the encryption.</param>
-    private sealed record EncryptedSource(string Path, string Encryption);
+    /// <summary>What the user opened, if that is not the file that is read.</summary>
+    /// <param name="Path">The encrypted file, or the name of a file on a server.</param>
+    /// <param name="Encryption">Name of the encryption around it, or null for none.</param>
+    /// <param name="Link">Where it is on a server, or null for a file on the disk.</param>
+    private sealed record ArchiveSource(string Path, string? Encryption, LinkSource? Link = null);
 }

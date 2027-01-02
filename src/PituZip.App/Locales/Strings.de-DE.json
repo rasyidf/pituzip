@@ -26,6 +26,7 @@
       "open": "Öffnen",
       "openAsk": "Öffnen…",
       "openInDefaultApp": "In Standard-App öffnen",
+      "openLinkAsk": "Von Link öffnen…",
       "paste": "Einfügen",
       "preview": "Vorschau",
       "properties": "Eigenschaften…",
@@ -338,6 +339,19 @@
         "patterns": "Muster für Dateien oder Ordner, mit Semikolon getrennt"
       },
       "titleSeveral": "{0} jeweils in einen eigenen Ordner"
+    },
+    "fetch": {
+      "button": "Abrufen",
+      "title": "Alles abrufen?",
+      "together": "Die Dateien in {0} sind zusammen gepackt. Dafür müssen vielleicht bis zu {1} abgerufen werden.",
+      "unknown": "{0} kann nicht in Teilen gelesen werden. Zuerst muss alles abgerufen werden, und der Server nennt die Größe nicht.",
+      "whole": "{0} kann nicht in Teilen gelesen werden. Zuerst muss alles abgerufen werden: {1}."
+    },
+    "link": {
+      "label": "Link zu einem Archiv",
+      "note": "PituZip verbindet sich mit diesem Server und lädt, wenn er das erlaubt, nur das, was Sie verwenden. Der Link wird nicht gespeichert.",
+      "title": "Von einem Link öffnen",
+      "unprotected": "Dieser Link beginnt mit http://. Andere können unterwegs mitlesen und ändern, was gesendet wird."
     },
     "memory": {
       "button": "Fortfahren",
@@ -798,11 +812,13 @@
     "start": {
       "buttons": {
         "create": "Neues Archiv",
+        "link": "Von einem Link",
         "open": "Archiv öffnen…",
         "showOpen": "Anzeigen"
       },
       "descriptions": {
         "create": "Dateien oder Ordner komprimieren",
+        "link": "In ein Archiv auf einem Server schauen",
         "open": "Ansehen, entpacken oder ändern"
       },
       "drop": "Archive zum Öffnen oder Dateien zum Komprimieren hier ablegen",
@@ -897,11 +913,13 @@
     "buttons": {
       "background": "Im Hintergrund ausführen",
       "continue": "Fortsetzen",
-      "pause": "Pause"
+      "pause": "Pause",
+      "tryAgain": "Erneut versuchen"
     },
     "labels": {
       "currentFile": "Aktuelle Datei",
       "elapsed": "Vergangen",
+      "kept": "Was fertig ist, bleibt erhalten. „Erneut versuchen“ macht dort weiter, wo es aufgehört hat.",
       "remaining": "Verbleibend, etwa",
       "speed": "Geschwindigkeit",
       "total": "Gesamt"
@@ -915,6 +933,7 @@
       "seconds": "{0:N0} Sekunden"
     },
     "states": {
+      "lost": "Verbindung verloren",
       "paused": "Pausiert",
       "pausedAt": "Pausiert bei {0}: {1}",
       "pausedWith": "Pausiert: {0}"
@@ -983,6 +1002,7 @@
       "hiddenFiles": "Versteckte Dateien in Ordnern auf dem Laufwerk",
       "lightMode": "Hell anzeigen",
       "menu": "Menü",
+      "notForLinks": "Mit einem Archiv von einem Link nicht möglich",
       "pasteFiles": "Dateien einfügen",
       "places": "Orte und letzte Archive",
       "preview": "Ausgewählte Datei ohne andere App ansehen (Leertaste)",
@@ -1194,12 +1214,14 @@
       "analyzing": "{0} wird analysiert…",
       "checking": "Dateien werden geprüft…",
       "commenting": "Kommentar von {0} wird geändert…",
+      "connecting": "Verbindung zu {0} wird hergestellt…",
       "converting": "{0} wird umgewandelt…",
       "copying": "{0} werden kopiert…",
       "creating": "{0} wird erstellt…",
       "deleting": "Aus {0} wird gelöscht…",
       "encrypting": "(wird verschlüsselt)",
       "extracting": "{0} wird entpackt…",
+      "fetching": "{0} wird abgerufen…",
       "opening": "{0} wird geöffnet…",
       "reading": "{0} wird gelesen…",
       "readingFiles": "Dateien werden gelesen…",
@@ -1243,7 +1265,8 @@
     "facts": {
       "ofOriginalSize": "{0} der Originalgröße",
       "selected": "{0:N0} ausgewählt",
-      "selectedWithSize": "{0:N0} ausgewählt, {1}"
+      "selectedWithSize": "{0:N0} ausgewählt, {1}",
+      "toFetch": "{0} abzurufen"
     },
     "failed": "Fehlgeschlagen",
     "finishedWithProblems": "Mit Problemen beendet",

@@ -9,7 +9,7 @@ namespace PituZip.App.ViewModels;
 // Writing archives again: in another format, with other compression or with another password.
 public sealed partial class MainWindowViewModel
 {
-    private bool CanConvert => CanWorkOnArchive || (IsIdle && IsDiskShown && Start.HasOnlyArchivesSelected);
+    private bool CanConvert => (CanWorkOnArchive && Link is null) || (IsIdle && IsDiskShown && Start.HasOnlyArchivesSelected);
 
     /// <summary>Converts the open archive, or those selected on disk. The old ones stay, or go to the trash if the user wants that.</summary>
     [RelayCommand(CanExecute = nameof(CanConvert))]

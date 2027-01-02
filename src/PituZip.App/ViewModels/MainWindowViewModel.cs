@@ -5,6 +5,8 @@ using PituZip.App.Models;
 using PituZip.App.Plugins;
 using PituZip.App.Services;
 using PituZip.Engine;
+using PituZip.Links;
+using PituZip.Modules.Encryption;
 using PituZip.Plugins;
 
 namespace PituZip.App.ViewModels;
@@ -77,8 +79,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(HasArchive), nameof(Items), nameof(Breadcrumbs), nameof(IsFolderEmpty),
         nameof(IsSearching), nameof(EmptyText), nameof(IsNested), nameof(DropActionText), nameof(EditTip), nameof(CanEdit),
         nameof(IsStatusVisible), nameof(IsArchiveShown), nameof(IsDiskShown), nameof(Address), nameof(OpenArchiveText),
-        nameof(ExtractHereLabel), nameof(TestHereLabel), nameof(IsDamaged), nameof(IsProgramShown))]
-    [NotifyCanExecuteChangedFor(nameof(TestProgramCommand), nameof(CloseCommand), nameof(UpCommand), nameof(GoUpCommand), nameof(ExtractHereCommand),
+        nameof(ExtractHereLabel), nameof(TestHereLabel), nameof(IsDamaged), nameof(IsProgramShown),
+        nameof(RenameTip), nameof(DeleteTip), nameof(ConvertTip), nameof(RescueTip), nameof(ChecksumTip), nameof(RevealTip), nameof(CanReadFile))]
+    [NotifyCanExecuteChangedFor(nameof(RevealCommand), nameof(ChecksumCommand), nameof(AllChecksumsCommand), nameof(CreateChecksumFileCommand),
+        nameof(TestProgramCommand), nameof(CloseCommand), nameof(UpCommand), nameof(GoUpCommand), nameof(ExtractHereCommand),
         nameof(TestHereCommand), nameof(ExtractCommand), nameof(TestCommand), nameof(AddFilesCommand),
         nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand), nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand),
         nameof(ConvertCommand), nameof(EditCommentCommand), nameof(RescueCommand), nameof(SearchInFilesCommand))]
@@ -106,10 +110,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     public string TestItemsLabel => SelectedItems.Count switch { 0 => Tr.Get("ribbon.buttons.testAll"), 1 => Tr.Get("common.actions.test"), int n => Tr.Get("ribbon.buttons.testSome", n) };
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanEdit), nameof(IsStatusVisible), nameof(StatusFacts))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanEdit), nameof(CanReadFile), nameof(IsStatusVisible), nameof(StatusFacts))]
     [NotifyCanExecuteChangedFor(nameof(ShowStartCommand), nameof(ShowExplorerCommand), nameof(GoUpCommand), nameof(GoToCommand),
         nameof(ExtractHereCommand), nameof(TestHereCommand), nameof(CloseCommand), nameof(OpenRecentCommand), nameof(OpenDiskItemCommand),
-        nameof(CompressSelectedCommand), nameof(ExtractSelectedCommand), nameof(TestSelectedCommand), nameof(OpenCommand), nameof(UpCommand), nameof(NavigateCommand), nameof(OpenItemCommand), nameof(OpenAsArchiveCommand),
+        nameof(CompressSelectedCommand), nameof(ExtractSelectedCommand), nameof(TestSelectedCommand), nameof(OpenCommand), nameof(OpenFromLinkCommand), nameof(UpCommand), nameof(NavigateCommand), nameof(OpenItemCommand), nameof(OpenAsArchiveCommand),
         nameof(ChecksumCommand), nameof(AllChecksumsCommand), nameof(CreateChecksumFileCommand), nameof(CheckChecksumFileCommand), nameof(SetViewCommand), nameof(ToggleFlatCommand), nameof(ExtractCommand),
         nameof(TestCommand), nameof(TestProgramCommand), nameof(CancelCommand), nameof(TogglePauseCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
         nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
@@ -196,7 +200,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         string previousStatus = Status;
         IArchiveEncryption? encryption = null;
         if (Extensions.Encryptions.Count > 0
-            && (!await RunAsync(Tr.Get("status.busy.opening", name), (_, token) => encryption = FindEncryption(path, token)) || _disposed))
+            && (!await RunAsync(Tr.Get("status.busy.opening", name), (_, token) => encryption = FindEncryption(e => EncryptedFile.Find(path, [e]) is not null, token)) || _disposed))
         {
             Status = previousStatus;
             return;
@@ -228,13 +232,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     /// <param name="file">The archive file to read.</param>
-    /// <param name="source">The encrypted file that <paramref name="file"/> was decrypted from, if it was.</param>
+    /// <param name="source">What the user opened, if that is not <paramref name="file"/>.</param>
     /// <param name="password">Password, if known.</param>
     /// <param name="folder">The folder in the archive to show.</param>
     /// <param name="nested">The file comes from the open archive, which stays open around it.</param>
     /// <param name="previousStatus">Shown again if the archive is not opened.</param>
-    private async Task OpenArchiveAsync(string file, EncryptedSource? source, string? password, string folder, bool nested,
-        string previousStatus)
+    /// <param name="stream">Read instead of the file, which is then only a name. Stays open if this fails.</param>
+    /// <returns>True if the archive is open.</returns>
+    private async Task<bool> OpenArchiveAsync(string file, ArchiveSource? source, string? password, string folder, bool nested,
+        string previousStatus, HttpRangeStream? stream = null)
     {
         string name = Path.GetFileName(source?.Path ?? file);
         PasswordFinder finder = FindPasswordFor(Path.GetFileName(file));
@@ -248,7 +254,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 try
                 {
                     token.ThrowIfCancellationRequested();
-                    opened = _library.Value.Open(file, password, token);
+                    opened = stream is null ? _library.Value.Open(file, password, token)
+                        : _library.Value.Open(stream, file, isDownloaded: true, password, token);
                     root = ArchiveNode.Build(name, opened.Entries);
                     if (source is not null && token.IsCancellationRequested)
                     {
@@ -287,7 +294,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 Show(opened, root!, folder, nested, source);
                 await finder.AcceptAsync();
                 await OpenOnlyTarAsync();
-                return;
+                return true;
             }
 
             opened?.Dispose();
@@ -295,9 +302,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 || (password = await finder.NextAsync(wrong)) is null)
             {
                 Status = previousStatus;
-                return;
+                return false;
             }
         }
+
+        return false;
     }
 
     /// <summary>Shows a folder of the open archive, or of one of the archives around it. Files are ignored.</summary>
@@ -426,7 +435,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>Moves the open archive to the trash after extracting, if the user wants that and nothing is missing.</summary>
     private async Task TrashShownArchiveAsync(TrashMode mode, Extraction outcome)
     {
-        if (mode == TrashMode.Never || _disposed)
+        if (mode == TrashMode.Never || _disposed || Link is not null)
         {
             return;
         }
@@ -551,7 +560,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         Func<IEnumerable<ArchiveEntry>, IProgress<OperationProgress>, CancellationToken, OperationSummary> operation, Func<string, string>? success = null)
     {
         string name = NameOf(archive);
-        if (!await AllowsMemoryAsync(archive, entries, name))
+        if (!await AllowsMemoryAsync(archive, entries, name) || !await AllowsFetchingAsync(archive, entries, name))
         {
             Status = Tr.Get("status.cancelled");
             return false;
@@ -686,6 +695,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         using var cancellation = new CancellationTokenSource();
         var progress = new LatestProgress(_gate, cancellation.Token);
+        _lossReason = null;
         _cancellation = cancellation;
         status = _batch?.Prefix + status;
         Status = status;
@@ -701,6 +711,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             // The engine reports far more often than the screen needs, so sample instead of forwarding.
             while (await Task.WhenAny(task, Task.Delay(ProgressInterval)) != task)
             {
+                if (ShowLoss(status))
+                {
+                    continue;
+                }
+
                 if (progress.Value is var value && (value.Total > 0 || !countsBytes) && !cancellation.IsCancellationRequested && !Progress.IsPaused)
                 {
                     IsProgressUnknown = value.Total == 0;
@@ -736,6 +751,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         finally
         {
             _cancellation = null;
+            Progress.ShowLoss(null, openWindow: false);
             Resume();
             IsBusy = false;
             _ = Progress.EndAsync();
@@ -751,10 +767,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         _gate.Set();
     }
 
-    private void Show(SevenZipArchive archive, ArchiveNode root, string folder, bool nested, EncryptedSource? source)
+    private void Show(SevenZipArchive archive, ArchiveNode root, string folder, bool nested, ArchiveSource? source)
     {
         // After an edit, the same archive is only read again.
-        bool isNew = !nested && _batch is null && (!IsExplorer || OutermostPath != (source?.Path ?? archive.FilePath));
+        bool isNew = !nested && _batch is null && (!IsExplorer || source?.Link is not null || OutermostPath != (source?.Path ?? archive.FilePath));
         if (source is not null)
         {
             _sources.Add(archive, source);
@@ -769,7 +785,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             CloseCurrent();
             if (_batch is null)
             {
-                Start.AddRecent(source?.Path ?? archive.FilePath);
+                if (source?.Link is null)
+                {
+                    // Links can be private, so they are not written down.
+                    Start.AddRecent(source?.Path ?? archive.FilePath);
+                }
+
                 Start.SelectedPlace = null;
                 IsExplorer = true;
             }
@@ -804,7 +825,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         StopInspecting();
         if (_archive is { } archive)
         {
-            if (HasOuter || IsDecrypted)
+            if (HasOuter || IsCopyOrLink)
             {
                 CloseTemporary(archive);
             }
@@ -832,12 +853,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private string SuggestDestination()
     {
         // The copy of a nested or decrypted archive is in a temporary folder, so go by where the outermost one is.
-        string outermost = OutermostPath!;
+        string outermost = OutermostPath ?? Path.Combine(Start.DownloadsFolder, NameOf(Outermost!));
         string archivePath = Path.Combine(Path.GetDirectoryName(outermost)!, Path.GetFileName(_archive!.FilePath));
 
         // Without an extension the folder would have the archive's own name.
         string path = Path.Combine(Path.GetDirectoryName(archivePath)!, WithoutExtensions(archivePath));
-        return path == (IsDecrypted ? outermost : archivePath) ? Tr.Get("common.phrases.extractedFolder", path) : path;
+        return path == (IsCopyOrLink ? outermost : archivePath) ? Tr.Get("common.phrases.extractedFolder", path) : path;
     }
 
     /// <summary>File name of an archive without its extensions: "a" for a.7z, a.7z.001 and a.tar.gz.</summary>

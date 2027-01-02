@@ -16,7 +16,7 @@ public sealed partial class MainWindowViewModel
     public bool IsDamaged => IsArchiveShown && _archive is { } archive && (archive.HasErrors || archive == _foundDamaged);
 
     // What was inside an encrypted file must not end up on the disk without a password.
-    private bool CanRescue => CanWorkOnArchive && IsDamaged && !IsDecrypted && _outer.All(o => !o.Archive.IsEncrypted && SourceOf(o.Archive) is null);
+    private bool CanRescue => CanWorkOnArchive && IsDamaged && Link is null && !IsCopyOrLink && _outer.All(o => !o.Archive.IsEncrypted && SourceOf(o.Archive) is null);
 
     /// <summary>Writes the files of the damaged archive that are whole to a new one beside it. The damaged one stays.</summary>
     [RelayCommand(CanExecute = nameof(CanRescue))]

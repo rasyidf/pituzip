@@ -16,7 +16,8 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>Explains the Add button, or why it is off.</summary>
     public string EditTip => !IsArchiveShown ? Tr.Get("ribbon.tips.addNothingOpen")
-        : IsDecrypted && !HasOuter ? Tr.Get("ribbon.tips.addEncrypted")
+        : Link is not null ? NotForLinks
+        : IsCopyOrLink && !HasOuter ? Tr.Get("ribbon.tips.addEncrypted")
         : IsNested ? Tr.Get("ribbon.tips.addNested")
         : IsEditable ? Tr.Get("ribbon.tips.add") : Tr.Get("ribbon.tips.addReadOnly");
 

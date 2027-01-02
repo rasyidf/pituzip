@@ -26,6 +26,7 @@
       "open": "開く",
       "openAsk": "開く…",
       "openInDefaultApp": "既定のアプリで開く",
+      "openLinkAsk": "リンクから開く…",
       "paste": "貼り付け",
       "preview": "プレビュー",
       "properties": "プロパティ…",
@@ -330,6 +331,19 @@
         "patterns": "ファイルやフォルダーのパターン。セミコロンで区切ります"
       },
       "titleSeveral": "{0}（それぞれ専用フォルダー）"
+    },
+    "fetch": {
+      "button": "取得",
+      "title": "すべて取得しますか？",
+      "together": "{0} のファイルはまとめて圧縮されています。このために最大 {1} の取得が必要になることがあります。",
+      "unknown": "{0} は部分的に読み取れません。先にすべてを取得する必要がありますが、サーバーはサイズを通知していません。",
+      "whole": "{0} は部分的に読み取れません。先にすべて（{1}）を取得する必要があります。"
+    },
+    "link": {
+      "label": "書庫へのリンク",
+      "note": "PituZip はこのサーバーに接続し、可能であれば必要な部分だけを取得します。リンクは保存されません。",
+      "title": "リンクから開く",
+      "unprotected": "このリンクは http:// で始まるため、通信内容を途中で見られたり変更されたりする可能性があります。"
     },
     "memory": {
       "button": "続行",
@@ -790,11 +804,13 @@
     "start": {
       "buttons": {
         "create": "新しいアーカイブ",
+        "link": "リンクから",
         "open": "アーカイブを開く…",
         "showOpen": "表示する"
       },
       "descriptions": {
         "create": "ファイルやフォルダーを圧縮",
+        "link": "サーバー上の書庫の中身を見る",
         "open": "中を見る、展開する、変更する"
       },
       "drop": "アーカイブをドロップすると開き、ファイルをドロップすると圧縮します",
@@ -889,11 +905,13 @@
     "buttons": {
       "background": "バックグラウンドで実行",
       "continue": "再開",
-      "pause": "一時停止"
+      "pause": "一時停止",
+      "tryAgain": "再試行"
     },
     "labels": {
       "currentFile": "現在のファイル",
       "elapsed": "経過時間",
+      "kept": "完了した分は保持されます。「再試行」で続きから再開します。",
       "remaining": "残り時間（目安）",
       "speed": "速度",
       "total": "全体"
@@ -907,6 +925,7 @@
       "seconds": "{0:N0}秒"
     },
     "states": {
+      "lost": "接続が切れました",
       "paused": "一時停止中",
       "pausedAt": "{0}で一時停止中：{1}",
       "pausedWith": "一時停止中：{0}"
@@ -975,6 +994,7 @@
       "hiddenFiles": "ディスク上のフォルダーの隠しファイル",
       "lightMode": "ライトモードにする",
       "menu": "メニュー",
+      "notForLinks": "リンクから開いた書庫では使えません",
       "pasteFiles": "ファイルを貼り付け",
       "places": "場所と最近使ったアーカイブ",
       "preview": "選択したファイルを他のアプリなしで表示（スペース）",
@@ -1186,12 +1206,14 @@
       "analyzing": "{0}を分析中…",
       "checking": "ファイルを照合中…",
       "commenting": "{0}のコメントを変更中…",
+      "connecting": "{0} に接続中…",
       "converting": "{0}を変換中…",
       "copying": "{0}をコピー中…",
       "creating": "{0}を作成中…",
       "deleting": "{0}から削除中…",
       "encrypting": "（暗号化中）",
       "extracting": "{0}を展開中…",
+      "fetching": "{0} を取得中…",
       "opening": "{0}を開いています…",
       "reading": "{0}を読み込み中…",
       "readingFiles": "ファイルを読み込み中…",
@@ -1235,7 +1257,8 @@
     "facts": {
       "ofOriginalSize": "元のサイズの{0}",
       "selected": "{0:N0}項目を選択",
-      "selectedWithSize": "{0:N0}項目を選択、{1}"
+      "selectedWithSize": "{0:N0}項目を選択、{1}",
+      "toFetch": "取得量 {0}"
     },
     "failed": "失敗しました",
     "finishedWithProblems": "完了しましたが、問題がありました",

@@ -26,6 +26,7 @@
       "open": "Open",
       "openAsk": "Open…",
       "openInDefaultApp": "Open in default app",
+      "openLinkAsk": "Open from link…",
       "paste": "Paste",
       "preview": "Preview",
       "properties": "Properties…",
@@ -338,6 +339,19 @@
         "patterns": "Patterns for files or folders, separated by semicolons"
       },
       "titleSeveral": "{0}, each in its own folder,"
+    },
+    "fetch": {
+      "button": "Fetch",
+      "title": "Fetch all of it?",
+      "together": "The files in {0} are packed together. For this, up to {1} may have to be fetched.",
+      "unknown": "{0} cannot be read in parts. All of it has to be fetched first, and the server does not say how large it is.",
+      "whole": "{0} cannot be read in parts. All of it has to be fetched first: {1}."
+    },
+    "link": {
+      "label": "Link to an archive",
+      "note": "PituZip connects to this server and, if it allows that, fetches only what you use. The link is not saved.",
+      "title": "Open from a link",
+      "unprotected": "This link starts with http://, so others on the way can see and change what is sent."
     },
     "memory": {
       "button": "Continue",
@@ -798,11 +812,13 @@
     "start": {
       "buttons": {
         "create": "New archive",
+        "link": "From a link",
         "open": "Open archive…",
         "showOpen": "Show it"
       },
       "descriptions": {
         "create": "Compress files or folders",
+        "link": "Look into an archive on a server",
         "open": "Look inside, extract or change it"
       },
       "drop": "Drop archives here to open them, or files to compress them",
@@ -897,11 +913,13 @@
     "buttons": {
       "background": "Run in background",
       "continue": "Continue",
-      "pause": "Pause"
+      "pause": "Pause",
+      "tryAgain": "Try again"
     },
     "labels": {
       "currentFile": "Current file",
       "elapsed": "Elapsed",
+      "kept": "What is finished is kept. Try again goes on where it stopped.",
       "remaining": "Remaining, about",
       "speed": "Speed",
       "total": "Total"
@@ -915,6 +933,7 @@
       "seconds": "{0:N0} seconds"
     },
     "states": {
+      "lost": "Connection lost",
       "paused": "Paused",
       "pausedAt": "Paused at {0}: {1}",
       "pausedWith": "Paused: {0}"
@@ -983,6 +1002,7 @@
       "hiddenFiles": "Hidden files in folders on disk",
       "lightMode": "Use light mode",
       "menu": "Menu",
+      "notForLinks": "Not possible with an archive from a link",
       "pasteFiles": "Paste files",
       "places": "Places and recent archives",
       "preview": "Look into the selected file without another app (Space)",
@@ -1194,12 +1214,14 @@
       "analyzing": "Analyzing {0}…",
       "checking": "Checking files…",
       "commenting": "Changing the comment of {0}…",
+      "connecting": "Connecting to {0}…",
       "converting": "Converting {0}…",
       "copying": "Copying {0}…",
       "creating": "Creating {0}…",
       "deleting": "Deleting from {0}…",
       "encrypting": "(encrypting)",
       "extracting": "Extracting {0}…",
+      "fetching": "Fetching {0}…",
       "opening": "Opening {0}…",
       "reading": "Reading {0}…",
       "readingFiles": "Reading files…",
@@ -1243,7 +1265,8 @@
     "facts": {
       "ofOriginalSize": "{0} of the original size",
       "selected": "{0:N0} selected",
-      "selectedWithSize": "{0:N0} selected, {1}"
+      "selectedWithSize": "{0:N0} selected, {1}",
+      "toFetch": "{0} to fetch"
     },
     "failed": "Failed",
     "finishedWithProblems": "Finished with problems",
