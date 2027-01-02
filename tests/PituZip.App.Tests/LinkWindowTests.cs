@@ -86,6 +86,7 @@ public sealed class LinkWindowTests : AppTestBase
         Assert.Equal(Path.Combine(Home, "Downloads", "photos"), Dialogs.SuggestedDestination);
         Assert.Equal(6, OutputFiles().Length);
         Assert.Equal(Data(3, 1000), File.ReadAllBytes(Path.Combine(Output, "3.txt")));
+        Assert.True(Dialogs.ExtractedFromLink);
         Assert.Empty(Dialogs.Trashed);
 
         await ViewModel.CopyPathCommand.ExecuteAsync(null);

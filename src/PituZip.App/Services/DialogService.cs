@@ -168,8 +168,8 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
         [.. items.Select(i => i.TryGetLocalPath()).OfType<string>()];
 
     /// <inheritdoc />
-    public Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText, bool needsPassword) =>
-        new ExtractDialog(suggestedDestination, itemsText, settings, needsPassword).ShowDialog<ExtractRequest?>(Owner);
+    public Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText, bool needsPassword, bool fromLink = false) =>
+        new ExtractDialog(suggestedDestination, itemsText, settings, needsPassword, fromLink).ShowDialog<ExtractRequest?>(Owner);
 
     /// <inheritdoc />
     public Task<OverwriteAnswer?> AskOverwriteAsync(OverwriteQuestion question) =>

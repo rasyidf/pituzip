@@ -235,6 +235,12 @@ public sealed class WhenDoneTests : AppTestBase
                 Assert.True(extract.FindControl<CheckBox>("TrashBox")!.IsEffectivelyVisible);
                 extract.Close();
 
+                extract = new ExtractDialog(Output, "x", Settings, fromLink: true);
+                extract.Show();
+                Assert.False(extract.FindControl<CheckBox>("TrashBox")!.IsChecked);
+                Assert.False(extract.FindControl<CheckBox>("TrashBox")!.IsEnabled);
+                extract.Close();
+
                 var compress = new CompressDialog(Path.Combine(Root, "x"), "x", Settings);
                 compress.Show();
                 CompressRequest request = compress.CreateRequest();

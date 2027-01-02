@@ -350,7 +350,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             suggested = Path.Combine(Settings.LastExtractFolder, Path.GetFileName(suggested));
         }
 
-        if (await _dialogs.AskExtractAsync(suggested, items, archive.Password is null && entries.Any(e => e.IsEncrypted)) is not { } request)
+        if (await _dialogs.AskExtractAsync(suggested, items, archive.Password is null && entries.Any(e => e.IsEncrypted),
+            fromLink: Link is not null) is not { } request)
         {
             return;
         }

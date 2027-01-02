@@ -135,7 +135,8 @@ New with 0.5, with more in the [plan](specs/v0.5.0-plan.md#before-the-release):
 
 - [x] Open links from servers on the internet with `https`, also a zip over 4 GB. This was the command line on a Mac.
 - [ ] Open such links in the window, and on Windows and Linux.
-- [ ] Lose the connection, sleep, and fill the disk while extracting from a link.
+- [x] Lose the server, and fill the disk, while extracting from a link. This was a Mac with a server on the same computer.
+- [ ] Pull the network cable, and sleep, while extracting from a link.
 - [ ] Open signed, unsigned and changed self-extracting files on Windows.
 - [ ] Move archives to the trash after extracting, by hand on all three systems.
 

@@ -29,7 +29,8 @@ public sealed partial class ExtractDialog : Window
     /// <param name="itemsText">What will be extracted.</param>
     /// <param name="settings">The remembered choices.</param>
     /// <param name="needsPassword">Offer to enter the password here.</param>
-    public ExtractDialog(string suggestedDestination, string itemsText, AppSettings? settings, bool needsPassword = false)
+    /// <param name="fromLink">The archive is on a server, so it cannot go to the trash.</param>
+    public ExtractDialog(string suggestedDestination, string itemsText, AppSettings? settings, bool needsPassword = false, bool fromLink = false)
     {
         InitializeComponent();
         _settings = settings;
@@ -42,6 +43,13 @@ public sealed partial class ExtractDialog : Window
             OverwriteBox.SelectedIndex = Array.IndexOf(Modes, settings.Overwrite);
             PathsBox.SelectedIndex = Array.IndexOf(PathModes, settings.ExtractPaths);
             DuplicateRootBox.IsChecked = settings.AvoidDuplicateRoot;
+        }
+
+        if (fromLink)
+        {
+            TrashBox.IsChecked = false;
+            TrashBox.IsEnabled = false;
+            ToolTip.SetTip(TrashBox, Tr.Get("ribbon.tips.notForLinks"));
         }
 
         Prompt.Text = Tr.Get("dialogs.extract.heading", itemsText);

@@ -187,14 +187,17 @@ public sealed class FakeDialogs : IDialogService
         return Task.FromResult(Confirm);
     }
 
-    public Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText, bool needsPassword)
+    public Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText, bool needsPassword, bool fromLink = false)
     {
         OfferedPassword = needsPassword;
+        ExtractedFromLink = fromLink;
         SuggestedDestination = suggestedDestination;
         return Task.FromResult(Extract);
     }
 
     public bool OfferedPassword { get; private set; }
+
+    public bool ExtractedFromLink { get; private set; }
 
     public Queue<OverwriteAnswer?> OverwriteAnswers { get; } = new();
 

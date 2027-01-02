@@ -217,7 +217,8 @@ public interface IDialogService
     /// <param name="suggestedDestination">Suggested folder.</param>
     /// <param name="itemsText">What will be extracted.</param>
     /// <param name="needsPassword">True if a password will be needed that is not known yet.</param>
-    Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText, bool needsPassword);
+    /// <param name="fromLink">True if the archive is on a server, so it cannot go to the trash.</param>
+    Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText, bool needsPassword, bool fromLink = false);
 
     /// <summary>Asks what to do with a file that already exists. Null stops extracting.</summary>
     Task<OverwriteAnswer?> AskOverwriteAsync(OverwriteQuestion question);
