@@ -485,9 +485,12 @@
     },
     "rescue": {
       "lost": "These could not be saved:",
+      "mayBeWrong": "In this kind of archive, nothing shows which files are damaged. Some of the saved files may be wrong, so check those that matter.",
       "mayMissMore": "The list in the archive is damaged too, so files may be missing that are not named here.",
       "newName": "{0} (rescued)",
-      "title": "Whole files saved"
+      "saveAnyway": "Save anyway",
+      "title": "Whole files saved",
+      "unsure": "Some files may be wrong"
     },
     "resetSettings": {
       "button": "Reset",

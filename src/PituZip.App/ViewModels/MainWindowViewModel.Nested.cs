@@ -13,9 +13,6 @@ namespace PituZip.App.ViewModels;
 // Opening files that are inside an archive, going into and out of archives inside archives, and encrypted archives.
 public sealed partial class MainWindowViewModel
 {
-    // Formats that hold one file. If that is a tar archive, the user wants to see what is in it.
-    private static readonly string[] SingleFileFormats = ["gzip", "bzip2", "xz", "zstd", "lzma", "Z"];
-
     // Opening one of these would run code from the archive.
     private static readonly HashSet<string> RunnableExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -109,7 +106,7 @@ public sealed partial class MainWindowViewModel
     private async Task OpenOnlyTarAsync()
     {
         if (_archive is { Entries: [{ IsDirectory: false } entry] } archive
-            && ((SingleFileFormats.Contains(archive.Format.Name) && entry.Path.EndsWith(".tar", StringComparison.OrdinalIgnoreCase))
+            && (archive.TarInside is not null
                 || (archive.Format.Name == "Split" && DiskItem.HasArchiveExtension(entry.Path, _encryptionExtensions)))
             && await UnpackToTemporaryAsync(entry) is { } path)
         {

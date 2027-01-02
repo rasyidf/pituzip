@@ -9,8 +9,6 @@ namespace PituZip.CommandLine;
 /// </summary>
 internal sealed class OpenedArchive : IDisposable
 {
-    private static readonly string[] SingleFileFormats = ["gzip", "bzip2", "xz", "zstd", "lzma", "Z"];
-
     private readonly PasswordSource _passwords;
     private readonly bool _largeMemory;
     private string _name;
@@ -36,14 +34,24 @@ internal sealed class OpenedArchive : IDisposable
     /// <summary>True if the archive, or anything around it, has a password.</summary>
     public bool IsProtected { get => field || Archive.IsEncrypted; private set; }
 
+    /// <summary>True if there was damage around a tar archive, as in a tar.gz. Any file in it can be wrong then, and nothing shows which.</summary>
+    public bool MayBeWrong { get; private set; }
+
     /// <summary>Opens a file, and asks for a password if that is needed to see what is in it.</summary>
+    /// <param name="library">The engine.</param>
+    /// <param name="path">The file.</param>
+    /// <param name="encryptions">What can be around it.</param>
+    /// <param name="passwords">Gives the password.</param>
+    /// <param name="largeMemory">True to allow any amount of memory.</param>
+    /// <param name="isRescue">True to go on with what is left of a damaged tar.gz.</param>
+    /// <param name="cancellationToken">Stops opening.</param>
     public static OpenedArchive Open(SevenZipLibrary library, string path, IReadOnlyList<IArchiveEncryption> encryptions, PasswordSource passwords,
-        bool largeMemory, CancellationToken cancellationToken)
+        bool largeMemory, bool isRescue, CancellationToken cancellationToken)
     {
         var opened = new OpenedArchive(Path.GetFullPath(path), passwords, largeMemory);
         try
         {
-            opened.Open(library, encryptions, cancellationToken);
+            opened.Open(library, encryptions, isRescue, cancellationToken);
             return opened;
         }
         catch
@@ -75,7 +83,7 @@ internal sealed class OpenedArchive : IDisposable
         _temporary?.Dispose();
     }
 
-    private void Open(SevenZipLibrary library, IReadOnlyList<IArchiveEncryption> encryptions, CancellationToken cancellationToken)
+    private void Open(SevenZipLibrary library, IReadOnlyList<IArchiveEncryption> encryptions, bool isRescue, CancellationToken cancellationToken)
     {
         string path = Files[0];
         if (File.Exists(path) && EncryptedFile.Find(path, encryptions) is { } encryption)
@@ -87,28 +95,54 @@ internal sealed class OpenedArchive : IDisposable
             _name = Path.GetFileName(plain);
         }
 
-        try
-        {
-            Archive = library.Open(path, null, cancellationToken);
-        }
-        catch (ArchivePasswordException)
-        {
-            Archive = library.Open(path, _passwords.Get(_name), cancellationToken);
-        }
-
+        OpenArchive(password => library.Open(path, password, cancellationToken));
         if (IsWhole)
         {
             Files = Archive.FilePaths;
         }
 
-        if (Archive.Entries is not [{ IsDirectory: false } entry] || !SingleFileFormats.Contains(Archive.Format.Name)
-            || !entry.Path.EndsWith(".tar", StringComparison.OrdinalIgnoreCase))
+        OpenTar(library, isRescue, cancellationToken);
+    }
+
+    private void OpenArchive(Func<string?, SevenZipArchive> open)
+    {
+        try
+        {
+            Archive = open(null);
+        }
+        catch (ArchivePasswordException)
+        {
+            Archive = open(_passwords.Get(_name));
+        }
+    }
+
+    /// <summary>Goes on to the tar in a tar.gz and the like.</summary>
+    private void OpenTar(SevenZipLibrary library, bool isRescue, CancellationToken cancellationToken)
+    {
+        if (Archive.TarInside is not { } entry)
         {
             return;
         }
 
         Prepare(Archive.Entries);
         string folder = CreateFolder();
+        if (isRescue)
+        {
+            string rest = Path.Combine(folder, "rest.tar");
+            MayBeWrong = !Archive.ExtractRest(entry, rest, cancellationToken: cancellationToken);
+            Archive.Dispose();
+            try
+            {
+                Archive = library.Open(rest, null, cancellationToken);
+            }
+            catch (UnsupportedArchiveException)
+            {
+                throw new SevenZipException(Tr.Get("errors.rescue.nothing"));
+            }
+
+            return;
+        }
+
         OperationSummary summary = Archive.Extract(folder, cancellationToken: cancellationToken);
         if (!summary.IsSuccess || Directory.GetFiles(folder) is not [var tar])
         {

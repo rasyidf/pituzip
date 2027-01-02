@@ -477,9 +477,12 @@
     },
     "rescue": {
       "lost": "Yang ini tidak bisa diselamatkan:",
+      "mayBeWrong": "Pada jenis arsip ini, tidak terlihat file mana yang rusak. Beberapa file yang diselamatkan mungkin salah, jadi periksa file yang penting.",
       "mayMissMore": "Daftar di dalam arsip juga rusak, jadi mungkin ada file hilang yang tidak disebut di sini.",
       "newName": "{0} (diselamatkan)",
-      "title": "File utuh diselamatkan"
+      "saveAnyway": "Tetap selamatkan",
+      "title": "File utuh diselamatkan",
+      "unsure": "Beberapa file mungkin salah"
     },
     "resetSettings": {
       "button": "Atur ulang",

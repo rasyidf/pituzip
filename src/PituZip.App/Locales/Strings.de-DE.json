@@ -485,9 +485,12 @@
     },
     "rescue": {
       "lost": "Diese konnten nicht gesichert werden:",
+      "mayBeWrong": "Bei dieser Art von Archiv ist nicht zu erkennen, welche Dateien beschädigt sind. Einige der gesicherten Dateien können fehlerhaft sein. Prüfen Sie daher die wichtigen.",
       "mayMissMore": "Auch die Liste im Archiv ist beschädigt. Daher können Dateien fehlen, die hier nicht genannt sind.",
       "newName": "{0} (gerettet)",
-      "title": "Heile Dateien gesichert"
+      "saveAnyway": "Trotzdem sichern",
+      "title": "Heile Dateien gesichert",
+      "unsure": "Einige Dateien können fehlerhaft sein"
     },
     "resetSettings": {
       "button": "Zurücksetzen",

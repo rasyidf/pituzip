@@ -6,13 +6,13 @@ namespace PituZip.App.Tests;
 /// <summary>Saving the whole files of a damaged archive, in the window and on the command line.</summary>
 public sealed class RescueTests : AppTestBase
 {
-    private string Create(string name, string format, string? password = null, bool hideNames = false)
+    private string Create(string name, string format, string? password = null, bool hideNames = false, int size = 5000)
     {
         string folder = Directory.CreateDirectory(Path.Combine(Root, "src")).FullName;
         var random = new Random(1);
         foreach (string file in new[] { "a", "b", "c", "d" })
         {
-            byte[] bytes = new byte[5000];
+            byte[] bytes = new byte[size];
             random.NextBytes(bytes);
             File.WriteAllBytes(Path.Combine(folder, file), bytes);
         }
@@ -142,5 +142,100 @@ public sealed class RescueTests : AppTestBase
         {
             Assert.Equal(expected, NamesIn(created).Length);
         }
+    }
+
+    /// <summary>Makes a compressed tar with the files a to d, and damages it.</summary>
+    private string CreateDamagedTar(string extension, Func<byte[], byte[]> damage)
+    {
+        // Zstandard unpacks 128 KB at once, or nothing of them.
+        Create("unused.tar", "tar", size: 200_000);
+        string path = Path.Combine(Root, "x." + extension);
+        Assert.Equal(0, RunCommand(out _, ["create", path, .. Directory.GetFiles(Path.Combine(Root, "src")).Order()]));
+        return Change(path, damage);
+    }
+
+    private static int RunCommand(out string error, params string[] arguments)
+    {
+        StringWriter messages = new();
+        int code = new CommandLineApp(new StringWriter(), messages, new PasswordSource(messages, null), false).Run(arguments, TestContext.Current.CancellationToken);
+        error = messages.ToString();
+        return code;
+    }
+
+    /// <summary>Extracts a rescued tar.gz or the like, and counts the files that are as they were.</summary>
+    private (int Right, int All) Compare(string path)
+    {
+        Assert.Equal(0, RunCommand(out string error, "extract", path, "--output", Output));
+        Assert.Empty(error);
+        string[] files = Directory.GetFiles(Output);
+        return (files.Count(f => File.ReadAllBytes(f).AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(Root, "src", Path.GetFileName(f))))), files.Length);
+    }
+
+    [Theory]
+    [InlineData("tar.gz")]
+    [InlineData("tar.zst")]
+    [InlineData("tar.xz")]
+    public async Task What_is_left_of_a_compressed_tar_is_saved_with_a_warning(string extension)
+    {
+        string path = CreateDamagedTar(extension, b => b[..(b.Length * 9 / 10)]);
+        byte[] before = File.ReadAllBytes(path);
+        Dialogs.Rescue = true;
+        await ViewModel.OpenPathAsync(path);
+
+        string question = Assert.Single(Dialogs.Confirmations);
+        Assert.Contains("may be wrong", question);
+        Assert.Contains("may be wrong", Dialogs.Messages[^1]);
+        string saved = Path.Combine(Root, "x (rescued)." + extension);
+        (int right, int all) = Compare(saved);
+        Assert.Equal((3, 3), (right, all));
+        Assert.Equal(before, File.ReadAllBytes(path));
+    }
+
+    [Fact]
+    public async Task Nothing_is_saved_from_a_compressed_tar_without_a_yes()
+    {
+        Dialogs.Rescue = true;
+        Dialogs.Confirm = false;
+        await ViewModel.OpenPathAsync(CreateDamagedTar("tar.gz", b => b[..(b.Length * 9 / 10)]));
+        Assert.Single(Dialogs.Confirmations);
+        Assert.Empty(Directory.GetFiles(Root, "*rescued*"));
+    }
+
+    [Theory]
+    [InlineData("tar.gz")]
+    [InlineData("tar.zst")]
+    public void The_command_line_warns_if_a_saved_file_may_be_wrong(string extension)
+    {
+        // The data cannot be compressed, so a changed byte only changes the file it is in. The middle is between two files.
+        string path = CreateDamagedTar(extension, b =>
+        {
+            b[b.Length * 2 / 5] ^= 1;
+            return b;
+        }), target = Path.Combine(Root, "new." + extension);
+        Assert.Equal(CommandLineApp.Incomplete, RunCommand(out string error, "rescue", path, target));
+        Assert.Contains("may be wrong", error);
+        Assert.Equal((3, 4), Compare(target));
+
+        // Only Rescue takes such files.
+        Assert.NotEqual(0, RunCommand(out _, "extract", path, "--output", Path.Combine(Root, "other")));
+        Assert.False(Directory.Exists(Path.Combine(Root, "other")) && Directory.GetFiles(Path.Combine(Root, "other")).Length > 0);
+    }
+
+    [Fact]
+    public void A_whole_compressed_tar_is_saved_without_a_warning()
+    {
+        string path = CreateDamagedTar("tar.gz", b => b), target = Path.Combine(Root, "new.tar.gz");
+        Assert.Equal(0, RunCommand(out string error, "rescue", path, target));
+        Assert.Empty(error);
+        Assert.Equal((4, 4), Compare(target));
+    }
+
+    [Fact]
+    public void A_compressed_tar_with_nothing_left_says_so()
+    {
+        string path = CreateDamagedTar("tar.gz", b => b[..200]), target = Path.Combine(Root, "new.tar.gz");
+        Assert.NotEqual(0, RunCommand(out string error, "rescue", path, target));
+        Assert.Contains("nothing to save", error);
+        Assert.False(File.Exists(target));
     }
 }

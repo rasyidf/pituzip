@@ -82,4 +82,73 @@ public sealed class RescueTests : ArchiveTestBase
         byte[] bytes = Create("zip", "secret");
         Assert.Throws<ArchivePasswordException>(() => Rescue(bytes, "zip", "wrong"));
     }
+
+    [Theory]
+    [InlineData("7z", 2)]
+    [InlineData("7z", 3)]
+    [InlineData("zip", 2)]
+    [InlineData("zip", 3)]
+    public void A_missing_part_is_never_silent(string format, int missing)
+    {
+        byte[] whole = Create(format);
+        string path = Path.Combine(Root, "parts." + format);
+        byte[][] parts = [.. whole.Chunk(whole.Length / 3 + 1)];
+        for (int number = 1; number <= parts.Length; number++)
+        {
+            File.WriteAllBytes(SplitFile.PartPath(path, number), parts[number - 1]);
+        }
+
+        using (SevenZipArchive archive = Library.Open(path + ".001"))
+        {
+            Assert.Equal((Files, false), (archive.Entries.Count, archive.HasErrors));
+        }
+
+        File.Delete(SplitFile.PartPath(path, missing));
+        if (format == "7z")
+        {
+            // Its list is at the end. The parts must not turn up as one file that is whole.
+            Assert.Throws<UnsupportedArchiveException>(() => Library.Open(path + ".001"));
+            return;
+        }
+
+        using SevenZipArchive rest = Library.Open(path + ".001");
+        Assert.True(rest.HasErrors);
+        Assert.InRange(rest.ExtractWhole(Output).SucceededCount, 1, Files - 1);
+        Assert.All(OutputFiles(), f => Assert.Equal(_content[f], File.ReadAllBytes(Path.Combine(Output, f))));
+    }
+
+    [Fact]
+    public void Parts_of_other_files_are_still_joined()
+    {
+        byte[] text = [.. Enumerable.Repeat("plain text "u8.ToArray(), 100).SelectMany(t => t)];
+        string path = Path.Combine(Root, "a.txt");
+        File.WriteAllBytes(path + ".001", text[..600]);
+        File.WriteAllBytes(path + ".002", text[600..]);
+        using SevenZipArchive archive = Library.Open(path + ".001");
+        Assert.True(archive.Extract(Output).IsSuccess);
+        Assert.Equal(text, File.ReadAllBytes(Path.Combine(Output, "a.txt")));
+    }
+
+    [Fact]
+    public void The_rest_of_a_damaged_file_can_be_read()
+    {
+        byte[] content = new byte[50_000];
+        new Random(1).NextBytes(content);
+        string source = Path.Combine(Root, "a.tar"), path = Path.Combine(Root, "a.tar.gz"), rest = Path.Combine(Root, "rest");
+        File.WriteAllBytes(source, content);
+        Library.Create(path, SourceScan.Run([source]).Items, new CreateOptions(Library.Formats.Single(f => f.Name == "gzip")));
+        using (SevenZipArchive whole = Library.Open(path))
+        {
+            Assert.True(whole.ExtractRest(whole.TarInside!, rest));
+            Assert.Equal(content, File.ReadAllBytes(rest));
+        }
+
+        File.Delete(rest);
+        File.WriteAllBytes(path, File.ReadAllBytes(path)[..30_000]);
+        using SevenZipArchive archive = Library.Open(path);
+        Assert.False(archive.ExtractRest(archive.TarInside!, rest));
+        byte[] actual = File.ReadAllBytes(rest);
+        Assert.InRange(actual.Length, 20_000, 30_000);
+        Assert.Equal(content[..actual.Length], actual);
+    }
 }

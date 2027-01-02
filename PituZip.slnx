@@ -12,6 +12,7 @@
     <Project Path="src/PituZip.Plugins/PituZip.Plugins.csproj" />
   </Folder>
   <Folder Name="/prototypes/">
+    <Project Path="prototypes/DamageBenchmark/DamageBenchmark.csproj" />
     <Project Path="prototypes/ParallelZip/ParallelZip.csproj" />
   </Folder>
   <Folder Name="/samples/">

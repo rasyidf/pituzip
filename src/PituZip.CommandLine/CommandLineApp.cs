@@ -373,7 +373,7 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
         }
 
         string target = Path.GetFullPath(name);
-        using OpenedArchive opened = Open(source, arguments, cancellationToken);
+        using OpenedArchive opened = Open(source, arguments, cancellationToken, isRescue: true);
         CheckNewName(opened, target);
         bool isProtected = CheckProtection(arguments, opened, target);
         SevenZipArchive archive = opened.Archive;
@@ -394,7 +394,14 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
         Say(arguments, $"Created {Clean(name)} with {Count(written.SucceededCount)}");
 
         // What a damaged list does not name any more is lost without a name.
-        return Math.Max(Report([.. read.Issues, .. scan.Issues]), CheckHeaders(archive, source));
+        int code = Math.Max(Report([.. read.Issues, .. scan.Issues]), CheckHeaders(archive, source));
+        if (!opened.MayBeWrong)
+        {
+            return code;
+        }
+
+        error.WriteLine($"{Clean(name)}: {Tr.Get("dialogs.rescue.mayBeWrong")}");
+        return Incomplete;
     }
 
     private static void CheckNewName(OpenedArchive opened, string target)
@@ -630,8 +637,8 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
         { } other => throw new UsageException($"Unknown level: {other}"),
     };
 
-    private OpenedArchive Open(string path, Arguments arguments, CancellationToken cancellationToken) =>
-        OpenedArchive.Open(_library.Value, path, _formats.Encryptions, passwords, arguments.Has("--large-memory"), cancellationToken);
+    private OpenedArchive Open(string path, Arguments arguments, CancellationToken cancellationToken, bool isRescue = false) =>
+        OpenedArchive.Open(_library.Value, path, _formats.Encryptions, passwords, arguments.Has("--large-memory"), isRescue, cancellationToken);
 
     /// <summary>A pattern as <see cref="NameFilter"/> wants it: "docs/" is the folder docs.</summary>
     private static string Pattern(string typed) => (OperatingSystem.IsWindows() ? typed.Replace('\\', '/') : typed).TrimEnd('/');

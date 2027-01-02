@@ -13,6 +13,9 @@ namespace PituZip.Engine;
 /// </summary>
 public sealed unsafe class SevenZipArchive : IDisposable
 {
+    // Formats that hold one file. If that is a tar archive, the user wants to see what is in it.
+    private static readonly string[] SingleFileFormats = ["gzip", "bzip2", "xz", "zstd", "lzma", "Z"];
+
     // How far into the file a handler may look for the archive start. Same value as 7-Zip's own client sample.
     private const ulong MaxStartScan = 1 << 23;
 
@@ -81,6 +84,10 @@ public sealed unsafe class SevenZipArchive : IDisposable
     /// reading any item.
     /// </summary>
     public bool IsSolid { get; }
+
+    /// <summary>The tar archive in a compressed file such as a tar.gz, if that is all there is in this one, or null.</summary>
+    public ArchiveEntry? TarInside => Entries is [{ IsDirectory: false } entry] && SingleFileFormats.Contains(Format.Name)
+        && entry.Path.EndsWith(".tar", StringComparison.OrdinalIgnoreCase) ? entry : null;
 
     /// <summary>True if the archive opened but is damaged, for example cut short.</summary>
     public bool HasErrors { get; }
@@ -182,6 +189,22 @@ public sealed unsafe class SevenZipArchive : IDisposable
         }
 
         return new OperationSummary(succeeded, issues);
+    }
+
+    /// <summary>
+    /// Writes as much of a file as can still be unpacked, also if its check fails. What comes out can be wrong in any place.
+    /// </summary>
+    /// <param name="entry">The file.</param>
+    /// <param name="path">Where to write it. Must not exist.</param>
+    /// <param name="progress">Optional progress receiver, called on engine threads.</param>
+    /// <param name="cancellationToken">Stops the run.</param>
+    /// <returns>True if the file is complete and passed its check.</returns>
+    /// <exception cref="OperationCanceledException">The run was cancelled.</exception>
+    public bool ExtractRest(ArchiveEntry entry, string path, IProgress<OperationProgress>? progress = null, CancellationToken cancellationToken = default)
+    {
+        // Also there if the engine finds nothing at all to write.
+        File.Create(path).Dispose();
+        return Read([entry], _ => new FileStream(path, FileMode.Truncate, FileAccess.Write), progress, cancellationToken).IsSuccess;
     }
 
     /// <summary>Unpacks items without writing them, to check that the data is intact.</summary>
@@ -295,10 +318,18 @@ public sealed unsafe class SevenZipArchive : IDisposable
         path = Volumes.FindFirst(Path.GetFullPath(path));
 
         // Parts of a cut archive are read as one. If they are something else, the engine's own Split format shows what.
-        if (SplitFile.WholePath(path) is { } whole
-            && TryFormats(library, path, new Volumes(whole, SplitFile.FindParts(whole)), password, cancellationToken) is { } joined)
+        if (SplitFile.WholePath(path) is { } whole)
         {
-            return joined;
+            if (TryFormats(library, path, new Volumes(whole, SplitFile.FindParts(whole)), password, cancellationToken) is { } joined)
+            {
+                return joined;
+            }
+
+            // The Split format would only join the parts, and nobody would notice that one is missing.
+            if (StartsLikeArchive(library, path))
+            {
+                throw new UnsupportedArchiveException(path);
+            }
         }
 
         return TryFormats(library, path, new Volumes(path), password, cancellationToken) ?? throw new UnsupportedArchiveException(path);
@@ -344,6 +375,13 @@ public sealed unsafe class SevenZipArchive : IDisposable
             volumes.Dispose();
             throw;
         }
+    }
+
+    /// <summary>True if a file starts with the signature of a format. Short signatures do not count, as other files can have them by chance.</summary>
+    private static bool StartsLikeArchive(SevenZipLibrary library, string path)
+    {
+        using FileStream file = File.OpenRead(path);
+        return library.Formats.Any(f => f.Signatures.Any(s => s.Length >= 4) && f.MatchesSignature(file));
     }
 
     private static List<ArchiveFormat> FindCandidates(SevenZipLibrary library, string path, Stream stream)

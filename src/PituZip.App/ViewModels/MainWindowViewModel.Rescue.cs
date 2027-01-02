@@ -30,6 +30,12 @@ public sealed partial class MainWindowViewModel
             return;
         }
 
+        if (archive.TarInside is not null && !await _dialogs.ConfirmAsync(Tr.Get("dialogs.rescue.unsure"), Tr.Get("dialogs.rescue.mayBeWrong"),
+            Tr.Get("dialogs.rescue.saveAnyway")))
+        {
+            return;
+        }
+
         IOutputFormat format = RescueFormat(archive);
         string title = Tr.Get("dialogs.rescue.newName", HasOuter ? Path.GetFileNameWithoutExtension(name) : FolderNameFor(source));
         string target = Path.Combine(Path.GetDirectoryName(source)!, $"{title}.{format.Extension}");
@@ -41,8 +47,8 @@ public sealed partial class MainWindowViewModel
         PasswordFinder finder = FindPasswordFor(Path.GetFileName(archive.FilePath));
         bool needsPassword = archive is { IsEncrypted: true, Password: null };
         bool wasWrong = false;
-        OperationSummary? summary = null;
-        while (summary is null)
+        RescueResult? saved = null;
+        while (saved is null)
         {
             if (needsPassword)
             {
@@ -60,7 +66,7 @@ public sealed partial class MainWindowViewModel
             {
                 try
                 {
-                    summary = Rescue(archive, format, source, target, progress, token);
+                    saved = Rescue(archive, format, source, target, progress, token);
                 }
                 catch (ArchivePasswordException)
                 {
@@ -76,31 +82,40 @@ public sealed partial class MainWindowViewModel
         }
 
         await finder.AcceptAsync();
+        OperationSummary summary = saved.Summary;
         string result = Tr.Get("status.done.rescued", CountItems(summary.SucceededCount), Path.GetFileName(target));
         Status = result;
         await Start.RefreshAsync();
-        if (summary.Issues.Count > 0 || archive.HasErrors)
+        if (summary.Issues.Count > 0 || saved.MayMissMore || saved.MayBeWrong)
         {
-            await _dialogs.ShowMessageAsync(Tr.Get("dialogs.rescue.title"),
-                $"{result}. {(archive.HasErrors ? Tr.Get("dialogs.rescue.mayMissMore") : Tr.Get("dialogs.rescue.lost"))}", [.. summary.Issues.Select(i => i.Describe())]);
+            string[] notes =
+            [
+                .. saved.MayBeWrong ? [Tr.Get("dialogs.rescue.mayBeWrong")] : Array.Empty<string>(),
+                .. saved.MayMissMore ? [Tr.Get("dialogs.rescue.mayMissMore")] : summary.Issues.Count > 0 ? [Tr.Get("dialogs.rescue.lost")] : Array.Empty<string>(),
+            ];
+            await _dialogs.ShowMessageAsync(saved.MayBeWrong ? Tr.Get("dialogs.rescue.unsure") : Tr.Get("dialogs.rescue.title"),
+                $"{result}. {string.Join(' ', notes)}", [.. summary.Issues.Select(i => i.Describe())]);
         }
     }
 
     /// <summary>The format of the damaged archive if PituZip can write it, or else 7z, which can hold the same.</summary>
     private IOutputFormat RescueFormat(SevenZipArchive archive) =>
-        Extensions.Formats.FirstOrDefault(f => !f.HoldsOneFile && f.CanOpen && f.Extension.Equals(archive.Format.Name, StringComparison.OrdinalIgnoreCase)
+        Extensions.Formats.FirstOrDefault(f => !f.HoldsOneFile && f.CanOpen && f.Extension.Equals(ExtensionOf(archive), StringComparison.OrdinalIgnoreCase)
             && (!archive.IsEncrypted || (f.Encryptions.Count > 0 && f.CheckPassword(archive.Password ?? string.Empty) is null)))
         ?? Extensions.Formats.First(f => f.Extension == "7z");
 
+    private static string ExtensionOf(SevenZipArchive archive) => archive.TarInside is null ? archive.Format.Name
+        : "tar." + archive.Format.Name switch { "gzip" => "gz", "bzip2" => "bz2", "zstd" => "zst", var name => name };
+
     /// <summary>Unpacks what is whole, writes it to a hidden folder, tests it, and then moves it to its place.</summary>
-    private OperationSummary Rescue(SevenZipArchive archive, IOutputFormat format, string source, string target, IProgress<OperationProgress> progress,
+    private RescueResult Rescue(SevenZipArchive archive, IOutputFormat format, string source, string target, IProgress<OperationProgress> progress,
         CancellationToken token)
     {
         string unpacked = CreateTemporaryFolder();
         string hidden = Path.Combine(Path.GetDirectoryName(target)!, $".{Guid.NewGuid():N}.7zpart");
         try
         {
-            OperationSummary read = archive.ExtractWhole(unpacked, progress, token);
+            (OperationSummary read, bool mayMissMore, bool mayBeWrong) = Unpack(archive, unpacked, progress, token);
             SourceScan scan = SourceScan.Run(Directory.EnumerateFileSystemEntries(unpacked).Order(StringComparer.Ordinal), cancellationToken: token);
             if (scan.Items.All(i => i.IsDirectory))
             {
@@ -127,12 +142,38 @@ public sealed partial class MainWindowViewModel
 
             DownloadMark.Copy(source, written);
             File.Move(written, target);
-            return new OperationSummary(summary.SucceededCount, [.. read.Issues, .. scan.Issues, .. summary.Issues]);
+            return new RescueResult(new OperationSummary(summary.SucceededCount, [.. read.Issues, .. scan.Issues, .. summary.Issues]), mayMissMore, mayBeWrong);
         }
         finally
         {
             TemporaryFolder.DeleteQuietly(unpacked);
             TemporaryFolder.DeleteQuietly(hidden);
+        }
+    }
+
+    /// <summary>Unpacks the whole files. For a tar.gz and the like, these are the files in what is left of the tar.</summary>
+    private RescueResult Unpack(SevenZipArchive archive, string target, IProgress<OperationProgress> progress, CancellationToken token)
+    {
+        if (archive.TarInside is not { } entry)
+        {
+            return new RescueResult(archive.ExtractWhole(target, progress, token), archive.HasErrors, MayBeWrong: false);
+        }
+
+        string folder = CreateTemporaryFolder();
+        try
+        {
+            string rest = Path.Combine(folder, "rest.tar");
+            bool isWhole = archive.ExtractRest(entry, rest, progress, token);
+            using SevenZipArchive tar = _library.Value.Open(rest, null, token);
+            return new RescueResult(tar.ExtractWhole(target, progress, token), tar.HasErrors, MayBeWrong: !isWhole);
+        }
+        catch (UnsupportedArchiveException)
+        {
+            throw new SevenZipException(Tr.Get("errors.rescue.nothing"));
+        }
+        finally
+        {
+            TemporaryFolder.DeleteQuietly(folder);
         }
     }
 
@@ -148,4 +189,10 @@ public sealed partial class MainWindowViewModel
             RescueCommand.NotifyCanExecuteChanged();
         }
     }
+
+    /// <summary>What came out of a damaged archive.</summary>
+    /// <param name="Summary">What was saved and what was not.</param>
+    /// <param name="MayMissMore">True if files can be missing that are not in the summary.</param>
+    /// <param name="MayBeWrong">True if the saved files can be wrong, and nothing shows which.</param>
+    private sealed record RescueResult(OperationSummary Summary, bool MayMissMore, bool MayBeWrong);
 }
