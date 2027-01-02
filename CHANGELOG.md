@@ -7,6 +7,7 @@ What changed in each version of PituZip, newest first. The files are on the
 
 A clearer window: sidebars you can resize and arrange, a path you can type, and more control over long work.
 This is the first release after 0.3.0. It includes 0.4.0 and 0.5.0, which had no files of their own.
+It has files for Mac only so far. For Windows and Linux, the newest files are those of 0.3.0.
 
 ### New
 
