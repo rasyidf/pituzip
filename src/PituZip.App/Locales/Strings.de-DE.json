@@ -761,6 +761,10 @@
         "showHidden": "Versteckte Dateien anzeigen"
       },
       "search": {
+        "caseTip": "Groß- und Kleinschreibung beachten",
+        "inFiles": "In Dateien",
+        "inFilesHint": "Text, dann Enter",
+        "inFilesTip": "Den Text in den Dateien dieses Ordners und darunter suchen, statt in ihren Namen",
         "placeholder": "In diesem Ordner suchen",
         "tip": "Teil eines Namens oder ein Muster wie *.jpg. Ordner darunter werden mit durchsucht."
       },
@@ -1151,6 +1155,7 @@
       "readingFiles": "Dateien werden gelesen…",
       "renaming": "In {0} wird umbenannt…",
       "rescuing": "Heile Dateien aus {0} werden gesichert…",
+      "searching": "{0} wird durchsucht…",
       "step": "{0} von {1}: ",
       "testing": "{0} wird geprüft…",
       "unpacking": "Aus {0} wird entpackt…"
@@ -1180,6 +1185,7 @@
       "pasted": "{0} eingefügt",
       "renamed": "{0} in {1} umbenannt",
       "rescued": "{0} in {1} gesichert",
+      "searched": "{0} durchsucht",
       "tested": "{0} geprüft",
       "testedOk": "{0} geprüft, keine Probleme gefunden",
       "unpacked": "{0} entpackt"
@@ -1192,6 +1198,7 @@
     "failed": "Fehlgeschlagen",
     "finishedWithProblems": "Mit Problemen beendet",
     "found": "{0} in {1} gefunden",
+    "foundNotText": "{0}. {1} ausgelassen, da kein Text",
     "problemsFollow": "{0}. Probleme:",
     "readyToDrag": "Entpackt. Ziehen Sie die Elemente noch einmal, um sie abzulegen"
   },

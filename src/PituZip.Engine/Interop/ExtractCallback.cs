@@ -12,6 +12,7 @@ namespace PituZip.Engine.Interop;
 /// <param name="placement">Where the items go.</param>
 /// <param name="links">Gets the symbolic links, to create them at the end. Null to test without writing.</param>
 /// <param name="downloadMark">Mark for everything that is written, if the archive has one.</param>
+/// <param name="reader">Without a destination: opens what gets the content of an item, and is closed after it. Null to throw the content away.</param>
 /// <param name="progress">Optional progress receiver.</param>
 [GeneratedComClass]
 internal sealed unsafe partial class ExtractCallback(
@@ -22,6 +23,7 @@ internal sealed unsafe partial class ExtractCallback(
     ExtractPlacement placement,
     PendingLinks? links,
     string? downloadMark,
+    Func<ArchiveEntry, Stream>? reader,
     IProgress<OperationProgress>? progress) : IArchiveExtractCallback, ICryptoGetTextPassword, IDisposable
 {
     private const int AskExtract = 0;
@@ -35,6 +37,7 @@ internal sealed unsafe partial class ExtractCallback(
     private volatile OutStreamAdapter? _output;
     private bool _isPending;
     private PendingFile? _file;
+    private Stream? _reading;
     private (string[] Segments, LinkTargetStream Target)? _link;
 
     public OperationSummary Summary => new(_succeeded, _issues);
@@ -80,7 +83,8 @@ internal sealed unsafe partial class ExtractCallback(
             else if (destination is null && _isPending && !_current.IsDirectory)
             {
                 // The engine can test without it, but only this tells how far the item is.
-                result = _output = new OutStreamAdapter(context, Stream.Null);
+                _reading = reader?.Invoke(_current);
+                result = _output = new OutStreamAdapter(context, _reading ?? Stream.Null);
             }
         });
         outStream = result;
@@ -224,6 +228,8 @@ internal sealed unsafe partial class ExtractCallback(
     {
         _file?.Dispose();
         _file = null;
+        _reading?.Dispose();
+        _reading = null;
     }
 
     // 7z stores no password check, so a wrong password only shows up as damaged data.

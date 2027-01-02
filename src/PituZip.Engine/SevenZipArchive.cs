@@ -181,6 +181,21 @@ public sealed unsafe class SevenZipArchive : IDisposable
         IProgress<OperationProgress>? progress = null, CancellationToken cancellationToken = default) =>
         Run(null, entries, new ExtractOptions(), progress, cancellationToken);
 
+    /// <summary>Gives the content of items to a reader, piece by piece and without writing it to the disk.</summary>
+    /// <remarks>
+    /// The content is only known to be intact once the result does not list the item. For zip archives, several threads may
+    /// open and fill streams at the same time.
+    /// </remarks>
+    /// <param name="entries">Items to read, or null for all of them. Folders are left out.</param>
+    /// <param name="open">Opens the stream that an item is written to. It is closed after that.</param>
+    /// <param name="progress">Optional progress receiver, called on engine threads.</param>
+    /// <param name="cancellationToken">Stops the run.</param>
+    /// <exception cref="ArchivePasswordException">An item is encrypted and <see cref="Password"/> is null.</exception>
+    /// <exception cref="OperationCanceledException">The run was cancelled.</exception>
+    public OperationSummary Read(IEnumerable<ArchiveEntry>? entries, Func<ArchiveEntry, Stream> open,
+        IProgress<OperationProgress>? progress = null, CancellationToken cancellationToken = default) =>
+        Run(null, entries, new ExtractOptions(), progress, cancellationToken, open);
+
     /// <summary>
     /// Adds, renames and deletes items. The archive is rewritten to a temporary file, checked, and only then
     /// replaces the original, which stays untouched if anything goes wrong.
@@ -361,7 +376,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
     }
 
     private OperationSummary Run(string? destination, IEnumerable<ArchiveEntry>? entries, ExtractOptions options,
-        IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+        IProgress<OperationProgress>? progress, CancellationToken cancellationToken, Func<ArchiveEntry, Stream>? reader = null)
     {
         // The engine requires ascending indices.
         uint[]? indices = entries?.Select(e => (uint)e.Index).Distinct().Order().ToArray();
@@ -389,7 +404,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
             {
                 try
                 {
-                    summary = RunShares(shares, copies, destination, options, placement, links, downloadMark, progress, cancellationToken);
+                    summary = RunShares(shares, copies, destination, options, placement, links, downloadMark, reader, progress, cancellationToken);
                 }
                 finally
                 {
@@ -398,7 +413,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
             }
             else
             {
-                summary = RunOne(_archive, _volumes, indices, destination, options, placement, links, downloadMark, progress, cancellationToken);
+                summary = RunOne(_archive, _volumes, indices, destination, options, placement, links, downloadMark, reader, progress, cancellationToken);
             }
 
             return links?.Create(summary, cancellationToken) ?? summary;
@@ -407,7 +422,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
 
     /// <summary>Extracts each share on a thread of its own: the first with this archive, the others with a copy.</summary>
     private OperationSummary RunShares(IReadOnlyList<ArchiveEntry>[] shares, List<Copy> copies, string? destination, ExtractOptions options,
-        ExtractPlacement placement, PendingLinks? links, string? downloadMark, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+        ExtractPlacement placement, PendingLinks? links, string? downloadMark, Func<ArchiveEntry, Stream>? reader, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         ulong total = shares.SelectMany(s => s).Aggregate(0ul, (sum, e) => unchecked(sum + (ulong)(e.Size ?? 0)));
         SharedProgress? shared = progress is null ? null : new SharedProgress(progress, total);
@@ -438,7 +453,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
                 // The engine requires ascending indices.
                 uint[] indices = [.. shares[number].Select(e => (uint)e.Index).Order()];
                 using SharedProgress.Part? part = shared?.AddPart();
-                summaries[number] = RunOne(archive, volumes, indices, destination, options, placement, links, downloadMark, part, stop.Token);
+                summaries[number] = RunOne(archive, volumes, indices, destination, options, placement, links, downloadMark, reader, part, stop.Token);
             }
             catch (Exception e)
             {
@@ -450,10 +465,10 @@ public sealed unsafe class SevenZipArchive : IDisposable
     }
 
     private OperationSummary RunOne(IInArchive archive, Volumes volumes, uint[]? indices, string? destination, ExtractOptions options,
-        ExtractPlacement placement, PendingLinks? links, string? downloadMark, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+        ExtractPlacement placement, PendingLinks? links, string? downloadMark, Func<ArchiveEntry, Stream>? reader, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         var context = new OperationContext(_library, Password, cancellationToken);
-        using var callback = new ExtractCallback(context, Entries, destination, options, placement, links, downloadMark, progress);
+        using var callback = new ExtractCallback(context, Entries, destination, options, placement, links, downloadMark, reader, progress);
         volumes.Context = context;
         try
         {

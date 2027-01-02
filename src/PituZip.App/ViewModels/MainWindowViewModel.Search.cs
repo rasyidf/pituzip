@@ -22,6 +22,18 @@ public sealed partial class MainWindowViewModel
     [NotifyPropertyChangedFor(nameof(IsSearching), nameof(Items), nameof(IsFolderEmpty), nameof(EmptyText), nameof(ShowsSeveralFolders))]
     public partial string SearchText { get; set; } = string.Empty;
 
+    /// <summary>True to look for the text in the files instead of in their names. That starts with Enter, as it has to unpack them.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SearchHint))]
+    public partial bool SearchesInFiles { get; set; }
+
+    /// <summary>True if capital and small letters are different when looking in files.</summary>
+    [ObservableProperty]
+    public partial bool MatchesCase { get; set; }
+
+    /// <summary>Shown in the empty search box.</summary>
+    public string SearchHint => SearchesInFiles ? Tr.Get("pages.explorer.search.inFilesHint") : Tr.Get("pages.explorer.search.placeholder");
+
     /// <summary>True while the list shows search results.</summary>
     public bool IsSearching => _found is not null;
 
@@ -33,6 +45,12 @@ public sealed partial class MainWindowViewModel
     {
         string text = value.Trim();
         SelectedItems = [];
+        if (SearchesInFiles && text.Length > 0)
+        {
+            // What is listed stays until the new search is started.
+            return;
+        }
+
         _found = text.Length == 0 || CurrentFolder is null ? null : Find(CurrentFolder, text);
         if (_found is not null)
         {
@@ -42,6 +60,76 @@ public sealed partial class MainWindowViewModel
         {
             ShowFolderStatus();
         }
+    }
+
+    partial void OnSearchesInFilesChanged(bool value)
+    {
+        if (!value)
+        {
+            OnSearchTextChanged(SearchText);
+        }
+        else if (_found is not null)
+        {
+            _found = null;
+            SelectedItems = [];
+            ShowFolderStatus();
+        }
+
+        NotifyFound();
+    }
+
+    private void NotifyFound()
+    {
+        OnPropertyChanged(nameof(IsSearching));
+        OnPropertyChanged(nameof(Items));
+        OnPropertyChanged(nameof(IsFolderEmpty));
+        OnPropertyChanged(nameof(EmptyText));
+        OnPropertyChanged(nameof(ShowsSeveralFolders));
+    }
+
+    /// <summary>Looks for the text in all files of the current folder and below, and lists those that have it.</summary>
+    [RelayCommand(CanExecute = nameof(CanWorkOnArchive))]
+    private async Task SearchInFilesAsync()
+    {
+        // Spaces can be part of what is looked for.
+        string text = SearchText;
+        if (!SearchesInFiles || string.IsNullOrWhiteSpace(text))
+        {
+            return;
+        }
+
+        SevenZipArchive archive = _archive!;
+        ArchiveNode folder = CurrentFolder!;
+        bool matchCase = MatchesCase;
+        List<ArchiveNode> files = [.. folder.SelfAndDescendants().Where(n => n.Entry is { IsDirectory: false, IsLink: false })];
+        var found = new HashSet<ArchiveEntry>(ReferenceEqualityComparer.Instance);
+        int notText = 0;
+
+        // With a wrong password, only the files that need another one are searched again.
+        if (files.Count > 0 && !await ProcessAsync(archive, [.. files.Select(n => n.Entry!)], n => Tr.Get("status.busy.searching", n),
+            n => Tr.Get("status.done.searched", n), (batch, progress, token) =>
+            {
+                TextSearchResult result = TextSearch.Run(archive, batch, text, matchCase, progress, token);
+                found.UnionWith(result.Found);
+                notText += result.NotText;
+                return result.Summary;
+            }))
+        {
+            return;
+        }
+
+        if (_disposed || CurrentFolder != folder)
+        {
+            return;
+        }
+
+        files.RemoveAll(n => !found.Contains(n.Entry!));
+        files.Sort(ArchiveNode.Compare);
+        SelectedItems = [];
+        _found = files;
+        NotifyFound();
+        string status = Tr.Get("status.found", CountItems(files.Count), folder.Name);
+        Status = notText == 0 ? status : Tr.Get("status.foundNotText", status, CountFiles(notText));
     }
 
     private static List<ArchiveNode> Find(ArchiveNode folder, string text)

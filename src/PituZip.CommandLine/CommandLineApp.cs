@@ -34,6 +34,7 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
           list <archive>                Show what is in an archive
           test <archives>               Check that archives are not damaged
           extract <archives>            Extract archives
+          search <archive> <text>       List the files in an archive that contain a text
           create <archive> <files>      Create an archive. Its name says the format, such as a.7z or a.tar.gz
           add <archive> <files>         Add files to a 7z, zip or tar archive, or replace them
           delete <archive> <patterns>   Delete files and folders from a 7z, zip or tar archive
@@ -50,6 +51,10 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
           --only <pattern>       Only what fits, such as "*.jpg", docs or "docs/*.md". Can be given several times
           --overwrite            Replace files that exist. Without it, they stay and are listed
           --rename               Keep both, with a number in the name of the new file
+
+        search
+          --case                 Capital and small letters are different
+          --only <pattern>       Only look in what fits, as for extract
 
         create, convert, rescue
           -p, --password         Protect the new archive, with AES-256. For other formats than 7z and zip,
@@ -85,7 +90,7 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
     /// <summary>True if the arguments are for this, and not for the window.</summary>
     /// <param name="arguments">The arguments of the program.</param>
     public static bool IsCommand(IReadOnlyList<string> arguments) =>
-        arguments.Count > 0 && arguments[0] is "list" or "test" or "extract" or "create" or "add" or "delete" or "convert" or "rescue" or "help" or "--help" or "-h" or "--version";
+        arguments.Count > 0 && arguments[0] is "list" or "test" or "extract" or "search" or "create" or "add" or "delete" or "convert" or "rescue" or "help" or "--help" or "-h" or "--version";
 
     /// <summary>Runs a command in the terminal that the program was started from, until it is done or Ctrl+C stops it.</summary>
     /// <param name="arguments">The arguments of the program.</param>
@@ -135,6 +140,7 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
                 "list" => List(new Arguments(rest, ["--names", .. Common], []), cancellationToken),
                 "test" => Test(new Arguments(rest, Common, []), cancellationToken),
                 "extract" => Extract(new Arguments(rest, ["--own-folder", "--overwrite", "--rename", .. Common], ["--output", "--only"]), cancellationToken),
+                "search" => Search(new Arguments(rest, ["--case", .. Common], ["--only"]), cancellationToken),
                 "create" => Create(new Arguments(rest, ["--password", "--hide-names", "--overwrite", .. Common], ["--level"]), cancellationToken),
                 "add" => Add(new Arguments(rest, ["--newer", .. Common], ["--level"]), cancellationToken),
                 "delete" => Delete(new Arguments(rest, ["--dry-run", .. Common], []), cancellationToken),
@@ -231,6 +237,37 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
             Say(arguments, $"{Clean(path)}: extracted {Count(summary.SucceededCount)}");
             return Math.Max(Report(summary.Issues), CheckHeaders(opened.Archive, path));
         });
+    }
+
+    private int Search(Arguments arguments, CancellationToken cancellationToken)
+    {
+        if (arguments.Names is not [var path, { Length: > 0 } text])
+        {
+            throw new UsageException("Name the archive, then the text. Put a text with spaces in quotes.");
+        }
+
+        using OpenedArchive opened = Open(path, arguments, cancellationToken);
+        var filter = new NameFilter(arguments.Values("--only").Select(Pattern), []);
+        ArchiveEntry[] entries = [.. opened.Archive.Entries.Where(e => !e.IsDirectory && filter.Matches(e))];
+        if (entries.Length == 0 && !filter.IsEmpty)
+        {
+            throw new SevenZipException("Nothing in the archive fits.");
+        }
+
+        opened.Prepare(entries);
+        TextSearchResult result = WithProgress(arguments, p => TextSearch.Run(opened.Archive, entries, text, arguments.Has("--case"), p, cancellationToken));
+        foreach (ArchiveEntry entry in result.Found)
+        {
+            output.WriteLine(Show(PathOf(entry)));
+        }
+
+        if (result.NotText > 0 && !arguments.Has("--quiet"))
+        {
+            // Not with the results, so that other programs get only paths.
+            error.WriteLine($"Left out {Count(result.NotText)} without text.");
+        }
+
+        return Math.Max(Report(result.Summary.Issues), CheckHeaders(opened.Archive, path));
     }
 
     /// <summary>Returns the path, or one with a number if it was used before: a.zip and a.7z would otherwise be mixed.</summary>

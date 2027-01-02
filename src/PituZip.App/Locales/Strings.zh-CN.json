@@ -753,6 +753,10 @@
         "showHidden": "显示隐藏文件"
       },
       "search": {
+        "caseTip": "区分大小写",
+        "inFiles": "文件内容",
+        "inFilesHint": "输入文字后按 Enter",
+        "inFilesTip": "在此文件夹及其子文件夹的文件内容中查找文字，而不是查找文件名",
         "placeholder": "搜索此文件夹",
         "tip": "名称的一部分，或 *.jpg 这样的模式。包含下级文件夹。"
       },
@@ -1143,6 +1147,7 @@
       "readingFiles": "正在读取文件…",
       "renaming": "正在 {0} 中重命名…",
       "rescuing": "正在保存 {0} 中的完好文件…",
+      "searching": "正在搜索 {0}…",
       "step": "{0}/{1}：",
       "testing": "正在测试 {0}…",
       "unpacking": "正在从 {0} 解压…"
@@ -1172,6 +1177,7 @@
       "pasted": "已粘贴 {0}",
       "renamed": "已将 {0} 重命名为 {1}",
       "rescued": "已将 {0}保存到 {1}",
+      "searched": "已搜索 {0}",
       "tested": "已测试 {0}",
       "testedOk": "已测试 {0}，未发现问题",
       "unpacked": "已解压 {0}"
@@ -1184,6 +1190,7 @@
     "failed": "失败",
     "finishedWithProblems": "已完成，但有问题",
     "found": "在 {1} 中找到 {0}",
+    "foundNotText": "{0}。已跳过 {1}，因为不是文本",
     "problemsFollow": "{0}。问题：",
     "readyToDrag": "已解压。请再次拖动项目以放下"
   },

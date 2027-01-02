@@ -46,6 +46,20 @@ public sealed class CommandLineTests : AppTestBase
     }
 
     [Fact]
+    public void Searches_in_files()
+    {
+        string archive = CreateZip("a.zip", ("docs/a.txt", "a Needle"u8.ToArray()), ("b.md", "needle"u8.ToArray()), ("c.bin", [0, 1, 0]));
+        Assert.Equal(0, Run("search", archive, "needle"));
+        Assert.Equal(["b.md", "docs/a.txt"], _output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal));
+        Assert.Contains("1 item without text", _error.ToString());
+
+        _output.GetStringBuilder().Clear();
+        Assert.Equal(0, Run("search", archive, "needle", "--case", "--only", "*.txt"));
+        Assert.Empty(_output.ToString());
+        Assert.Equal(CommandLineApp.Failed, Run("search", archive));
+    }
+
+    [Fact]
     public void Extracts_only_what_fits()
     {
         string archive = CreateZip("a.zip", ("docs/a.txt", [1]), ("docs/b.jpg", [2]), ("other/c.txt", [3]));

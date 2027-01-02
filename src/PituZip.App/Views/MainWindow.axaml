@@ -55,10 +55,21 @@
               ToolTip.Tip="{l:Tr pages.explorer.tips.up}" AutomationProperties.Name="{l:Tr pages.explorer.tips.up}">
         <ui:FASymbolIcon Symbol="Up" FontSize="14" />
       </Button>
-      <TextBox x:Name="SearchBox" DockPanel.Dock="Right" Width="200" Margin="8,0,0,0" Text="{Binding SearchText}"
-               PlaceholderText="{l:Tr pages.explorer.search.placeholder}" IsEnabled="{Binding IsIdle}" IsVisible="{Binding IsArchiveShown}"
-               AutomationProperties.Name="{l:Tr pages.explorer.search.placeholder}"
-               ToolTip.Tip="{l:Tr pages.explorer.search.tip}" />
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" Margin="8,0,0,0" IsVisible="{Binding IsArchiveShown}">
+        <TextBox x:Name="SearchBox" Width="200" Text="{Binding SearchText}"
+                 PlaceholderText="{Binding SearchHint}" IsEnabled="{Binding IsIdle}"
+                 AutomationProperties.Name="{Binding SearchHint}"
+                 ToolTip.Tip="{l:Tr pages.explorer.search.tip}">
+          <TextBox.KeyBindings>
+            <KeyBinding Gesture="Enter" Command="{Binding SearchInFilesCommand}" />
+          </TextBox.KeyBindings>
+        </TextBox>
+        <ToggleButton x:Name="InFilesButton" Content="{l:Tr pages.explorer.search.inFiles}" IsChecked="{Binding SearchesInFiles}"
+                      IsEnabled="{Binding IsIdle}" ToolTip.Tip="{l:Tr pages.explorer.search.inFilesTip}" />
+        <ToggleButton x:Name="CaseButton" Content="Aa" IsChecked="{Binding MatchesCase}" IsVisible="{Binding SearchesInFiles}"
+                      IsEnabled="{Binding IsIdle}" ToolTip.Tip="{l:Tr pages.explorer.search.caseTip}"
+                      AutomationProperties.Name="{l:Tr pages.explorer.search.caseTip}" />
+      </StackPanel>
       <Border Classes="address">
         <ScrollViewer x:Name="AddressScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
           <ItemsControl x:Name="AddressList" ItemsSource="{Binding Address}">

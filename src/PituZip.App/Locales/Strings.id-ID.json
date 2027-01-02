@@ -753,6 +753,10 @@
         "showHidden": "Tampilkan berkas tersembunyi"
       },
       "search": {
+        "caseTip": "Bedakan huruf besar dan kecil",
+        "inFiles": "Isi file",
+        "inFilesHint": "Teks, lalu Enter",
+        "inFilesTip": "Cari teks di dalam file pada folder ini dan di bawahnya, bukan di namanya",
         "placeholder": "Cari di folder ini",
         "tip": "Bagian dari nama, atau pola seperti *.jpg. Folder di bawahnya ikut dicari."
       },
@@ -1143,6 +1147,7 @@
       "readingFiles": "Membaca berkas…",
       "renaming": "Mengganti nama di {0}…",
       "rescuing": "Menyelamatkan file utuh dari {0}…",
+      "searching": "Mencari di {0}…",
       "step": "{0} dari {1}: ",
       "testing": "Menguji {0}…",
       "unpacking": "Mengekstrak dari {0}…"
@@ -1172,6 +1177,7 @@
       "pasted": "{0} telah ditempel",
       "renamed": "{0} diganti nama menjadi {1}",
       "rescued": "{0} diselamatkan ke {1}",
+      "searched": "{0} telah dicari",
       "tested": "{0} telah diuji",
       "testedOk": "{0} telah diuji, tidak ada masalah",
       "unpacked": "{0} telah diekstrak"
@@ -1184,6 +1190,7 @@
     "failed": "Gagal",
     "finishedWithProblems": "Selesai dengan masalah",
     "found": "{0} ditemukan di {1}",
+    "foundNotText": "{0}. {1} dilewati karena bukan teks",
     "problemsFollow": "{0}. Masalah:",
     "readyToDrag": "Sudah diekstrak. Seret lagi item untuk melepaskannya"
   },

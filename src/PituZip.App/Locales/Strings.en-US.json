@@ -761,6 +761,10 @@
         "showHidden": "Show hidden files"
       },
       "search": {
+        "caseTip": "Capital and small letters are different",
+        "inFiles": "In files",
+        "inFilesHint": "Text, then Enter",
+        "inFilesTip": "Look for the text in the files of this folder and below, instead of in their names",
         "placeholder": "Search this folder",
         "tip": "Part of a name, or a pattern such as *.jpg. Folders below this one are included."
       },
@@ -1151,6 +1155,7 @@
       "readingFiles": "Reading files…",
       "renaming": "Renaming in {0}…",
       "rescuing": "Saving whole files of {0}…",
+      "searching": "Searching in {0}…",
       "step": "{0} of {1}: ",
       "testing": "Testing {0}…",
       "unpacking": "Unpacking from {0}…"
@@ -1180,6 +1185,7 @@
       "pasted": "Pasted {0}",
       "renamed": "Renamed {0} to {1}",
       "rescued": "Saved {0} to {1}",
+      "searched": "Searched {0}",
       "tested": "Tested {0}",
       "testedOk": "Tested {0}, no problems found",
       "unpacked": "Unpacked {0}"
@@ -1192,6 +1198,7 @@
     "failed": "Failed",
     "finishedWithProblems": "Finished with problems",
     "found": "{0} found in {1}",
+    "foundNotText": "{0}. {1} left out, as they are not text",
     "problemsFollow": "{0}. Problems:",
     "readyToDrag": "Unpacked. Drag the items again to drop them"
   },
