@@ -29,7 +29,7 @@ licence of PituZip.
   button in the window on other systems. `Views/Ribbon.axaml` has the tabs and commands, `Views/SettingsDialog.axaml` the settings
 - `tests` has the tests of the engine and the app. The app tests run the real windows without a screen
 - `scripts` builds the 7-Zip library and the packages, and `packaging` has what goes into them
-- `specs` has the design of an own format that was shelved. Do not implement it
+- `specs` has plans and studies. `pzip-format.md` is the design of an own format that was shelved. Do not implement it
 - `docs` is the website, served by GitHub Pages as it is. If you change what the app does, change `docs/guide.html` and
   [CHANGELOG.md](CHANGELOG.md) too
 
