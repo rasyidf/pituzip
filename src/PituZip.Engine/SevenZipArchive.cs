@@ -401,6 +401,8 @@ public sealed unsafe class SevenZipArchive : IDisposable
     {
         try
         {
+            // Looking for the format reads too.
+            volumes.Context = new OperationContext(library, password, cancellationToken);
             foreach (ArchiveFormat format in FindCandidates(library, volumes.FirstName, volumes.First))
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -410,11 +412,13 @@ public sealed unsafe class SevenZipArchive : IDisposable
                 }
             }
 
+            volumes.Context = null;
             volumes.Dispose();
             return null;
         }
         catch
         {
+            volumes.Context = null;
             volumes.Dispose();
             throw;
         }

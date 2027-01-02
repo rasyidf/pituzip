@@ -620,6 +620,23 @@
       "writeFailed": "konnte nicht geschrieben werden",
       "wrongPassword": "falsches Passwort oder beschädigte Daten"
     },
+    "links": {
+      "answer": "{0} kann diese Datei nicht senden. Die Antwort hatte den Code {1}.",
+      "changed": "Die Datei auf dem Server hat sich geändert, während sie gelesen wurde. Öffnen Sie den Link erneut.",
+      "code": "Der Server antwortete mit dem Code {0}.",
+      "empty": "Die Datei auf dem Server ist leer.",
+      "hasPassword": "Links, die einen Benutzernamen und ein Passwort enthalten, werden nicht unterstützt.",
+      "lost": "Die Verbindung zu {0} ist abgebrochen. {1}",
+      "noSpace": "Für {0} ist nicht genug Speicherplatz frei.",
+      "notALink": "Das ist kein Link. Er muss mit https:// oder http:// beginnen.",
+      "notFound": "Auf {0} gibt es diese Datei nicht.",
+      "notSecure": "Es gibt keine sichere Verbindung zu {0}. Das Zertifikat ist vielleicht falsch oder abgelaufen.",
+      "refused": "{0} erlaubt keinen Zugriff auf diese Datei. Vielleicht müssen Sie sich dort anmelden und sie im Browser herunterladen.",
+      "timeout": "Der Server hat nicht rechtzeitig geantwortet.",
+      "unreachable": "{0} ist nicht erreichbar. {1}",
+      "unusable": "{0} sendet die Datei in einer Form, die PituZip nicht lesen kann.",
+      "webPage": "Der Link führt zu einer Webseite, nicht zu einem Archiv."
+    },
     "open": {
       "missing": "{0} existiert nicht.",
       "noApp": "Keine App auf diesem Computer öffnet {0}."

@@ -612,6 +612,23 @@
       "writeFailed": "tidak dapat ditulis",
       "wrongPassword": "kata sandi salah atau data rusak"
     },
+    "links": {
+      "answer": "{0} tidak dapat mengirim file ini. Jawabannya berkode {1}.",
+      "changed": "File di server berubah saat sedang dibaca. Buka tautannya lagi.",
+      "code": "Server menjawab dengan kode {0}.",
+      "empty": "File di server kosong.",
+      "hasPassword": "Tautan yang berisi nama pengguna dan kata sandi tidak didukung.",
+      "lost": "Koneksi ke {0} terputus. {1}",
+      "noSpace": "Ruang kosong tidak cukup untuk {0}.",
+      "notALink": "Ini bukan tautan. Tautan harus diawali https:// atau http://.",
+      "notFound": "File ini tidak ada di {0}.",
+      "notSecure": "Tidak ada koneksi aman ke {0}. Sertifikatnya mungkin salah atau kedaluwarsa.",
+      "refused": "{0} tidak mengizinkan akses ke file ini. Anda mungkin harus masuk di sana dan mengunduhnya lewat browser.",
+      "timeout": "Server tidak menjawab tepat waktu.",
+      "unreachable": "{0} tidak dapat dihubungi. {1}",
+      "unusable": "{0} mengirim file dalam bentuk yang tidak dapat dibaca PituZip.",
+      "webPage": "Tautan ini mengarah ke halaman web, bukan ke arsip."
+    },
     "open": {
       "missing": "{0} tidak ada.",
       "noApp": "Tidak ada aplikasi di komputer ini yang dapat membuka {0}."
