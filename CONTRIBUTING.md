@@ -12,11 +12,16 @@ licence of PituZip.
 - `src/PituZip.Engine` wraps the 7-Zip library: list, extract, test, create and edit, with passwords, progress and cancel.
   Everything that differs between the formats it can write is in `FormatProfile.cs`. `ParallelZipWriter.cs` writes plain new zip
   files without the library, because that is faster. `SelfExtractor.cs` puts `native/sfx/7z.sfx` in front of a 7z archive;
-  `scripts/fetch-sfx.sh` gets that file, and the tests need it
+  `scripts/fetch-sfx.sh` gets that file, and the tests need it. `ProgramFacts.cs` says what is known about the program in front of
+  an archive. It only reads, and a test fails if the engine can start a program. Texts about it never say that a file is safe
+- `src/PituZip.Links` reads files from servers with HTTP range requests. `HttpRangeStream` is a normal stream, so the engine reads an
+  archive from a link like one from the disk. No other project may connect, and nothing connects before the user opens a link. A
+  test checks the first. A link can be private, so never write one to the disk or into a text that is kept
 - `src/PituZip.Plugins` has the interfaces for formats, columns, views, panels, checksums and encryption. Its
   [README](src/PituZip.Plugins/README.md) explains how to write a plugin
 - `src/PituZip.Modules.Formats`, `src/PituZip.Modules.Views` and `src/PituZip.Modules.Encryption` are the built-in formats,
-  views and encryption. They use the same interfaces as plugins, so add new ones there and not in the app
+  views and encryption. They use the same interfaces as plugins, so add new ones there and not in the app.
+  The 7-Zip library cannot write Zstandard, so `ZstdFormat` uses [ZstdSharp](https://github.com/oleg-st/ZstdSharp) for that
 - `src/PituZip.CommandLine` has the commands that work without a window, in English only. The app runs them before it starts Avalonia.
   Windows gives an app with windows no terminal, so `src/PituZip.Console` runs them there; its package has it as `PituZip.com`
 - `src/Rasyidf.Localization.Core` finds the texts in the language of the user, and `src/Rasyidf.Localization.Avalonia` is its XAML
@@ -24,10 +29,12 @@ licence of PituZip.
   or `{l:Tr common.actions.copy}`. The tests list keys that are missing
 - `samples/PituZip.Sample.Plugin` is a small plugin. The app tests load it, but the released app cannot. See
   [its README](src/PituZip.Plugins/README.md)
-- `prototypes` has experiments with their benchmarks. The app does not use them
+- `prototypes` has experiments with their benchmarks. The app does not use them. `DamageBenchmark` measures what comes out of damaged
+  archives. Run it after a change to extracting or Rescue
 - `src/PituZip.App` is the Avalonia app. `Plugins` finds, checks and loads plugins (deprecated). `Views/MainMenu.cs` defines the menu once, for the macOS menu bar and for a menu
   button in the window on other systems. `Views/Ribbon.axaml` has the tabs and commands, `Views/SettingsDialog.axaml` the settings
-- `tests` has the tests of the engine and the app. The app tests run the real windows without a screen
+- `tests` has the tests of the engine, the links and the app. The app tests run the real windows without a screen. The tests for
+  links use a server on the same computer that can be slow, cut off or send the wrong thing, and never the internet
 - `scripts` builds the 7-Zip library and the packages, and `packaging` has what goes into them
 - `specs` has plans and studies. `pzip-format.md` is the design of an own format that was shelved. Do not implement it
 - `docs` is the website, served by GitHub Pages as it is. If you change what the app does, change `docs/guide.html` and
@@ -63,6 +70,8 @@ ArchiveFormat format = library.Formats.Single(f => f.Name == "7z");
 library.Create("new.7z", SourceScan.Run(["photos"]).Items, new CreateOptions(format) { Password = password });
 archive.Update(new ArchiveEdit { Delete = [archive.Entries[0]] }); // closes the archive; open it again
 ```
+
+`library.Open` also takes a stream that can seek, with a name. Such an archive can be listed, tested and extracted, but not changed.
 
 `CreateOptions` also sets the strength, method, dictionary and word size, solid blocks, sorting by type, number of threads,
 size of the parts, comment, self-extracting files and free-text parameters. With `ArchiveEdit.OnlyNewer`, files that are not newer than

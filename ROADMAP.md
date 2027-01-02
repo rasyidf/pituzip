@@ -2,7 +2,7 @@
 
 How PituZip compares with 7-Zip, NanaZip and WinRAR, what it takes from each, and how far that is.
 
-Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, WinRAR 7.30.
+Last checked on 30 December 2026: 7-Zip 26.06, NanaZip 7.0.1935, WinRAR 7.30. The column of PituZip is for 0.5.0.
 
 ## The best of each
 
@@ -10,7 +10,7 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | --- | --- | --- |
 | 7-Zip | Small 7z archives, many formats, exact control | Its library does the packing. Same methods and parameters, `.sha256` files, flat view |
 | NanaZip | Safe defaults and a modern look on Windows | Marks all files from downloads, unpacks everything around a program, stays with standard 7z |
-| WinRAR | Repair of damaged archives, and time savers | Named presets, a folder for each of several archives. Converts archives, puts the date in names, edits comments |
+| WinRAR | Repair of damaged archives, and time savers | Named presets, a folder for each of several archives. Converts archives, puts the date in names, edits comments, searches inside files |
 | PituZip | The same app on macOS, Windows and Linux; three dialog levels; age encryption for every format | |
 
 ## Comparison
@@ -25,10 +25,11 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | App with a graphical interface | macOS, Windows, Linux | Windows | Windows 10 and 11 | Windows, Android |
 | Command line | Windows, Linux, macOS | Windows, Linux, macOS | Windows | Windows, Linux, macOS, FreeBSD |
 | Price | Free for noncommercial use, source available | Free, open source | Free, open source | Paid, 40-day trial |
-| Creates | 7z, zip, tar, tar.gz, tar.xz, tar.bz2, gz, xz, bz2, wim | 7z, zip, tar, gz, xz, bz2, wim | The same as 7-Zip, and Zstandard, Brotli, LZ4, LZ5, Lizard | rar, zip |
+| Creates | 7z, zip, tar, tar.gz, tar.xz, tar.bz2, tar.zst, gz, xz, bz2, zst, wim | 7z, zip, tar, gz, xz, bz2, wim | The same as 7-Zip, and Zstandard, Brotli, LZ4, LZ5, Lizard | rar, zip |
 | Opens rar | Yes | Yes | Yes\* | Yes |
 | Splits into parts | Yes | Yes | Yes\* | Yes |
 | Self-extracting files | 7z, for Windows | Yes | Yes | Yes |
+| Opens archives from links | Yes, without downloading all of it if the server can send parts | ? | ? | ? |
 
 ### Safety
 
@@ -39,7 +40,7 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | Keeps the download mark | Always | Option | All files by default | Option |
 | Links in archives | Symbolic links extracted, with checks. Hard links skipped and listed | Extracted, with checks | Extracted, with checks\* | Extracted, with checks |
 | Asks before using a lot of memory to extract | Above 4 GB, or half of the memory. Not for Zstandard, or LZMA in zip | For rar above 4 GB | Yes\* | For rar, limit can be set |
-| Repairs damaged archives | No | No, only by hand | No\* | Yes, if the archive has recovery data |
+| Repairs damaged archives | No, but saves the whole files to a new archive | No, only by hand | No\* | Yes, if the archive has recovery data |
 | Deletes leftover temporary files | At every start | Menu item | Menu item\* | Some, at a later start |
 | Saved passwords | Option, kept by the system | ? | ? | Yes |
 
@@ -56,13 +57,14 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 | Unpacks everything when you open a program inside | Yes, after asking | ? | Optional policy | ? |
 | Checksums | 5 kinds | 10 or more kinds | 43 kinds | ? |
 | Creates and checks `.sha256` files | Yes | Yes | Yes\* | ? |
-| Searches | Names | ? | ? | Names and content |
+| Searches | Names and content | ? | ? | Names and content |
 | Right-click menu of the file manager | Windows | Windows | Windows, also the new menu of Windows 11 | Windows |
 | Drag files out | Yes | Yes | Yes\* | ? |
 | Archive comments | Yes, for zip | ? | ? | Yes |
 | Converts archives | Yes | ? | ? | Yes |
 | Date in the archive name | Yes | ? | ? | Yes |
 | Deletes the originals after packing | Option, after a test, into the trash | Option | Option\* | Option |
+| Archive to the trash after extracting | Never, ask or always, only if everything came out | ? | ? | ? |
 | Dark mode | Yes | ? | Yes | Yes |
 | Languages | 5 | 87 | Several | Many |
 
@@ -70,7 +72,7 @@ Last checked on 30 December 2026: PituZip 0.4.0, 7-Zip 26.06, NanaZip 7.0.1935, 
 
 ### Done
 
-Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with those versions.
+Everything here is in 0.2.0, except the rows marked 0.3, 0.4 or 0.5, which came with those versions.
 
 | Feature | Seen in |
 | --- | --- |
@@ -111,6 +113,13 @@ Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with 
 | 0.4: Symbolic links are stored and extracted, unless they lead out of the folder | all three |
 | 0.4: Command line without a window: list, test, extract, create, add, delete, convert | all three |
 | 0.4: 7z, xz and tar.xz at Normal use more cores. See [Smaller blocks](#smaller-blocks-for-7z-and-xz) | |
+| 0.5: Archives from links, without downloading all of it first | |
+| 0.5: Search for text in the files of an archive | WinRAR |
+| 0.5: Saves the whole files of a damaged archive to a new one. See the [benchmark](specs/damage-benchmark.md) | |
+| 0.5: Creates tar.zst and zst | NanaZip (Zstandard) |
+| 0.5: Shows the folder or archive when done, and moves archives to the trash after extracting | |
+| 0.5: Says what is known about the program in a self-extracting file, without starting it | |
+| 0.5: An icon for each common type of archive | |
 
 ### Before the release
 
@@ -122,6 +131,13 @@ Everything here is in 0.2.0, except the rows marked 0.3 or 0.4, which came with 
 - [x] Move originals to the trash on Windows. This was tried when converting an archive, not when creating one.
 - [ ] Move originals to the trash on Linux, where it needs `gio`.
 
+New with 0.5, with more in the [plan](specs/v0.5.0-plan.md#before-the-release):
+
+- [ ] Open links from servers on the internet with `https`, also a zip over 4 GB, and on Windows and Linux.
+- [ ] Lose the connection, sleep, and fill the disk while extracting from a link.
+- [ ] Open signed, unsigned and changed self-extracting files on Windows.
+- [ ] Move archives to the trash after extracting, by hand on all three systems.
+
 ### Later
 
 In the suggested order: the most use for the least work first. None of these is started. Sizes are estimates.
@@ -130,19 +146,20 @@ In the suggested order: the most use for the least work first. None of these is 
 | --- | --- | --- | --- |
 | Assembler code in the Linux x64 library | 7-Zip | Small | The build leaves it out, because it needs an extra tool. The gain is not measured |
 | Right-click menu in Finder, and the first menu of Windows 11 | NanaZip | Large | Both need a separate signed part |
-| Create tar.zst | NanaZip (Zstandard) | Medium | The 7-Zip library only unpacks Zstandard, so this needs another library |
 | More languages | all three | Small | One JSON file for each language, and someone who speaks it |
+| More for links: converting, archives in several parts, signing in to servers | | Medium | Parts need one connection for each file |
 | Recovery data | WinRAR | Large | WinRAR's kind only works in rar files |
 
 ### To decide
 
-- **Search in the content of files**, as in WinRAR.
+- **Free up space**, and **a watched folder** that extracts what arrives in it.
 
 ### Not planned
 
 | Feature | Reason |
 | --- | --- |
 | PZip, a format of our own | Shelved after a [prototype](specs/pzip-format.md): 7z that sorts by type and has a larger dictionary is as small or smaller, and other programs can open it |
+| Downloading files that are not archives, lists of downloads, torrents | PituZip is an archive manager. Links only open archives |
 | Creating rar | The licence of the RAR code in 7-Zip does not allow it |
 | Extra compression and encryption inside 7z | Other programs could not open the files. NanaZip stopped offering these in 7.0 |
 | Compressing on the graphics card (GPU) or NPU | LZMA2 decodes one bit after another, which does not fit a GPU. Deflate could, but needs separate code for each brand. An NPU only does the maths of neural networks. More processor cores bring more for less work |
