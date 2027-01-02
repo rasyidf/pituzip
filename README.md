@@ -44,7 +44,7 @@ packs and encrypts nearly everything. PituZip adds the window around it, and wri
 New zst files come from ZstdSharp, a version of Zstandard in C#.
 The Windows and Linux versions are new. The Windows version has been tried by hand on one computer with Windows 11. The Linux
 version is untested by hand; so far only automated tests have run there.
-Opening links is new in 0.5, and has only been tried by hand on a Mac, with a server on the same computer.
+Opening links is new in 0.5, and has only been tried by hand on a Mac.
 
 ## Install
 

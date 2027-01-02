@@ -11,7 +11,7 @@ PituZip now opens archives from links, finds text inside archives, and saves wha
 - Changed: PituZip can connect now, but **only to addresses you give it**. It sends no statistics and does not look for updates
 - Fixed: a 7z archive with a missing part now says so, instead of leaving out files without a warning
 
-PituZip is an early version around a proven core, the 7-Zip library. The Windows version has been tried by hand on one computer with Windows 11, and the Linux version is untested by hand. Opening links is new and has only been tried by hand on a Mac, with a server on the same computer. Keep a copy of archives you can't replace before you edit them.
+PituZip is an early version around a proven core, the 7-Zip library. The Windows version has been tried by hand on one computer with Windows 11, and the Linux version is untested by hand. Opening links is new and has only been tried by hand on a Mac. Keep a copy of archives you can't replace before you edit them.
 
 **Coming from 0.4.0?** Replace the old app with the new one. Your settings, presets, recent archives and saved passwords stay. A Mac may ask once whether PituZip can use the passwords in the Keychain.
 
