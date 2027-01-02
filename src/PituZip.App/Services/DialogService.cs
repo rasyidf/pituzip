@@ -46,7 +46,7 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
         new FilePickerOpenOptions { Title = Tr.Get("dialogs.pickers.files"), AllowMultiple = true }));
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<string>> PickFoldersAsync() => LocalPaths(await owner.StorageProvider.OpenFolderPickerAsync(
+    public async Task<IReadOnlyList<string>> PickFoldersAsync() => LocalPaths(await Owner.StorageProvider.OpenFolderPickerAsync(
         new FolderPickerOpenOptions { Title = Tr.Get("dialogs.pickers.folders"), AllowMultiple = true }));
 
     /// <inheritdoc />
@@ -78,8 +78,8 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
     public Task<string?> AskNameAsync(string currentName) => new RenameDialog(currentName).ShowDialog<string?>(Owner);
 
     /// <inheritdoc />
-    public Task<bool> ConfirmAsync(string title, string message, string action) =>
-        new ConfirmDialog(title, message, action).ShowDialog<bool>(Owner);
+    public Task<bool> ConfirmAsync(string title, string message, string action, bool isDestructive = false) =>
+        new ConfirmDialog(title, message, action, isDestructive).ShowDialog<bool>(Owner);
 
     /// <inheritdoc />
     public Task RevealAsync(string path)
@@ -148,6 +148,9 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
 
     /// <inheritdoc />
     public Task ShowPropertiesAsync(ItemProperties properties) => new PropertiesDialog(properties).ShowDialog(Owner);
+
+    /// <inheritdoc />
+    public Task ShowChecksumsAsync(string title, ChecksumTable checksums) => new ChecksumDialog(title, checksums).ShowDialog(Owner);
 
     /// <inheritdoc />
     public Task ShowAnalysisAsync(SizeAnalysis analysis) => new AnalysisDialog(analysis).ShowDialog(Owner);

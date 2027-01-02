@@ -110,6 +110,14 @@ public sealed partial class MainWindowViewModel
         ? _dialogs.RevealAsync(archive)
         : _dialogs.RevealAsync(Start.SelectedItems is [var item, ..] ? item.Path : Start.CurrentPath);
 
+    /// <summary>Shows a place or a recent archive in the system's file manager.</summary>
+    [RelayCommand]
+    private Task RevealPathAsync(string path) => _dialogs.RevealAsync(path);
+
+    /// <summary>Asks for folders and adds them to the places.</summary>
+    [RelayCommand]
+    private async Task AddPlacesAsync() => Start.AddPlaces(await _dialogs.PickFoldersAsync());
+
     /// <summary>Copies the paths of the selected items, one per line; without a selection, that of the archive or folder.</summary>
     [RelayCommand]
     private Task CopyPathAsync()

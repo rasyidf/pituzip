@@ -208,8 +208,8 @@ public sealed class LevelTests : AppTestBase
         var dialog = new OverwriteDialog(new OverwriteQuestion(WriteTextFile("a.txt"), archive.Entries[0]));
         OverwriteAnswer? answer = await Accept<OverwriteAnswer>(dialog, "RenameButton", () =>
         {
-            Assert.Contains("3 bytes", Find<TextBlock>(dialog, "NewText").Text);
-            Assert.Contains("4 bytes", Find<TextBlock>(dialog, "ExistingText").Text);
+            Assert.Contains("3 bytes", Find<TextBlock>(dialog, "NewSize").Text);
+            Assert.Contains("4 bytes", Find<TextBlock>(dialog, "ExistingSize").Text);
             Find<CheckBox>(dialog, "ForAllBox").IsChecked = true;
         });
         Assert.Equal(new OverwriteAnswer(OverwriteMode.Rename, true), answer);

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 
 namespace PituZip.App.Views;
@@ -22,7 +23,16 @@ public sealed partial class MessageDialog : Window
         ActionButton.Content = action;
         ActionButton.IsVisible = action is not null;
         DetailList.ItemsSource = details;
-        DetailList.IsVisible = details.Count > 0;
+        DetailCard.IsVisible = details.Count > 0;
+        CopyButton.IsVisible = details.Count > 0;
+    }
+
+    private async void OnCopy(object? sender, RoutedEventArgs e)
+    {
+        if (Clipboard is { } clipboard)
+        {
+            await clipboard.SetTextAsync(string.Join(Environment.NewLine, [MessageText.Text, .. DetailList.ItemsSource!.Cast<string>()]));
+        }
     }
 
     private void OnClose(object? sender, RoutedEventArgs e) => Close(false);

@@ -125,6 +125,10 @@
       "unpackedSize": "解压后大小"
     },
     "panelError": "此面板无法工作。",
+    "ratioTip": "压缩后大小与原始大小之比",
+    "tips": {
+      "fullPath": "显示完整路径"
+    },
     "title": "详细信息",
     "values": {
       "bytes": "{0}（{1:N0} 字节）",
@@ -140,31 +144,30 @@
       "columns": {
         "compressed": "压缩后",
         "files": "文件",
-        "rateTip": "占原大小的比例",
+        "rate": "压缩后大小占原大小的百分比",
         "type": "类型"
       },
       "largest": "最大的文件",
       "rate": {
         "compressed": "压缩后",
         "estimatedNote": "根据文件样本估算，按普通压缩的 zip 文件计算。7z 文件通常更小。",
-        "estimatedTitle": "压缩率（按 zip 估算）",
+        "estimatedTitle": "压缩后大小占原大小的百分比（按 zip 估算）",
         "ofOriginal": "（占原大小）",
         "saved": "节省",
         "solidNote": "此压缩包将文件一起压缩，因此只知道整个压缩包的压缩率。",
-        "summary": "压缩率：{0} {1}",
-        "title": "压缩率",
+        "summary": "压缩后大小：{0} {1}",
+        "title": "压缩后大小占原大小的百分比",
         "unknown": "未知"
       },
       "title": "分析",
       "types": {
         "byType": "按文件类型",
-        "chart": "各类文件所占比例",
         "list": "文件类型",
         "noExtension": "无扩展名",
         "other": "其他",
-        "title": "空间占用情况"
+        "title": "各类型占解压后总大小的比例"
       },
-      "unpacked": "解压后"
+      "unpacked": "解压后总计"
     },
     "checksum": {
       "check": {
@@ -174,14 +177,21 @@
         "someMatch": "{1}中有 {0} 个与 {2} 一致。问题：",
         "title": "校验文件"
       },
+      "comparePlaceholder": "粘贴已公布的校验和",
       "create": {
         "selectSome": "请先选择一个或多个文件。",
         "title": "创建校验和文件"
       },
+      "labels": {
+        "algorithm": "算法",
+        "compare": "对比"
+      },
       "results": {
         "different": "内容不同，已被修改或已损坏",
         "missing": "未找到",
+        "noneSame": "没有相同的校验和。",
         "outside": "位于其他文件夹，未校验",
+        "same": "与 {0} 相同。",
         "unknown": "未知的校验和类型，未校验"
       },
       "selectOne": "请先选择一个文件。",
@@ -360,12 +370,16 @@
         "keepExisting": "保留现有",
         "stop": "停止"
       },
+      "folder": "文件夹：{0}",
       "forAll": "对其他所有文件执行相同操作",
       "labels": {
-        "existing": "现有",
+        "existing": "磁盘上",
         "inArchive": "压缩包中"
       },
       "tips": {
+        "keepBoth": "将压缩包中的文件以其他名称解压",
+        "keepExisting": "保留磁盘上的文件，不解压另一个",
+        "replace": "用压缩包中的文件替换磁盘上的文件",
         "stop": "停止解压。已完成的文件会保留"
       },
       "title": "文件已存在"
@@ -701,9 +715,6 @@
   "levels": {
     "advanced": "高级",
     "leastTip": "仅显示必要选项",
-    "less": "更少",
-    "lessTip": "显示较少选项",
-    "more": "更多",
     "moreTip": "显示更多选项",
     "mostTip": "显示所有选项",
     "professional": "专业",
@@ -742,12 +753,10 @@
       "showInFinder": "在访达中显示",
       "title": "文件"
     },
-    "help": {
-      "title": "帮助"
-    },
     "view": {
       "details": "详细信息侧栏",
       "dialogControls": "对话框控件",
+      "goToFolder": "前往文件夹…",
       "hiddenFiles": "隐藏文件",
       "places": "位置侧栏",
       "plugins": "插件…",
@@ -764,6 +773,12 @@
   },
   "pages": {
     "explorer": {
+      "address": {
+        "edit": "编辑路径",
+        "hint": "文件夹、文件或压缩包的路径",
+        "label": "路径",
+        "notFound": "此处没有内容"
+      },
       "drop": {
         "addTo": "添加到 {0}",
         "create": "创建新的压缩包"
@@ -798,15 +813,15 @@
       },
       "tips": {
         "openProgress": "打开进度窗口",
+        "resize": "拖动可更改宽度。双击恢复默认宽度。",
         "up": "上一级文件夹"
       }
     },
     "start": {
       "buttons": {
-        "create": "新建压缩包",
-        "link": "从链接",
+        "create": "创建压缩包…",
         "open": "打开压缩包…",
-        "showOpen": "显示"
+        "showOpen": "显示压缩包"
       },
       "descriptions": {
         "create": "压缩文件或文件夹",
@@ -840,12 +855,24 @@
     }
   },
   "places": {
+    "actions": {
+      "add": "添加文件夹…",
+      "addThis": "添加此文件夹",
+      "down": "下移",
+      "hide": "隐藏",
+      "manage": "管理位置…",
+      "up": "上移"
+    },
     "computer": "计算机",
     "desktop": "桌面",
-    "disks": "磁盘",
     "documents": "文档",
     "downloads": "下载",
     "home": "用户文件夹",
+    "tips": {
+      "more": "添加和管理位置",
+      "resize": "拖动可更改高度。双击恢复默认高度。",
+      "show": "在侧栏中显示"
+    },
     "title": "位置"
   },
   "presets": {
@@ -905,26 +932,32 @@
     "buttons": {
       "background": "在后台运行",
       "continue": "继续",
+      "less": "精简",
+      "more": "详细",
       "pause": "暂停",
       "tryAgain": "重试"
     },
     "labels": {
       "currentFile": "当前文件",
       "elapsed": "已用时间",
+      "keepOpen": "完成后保持此窗口打开",
       "kept": "已完成的内容会保留。“重试”会从中断处继续。",
       "remaining": "剩余时间（约）",
       "speed": "速度",
-      "total": "总计"
+      "total": "总计",
+      "work": "工作方式"
     },
     "remaining": {
       "fewSeconds": "几秒",
       "hour": "1 小时",
       "hours": "{0} 小时",
+      "left": "剩余 {0}",
       "minute": "1 分钟",
       "minutes": "{0:N0} 分钟",
       "seconds": "{0:N0} 秒"
     },
     "states": {
+      "done": "已完成",
       "lost": "连接已断开",
       "paused": "已暂停",
       "pausedAt": "已暂停于 {0}：{1}",
@@ -932,9 +965,15 @@
     },
     "tips": {
       "background": "隐藏 PituZip 并继续工作。菜单栏中的图标会显示进度。",
+      "full": "使用计算机的全部性能",
+      "gentle": "间歇工作，让其他应用保持流畅。用时会更长。",
       "pause": "暂停工作并释放处理器。已完成的部分会保留。"
     },
-    "title": "进度"
+    "title": "进度",
+    "work": {
+      "full": "全速",
+      "gentle": "温和"
+    }
   },
   "recent": {
     "buttons": {
@@ -1002,7 +1041,7 @@
       "rescue": "将此损坏压缩包中仍然完好的文件写入旁边的新压缩包。损坏的压缩包会保留",
       "showInFileManager": "在文件管理器中显示",
       "showItemsAs": "压缩包的列出方式",
-      "start": "打开、压缩和最近的压缩包",
+      "start": "开始页：打开、压缩和最近的压缩包",
       "statusBar": "底部显示信息和进度的栏",
       "test": "不解压即可检查数据是否完好"
     }
@@ -1064,6 +1103,7 @@
       "hiddenFiles": {
         "description": "同时列出磁盘文件夹中的隐藏文件。"
       },
+      "placeList": "选择侧栏显示的内容和顺序。新磁盘排在最后。",
       "places": {
         "description": "左侧显示常用文件夹和最近的压缩包。",
         "title": "位置侧栏"
@@ -1093,6 +1133,13 @@
       "controls": {
         "description": "创建和解压压缩包时可以选择的内容多少。",
         "title": "对话框中的控件"
+      },
+      "groups": {
+        "work": "创建和解压"
+      },
+      "keepProgress": {
+        "description": "在那里显示结果，直到您关闭它。",
+        "title": "完成后保持进度窗口打开"
       },
       "progressWindow": {
         "description": "对超过一秒的工作打开此窗口。关闭后，状态栏会显示进度。",
@@ -1144,8 +1191,12 @@
         "retry": "重试",
         "show": "显示"
       },
-      "empty": "没有保存的密码。",
       "namesTip": "* 代表任意字符，? 代表一个字符。多个名称用分号分隔。",
+      "none": {
+        "off": "保存功能已关闭，也没有已保存的密码。打开“保存密码”即可添加。",
+        "on": "还没有已保存的密码。请在上方添加，或在 PituZip 询问时保存。"
+      },
+      "notUsed": "保存功能已关闭。这些密码仍会保留，但 PituZip 不会使用。",
       "save": {
         "description": "PituZip 会在询问之前先尝试与压缩包名称匹配的密码。保存位置：{0}。关闭后，下面的密码仍会保留，但不会使用。",
         "title": "保存密码"
@@ -1196,7 +1247,8 @@
       "always": "始终",
       "ask": "每次询问",
       "never": "从不"
-    }
+    },
+    "whenDone": "完成后"
   },
   "status": {
     "archiveInTrash": "{0}。已完整解压的压缩包已移到废纸篓",

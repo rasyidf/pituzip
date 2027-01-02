@@ -1,6 +1,6 @@
 # Notice
 
-Required Notice: Copyright © 2026 Muhammad Fahmi Rasyid (https://pituzip.rasyid.dev)
+Required Notice: Copyright © 2026 Muhammad Fahmi Rasyid (rasyidf) and BWDX Studio (https://pituzip.rasyid.dev)
 
 PituZip is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). In short, and without changing its terms: you may use,
 change and share PituZip, and forks of it, for any noncommercial purpose. You may not use or sell it, or a fork, commercially.

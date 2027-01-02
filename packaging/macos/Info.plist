@@ -23,7 +23,7 @@
   <!-- Both versions are filled in by scripts/package-macos.sh. -->
   <key>CFBundleShortVersionString</key><string>0</string>
   <key>CFBundleVersion</key><string>0</string>
-  <key>NSHumanReadableCopyright</key><string>© 2026 Muhammad Fahmi Rasyid. PolyForm Noncommercial License 1.0.0.</string>
+  <key>NSHumanReadableCopyright</key><string>© 2026 Muhammad Fahmi Rasyid (rasyidf) and BWDX Studio. PolyForm Noncommercial License 1.0.0.</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>NSHighResolutionCapable</key><true/>

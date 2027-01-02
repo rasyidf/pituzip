@@ -8,8 +8,8 @@
              x:Class="PituZip.App.Views.Ribbon"
              x:DataType="vm:MainWindowViewModel">
   <UserControl.Styles>
-    <!-- Where not all labels fit, some buttons only keep their icon: first those that matter least, then more. -->
-    <Style Selector="views|Ribbon.snug :is(Button).less TextBlock, views|Ribbon.narrow :is(Button).short TextBlock">
+    <!-- Where not all labels fit, the code takes them from one button after another. -->
+    <Style Selector=":is(Button).iconOnly TextBlock">
       <Setter Property="IsVisible" Value="False" />
     </Style>
   </UserControl.Styles>
@@ -21,8 +21,10 @@
           <ui:FASymbolIcon Symbol="Navigation" FontSize="15" />
         </Button>
         <StackPanel Grid.Column="1" Classes="tabs" VerticalAlignment="Stretch">
-          <RadioButton x:Name="StartTab" GroupName="Ribbon" Content="{l:Tr ribbon.tabs.start}" IsEnabled="{Binding IsIdle}"
-                       ToolTip.Tip="{l:Tr ribbon.tips.start}" />
+          <RadioButton x:Name="StartTab" GroupName="Ribbon" IsEnabled="{Binding IsIdle}"
+                       ToolTip.Tip="{l:Tr ribbon.tips.start}" AutomationProperties.Name="{l:Tr ribbon.tabs.start}">
+            <ui:FASymbolIcon Symbol="Home" FontSize="16" />
+          </RadioButton>
           <StackPanel x:Name="ExplorerTabs" Classes="tabs">
             <!-- Work in progress keeps the view that it was started in. -->
             <StackPanel.IsEnabled>
@@ -59,8 +61,11 @@
               <TextBlock Text="{l:Tr common.actions.openAsk}" />
             </StackPanel>
           </Button>
-          <Button x:Name="LinkButton" Classes="flat icon" Command="{Binding OpenFromLinkCommand}" ToolTip.Tip="{l:Tr common.actions.openLinkAsk}" AutomationProperties.Name="{l:Tr common.actions.openLinkAsk}">
-            <ui:FASymbolIcon Symbol="Globe" />
+          <Button x:Name="LinkButton" Classes="flat" Command="{Binding OpenFromLinkCommand}" ToolTip.Tip="{l:Tr common.actions.openLinkAsk}" AutomationProperties.Name="{l:Tr common.actions.openLinkAsk}">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Globe" />
+              <TextBlock Text="{l:Tr common.actions.openLinkAsk}" />
+            </StackPanel>
           </Button>
           <DropDownButton x:Name="NewButton" Classes="flat" IsEnabled="{Binding IsIdle}" ToolTip.Tip="{l:Tr ribbon.tips.create}">
             <StackPanel Classes="label">
@@ -81,7 +86,7 @@
               <TextBlock x:Name="ExtractText" Text="{Binding ExtractHereLabel}" />
             </StackPanel>
           </Button>
-          <Button x:Name="TestButton" Classes="flat" Command="{Binding TestHereCommand}"
+          <Button x:Name="TestButton" AutomationProperties.Name="{Binding TestHereLabel}" Classes="flat" Command="{Binding TestHereCommand}"
                   ToolTip.Tip="{l:Tr ribbon.tips.test}">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Checkmark" />
@@ -89,14 +94,14 @@
             </StackPanel>
           </Button>
           <Border Classes="separator" />
-          <Button x:Name="CompressButton" Classes="flat" Command="{Binding CompressSelectedCommand}" IsVisible="{Binding IsDiskShown}"
+          <Button x:Name="CompressButton" AutomationProperties.Name="{Binding Start.CompressLabel}" Classes="flat" Command="{Binding CompressSelectedCommand}" IsVisible="{Binding IsDiskShown}"
                   IsEnabled="{Binding Start.HasSelection}" ToolTip.Tip="{l:Tr ribbon.tips.compress}">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Add" />
               <TextBlock Text="{Binding Start.CompressLabel}" />
             </StackPanel>
           </Button>
-          <DropDownButton x:Name="AddButton" Classes="flat" IsEnabled="{Binding CanEdit}" IsVisible="{Binding IsArchiveShown}"
+          <DropDownButton x:Name="AddButton" AutomationProperties.Name="{l:Tr common.actions.add}" Classes="flat" IsEnabled="{Binding CanEdit}" IsVisible="{Binding IsArchiveShown}"
                           ToolTip.Tip="{Binding EditTip}" ToolTip.ShowOnDisabled="True">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Add" />
@@ -110,14 +115,14 @@
             </DropDownButton.Flyout>
           </DropDownButton>
           <Border Classes="separator" />
-          <Button x:Name="PreviewButton" AutomationProperties.Name="{l:Tr common.actions.preview}" Classes="flat short" Command="{Binding PreviewCommand}"
+          <Button x:Name="PreviewButton" AutomationProperties.Name="{l:Tr common.actions.preview}" Classes="flat" Command="{Binding PreviewCommand}"
                   ToolTip.Tip="{l:Tr ribbon.tips.preview}">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="View" />
               <TextBlock Text="{l:Tr common.actions.preview}" />
             </StackPanel>
           </Button>
-          <Button x:Name="AnalyzeButton" AutomationProperties.Name="{l:Tr ribbon.buttons.analyze}" Classes="flat short" Command="{Binding AnalyzeCommand}"
+          <Button x:Name="AnalyzeButton" AutomationProperties.Name="{l:Tr ribbon.buttons.analyze}" Classes="flat" Command="{Binding AnalyzeCommand}"
                   ToolTip.Tip="{l:Tr ribbon.tips.analyze}">
             <StackPanel Classes="label">
               <!-- FASymbol has no chart. -->
@@ -142,7 +147,7 @@
               <TextBlock Text="{Binding ExtractHereLabel}" />
             </StackPanel>
           </Button>
-          <Button x:Name="ArchiveTestButton" Classes="flat" Command="{Binding TestHereCommand}"
+          <Button x:Name="ArchiveTestButton" AutomationProperties.Name="{Binding TestHereLabel}" Classes="flat" Command="{Binding TestHereCommand}"
                   ToolTip.Tip="{l:Tr ribbon.tips.test}">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Checkmark" />
@@ -150,7 +155,7 @@
             </StackPanel>
           </Button>
           <Border Classes="separator" />
-          <DropDownButton x:Name="ArchiveAddButton" Classes="flat" IsEnabled="{Binding CanEdit}"
+          <DropDownButton x:Name="ArchiveAddButton" AutomationProperties.Name="{l:Tr common.actions.add}" Classes="flat" IsEnabled="{Binding CanEdit}"
                           ToolTip.Tip="{Binding EditTip}" ToolTip.ShowOnDisabled="True">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Add" />
@@ -163,14 +168,14 @@
               </MenuFlyout>
             </DropDownButton.Flyout>
           </DropDownButton>
-          <Button x:Name="RenameButton" AutomationProperties.Name="{l:Tr common.actions.rename}" Classes="flat short" Command="{Binding RenameCommand}"
+          <Button x:Name="RenameButton" AutomationProperties.Name="{l:Tr common.actions.rename}" Classes="flat" Command="{Binding RenameCommand}"
                   ToolTip.Tip="{Binding RenameTip}" ToolTip.ShowOnDisabled="True">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Rename" />
               <TextBlock Text="{l:Tr common.actions.renameAsk}" />
             </StackPanel>
           </Button>
-          <Button x:Name="DeleteButton" AutomationProperties.Name="{l:Tr common.actions.delete}" Classes="flat short" Command="{Binding DeleteCommand}"
+          <Button x:Name="DeleteButton" AutomationProperties.Name="{l:Tr common.actions.delete}" Classes="flat" Command="{Binding DeleteCommand}"
                   ToolTip.Tip="{Binding DeleteTip}" ToolTip.ShowOnDisabled="True">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Delete" />
@@ -178,14 +183,14 @@
             </StackPanel>
           </Button>
           <Border Classes="separator" />
-          <Button x:Name="ConvertButton" AutomationProperties.Name="{l:Tr common.actions.convert}" Classes="flat short" Command="{Binding ConvertCommand}"
+          <Button x:Name="ConvertButton" AutomationProperties.Name="{l:Tr common.actions.convert}" Classes="flat" Command="{Binding ConvertCommand}"
                   ToolTip.Tip="{Binding ConvertTip}" ToolTip.ShowOnDisabled="True">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Sync" />
               <TextBlock Text="{l:Tr common.actions.convert}" />
             </StackPanel>
           </Button>
-          <Button x:Name="RescueButton" AutomationProperties.Name="{l:Tr common.actions.rescue}" Classes="flat short" Command="{Binding RescueCommand}"
+          <Button x:Name="RescueButton" AutomationProperties.Name="{l:Tr common.actions.rescue}" Classes="flat" Command="{Binding RescueCommand}"
                   IsVisible="{Binding IsDamaged}" ToolTip.Tip="{Binding RescueTip}" ToolTip.ShowOnDisabled="True">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Save" />
@@ -193,7 +198,7 @@
             </StackPanel>
           </Button>
           <Border Classes="separator" />
-          <Button x:Name="ArchiveAnalyzeButton" AutomationProperties.Name="{l:Tr ribbon.buttons.analyze}" Classes="flat short less" Command="{Binding AnalyzeCommand}"
+          <Button x:Name="ArchiveAnalyzeButton" AutomationProperties.Name="{l:Tr ribbon.buttons.analyze}" Classes="flat" Command="{Binding AnalyzeCommand}"
                   ToolTip.Tip="{l:Tr ribbon.tips.analyze}">
             <StackPanel Classes="label">
               <!-- FASymbol has no chart. -->
@@ -201,7 +206,7 @@
               <TextBlock Text="{l:Tr ribbon.buttons.analyze}" />
             </StackPanel>
           </Button>
-          <DropDownButton x:Name="ChecksumButton" Classes="flat short less" AutomationProperties.Name="{l:Tr common.labels.checksum}" IsEnabled="{Binding CanReadFile}"
+          <DropDownButton x:Name="ChecksumButton" Classes="flat" AutomationProperties.Name="{l:Tr common.labels.checksum}" IsEnabled="{Binding CanReadFile}"
                           ToolTip.Tip="{Binding ChecksumTip}" ToolTip.ShowOnDisabled="True">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Calculator" />
@@ -216,7 +221,7 @@
             <ui:FASymbolIcon Symbol="OpenLocal" FontSize="15" />
           </Button>
           <Border Classes="separator" />
-          <Button x:Name="CloseButton" AutomationProperties.Name="{l:Tr common.actions.closeArchive}" Classes="flat short" Command="{Binding CloseCommand}" ToolTip.Tip="{l:Tr ribbon.tips.closeArchive}">
+          <Button x:Name="CloseButton" AutomationProperties.Name="{l:Tr common.actions.closeArchive}" Classes="flat" Command="{Binding CloseCommand}" ToolTip.Tip="{l:Tr ribbon.tips.closeArchive}">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Dismiss" />
               <TextBlock Text="{l:Tr common.actions.closeArchive}" />

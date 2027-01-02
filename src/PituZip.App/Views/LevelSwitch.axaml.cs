@@ -6,18 +6,14 @@ using PituZip.Plugins;
 
 namespace PituZip.App.Views;
 
-/// <summary>The Less and More buttons at the top of a dialog. Each goes one <see cref="ControlLevel"/> down or up.</summary>
+/// <summary>The choice of a <see cref="ControlLevel"/> at the top of a dialog, with the same names as in the settings. It also sizes the dialog.</summary>
 public sealed partial class LevelSwitch : UserControl
 {
-    private ControlLevel _level;
-
     /// <summary>Creates the switch, set to <see cref="ControlLevel.Simple"/>.</summary>
     public LevelSwitch()
     {
         InitializeComponent();
-        LessButton.Click += (_, _) => Level--;
-        MoreButton.Click += (_, _) => Level++;
-        UpdateButtons();
+        Picker.LevelChanged += (_, _) => LevelChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Raised after another level was chosen.</summary>
@@ -26,16 +22,8 @@ public sealed partial class LevelSwitch : UserControl
     /// <summary>The chosen level.</summary>
     public ControlLevel Level
     {
-        get => _level;
-        set
-        {
-            if (_level != value && Enum.IsDefined(value))
-            {
-                _level = value;
-                UpdateButtons();
-                LevelChanged?.Invoke(this, EventArgs.Empty);
-            }
-        }
+        get => Picker.Level;
+        set => Picker.Level = value;
     }
 
     /// <summary>Columns for the fields of a dialog at a level.</summary>
@@ -60,13 +48,5 @@ public sealed partial class LevelSwitch : UserControl
         }
 
         dialog.Position = new PixelPoint(left, dialog.Position.Y);
-    }
-
-    private void UpdateButtons()
-    {
-        LessButton.IsEnabled = _level > ControlLevel.Simple;
-        MoreButton.IsEnabled = _level < ControlLevel.Professional;
-        ToolTip.SetTip(LessButton, _level == ControlLevel.Professional ? Tr.Get("levels.lessTip") : Tr.Get("levels.leastTip"));
-        ToolTip.SetTip(MoreButton, _level == ControlLevel.Simple ? Tr.Get("levels.moreTip") : Tr.Get("levels.mostTip"));
     }
 }

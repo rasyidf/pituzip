@@ -31,8 +31,9 @@ public sealed partial class SettingsDialog : Window
     /// <param name="page">The page to start on.</param>
     /// <param name="passwords">The saved passwords, if the app can save them.</param>
     /// <param name="integration">Talks to the system; null for the usual one.</param>
+    /// <param name="places">The places of the sidebar; null for those of this computer.</param>
     public SettingsDialog(AppSettings settings, PluginHost plugins, IDialogService dialogs, SettingsPage page, PasswordBook? passwords = null,
-        ISystemIntegration? integration = null) : this()
+        ISystemIntegration? integration = null, PlaceBook? places = null) : this()
     {
         DataContext = settings;
         ExtensionRegistry extensions = plugins.Extensions;
@@ -72,6 +73,9 @@ public sealed partial class SettingsDialog : Window
             };
             ColumnList.Children.Add(box);
         }
+
+        PlaceView.Show(places ?? new PlaceBook(settings, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)), dialogs);
+        _refresh.Add(PlaceView.Refresh);
 
         // A reset, or the menu, can change them while the dialog is open.
         _refresh.ForEach(r => r());

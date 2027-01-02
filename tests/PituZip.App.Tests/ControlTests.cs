@@ -245,8 +245,8 @@ public sealed class ControlTests : AppTestBase
 
         await ViewModel.OpenPathAsync(CreateZip("a.zip", ("a.txt", [1])));
         await ViewModel.AllChecksumsCommand.ExecuteAsync(null);
-        Assert.Contains("CRC-32: ", Dialogs.Copied);
-        Assert.Equal(all.Count, Dialogs.Copied!.Split('\n').Length);
+        Assert.Contains("CRC-32: ", Dialogs.Checksums!.Text);
+        Assert.Equal(all.Count, Dialogs.Checksums.Values.Count);
     }
 
     [Theory]

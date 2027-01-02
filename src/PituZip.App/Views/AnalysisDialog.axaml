@@ -6,11 +6,6 @@
         x:DataType="views:AnalysisView"
         Title="{l:Tr dialogs.analysis.title}" Width="820"
         Classes="dialog" WindowStartupLocation="CenterOwner">
-  <Window.Resources>
-    <DataTemplate x:Key="NumberHeader" x:DataType="x:String">
-      <TextBlock Text="{Binding}" HorizontalAlignment="Right" />
-    </DataTemplate>
-  </Window.Resources>
   <Window.Styles>
     <!-- In line with the title of the card. -->
     <Style Selector="DataGrid.table">
@@ -73,10 +68,11 @@
             <StackPanel Spacing="10">
               <TextBlock Classes="section" Text="{l:Tr dialogs.analysis.types.title}" />
               <Panel Width="148" Height="148">
-                <views:PieChart x:Name="TypeChart" Slices="{Binding TypeSlices}" AutomationProperties.Name="{l:Tr dialogs.analysis.types.chart}" />
+                <views:PieChart x:Name="TypeChart" Slices="{Binding TypeSlices}" AutomationProperties.Name="{l:Tr dialogs.analysis.types.title}" />
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
                   <TextBlock Text="{Binding Size}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                  <TextBlock Classes="caption" Text="{l:Tr dialogs.analysis.unpacked}" HorizontalAlignment="Center" />
+                  <TextBlock Classes="caption" Text="{l:Tr dialogs.analysis.unpacked}" HorizontalAlignment="Center" TextAlignment="Center"
+                             MaxWidth="92" TextWrapping="Wrap" />
                 </StackPanel>
               </Panel>
               <ItemsControl x:Name="TypeLegend" ItemsSource="{Binding TypeLegend}" />
@@ -112,7 +108,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{l:Tr dialogs.analysis.columns.rateTip}" SortMemberPath="Rate" Width="*">
+                <DataGridTemplateColumn Header="{l:Tr dialogs.analysis.columns.rate}" HeaderTemplate="{StaticResource NumberHeader}" SortMemberPath="Rate" Width="*">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="views:TypeRow">
                       <Grid ColumnDefinitions="*,48" ColumnSpacing="8" Margin="12,0" IsVisible="{Binding HasRate}">

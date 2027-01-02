@@ -48,12 +48,12 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
 
     /// <summary>How much of everything is done.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Summary), nameof(TotalText))]
+    [NotifyPropertyChangedFor(nameof(Summary), nameof(TotalText), nameof(FactsText))]
     public partial double TotalPercent { get; private set; }
 
     /// <summary>True if it is not known how far this is.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Summary), nameof(TotalText))]
+    [NotifyPropertyChangedFor(nameof(Summary), nameof(TotalText), nameof(FactsText))]
     public partial bool IsTotalUnknown { get; private set; } = true;
 
     /// <summary>True if the progress is in bytes. Otherwise it is a number of files, with no progress in a file and no speed.</summary>
@@ -70,10 +70,12 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
 
     /// <summary>Estimated time to the end, or a dash if there is no estimate.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FactsText))]
     public partial string RemainingText { get; private set; } = "–";
 
     /// <summary>Bytes per second, or a dash while it is unknown.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FactsText))]
     public partial string SpeedText { get; private set; } = "–";
 
     /// <summary>True from the first step to shortly after the last one.</summary>
@@ -90,17 +92,32 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
     [NotifyPropertyChangedFor(nameof(CanOpenWindow))]
     public partial bool IsWindowOpen { get; set; }
 
+    /// <summary>True while the window stays open after the work, to show the result.</summary>
+    [ObservableProperty]
+    public partial bool IsDone { get; private set; }
+
+    /// <summary>What was done, while <see cref="IsDone"/>.</summary>
+    [ObservableProperty]
+    public partial string DoneText { get; private set; } = string.Empty;
+
+    /// <summary>Gives the text for the window to stay open with, or null if it should close when the work is done.</summary>
+    internal Func<string?>? Result { get; init; }
+
+    /// <summary>True if the work rests now and then, so that other apps stay fast. It is for the running work only.</summary>
+    [ObservableProperty]
+    public partial bool IsGentle { get; set; }
+
     /// <summary>True if there is a window to open that is not open.</summary>
     public bool CanOpenWindow => IsLong && !IsWindowOpen;
 
     /// <summary>True while the user holds the work.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Summary), nameof(PauseLabel), nameof(StateText))]
+    [NotifyPropertyChangedFor(nameof(Summary), nameof(PauseLabel), nameof(StateText), nameof(FactsText))]
     public partial bool IsPaused { get; private set; }
 
     /// <summary>Why the connection to a server was lost, or null if it was not.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Summary), nameof(StateText), nameof(IsLost), nameof(CanPause))]
+    [NotifyPropertyChangedFor(nameof(Summary), nameof(StateText), nameof(FactsText), nameof(IsLost), nameof(CanPause))]
     public partial string? LossReason { get; private set; }
 
     /// <summary>True while the work waits for the user to try the connection again.</summary>
@@ -125,6 +142,15 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
     /// <summary>Percentage of everything as text.</summary>
     public string TotalText => IsTotalUnknown ? string.Empty : Percent(TotalPercent);
 
+    /// <summary>Percentage, speed and time left as one line for the status bar, without those that are unknown.</summary>
+    public string FactsText => string.Join(" · ", new[]
+    {
+        TotalText,
+        StateText,
+        SpeedText == "–" ? string.Empty : SpeedText,
+        RemainingText == "–" ? string.Empty : Tr.Get("progress.remaining.left", RemainingText),
+    }.Where(t => t.Length > 0));
+
     /// <summary>One line for the menu bar.</summary>
     public string Summary => IsLost ? $"{StateText}  {Heading}" : (IsPaused, IsTotalUnknown) switch
     {
@@ -141,6 +167,11 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
     {
         CountsBytes = countsBytes;
         _step++;
+        if (IsDone)
+        {
+            IsWindowOpen = false;
+        }
+
         if (!IsActive)
         {
             _started = time.GetTimestamp();
@@ -200,7 +231,7 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
         if (!IsLong && elapsed >= WindowDelay)
         {
             IsLong = true;
-            IsWindowOpen = openWindow;
+            IsWindowOpen |= openWindow;
         }
     }
 
@@ -250,21 +281,37 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
     internal void ShowCancelling() => Heading = Tr.Get("status.cancelling");
 
     /// <summary>Ends a step. If no other one follows soon, the work is done.</summary>
-    internal async Task EndAsync()
+    /// <param name="completed">False if it failed or was stopped. There is no result to show then.</param>
+    internal async Task EndAsync(bool completed = true)
     {
         int step = _step;
         await Task.Delay(GapBetweenSteps);
         if (step == _step)
         {
-            Finish();
+            Finish(completed);
         }
     }
 
-    private void Finish()
+    partial void OnIsWindowOpenChanged(bool value) => IsDone &= value;
+
+    private void Finish(bool completed)
     {
         IsPaused = false;
         LossReason = null;
-        IsWindowOpen = false;
+        IsGentle = false;
+        if (completed && IsWindowOpen && !IsInBackground && Result?.Invoke() is { } text)
+        {
+            DoneText = text;
+            SizeText = string.Empty;
+            TotalPercent = 100;
+            IsTotalUnknown = false;
+            IsDone = true;
+        }
+        else
+        {
+            IsWindowOpen = false;
+        }
+
         IsLong = false;
         IsActive = false;
         IsInBackground = false;

@@ -3,6 +3,53 @@
 What changed in each version of PituZip, newest first. The files are on the
 [releases page](https://github.com/rasyidf/pituzip/releases).
 
+## 0.6.0 (not released yet)
+
+A clearer window: sidebars you can resize and arrange, a path you can type, and more control over long work.
+
+### New
+
+- Drag the gaps beside the list to change the width of the sidebars. Double-click a gap for the usual width
+- Places and Recent in the sidebar open and close with a click on their heading, and the line between them moves
+- Manage the places: hide them, change their order and add your own folders, with the … menu, a right-click or the settings.
+  Each system has its own: iCloud Drive and volumes on a Mac, OneDrive and drives with their names on Windows, and the folders
+  of the desktop and mounted disks on Linux
+- The path above the list can be typed. Click beside it, or press ⇧⌘G (Ctrl+Shift+G). It takes folders, files, archives and
+  folders inside archives
+- The status bar shows the percentage, the speed and the time left. Click the bar to open the progress window
+- In the progress window, Gentle takes short rests so that other apps stay fast, Less hides everything but the total, and the
+  window can stay open with the result when the work is done
+
+### Changed
+
+- Checksums are in a table, with a button to copy each one. Paste a published checksum below it to see if it is the same
+- The details sidebar has groups, a bar for the compression, and buttons to copy paths
+- The question before a file is replaced compares the file on disk and the one in the archive in a table, with the whole path
+  below it. Lists of problems can be copied
+- The dialogs for compressing and extracting have Simple, Advanced and Professional at the top, as in the settings, in place of
+  Less and More
+- The progress window shows the total first. Paused or Connection lost is beside the title, and Try again is beside the reason
+- Buttons that lose something for good, such as Delete, are red, and Enter chooses Cancel there
+- Selected rows are marked over their whole width, also for the keyboard. Sizes are at the right
+- The commands in the explorer lose their labels one after another in a narrow window, not all at once
+- Long paths in the details sidebar are on one line, with a button for all of it
+- While you drag files in, the places to drop say what happens: Open as archive, or Add to the open one
+- The analysis says what its percentages are of
+- Tabs, choices, switched-on buttons and the keyboard focus look different from each other
+- The settings have headings, and the list of saved passwords says why it is empty
+- The start page has Open archive…, Open from link… and Create archive…
+- A house in front of the tabs leads to the start page, and the row below the tabs no longer changes its height
+- On Windows and Linux, Settings…, About and Exit are in the menu itself, no longer inside File and Help
+- For plugins: `ListColumn.IsNumber` puts a column at the right
+
+### Fixed
+
+- The buttons to remove recent archives no longer touch the scroll bar
+- Properties… in the details sidebar was off until the first work was done
+- A typed name such as photos.7z no longer becomes photos.7z.7z if you choose the format after it
+- The places find Desktop, Documents and Downloads in every language of PituZip
+- Some labels in Properties were always in English, and so were the themes and levels in the menu
+
 ## 0.5.0 (2 January 2027)
 
 Opens archives from links, looks for text inside archives, and saves what is whole in a damaged one.

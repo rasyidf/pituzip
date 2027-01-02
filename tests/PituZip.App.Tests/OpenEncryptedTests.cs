@@ -109,8 +109,8 @@ public sealed class OpenEncryptedTests : AppTestBase
         await _app.CopyPathCommand.ExecuteAsync(null);
         Assert.Equal(path, Dialogs.Copied);
         await _app.ChecksumCommand.ExecuteAsync(null);
-        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path))), Dialogs.Copied);
-        Assert.StartsWith("photos.zip.fake", Dialogs.Confirmations[^1]);
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path))), Dialogs.Checksums!.Text);
+        Assert.Equal("photos.zip.fake", Dialogs.Checksums.FileName);
 
         await _app.CloseCommand.ExecuteAsync(null);
         Assert.Empty(Leftovers());

@@ -39,7 +39,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         _passwords = passwords;
         Start = start;
         Settings = settings;
-        Progress = new ProgressViewModel(time ?? TimeProvider.System);
+        Progress = new ProgressViewModel(time ?? TimeProvider.System) { Result = () => Settings.KeepProgressWindow && !_disposed ? Status : null };
         Extensions = extensions ?? ExtensionRegistry.CreateBuiltIn();
         _encryptionExtensions = [.. Extensions.Encryptions.Select(e => TryRead(() => e.Extension)).OfType<string>().Where(e => e.Length > 0)];
         start.EncryptionExtensions = _encryptionExtensions;
@@ -118,7 +118,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         nameof(TestCommand), nameof(TestProgramCommand), nameof(CancelCommand), nameof(TogglePauseCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
         nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
         nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand), nameof(ShowPropertiesCommand),
-        nameof(CompressQuicklyCommand), nameof(CompressWithPresetCommand), nameof(ConvertCommand), nameof(EditCommentCommand), nameof(RescueCommand), nameof(SearchInFilesCommand))]
+        nameof(CompressQuicklyCommand), nameof(CompressWithPresetCommand), nameof(EditAddressCommand), nameof(GoToAddressCommand), nameof(ConvertCommand), nameof(EditCommentCommand), nameof(RescueCommand), nameof(SearchInFilesCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
@@ -695,7 +695,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private async Task<bool> RunAsync(string status, Action<IProgress<OperationProgress>, CancellationToken> work, bool countsBytes = true)
     {
         using var cancellation = new CancellationTokenSource();
-        var progress = new LatestProgress(_gate, cancellation.Token);
+        var progress = new LatestProgress(_gate, () => Progress.IsGentle, cancellation.Token);
         _lossReason = null;
         _cancellation = cancellation;
         status = _batch?.Prefix + status;
@@ -704,6 +704,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         IsProgressUnknown = true;
         Progress.Begin(status, countsBytes);
         IsBusy = true;
+        IsEditingAddress = false;
+        bool completed = false;
         string error;
         try
         {
@@ -728,7 +730,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             }
 
             await task;
-            return true;
+            return completed = true;
         }
         catch (OperationCanceledException)
         {
@@ -755,7 +757,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             Progress.ShowLoss(null, openWindow: false);
             Resume();
             IsBusy = false;
-            _ = Progress.EndAsync();
+            _ = Progress.EndAsync(completed);
         }
 
         await ReportAsync(Tr.Get("errors.title"), error);
@@ -881,9 +883,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private static string CountArchives(int count) => Tr.Count("common.count.archives", count);
 
     /// <param name="gate">Closed while the user holds the work.</param>
+    /// <param name="isGentle">Tells whether to rest now and then.</param>
     /// <param name="cancellationToken">Ends the waiting.</param>
-    private sealed class LatestProgress(ManualResetEventSlim gate, CancellationToken cancellationToken) : IProgress<OperationProgress>
+    private sealed class LatestProgress(ManualResetEventSlim gate, Func<bool> isGentle, CancellationToken cancellationToken) : IProgress<OperationProgress>
     {
+        // Of each of these periods, gentle work rests in the second half. All threads rest together, so the processor is free then.
+        private const int Period = 200;
+
         private readonly Lock _lock = new();
         private OperationProgress _value;
 
@@ -900,6 +906,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             try
             {
                 gate.Wait(cancellationToken);
+                if (isGentle() && (int)(Environment.TickCount64 % Period) is >= Period / 2 and var passed)
+                {
+                    cancellationToken.WaitHandle.WaitOne(Period - passed);
+                }
             }
             catch (OperationCanceledException)
             {

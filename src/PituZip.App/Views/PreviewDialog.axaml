@@ -36,17 +36,18 @@
           <ToggleButton x:Name="FitButton" Classes="flat" Content="{l:Tr dialogs.preview.buttons.fit}" Click="OnFit" MinWidth="0" ToolTip.Tip="{l:Tr dialogs.preview.tips.fit}" />
           <Border Classes="separator" />
         </StackPanel>
-        <TextBlock x:Name="InfoText" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="4,0,12,0" />
+        <TextBlock x:Name="InfoText" Classes="caption" VerticalAlignment="Center" MaxLines="1" TextWrapping="NoWrap"
+                   TextTrimming="CharacterEllipsis" Margin="4,0,12,0" />
       </DockPanel>
     </Border>
     <ProgressBar x:Name="LoadingBar" DockPanel.Dock="Top" IsIndeterminate="True" Height="2" MinHeight="2" IsVisible="False" AutomationProperties.Name="{l:Tr dialogs.preview.reading}" />
     <Panel>
-      <ListBox x:Name="LineList" SelectionMode="Multiple" Background="Transparent" AutomationProperties.Name="{l:Tr dialogs.preview.labels.text}"
+      <ListBox x:Name="LineList" SelectionMode="Multiple" Background="Transparent" Padding="0,12" AutomationProperties.Name="{l:Tr dialogs.preview.labels.text}"
                ScrollViewer.HorizontalScrollBarVisibility="Auto">
         <ListBox.Styles>
           <Style Selector="ListBoxItem">
             <Setter Property="MinHeight" Value="18" />
-            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Padding" Value="20,0" />
             <Setter Property="Margin" Value="0" />
           </Style>
         </ListBox.Styles>
@@ -63,7 +64,8 @@
                 AutomationProperties.Name="{l:Tr dialogs.preview.labels.files}">
         <DataGrid.Columns>
           <DataGridTextColumn Header="{l:Tr common.labels.name}" Binding="{Binding FullPath, DataType=m:ArchiveNode}" Width="*" MinWidth="160" />
-          <DataGridTextColumn Header="{l:Tr common.labels.size}" Binding="{Binding SizeText, DataType=m:ArchiveNode}" SortMemberPath="Size" Width="100" />
+          <DataGridTextColumn Header="{l:Tr common.labels.size}" HeaderTemplate="{StaticResource NumberHeader}" CellStyleClasses="number"
+                              Binding="{Binding SizeText, DataType=m:ArchiveNode}" SortMemberPath="Size" Width="100" />
           <DataGridTextColumn Header="{l:Tr common.labels.modified}" Binding="{Binding ModifiedText, DataType=m:ArchiveNode}" SortMemberPath="ModifiedUtc" Width="150" />
         </DataGrid.Columns>
       </DataGrid>

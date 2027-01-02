@@ -133,6 +133,10 @@
       "unpackedSize": "Größe entpackt"
     },
     "panelError": "Dieser Bereich funktioniert nicht.",
+    "ratioTip": "Gepackte Größe im Vergleich zur ursprünglichen",
+    "tips": {
+      "fullPath": "Ganzen Pfad anzeigen"
+    },
     "title": "Details",
     "values": {
       "bytes": "{0} ({1:N0} Bytes)",
@@ -148,31 +152,30 @@
       "columns": {
         "compressed": "Komprimiert",
         "files": "Dateien",
-        "rateTip": "Anteil an der Originalgröße",
+        "rate": "Komprimierte Größe in % des Originals",
         "type": "Typ"
       },
       "largest": "Größte Dateien",
       "rate": {
         "compressed": "Komprimiert",
         "estimatedNote": "Aus Stichproben der Dateien geschätzt, für eine zip-Datei mit normaler Komprimierung. Eine 7z-Datei ist oft kleiner.",
-        "estimatedTitle": "Komprimierungsrate (für zip geschätzt)",
+        "estimatedTitle": "Komprimierte Größe in % des Originals (für zip geschätzt)",
         "ofOriginal": "des Originals",
         "saved": "Gespart",
         "solidNote": "Dieses Archiv komprimiert Dateien zusammen, daher ist nur die Rate des ganzen Archivs bekannt.",
-        "summary": "Komprimierungsrate: {0} {1}",
-        "title": "Komprimierungsrate",
+        "summary": "Komprimierte Größe: {0} {1}",
+        "title": "Komprimierte Größe in % des Originals",
         "unknown": "nicht bekannt"
       },
       "title": "Analyse",
       "types": {
         "byType": "Nach Dateiart",
-        "chart": "Anteil jeder Dateiart",
         "list": "Dateiarten",
         "noExtension": "Ohne Endung",
         "other": "Andere",
-        "title": "Was den Platz belegt"
+        "title": "Anteil jeder Dateiart an der entpackten Gesamtgröße"
       },
-      "unpacked": "entpackt"
+      "unpacked": "entpackt insgesamt"
     },
     "checksum": {
       "check": {
@@ -182,14 +185,21 @@
         "someMatch": "{0}/{1} stimmen mit {2} überein. Probleme:",
         "title": "Dateien prüfen"
       },
+      "comparePlaceholder": "Veröffentlichte Prüfsumme einfügen",
       "create": {
         "selectSome": "Wählen Sie zuerst eine oder mehrere Dateien aus.",
         "title": "Prüfsummendatei erstellen"
       },
+      "labels": {
+        "algorithm": "Verfahren",
+        "compare": "Vergleichen mit"
+      },
       "results": {
         "different": "anderer Inhalt, also geändert oder beschädigt",
         "missing": "nicht gefunden",
+        "noneSame": "Keine davon ist gleich.",
         "outside": "in einem anderen Ordner, nicht geprüft",
+        "same": "Gleich wie {0}.",
         "unknown": "unbekannte Art von Prüfsumme, nicht geprüft"
       },
       "selectOne": "Wählen Sie zuerst eine Datei aus.",
@@ -368,12 +378,16 @@
         "keepExisting": "Vorhandene behalten",
         "stop": "Stopp"
       },
+      "folder": "Ordner: {0}",
       "forAll": "Bei allen anderen Dateien genauso",
       "labels": {
-        "existing": "Vorhanden",
+        "existing": "Auf Datenträger",
         "inArchive": "Im Archiv"
       },
       "tips": {
+        "keepBoth": "Die Datei aus dem Archiv unter einem anderen Namen entpacken",
+        "keepExisting": "Die Datei auf dem Datenträger bleibt, die andere wird nicht entpackt",
+        "replace": "Die Datei auf dem Datenträger durch die aus dem Archiv ersetzen",
         "stop": "Entpacken beenden. Fertige Dateien bleiben"
       },
       "title": "Datei existiert bereits"
@@ -709,9 +723,6 @@
   "levels": {
     "advanced": "Erweitert",
     "leastTip": "Nur das Nötige anzeigen",
-    "less": "Weniger",
-    "lessTip": "Weniger Auswahl anzeigen",
-    "more": "Mehr",
     "moreTip": "Mehr Auswahl anzeigen",
     "mostTip": "Alle Optionen anzeigen",
     "professional": "Professionell",
@@ -750,12 +761,10 @@
       "showInFinder": "Im Finder zeigen",
       "title": "Datei"
     },
-    "help": {
-      "title": "Hilfe"
-    },
     "view": {
       "details": "Seitenleiste „Details“",
       "dialogControls": "Optionen in Dialogen",
+      "goToFolder": "Gehe zum Ordner…",
       "hiddenFiles": "Versteckte Dateien",
       "places": "Seitenleiste „Orte“",
       "plugins": "Plugins…",
@@ -772,6 +781,12 @@
   },
   "pages": {
     "explorer": {
+      "address": {
+        "edit": "Pfad bearbeiten",
+        "hint": "Pfad eines Ordners, einer Datei oder eines Archivs",
+        "label": "Pfad",
+        "notFound": "Dort wurde nichts gefunden"
+      },
       "drop": {
         "addTo": "Zu {0} hinzufügen",
         "create": "Neues Archiv erstellen"
@@ -806,15 +821,15 @@
       },
       "tips": {
         "openProgress": "Fortschrittsfenster öffnen",
+        "resize": "Ziehen, um die Breite zu ändern. Doppelklick für die übliche.",
         "up": "Einen Ordner nach oben"
       }
     },
     "start": {
       "buttons": {
-        "create": "Neues Archiv",
-        "link": "Von einem Link",
+        "create": "Archiv erstellen…",
         "open": "Archiv öffnen…",
-        "showOpen": "Anzeigen"
+        "showOpen": "Archiv anzeigen"
       },
       "descriptions": {
         "create": "Dateien oder Ordner komprimieren",
@@ -848,12 +863,24 @@
     }
   },
   "places": {
+    "actions": {
+      "add": "Ordner hinzufügen…",
+      "addThis": "Diesen Ordner hinzufügen",
+      "down": "Nach unten",
+      "hide": "Ausblenden",
+      "manage": "Orte verwalten…",
+      "up": "Nach oben"
+    },
     "computer": "Computer",
     "desktop": "Schreibtisch",
-    "disks": "Laufwerke",
     "documents": "Dokumente",
     "downloads": "Downloads",
     "home": "Benutzerordner",
+    "tips": {
+      "more": "Orte hinzufügen und verwalten",
+      "resize": "Ziehen, um die Höhe zu ändern. Doppelklick für die übliche.",
+      "show": "In der Seitenleiste anzeigen"
+    },
     "title": "Orte"
   },
   "presets": {
@@ -913,26 +940,32 @@
     "buttons": {
       "background": "Im Hintergrund ausführen",
       "continue": "Fortsetzen",
+      "less": "Weniger",
+      "more": "Mehr",
       "pause": "Pause",
       "tryAgain": "Erneut versuchen"
     },
     "labels": {
       "currentFile": "Aktuelle Datei",
       "elapsed": "Vergangen",
+      "keepOpen": "Dieses Fenster danach offen lassen",
       "kept": "Was fertig ist, bleibt erhalten. „Erneut versuchen“ macht dort weiter, wo es aufgehört hat.",
       "remaining": "Verbleibend, etwa",
       "speed": "Geschwindigkeit",
-      "total": "Gesamt"
+      "total": "Gesamt",
+      "work": "Arbeiten mit"
     },
     "remaining": {
       "fewSeconds": "wenige Sekunden",
       "hour": "1 Stunde",
       "hours": "{0} Stunden",
+      "left": "noch {0}",
       "minute": "1 Minute",
       "minutes": "{0:N0} Minuten",
       "seconds": "{0:N0} Sekunden"
     },
     "states": {
+      "done": "Fertig",
       "lost": "Verbindung verloren",
       "paused": "Pausiert",
       "pausedAt": "Pausiert bei {0}: {1}",
@@ -940,9 +973,15 @@
     },
     "tips": {
       "background": "PituZip ausblenden und weitermachen. Das Symbol in der Menüleiste zeigt, wie weit es ist.",
+      "full": "Die ganze Leistung des Computers nutzen",
+      "gentle": "Kurze Pausen machen, damit andere Apps schnell bleiben. Das dauert länger.",
       "pause": "Arbeit anhalten und den Prozessor freigeben. Was fertig ist, bleibt erhalten."
     },
-    "title": "Fortschritt"
+    "title": "Fortschritt",
+    "work": {
+      "full": "Voller Leistung",
+      "gentle": "Rücksicht"
+    }
   },
   "recent": {
     "buttons": {
@@ -1010,7 +1049,7 @@
       "rescue": "Die noch heilen Dateien dieses beschädigten Archivs in ein neues daneben schreiben. Das beschädigte bleibt",
       "showInFileManager": "Im Dateimanager anzeigen",
       "showItemsAs": "Wie Archive aufgelistet werden",
-      "start": "Öffnen, komprimieren und letzte Archive",
+      "start": "Startseite: Öffnen, komprimieren und letzte Archive",
       "statusBar": "Die Leiste unten mit Angaben und Fortschritt",
       "test": "Prüfen, ob die Daten unversehrt sind, ohne sie zu entpacken"
     }
@@ -1072,6 +1111,7 @@
       "hiddenFiles": {
         "description": "Auch versteckte Dateien in Ordnern auf dem Laufwerk auflisten."
       },
+      "placeList": "Wählen Sie, was die Seitenleiste zeigt und in welcher Reihenfolge. Neue Laufwerke kommen zuletzt.",
       "places": {
         "description": "Häufige Ordner und letzte Archive, links.",
         "title": "Seitenleiste „Orte“"
@@ -1101,6 +1141,13 @@
       "controls": {
         "description": "Wie viel Sie beim Erstellen und Entpacken einstellen können.",
         "title": "Optionen in Dialogen"
+      },
+      "groups": {
+        "work": "Erstellen und Entpacken"
+      },
+      "keepProgress": {
+        "description": "Zeigt dort das Ergebnis, bis Sie es schließen.",
+        "title": "Fortschrittsfenster danach offen lassen"
       },
       "progressWindow": {
         "description": "Öffnet sich bei Arbeiten, die länger als eine Sekunde dauern. Ohne das Fenster zeigt die Statusleiste den Fortschritt.",
@@ -1152,8 +1199,12 @@
         "retry": "Erneut versuchen",
         "show": "Anzeigen"
       },
-      "empty": "Es sind keine Passwörter gespeichert.",
       "namesTip": "* steht für beliebige Zeichen und ? für eines. Trennen Sie mehrere Namen mit Semikolon.",
+      "none": {
+        "off": "Das Speichern ist ausgeschaltet, und es sind keine Passwörter gespeichert. Schalten Sie „Passwörter speichern“ ein, um eines hinzuzufügen.",
+        "on": "Noch keine gespeicherten Passwörter. Fügen Sie oben eines hinzu, oder speichern Sie eines, wenn PituZip danach fragt."
+      },
+      "notUsed": "Das Speichern ist ausgeschaltet. Diese bleiben gespeichert, werden aber nicht verwendet.",
       "save": {
         "description": "PituZip probiert dann die Passwörter, die zum Namen eines Archivs passen, bevor es fragt. Sie liegen hier: {0}. Wenn Sie dies ausschalten, bleiben die unten gespeicherten erhalten, werden aber nicht verwendet.",
         "title": "Passwörter speichern"
@@ -1204,7 +1255,8 @@
       "always": "Immer",
       "ask": "Jedes Mal fragen",
       "never": "Nie"
-    }
+    },
+    "whenDone": "Wenn fertig"
   },
   "status": {
     "archiveInTrash": "{0}. Vollständig Entpacktes liegt im Papierkorb",

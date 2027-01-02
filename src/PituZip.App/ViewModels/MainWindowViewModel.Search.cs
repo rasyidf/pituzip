@@ -171,11 +171,7 @@ public sealed partial class MainWindowViewModel
         }
 
         Status = previousStatus;
-        string text = values is [var value] ? value : string.Join(Environment.NewLine, algorithms.Zip(values, (a, v) => $"{a.Name}: {v}"));
-        if (await _dialogs.ConfirmAsync(title, $"{name}\n\n{text}", Tr.Get("common.actions.copy")))
-        {
-            await _dialogs.CopyTextAsync(text);
-        }
+        await _dialogs.ShowChecksumsAsync(title, new ChecksumTable(name, [.. algorithms.Zip(values, (a, v) => new ChecksumValue(a.Name, v))]));
     }
 
     /// <summary>Writes the SHA-256 checksums of the open archive or the selected files to a file next to them.</summary>

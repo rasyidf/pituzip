@@ -8,23 +8,30 @@
              x:Class="PituZip.App.Views.RecentList"
              x:DataType="vm:MainWindowViewModel">
   <DockPanel>
-    <DockPanel DockPanel.Dock="Top" Margin="10,0,4,4" MinHeight="24">
-      <Button x:Name="ClearRecentButton" DockPanel.Dock="Right" Classes="flat" Content="{l:Tr recent.buttons.clear}" FontSize="11" Padding="6,1"
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,4,4" MinHeight="24">
+      <TextBlock x:Name="TitleText" Classes="section" Text="{l:Tr recent.title}" Margin="10,0" VerticalAlignment="Center" />
+      <Button x:Name="Toggle" Classes="flat heading" IsVisible="False" Click="OnToggle" AutomationProperties.Name="{l:Tr recent.title}">
+        <DockPanel HorizontalSpacing="6">
+          <ui:FASymbolIcon x:Name="Arrow" DockPanel.Dock="Left" Symbol="ChevronDown" />
+          <TextBlock Classes="section" Text="{l:Tr recent.title}" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+      </Button>
+      <Button x:Name="ClearRecentButton" Grid.Column="1" Classes="flat" Content="{l:Tr recent.buttons.clear}" FontSize="11" Padding="6,1" MinHeight="24"
               Command="{Binding Start.ClearRecentCommand}" IsVisible="{Binding Start.HasRecent}" ToolTip.Tip="{l:Tr recent.tips.clear}" />
-      <TextBlock Classes="section" Text="{l:Tr recent.title}" VerticalAlignment="Center" />
-    </DockPanel>
-    <Panel>
+    </Grid>
+    <Panel x:Name="Body">
       <TextBlock Classes="caption" Text="{l:Tr recent.empty}" Margin="10,2" TextWrapping="Wrap"
                  VerticalAlignment="Top" IsVisible="{Binding !Start.HasRecent}" />
       <ScrollViewer>
-        <ItemsControl x:Name="List" ItemsSource="{Binding Start.Recent}">
+        <!-- Room for the scroll bar, which lies over the content, and below the last line. -->
+        <ItemsControl x:Name="List" ItemsSource="{Binding Start.Recent}" Margin="0,0,20,12">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="m:RecentArchive">
-              <!-- Room for the scroll bar, which lies over the content. -->
-              <Grid ColumnDefinitions="*,Auto" Margin="0,0,14,0">
-                <Button Classes="flat" Padding="10,5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+              <!-- The whole line opens the archive. The button to remove it lies on top, and is a stop of its own for the Tab key. -->
+              <Panel Background="Transparent" ContextRequested="OnContextRequested">
+                <Button x:Name="OpenRow" Classes="flat row" Padding="10,5,40,5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                         Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}"
-                        CommandParameter="{Binding}" ToolTip.Tip="{Binding Path}">
+                        CommandParameter="{Binding}" ToolTip.Tip="{Binding Path}" AutomationProperties.Name="{Binding Name}">
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                     <views:ItemIcon Kind="Archive" FileName="{Binding Name}" VerticalAlignment="Center" />
                     <StackPanel Grid.Column="1">
@@ -33,12 +40,12 @@
                     </StackPanel>
                   </Grid>
                 </Button>
-                <Button Grid.Column="1" Classes="flat icon small" CommandParameter="{Binding}"
+                <Button x:Name="RemoveRow" Classes="flat icon small" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" CommandParameter="{Binding}"
                         Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Start.RemoveRecentCommand}"
                         ToolTip.Tip="{l:Tr recent.tips.remove}" AutomationProperties.Name="{l:Tr recent.tips.remove}">
                   <ui:FASymbolIcon Symbol="Dismiss" FontSize="11" />
                 </Button>
-              </Grid>
+              </Panel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>

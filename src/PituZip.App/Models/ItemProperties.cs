@@ -41,7 +41,7 @@ public sealed record ItemProperties(string Name, string Kind, FileKind FileKind,
         int encrypted = files.Count(f => f.IsEncrypted);
         return Create(details,
             new PropertyGroup(Tr.Get("dialogs.properties.groups.archive"), Take(details, Tr.Get("details.labels.location"), Tr.Get("details.labels.inside"), Tr.Get("details.labels.archiveSize"), Tr.Get("common.labels.modified"), Tr.Get("details.labels.editing"))),
-            new PropertyGroup(Tr.Get("dialogs.properties.groups.content"), [.. Take(details, Tr.Get("details.labels.contains"), "Unpacked size"), .. ItemDetails.CreateRows(
+            new PropertyGroup(Tr.Get("dialogs.properties.groups.content"), [.. Take(details, Tr.Get("details.labels.contains"), Tr.Get("details.labels.unpackedSize")), .. ItemDetails.CreateRows(
                 (Tr.Get("dialogs.properties.labels.largestFile"), largest is null ? null : $"{largest.FullPath} ({ArchiveNode.FormatSize(largest.Size)})"),
                 (Tr.Get("dialogs.properties.labels.oldestFile"), dates.Length == 0 ? null : ItemDetails.Time(dates[0])),
                 (Tr.Get("dialogs.properties.labels.newestFile"), dates.Length == 0 ? null : ItemDetails.Time(dates[^1])))]),
@@ -53,7 +53,7 @@ public sealed record ItemProperties(string Name, string Kind, FileKind FileKind,
     /// <summary>Describes items in an archive.</summary>
     /// <param name="details">What the sidebar says about them.</param>
     public static ItemProperties OfItems(ItemDetails details) => Create(details,
-        new PropertyGroup(Tr.Get("common.groups.general"), Take(details, Tr.Get("details.labels.path"), Tr.Get("details.labels.contains"), "Size", Tr.Get("common.labels.modified"), Tr.Get("common.labels.permissions"))),
+        new PropertyGroup(Tr.Get("common.groups.general"), Take(details, Tr.Get("details.labels.path"), Tr.Get("details.labels.contains"), Tr.Get("common.labels.size"), Tr.Get("common.labels.modified"), Tr.Get("common.labels.permissions"))),
         new PropertyGroup(Tr.Get("dialogs.properties.groups.compression"), Take(details, Tr.Get("details.labels.packedSize"), Tr.Get("details.labels.ratio"), Tr.Get("common.labels.method"))),
         new PropertyGroup(Tr.Get("common.groups.protection"), Take(details, "CRC-32", Tr.Get("common.labels.encryption"))));
 
@@ -85,19 +85,8 @@ public sealed record ItemProperties(string Name, string Kind, FileKind FileKind,
                 (Tr.Get("dialogs.properties.labels.linkTo"), info.LinkTarget))));
     }
 
-    private static ItemProperties Create(ItemDetails details, params ReadOnlySpan<PropertyGroup> groups)
-    {
-        var filled = new List<PropertyGroup>();
-        foreach (PropertyGroup group in groups)
-        {
-            if (group.Rows.Count > 0)
-            {
-                filled.Add(group);
-            }
-        }
-
-        return new ItemProperties(details.Name, details.Kind, details.FileKind, filled) { Comment = details.Comment };
-    }
+    private static ItemProperties Create(ItemDetails details, params ReadOnlySpan<PropertyGroup> groups) =>
+        new(details.Name, details.Kind, details.FileKind, ItemDetails.CreateGroups(groups)) { Comment = details.Comment };
 
     private static DetailRow[] Take(ItemDetails details, params string[] labels) =>
         [.. labels.Select(l => details.Rows.FirstOrDefault(r => r.Label == l)).OfType<DetailRow>()];

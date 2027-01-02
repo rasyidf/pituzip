@@ -12,7 +12,10 @@
       </StackPanel>
     </Border>
     <StackPanel Margin="20" Spacing="12">
-      <TextBox x:Name="LinkBox" PlaceholderText="https://" AutomationProperties.Name="{l:Tr dialogs.link.label}" />
+      <StackPanel Classes="field">
+        <TextBlock Text="{l:Tr dialogs.link.label}" />
+        <TextBox x:Name="LinkBox" PlaceholderText="https://" AutomationProperties.Name="{l:Tr dialogs.link.label}" />
+      </StackPanel>
       <TextBlock x:Name="Problem" Classes="error" Text="{l:Tr errors.links.notALink}" TextWrapping="Wrap" IsVisible="False" />
       <TextBlock x:Name="Unprotected" Text="{l:Tr dialogs.link.unprotected}" TextWrapping="Wrap" IsVisible="False" />
       <TextBlock Classes="caption" Text="{l:Tr dialogs.link.note}" TextWrapping="Wrap" />

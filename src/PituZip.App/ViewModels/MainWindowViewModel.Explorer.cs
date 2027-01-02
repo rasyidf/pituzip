@@ -14,7 +14,7 @@ public sealed partial class MainWindowViewModel
         nameof(ExtractHereLabel), nameof(TestHereLabel), nameof(IsStatusVisible), nameof(StatusText), nameof(StatusFacts), nameof(IsDamaged), nameof(IsProgramShown), nameof(RenameTip), nameof(DeleteTip), nameof(ConvertTip), nameof(RescueTip))]
     [NotifyCanExecuteChangedFor(nameof(GoUpCommand), nameof(ExtractHereCommand), nameof(TestHereCommand), nameof(ExtractCommand),
         nameof(TestCommand), nameof(TestProgramCommand), nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
-        nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand),
+        nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand), nameof(ShowPropertiesCommand),
         nameof(ConvertCommand), nameof(EditCommentCommand), nameof(RescueCommand), nameof(SearchInFilesCommand))]
     public partial bool IsExplorer { get; private set; }
 

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
@@ -40,6 +41,8 @@ public sealed partial class MainWindow : Window
         ListMenu.Attach(ItemsGrid);
         DragOut.Attach(ItemsGrid, () => ViewModel);
         RevealItem.Header = MainMenu.FileManagerLabel;
+        ConnectSplitters();
+        ConnectAddress();
 
         // Tunnel, because the grid itself uses Enter to move to the next row.
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
@@ -79,6 +82,8 @@ public sealed partial class MainWindow : Window
             AddPanels(viewModel);
             viewModel.ShownOrder = () => (viewModel.IsArchiveShown ? ItemsGrid : DiskView.Grid).CollectionView;
             viewModel.PropertyChanged += (_, change) => OnViewModelChanged(change.PropertyName);
+            viewModel.Settings.PropertyChanged += (_, change) => OnSettingsChanged(change.PropertyName);
+            UpdateSidebars();
         }
     }
 
@@ -88,6 +93,10 @@ public sealed partial class MainWindow : Window
         {
             // The end of a long path says where the user is.
             Dispatcher.UIThread.Post(AddressScroll.ScrollToEnd, DispatcherPriority.Background);
+        }
+        else if (property == nameof(MainWindowViewModel.IsEditingAddress))
+        {
+            OnAddressEdited();
         }
         else if (property == nameof(MainWindowViewModel.IsArchiveShown) && _wasArchiveShown != ViewModel!.IsArchiveShown)
         {
@@ -122,6 +131,12 @@ public sealed partial class MainWindow : Window
                 CustomSortComparer = Comparer<object>.Create((a, b) =>
                     Comparer<IComparable?>.Default.Compare(Key((ArchiveNode)a), Key((ArchiveNode)b))),
             };
+            if (column.IsNumber)
+            {
+                control.HeaderTemplate = this.FindResource("NumberHeader") as IDataTemplate;
+                control.CellStyleClasses.Add("number");
+            }
+
             _columns.Add((column, control));
             ItemsGrid.Columns.Add(control);
         }
@@ -143,7 +158,7 @@ public sealed partial class MainWindow : Window
             Control content = Try(() => panel.CreateContent(context), null) ?? new TextBlock { Text = Tr.Get("details.panelError") };
             var card = new Border
             {
-                Margin = new Thickness(0, 0, 0, 12),
+                Margin = new Thickness(0, 12, 0, 0),
                 Child = new StackPanel
                 {
                     Margin = new Thickness(16, 12),
@@ -190,7 +205,13 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>Picks up files that changed while another app was in use.</summary>
-    private Task RefreshFilesAsync() => ViewModel is { HasArchive: false } viewModel ? viewModel.Start.RefreshAsync() : Task.CompletedTask;
+    private async Task RefreshFilesAsync()
+    {
+        if (ViewModel is { } viewModel)
+        {
+            await Task.WhenAll(viewModel.Start.RefreshPlacesAsync(), viewModel.HasArchive ? Task.CompletedTask : viewModel.Start.RefreshAsync());
+        }
+    }
 
     private void UpdateSelection()
     {
@@ -220,6 +241,10 @@ public sealed partial class MainWindow : Window
         if (_menu?.HandleKey(e) == true)
         {
             e.Handled = true;
+        }
+        else if (e.Key is Key.Enter or Key.Escape && AddressBox.IsKeyboardFocusWithin)
+        {
+            Execute(e.Key == Key.Enter ? viewModel.GoToAddressCommand : viewModel.CancelAddressCommand, null, e);
         }
         else if (e.Key == Key.Escape && viewModel.IsBusy)
         {
@@ -299,8 +324,11 @@ public sealed partial class MainWindow : Window
     {
         bool accept = !DragOut.IsActive && ViewModel is { IsBusy: false } && e.DataTransfer.Contains(DataFormat.File);
         bool open = IsOverOpen(e);
-        DropOpen.IsEnabled = CanOpen(e);
-        DropOpenText.Text = DropOpen.IsEnabled && LocalPaths(e).Length > 1 ? Tr.Get("ribbon.buttons.extractAll") : Tr.Get("common.actions.open");
+        // What cannot be opened has one place to go, so there is no second one to miss.
+        DropOpen.IsVisible = CanOpen(e);
+        DropOpenText.Text = LocalPaths(e).Length > 1 ? Tr.Get("ribbon.buttons.extractAll") : Tr.Get("pages.explorer.menu.openAsArchive");
+        Grid.SetColumn(DropAdd, DropOpen.IsVisible ? 1 : 0);
+        Grid.SetColumnSpan(DropAdd, DropOpen.IsVisible ? 1 : 2);
         DropOpen.Classes.Set("target", open);
         DropAdd.Classes.Set("target", !open);
         DropHint.IsVisible = accept;

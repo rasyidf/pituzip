@@ -78,7 +78,7 @@ public sealed partial class MainWindowViewModel
         int count = SelectedItems.Count;
         string what = count == 1 ? SelectedItems[0].Name : CountItems(count);
         ArchiveEntry[] entries = [.. SelectedItems.SelectMany(n => n.CollectEntries())];
-        if (await _dialogs.ConfirmAsync(Tr.Get("dialogs.delete.title"), Tr.Get("dialogs.delete.message", what, Path.GetFileName(_archive!.FilePath)), Tr.Get("common.actions.delete"))
+        if (await _dialogs.ConfirmAsync(Tr.Get("dialogs.delete.title"), Tr.Get("dialogs.delete.message", what, Path.GetFileName(_archive!.FilePath)), Tr.Get("common.actions.delete"), isDestructive: true)
             && await EditAsync(n => Tr.Get("status.busy.deleting", n), new ArchiveEdit { Delete = entries }) is not null)
         {
             Status = Tr.Get("status.done.deleted", what);

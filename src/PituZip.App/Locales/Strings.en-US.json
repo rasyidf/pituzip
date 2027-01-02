@@ -133,6 +133,10 @@
       "unpackedSize": "Unpacked size"
     },
     "panelError": "This panel does not work.",
+    "ratioTip": "Packed size compared with the original size",
+    "tips": {
+      "fullPath": "Show the full path"
+    },
     "title": "Details",
     "values": {
       "bytes": "{0} ({1:N0} bytes)",
@@ -148,31 +152,30 @@
       "columns": {
         "compressed": "Compressed",
         "files": "Files",
-        "rateTip": "Part of the original size",
+        "rate": "Compressed size as % of original",
         "type": "Type"
       },
       "largest": "Largest files",
       "rate": {
         "compressed": "Compressed",
         "estimatedNote": "Estimated from samples of the files, for a zip file with normal compression. A 7z file is often smaller.",
-        "estimatedTitle": "Compression rate (estimated for zip)",
+        "estimatedTitle": "Compressed size as % of original (estimated for zip)",
         "ofOriginal": "of the original",
         "saved": "Saved",
         "solidNote": "This archive compresses files together, so only the rate of the whole archive is known.",
-        "summary": "Compression rate: {0} {1}",
-        "title": "Compression rate",
+        "summary": "Compressed size: {0} {1}",
+        "title": "Compressed size as % of original",
         "unknown": "not known"
       },
       "title": "Analysis",
       "types": {
         "byType": "By type of file",
-        "chart": "Share of each type of file",
         "list": "Types of files",
         "noExtension": "No extension",
         "other": "Other",
-        "title": "What takes the space"
+        "title": "Each type’s share of total unpacked size"
       },
-      "unpacked": "unpacked"
+      "unpacked": "unpacked in total"
     },
     "checksum": {
       "check": {
@@ -182,14 +185,21 @@
         "someMatch": "{0} of {1} match {2}. Problems:",
         "title": "Check files"
       },
+      "comparePlaceholder": "Paste a published checksum",
       "create": {
         "selectSome": "Select one or more files first.",
         "title": "Create checksum file"
       },
+      "labels": {
+        "algorithm": "Algorithm",
+        "compare": "Compare with"
+      },
       "results": {
         "different": "different content, so it was changed or is damaged",
         "missing": "not found",
+        "noneSame": "None of these is the same.",
         "outside": "in another folder, not checked",
+        "same": "The same as {0}.",
         "unknown": "unknown kind of checksum, not checked"
       },
       "selectOne": "Select one file first.",
@@ -368,12 +378,16 @@
         "keepExisting": "Keep existing",
         "stop": "Stop"
       },
+      "folder": "Folder: {0}",
       "forAll": "Do the same with all other files",
       "labels": {
-        "existing": "Existing",
-        "inArchive": "In the archive"
+        "existing": "On disk",
+        "inArchive": "In archive"
       },
       "tips": {
+        "keepBoth": "Extract the file from the archive under another name",
+        "keepExisting": "Leave the file on disk as it is, and do not extract the other one",
+        "replace": "Put the file from the archive in the place of the one on disk",
         "stop": "Stop extracting. Files that are done stay"
       },
       "title": "File already exists"
@@ -709,9 +723,6 @@
   "levels": {
     "advanced": "Advanced",
     "leastTip": "Show only what is needed",
-    "less": "Less",
-    "lessTip": "Show fewer choices",
-    "more": "More",
     "moreTip": "Show more choices",
     "mostTip": "Show all choices",
     "professional": "Professional",
@@ -750,12 +761,10 @@
       "showInFinder": "Show in Finder",
       "title": "File"
     },
-    "help": {
-      "title": "Help"
-    },
     "view": {
       "details": "Details Sidebar",
       "dialogControls": "Dialog Controls",
+      "goToFolder": "Go to Folder…",
       "hiddenFiles": "Hidden Files",
       "places": "Places Sidebar",
       "plugins": "Plugins…",
@@ -772,6 +781,12 @@
   },
   "pages": {
     "explorer": {
+      "address": {
+        "edit": "Edit the path",
+        "hint": "Path of a folder, a file or an archive",
+        "label": "Path",
+        "notFound": "Nothing found there"
+      },
       "drop": {
         "addTo": "Add to {0}",
         "create": "Create a new archive"
@@ -806,15 +821,15 @@
       },
       "tips": {
         "openProgress": "Open the progress window",
+        "resize": "Drag to change the width. Double-click for the usual one.",
         "up": "Up one folder"
       }
     },
     "start": {
       "buttons": {
-        "create": "New archive",
-        "link": "From a link",
+        "create": "Create archive…",
         "open": "Open archive…",
-        "showOpen": "Show it"
+        "showOpen": "Show archive"
       },
       "descriptions": {
         "create": "Compress files or folders",
@@ -848,12 +863,24 @@
     }
   },
   "places": {
+    "actions": {
+      "add": "Add folder…",
+      "addThis": "Add this folder",
+      "down": "Move down",
+      "hide": "Hide",
+      "manage": "Manage places…",
+      "up": "Move up"
+    },
     "computer": "Computer",
     "desktop": "Desktop",
-    "disks": "Disks",
     "documents": "Documents",
     "downloads": "Downloads",
     "home": "Home",
+    "tips": {
+      "more": "Add and manage places",
+      "resize": "Drag to change the height. Double-click for the usual one.",
+      "show": "Show in the sidebar"
+    },
     "title": "Places"
   },
   "presets": {
@@ -913,26 +940,32 @@
     "buttons": {
       "background": "Run in background",
       "continue": "Continue",
+      "less": "Less",
+      "more": "More",
       "pause": "Pause",
       "tryAgain": "Try again"
     },
     "labels": {
       "currentFile": "Current file",
       "elapsed": "Elapsed",
+      "keepOpen": "Keep this window open when done",
       "kept": "What is finished is kept. Try again goes on where it stopped.",
       "remaining": "Remaining, about",
       "speed": "Speed",
-      "total": "Total"
+      "total": "Total",
+      "work": "Work at"
     },
     "remaining": {
       "fewSeconds": "a few seconds",
       "hour": "1 hour",
       "hours": "{0} hours",
+      "left": "{0} left",
       "minute": "1 minute",
       "minutes": "{0:N0} minutes",
       "seconds": "{0:N0} seconds"
     },
     "states": {
+      "done": "Done",
       "lost": "Connection lost",
       "paused": "Paused",
       "pausedAt": "Paused at {0}: {1}",
@@ -940,9 +973,15 @@
     },
     "tips": {
       "background": "Hide PituZip and go on. The icon in the menu bar shows how far it is.",
+      "full": "Use all the power of the computer",
+      "gentle": "Take short rests, so that other apps stay fast. This takes longer.",
       "pause": "Hold the work and free the processor. What is done so far is kept."
     },
-    "title": "Progress"
+    "title": "Progress",
+    "work": {
+      "full": "Full speed",
+      "gentle": "Gentle"
+    }
   },
   "recent": {
     "buttons": {
@@ -1010,7 +1049,7 @@
       "rescue": "Write the files of this damaged archive that are still whole to a new one beside it. The damaged one stays",
       "showInFileManager": "Show in file manager",
       "showItemsAs": "How archives are listed",
-      "start": "Open, compress and recent archives",
+      "start": "Start page: open, compress and recent archives",
       "statusBar": "The bar at the bottom, with facts and progress",
       "test": "Check that the data is intact without extracting it"
     }
@@ -1072,6 +1111,7 @@
       "hiddenFiles": {
         "description": "Also list hidden files in folders on disk."
       },
+      "placeList": "Choose what the sidebar shows, and in what order. New disks come last.",
       "places": {
         "description": "Common folders and recent archives, on the left.",
         "title": "Places sidebar"
@@ -1101,6 +1141,13 @@
       "controls": {
         "description": "How much you can choose when you create and extract archives.",
         "title": "Controls in dialogs"
+      },
+      "groups": {
+        "work": "Creating and extracting"
+      },
+      "keepProgress": {
+        "description": "Show the result there until you close it.",
+        "title": "Keep the progress window open when done"
       },
       "progressWindow": {
         "description": "Open it for work that takes longer than a second. Without it, the status bar shows the progress.",
@@ -1152,8 +1199,12 @@
         "retry": "Try again",
         "show": "Show"
       },
-      "empty": "No passwords are saved.",
       "namesTip": "* stands for any characters and ? for one. Separate several names with a semicolon.",
+      "none": {
+        "off": "Saving is off, and no passwords are saved. Turn on “Save passwords” to add one.",
+        "on": "No saved passwords yet. Add one above, or save one when PituZip asks for it."
+      },
+      "notUsed": "Saving is off. These stay saved, but PituZip does not use them.",
       "save": {
         "description": "PituZip then tries the ones that fit the name of an archive before it asks. They are kept in: {0}. If you turn this off, those below stay saved but are not used.",
         "title": "Save passwords"
@@ -1204,7 +1255,8 @@
       "always": "Always",
       "ask": "Ask each time",
       "never": "Never"
-    }
+    },
+    "whenDone": "When done"
   },
   "status": {
     "archiveInTrash": "{0}. What was extracted completely is in the trash",

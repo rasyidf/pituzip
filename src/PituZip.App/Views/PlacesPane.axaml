@@ -4,25 +4,46 @@
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              xmlns:vm="using:PituZip.App.ViewModels"
              xmlns:m="using:PituZip.App.Models"
+             xmlns:s="using:PituZip.App.Services"
              xmlns:views="using:PituZip.App.Views"
              x:Class="PituZip.App.Views.PlacesPane"
              x:DataType="vm:MainWindowViewModel">
   <Border Classes="card">
-    <DockPanel Margin="6,12,6,8">
-      <TextBlock DockPanel.Dock="Top" Classes="section" Text="{l:Tr places.title}" Margin="10,0,0,6" />
-      <ListBox x:Name="PlaceList" DockPanel.Dock="Top" Classes="compact" ItemsSource="{Binding Start.Places}"
+    <Grid x:Name="Sections" RowDefinitions="Auto,Auto,12,*" Margin="6,8,6,0">
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,4,4" MinHeight="24">
+        <Button x:Name="Toggle" Classes="flat heading" Click="OnToggle" AutomationProperties.Name="{l:Tr places.title}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <ui:FASymbolIcon x:Name="Arrow" Symbol="ChevronDown" />
+            <TextBlock Classes="section" Text="{l:Tr places.title}" />
+          </StackPanel>
+        </Button>
+        <Button x:Name="MoreButton" Grid.Column="1" Classes="flat icon small" ToolTip.Tip="{l:Tr places.tips.more}"
+                AutomationProperties.Name="{l:Tr places.tips.more}">
+          <ui:FASymbolIcon Symbol="More" FontSize="14" />
+          <Button.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="{l:Tr places.actions.addThis}" Command="{Binding Start.AddPlaceCommand}" />
+              <MenuItem Header="{l:Tr places.actions.add}" Command="{Binding AddPlacesCommand}" />
+              <Separator />
+              <MenuItem Header="{l:Tr places.actions.manage}" Command="{Binding ShowSettingsCommand}" CommandParameter="{x:Static s:SettingsPage.Explorer}" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </Grid>
+      <ListBox x:Name="PlaceList" Grid.Row="1" Classes="compact" ItemsSource="{Binding Start.Places}"
                SelectedItem="{Binding Start.SelectedPlace}" Background="Transparent" AutomationProperties.Name="{l:Tr places.title}">
         <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="m:FolderLink">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-              <ui:FASymbolIcon Symbol="Folder" FontSize="15" VerticalAlignment="Center"
+          <DataTemplate x:DataType="m:Place">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" ToolTip.Tip="{Binding Path}">
+              <ui:FASymbolIcon Symbol="{Binding Kind, Converter={x:Static views:PlacesPane.Icons}}" FontSize="15" VerticalAlignment="Center"
                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-            </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </Grid>
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-      <views:RecentList Margin="0,12,0,0" />
-    </DockPanel>
+      <GridSplitter x:Name="Splitter" Grid.Row="2" Classes="gap rows" AutomationProperties.Name="{l:Tr places.tips.resize}" />
+      <views:RecentList x:Name="RecentView" Grid.Row="3" CanCollapse="True" />
+    </Grid>
   </Border>
 </UserControl>

@@ -32,7 +32,8 @@ licence of PituZip.
 - `prototypes` has experiments with their benchmarks. The app does not use them. `DamageBenchmark` measures what comes out of damaged
   archives. Run it after a change to extracting or Rescue
 - `src/PituZip.App` is the Avalonia app. `Plugins` finds, checks and loads plugins (deprecated). `Views/MainMenu.cs` defines the menu once, for the macOS menu bar and for a menu
-  button in the window on other systems. `Views/Ribbon.axaml` has the tabs and commands, `Views/SettingsDialog.axaml` the settings
+  button in the window on other systems. `Views/Ribbon.axaml` has the tabs and commands, `Views/SettingsDialog.axaml` the settings.
+  [specs/views.md](specs/views.md) describes every window, page and shared control. Read it before you change one, and keep it up to date
 - `tests` has the tests of the engine, the links and the app. The app tests run the real windows without a screen. The tests for
   links use a server on the same computer that can be slow, cut off or send the wrong thing, and never the internet
 - `scripts` builds the 7-Zip library and the packages, and `packaging` has what goes into them

@@ -76,6 +76,8 @@ scripts/package-portable.sh    # the same for Linux, and for Windows in Git Bash
 
 ## Licence
 
+Copyright © 2026 Muhammad Fahmi Rasyid (rasyidf) and BWDX Studio.
+
 PituZip is free for noncommercial use, under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may read, change and
 share the code, and make forks, but not use or sell PituZip or a fork commercially. For commercial use, ask for a licence through
 [rasyid.dev](https://rasyid.dev/). Versions up to 0.2.0 are under the GNU LGPL. [NOTICE.md](NOTICE.md) has the details.

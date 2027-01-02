@@ -195,7 +195,7 @@ public sealed class NestedAndSearchTests : AppTestBase
     }
 
     [Fact]
-    public async Task Shows_and_copies_the_checksum_of_the_archive()
+    public async Task Shows_the_checksum_of_the_archive()
     {
         string path = CreateZip("a.zip", ("a.txt", Text("a")));
         string expected = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path)));
@@ -204,8 +204,8 @@ public sealed class NestedAndSearchTests : AppTestBase
 
         await ViewModel.OpenPathAsync(path);
         await ViewModel.ChecksumCommand.ExecuteAsync(null);
-        Assert.Contains(expected, Assert.Single(Dialogs.Confirmations));
-        Assert.Equal(expected, Dialogs.Copied);
+        Assert.Equal(("a.zip", expected), (Dialogs.Checksums!.FileName, Assert.Single(Dialogs.Checksums.Values).Value));
+        Assert.Equal(expected, Dialogs.Checksums.Text);
     }
 
     [Fact]

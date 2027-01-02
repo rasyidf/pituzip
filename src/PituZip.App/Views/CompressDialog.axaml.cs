@@ -352,7 +352,9 @@ public sealed partial class CompressDialog : Window
         {
             // Only the extension may be left of the ending, if the user removed the date.
             string old = path.EndsWith(_shownEnding, StringComparison.OrdinalIgnoreCase) ? _shownEnding : Path.GetExtension(_shownEnding);
-            path = (path.EndsWith(old, StringComparison.OrdinalIgnoreCase) ? path[..^old.Length] : path) + Ending;
+            path = path.EndsWith(old, StringComparison.OrdinalIgnoreCase) ? path[..^old.Length] : path;
+            // The name may have been typed for the format that is chosen now.
+            path = path.EndsWith(Ending, StringComparison.OrdinalIgnoreCase) ? path : path + Ending;
         }
         else if (path == _shownPath)
         {

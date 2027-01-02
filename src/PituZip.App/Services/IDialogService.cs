@@ -204,6 +204,11 @@ public interface IDialogService
     /// <summary>Shows everything about an item, an archive or a selection.</summary>
     Task ShowPropertiesAsync(ItemProperties properties);
 
+    /// <summary>Shows the checksums of a file, to copy them or to compare them with a published one.</summary>
+    /// <param name="title">Title of the window.</param>
+    /// <param name="checksums">The checksums.</param>
+    Task ShowChecksumsAsync(string title, ChecksumTable checksums);
+
     /// <summary>Shows what takes the space in a folder or archive.</summary>
     Task ShowAnalysisAsync(SizeAnalysis analysis);
 
@@ -211,7 +216,7 @@ public interface IDialogService
     Task<string?> AskNameAsync(string currentName);
 
     /// <summary>Asks to go ahead with something that cannot be undone.</summary>
-    Task<bool> ConfirmAsync(string title, string message, string action);
+    Task<bool> ConfirmAsync(string title, string message, string action, bool isDestructive = false);
 
     /// <summary>Asks where and how to extract.</summary>
     /// <param name="suggestedDestination">Suggested folder.</param>

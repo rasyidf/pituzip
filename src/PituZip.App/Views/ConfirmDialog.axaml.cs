@@ -10,12 +10,18 @@ public sealed partial class ConfirmDialog : Window
     public ConfirmDialog() : this(string.Empty, string.Empty, "OK") { }
 
     /// <summary>Creates the dialog; <paramref name="action"/> labels the confirming button.</summary>
-    public ConfirmDialog(string title, string message, string action)
+    /// <param name="title">Title of the window.</param>
+    /// <param name="message">The question.</param>
+    /// <param name="action">What the confirming button does, as a verb.</param>
+    /// <param name="isDestructive">True if it loses something for good. The button then looks like it, and Enter cancels.</param>
+    public ConfirmDialog(string title, string message, string action, bool isDestructive = false)
     {
         InitializeComponent();
         Title = title;
         MessageText.Text = message;
         ActionButton.Content = action;
+        ActionButton.Classes.Add(isDestructive ? "danger" : "accent");
+        (isDestructive ? CancelButton : ActionButton).IsDefault = true;
     }
 
     private void OnConfirm(object? sender, RoutedEventArgs e) => Close(true);
