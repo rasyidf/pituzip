@@ -193,6 +193,87 @@ public sealed class ProgressTests : AppTestBase
     }
 
     [Fact]
+    public async Task The_window_can_stay_open_with_the_result()
+    {
+        string? result = "Extracted 3 items";
+        var progress = new ProgressViewModel(_clock) { Result = () => result };
+        void Work()
+        {
+            progress.Begin("Work");
+            progress.IsWindowOpen = true;
+            progress.IsGentle = true;
+        }
+
+        Work();
+        await progress.EndAsync();
+        Assert.Equal((true, true, "Extracted 3 items"), (progress.IsDone, progress.IsWindowOpen, progress.DoneText));
+        Assert.False(progress.IsActive || progress.IsGentle || progress.CanOpenWindow);
+
+        // Closing it, or other work, ends that.
+        progress.IsWindowOpen = false;
+        Assert.False(progress.IsDone);
+        Work();
+        await progress.EndAsync();
+        progress.Begin("More");
+        Assert.False(progress.IsDone || progress.IsWindowOpen);
+        await progress.EndAsync();
+
+        // There is no result if it was stopped, and none if the user does not want it.
+        Work();
+        await progress.EndAsync(completed: false);
+        Assert.False(progress.IsDone || progress.IsWindowOpen);
+        result = null;
+        Work();
+        await progress.EndAsync();
+        Assert.False(progress.IsDone || progress.IsWindowOpen);
+    }
+
+    [AvaloniaFact]
+    public void The_window_has_a_compact_form_and_the_speed_of_the_work()
+    {
+        (MainWindow main, ProgressPresenter presenter, ProgressViewModel progress) = StartWork();
+        ProgressWindow window = presenter.Window!;
+        void Click(string name) => window.FindControl<Control>(name)!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Control files = window.FindControl<Control>("FileRow")!;
+        Assert.True(files.IsVisible);
+        Click("CompactButton");
+        Assert.False(files.IsVisible);
+        Assert.True(window.FindControl<Control>("TotalBar")!.IsVisible);
+        Assert.True(new AppSettings(SettingsPath).CompactProgress);
+
+        Click("GentleButton");
+        Assert.True(progress.IsGentle);
+        Click("FullButton");
+        Assert.False(progress.IsGentle);
+        main.Close();
+    }
+
+    [Fact]
+    public async Task Gentle_work_still_gets_done()
+    {
+        string path = CreateZip("big.zip", ("a.bin", new byte[5_000_000]));
+        await ViewModel.OpenPathAsync(path);
+        ViewModel.Progress.IsGentle = true;
+        Dialogs.Extract = new PituZip.App.Services.ExtractRequest(Output, PituZip.Engine.OverwriteMode.Skip);
+        await ViewModel.ExtractCommand.ExecuteAsync(null);
+        Assert.Equal(["a.bin"], OutputFiles());
+    }
+
+    [Fact]
+    public void The_status_bar_says_how_far_it_is()
+    {
+        var progress = new ProgressViewModel(_clock);
+        progress.Begin("Work");
+        Assert.Empty(progress.FactsText);
+        progress.Update(new OperationProgress(0, 1000_000, "a"), openWindow: false);
+        _clock.Advance(1);
+        progress.Update(new OperationProgress(100_000, 1000_000, "a"), openWindow: false);
+        Assert.Matches(@"^10% · .+/s · 10 seconds left$", progress.FactsText);
+        progress.SetPaused(true);
+        Assert.Equal("10% · Paused", progress.FactsText);
+    }
+
+    [Fact]
     public void The_choice_is_remembered()
     {
         Assert.True(Settings.ShowProgressWindow);

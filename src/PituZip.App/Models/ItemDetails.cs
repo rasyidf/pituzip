@@ -8,7 +8,14 @@ namespace PituZip.App.Models;
 /// <summary>One line of the details sidebar.</summary>
 /// <param name="Label">What it is.</param>
 /// <param name="Value">The value for display.</param>
-public sealed record DetailRow(string Label, string Value);
+public sealed record DetailRow(string Label, string Value)
+{
+    /// <summary>True for a path or the like: it gets the whole width, and a button to copy it.</summary>
+    public bool IsWide { get; init; }
+
+    /// <summary>False if the heading above says the same as the label.</summary>
+    public bool HasLabel { get; init; } = true;
+}
 
 /// <summary>Picture at the top of the details sidebar.</summary>
 public enum DetailIcon
@@ -30,11 +37,20 @@ public enum DetailIcon
 /// <param name="Name">Name of the item, or how many are selected.</param>
 /// <param name="Kind">Short type label.</param>
 /// <param name="Icon">Picture to show.</param>
-/// <param name="Rows">The details; lines without a value are left out.</param>
-public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IReadOnlyList<DetailRow> Rows)
+/// <param name="Groups">The details that belong together; those without a value are left out.</param>
+public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IReadOnlyList<PropertyGroup> Groups)
 {
     // A comment can be as long as its author likes, and the whole text would be laid out at once.
     private const int MaxComment = 10_000;
+
+    /// <summary>All lines.</summary>
+    public IEnumerable<DetailRow> Rows => Groups.SelectMany(g => g.Rows);
+
+    /// <summary>Packed size as a percentage of the original size, or null if it is unknown or would be misleading.</summary>
+    public double? PackedPercent { get; init; }
+
+    /// <summary>True if there is such a percentage.</summary>
+    public bool HasPackedPercent => PackedPercent is not null;
 
     /// <summary>The comment stored in the archive or with the item, or null.</summary>
     public string? Comment { get; init; }
@@ -76,9 +92,10 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
         {
             [] => OfArchive(archive, root, container, encryption, encryptedFile, server),
             [var node] => OfNode(node, HasOwnPackedSizes(archive)),
-            _ => new ItemDetails(Tr.Count("common.count.items", selection.Count), Tr.Get("details.kinds.selection"), DetailIcon.Several, CreateRows(
-                (Tr.Get("details.labels.contains"), Contents(selection)),
-                (Tr.Get("common.labels.size"), Bytes(selection.Sum(n => n.Size ?? 0))))),
+            _ => new ItemDetails(Tr.Count("common.count.items", selection.Count), Tr.Get("details.kinds.selection"), DetailIcon.Several, CreateGroups(
+                General(CreateRows(
+                    (Tr.Get("details.labels.contains"), Contents(selection)),
+                    (Tr.Get("common.labels.size"), Bytes(selection.Sum(n => n.Size ?? 0))))))),
         };
 
     /// <summary>Describes the selected items on disk, or the shown folder if nothing is selected.</summary>
@@ -87,22 +104,24 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
         if (selection is [var item])
         {
             return new ItemDetails(item.Name, item.IsDirectory ? Tr.Get("common.kinds.folder") : FileKindText(item.Name),
-                item.IsDirectory ? DetailIcon.Folder : item.IsArchive ? DetailIcon.Archive : DetailIcon.File, CreateRows(
-                    (Tr.Get("common.labels.size"), Bytes(item.Size)),
-                    (Tr.Get("common.labels.modified"), Time(item.ModifiedUtc)),
-                    (Tr.Get("details.labels.location"), Path.GetDirectoryName(item.Path))));
+                item.IsDirectory ? DetailIcon.Folder : item.IsArchive ? DetailIcon.Archive : DetailIcon.File, CreateGroups(
+                    General(CreateRows(
+                        (Tr.Get("common.labels.size"), Bytes(item.Size)),
+                        (Tr.Get("common.labels.modified"), Time(item.ModifiedUtc)))),
+                    Place(Tr.Get("details.labels.location"), Path.GetDirectoryName(item.Path))));
         }
 
         IReadOnlyList<DiskItem> shown = selection.Count == 0 ? items : selection;
         int folders = shown.Count(i => i.IsDirectory);
         long size = shown.Sum(i => i.Size ?? 0);
-        DetailRow[] rows = CreateRows(
-            (Tr.Get("details.labels.contains"), Contents(shown.Count - folders, folders)),
-            (folders == 0 ? Tr.Get("common.labels.size") : Tr.Get("details.labels.filesSize"), shown.Count > folders ? Bytes(size) : null),
-            (Tr.Get("details.labels.location"), selection.Count == 0 ? folder : null));
+        IReadOnlyList<PropertyGroup> groups = CreateGroups(
+            General(CreateRows(
+                (Tr.Get("details.labels.contains"), Contents(shown.Count - folders, folders)),
+                (folders == 0 ? Tr.Get("common.labels.size") : Tr.Get("details.labels.filesSize"), shown.Count > folders ? Bytes(size) : null))),
+            Place(Tr.Get("details.labels.location"), selection.Count == 0 ? folder : null));
         return selection.Count == 0
-            ? new ItemDetails(Path.GetFileName(folder) is { Length: > 0 } name ? name : folder, Tr.Get("common.kinds.folder"), DetailIcon.Folder, rows)
-            : new ItemDetails(Tr.Count("common.count.items", selection.Count), Tr.Get("details.kinds.selection"), DetailIcon.Several, rows);
+            ? new ItemDetails(Path.GetFileName(folder) is { Length: > 0 } name ? name : folder, Tr.Get("common.kinds.folder"), DetailIcon.Folder, groups)
+            : new ItemDetails(Tr.Count("common.count.items", selection.Count), Tr.Get("details.kinds.selection"), DetailIcon.Several, groups);
     }
 
     private static ItemDetails OfArchive(SevenZipArchive archive, ArchiveNode root, string? container, string? encryption,
@@ -112,18 +131,26 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
         long? packed = server is not null ? archive.FileSize : !file.Exists ? null : encryptedFile is null ? archive.FileSize : file.Length;
         string[] methods = [.. archive.Entries.Select(e => e.Method).OfType<string>()
             .Select(m => m.Split(' ')[0].Split(':')[0]).Where(m => m.Length > 0).Distinct().Take(4)];
-        return new ItemDetails(root.Name, Tr.Get("details.kinds.archive", archive.Format.Name), DetailIcon.Archive, CreateRows(
-            (Tr.Get("details.labels.contains"), Contents([root])),
-            (Tr.Get("details.labels.unpackedSize"), Bytes(root.Size ?? 0)),
-            (Tr.Get("details.labels.archiveSize"), Bytes(packed)),
-            (Tr.Get("details.labels.ratio"), Ratio(packed, root.Size)),
-            (Tr.Get("common.labels.method"), string.Join(", ", methods)),
-            (Tr.Get("common.labels.encryption"), encryption is not null ? Tr.Get("details.values.encryptedWith", encryption) : archive.IsEncrypted ? Tr.Get("common.states.encrypted") : Tr.Get("details.values.notEncrypted")),
-            (Tr.Get("common.labels.modified"), file.Exists && container is null && server is null ? Time(file.LastWriteTimeUtc) : null),
-            (Tr.Get("details.labels.editing"), archive.CanEdit && container is null && encryption is null && server is null ? null : archive.HasErrors ? Tr.Get("details.values.readOnlyDamaged") : Tr.Get("common.states.readOnly")),
-            (Tr.Get("details.labels.inside"), container),
-            (Tr.Get("details.labels.location"), container is null ? server ?? Path.GetDirectoryName(file.FullName) : null)))
+        bool isReadOnly = !archive.CanEdit || container is not null || encryption is not null || server is not null;
+        return new ItemDetails(root.Name, Tr.Get("details.kinds.archive", archive.Format.Name), DetailIcon.Archive, CreateGroups(
+            new PropertyGroup(Tr.Get("dialogs.properties.groups.content"), CreateRows(
+                (Tr.Get("details.labels.contains"), Contents([root])),
+                (Tr.Get("details.labels.unpackedSize"), Bytes(root.Size ?? 0)))),
+            new PropertyGroup(Tr.Get("dialogs.properties.groups.compression"), CreateRows(
+                (Tr.Get("details.labels.archiveSize"), Bytes(packed)),
+                (Tr.Get("details.labels.ratio"), Ratio(packed, root.Size)),
+                (Tr.Get("common.labels.method"), string.Join(", ", methods)))),
+            new PropertyGroup(Tr.Get("common.groups.protection"), CreateRows(
+                (Tr.Get("common.labels.encryption"), encryption is not null ? Tr.Get("details.values.encryptedWith", encryption) : archive.IsEncrypted ? Tr.Get("common.states.encrypted") : Tr.Get("details.values.notEncrypted")),
+                (Tr.Get("details.labels.editing"), !isReadOnly ? null : archive.HasErrors ? Tr.Get("details.values.readOnlyDamaged") : Tr.Get("common.states.readOnly")))),
+            new PropertyGroup(Tr.Get("dialogs.properties.groups.archive"),
+            [
+                .. CreateRows((Tr.Get("common.labels.modified"), file.Exists && container is null && server is null ? Time(file.LastWriteTimeUtc) : null)),
+                .. Wide(Tr.Get("details.labels.inside"), container),
+                .. Wide(Tr.Get("details.labels.location"), container is null ? server ?? Path.GetDirectoryName(file.FullName) : null),
+            ])))
         {
+            PackedPercent = PercentOf(packed, root.Size),
             Comment = ShortComment(archive.Comment),
         };
     }
@@ -132,20 +159,45 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
     {
         ArchiveEntry? entry = node.Entry;
         long? packed = showPacked && !node.IsDirectory ? entry?.PackedSize : null;
-        return new ItemDetails(node.Name, node.KindText, node.IsDirectory ? DetailIcon.Folder : DetailIcon.File, CreateRows(
-            (Tr.Get("details.labels.contains"), node.IsDirectory ? Contents([node]) : null),
-            (Tr.Get("common.labels.size"), Bytes(node.Size)),
-            (Tr.Get("details.labels.packedSize"), Bytes(packed)),
-            (Tr.Get("details.labels.ratio"), Ratio(packed, node.Size)),
-            (Tr.Get("common.labels.modified"), node.ModifiedUtc is { } modified ? Time(modified) : null),
-            (Tr.Get("common.labels.method"), node.IsDirectory ? null : entry?.Method),
-            ("CRC-32", node.IsDirectory ? null : entry?.Crc?.ToString("X8", CultureInfo.InvariantCulture)),
-            (Tr.Get("common.labels.encryption"), node.IsEncrypted ? Tr.Get("common.states.encrypted") : null),
-            (Tr.Get("common.labels.permissions"), entry?.UnixMode is { } mode ? UnixPermissions.Format(mode) : null),
-            (Tr.Get("details.labels.path"), node.FullPath)))
+        return new ItemDetails(node.Name, node.KindText, node.IsDirectory ? DetailIcon.Folder : DetailIcon.File, CreateGroups(
+            General(CreateRows(
+                (Tr.Get("details.labels.contains"), node.IsDirectory ? Contents([node]) : null),
+                (Tr.Get("common.labels.size"), Bytes(node.Size)),
+                (Tr.Get("common.labels.modified"), node.ModifiedUtc is { } modified ? Time(modified) : null),
+                (Tr.Get("common.labels.permissions"), entry?.UnixMode is { } mode ? UnixPermissions.Format(mode) : null))),
+            new PropertyGroup(Tr.Get("dialogs.properties.groups.compression"), CreateRows(
+                (Tr.Get("details.labels.packedSize"), Bytes(packed)),
+                (Tr.Get("details.labels.ratio"), Ratio(packed, node.Size)),
+                (Tr.Get("common.labels.method"), node.IsDirectory ? null : entry?.Method))),
+            new PropertyGroup(Tr.Get("common.groups.protection"), CreateRows(
+                ("CRC-32", node.IsDirectory ? null : entry?.Crc?.ToString("X8", CultureInfo.InvariantCulture)),
+                (Tr.Get("common.labels.encryption"), node.IsEncrypted ? Tr.Get("common.states.encrypted") : null))),
+            Place(Tr.Get("details.labels.path"), node.FullPath)))
         {
+            PackedPercent = PercentOf(packed, node.Size),
             Comment = ShortComment(entry?.Comment),
         };
+    }
+
+    private static PropertyGroup General(IReadOnlyList<DetailRow> rows) => new(Tr.Get("common.groups.general"), rows);
+
+    private static PropertyGroup Place(string label, string? path) => new(label, [.. Wide(label, path).Select(r => r with { HasLabel = false })]);
+
+    private static DetailRow[] Wide(string label, string? value) => string.IsNullOrEmpty(value) ? [] : [new DetailRow(label, value) { IsWide = true }];
+
+    /// <summary>Leaves out groups without lines.</summary>
+    internal static IReadOnlyList<PropertyGroup> CreateGroups(params ReadOnlySpan<PropertyGroup> groups)
+    {
+        var filled = new List<PropertyGroup>();
+        foreach (PropertyGroup group in groups)
+        {
+            if (group.Rows.Count > 0)
+            {
+                filled.Add(group);
+            }
+        }
+
+        return filled;
     }
 
     private static string? ShortComment(string? comment) => string.IsNullOrWhiteSpace(comment) ? null
@@ -195,8 +247,10 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
     };
 
     // Left out for tiny files, where the overhead makes the archive larger.
+    private static double? PercentOf(long? packed, long? size) => packed is { } p && size is > 0 and { } s && p <= s ? 100.0 * p / s : null;
+
     private static string? Ratio(long? packed, long? size) =>
-        packed is { } p && size is > 0 and { } s && p <= s ? Tr.Get("details.values.ofOriginal", ((double)p / s).ToString("P0", CultureInfo.CurrentCulture)) : null;
+        PercentOf(packed, size) is { } percent ? Tr.Get("details.values.ofOriginal", (percent / 100).ToString("P0", CultureInfo.CurrentCulture)) : null;
 
     internal static string Time(DateTime utc) => utc.ToLocalTime().ToString("G", CultureInfo.CurrentCulture);
 

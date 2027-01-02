@@ -3,6 +3,7 @@ using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
+using PituZip.App.Models;
 using PituZip.App.Services;
 using PituZip.Engine;
 using PituZip.Plugins;
@@ -21,15 +22,17 @@ public sealed partial class OverwriteDialog : Window
         var existing = new FileInfo(question.Path);
         NameText.Text = existing.Name;
         FolderText.Text = existing.DirectoryName;
-        ExistingText.Text = Describe(existing.Exists ? existing.Length : null, existing.LastWriteTimeUtc);
-        NewText.Text = Describe(question.Entry.Size, question.Entry.ModifiedUtc);
+        FileIcon.FileName = existing.Name;
+        FileIcon.Kind = DiskItem.HasArchiveExtension(existing.Name) ? FileKind.Archive : FileKinds.Of(existing.Name);
+        ExistingSize.Text = Size(existing.Exists ? existing.Length : null);
+        ExistingTime.Text = Time(existing.LastWriteTimeUtc);
+        NewSize.Text = Size(question.Entry.Size);
+        NewTime.Text = Time(question.Entry.ModifiedUtc);
     }
 
-    private static string Describe(long? size, DateTime? modified) => string.Join(", ", new[]
-    {
-        size is null ? null : Tr.Get("details.values.bytes", FileSize.Format(size), size),
-        modified?.ToLocalTime().ToString("G", CultureInfo.CurrentCulture),
-    }.OfType<string>());
+    private static string Size(long? size) => size is null ? "–" : Tr.Get("details.values.bytes", FileSize.Format(size), size);
+
+    private static string Time(DateTime? utc) => utc?.ToLocalTime().ToString("G", CultureInfo.CurrentCulture) ?? "–";
 
     private void Answer(OverwriteMode mode) => Close(new OverwriteAnswer(mode, ForAllBox.IsChecked == true));
 

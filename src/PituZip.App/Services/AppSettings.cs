@@ -112,6 +112,38 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool ShowPlaces { get; set; }
 
+    /// <summary>Show the places in the sidebar, and not only their heading.</summary>
+    [ObservableProperty]
+    public partial bool PlacesOpen { get; set; }
+
+    /// <summary>Show the recent archives in the sidebar, and not only their heading.</summary>
+    [ObservableProperty]
+    public partial bool RecentOpen { get; set; }
+
+    /// <summary>Ids of the places that the sidebar leaves out.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> HiddenPlaces { get; set; }
+
+    /// <summary>Folders that the user added to the places.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> AddedPlaces { get; set; }
+
+    /// <summary>Ids of the places in the order of the user. Those that are missing come last.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> PlaceOrder { get; set; }
+
+    /// <summary>Width of the sidebar with the places.</summary>
+    [ObservableProperty]
+    public partial double PlacesWidth { get; set; }
+
+    /// <summary>Width of the details sidebar.</summary>
+    [ObservableProperty]
+    public partial double DetailsWidth { get; set; }
+
+    /// <summary>Height of the places above the recent archives, or null for what they need.</summary>
+    [ObservableProperty]
+    public partial double? PlacesHeight { get; set; }
+
     /// <summary>What to show when the app starts.</summary>
     [ObservableProperty]
     public partial StartupView Startup { get; set; }
@@ -183,6 +215,14 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool ShowProgressWindow { get; set; }
 
+    /// <summary>Keep the progress window open with the result when the work is done.</summary>
+    [ObservableProperty]
+    public partial bool KeepProgressWindow { get; set; }
+
+    /// <summary>Show only the total in the progress window.</summary>
+    [ObservableProperty]
+    public partial bool CompactProgress { get; set; }
+
     /// <summary>Let the user save passwords, and use those that fit. The system keeps them, not this file.</summary>
     [ObservableProperty]
     public partial bool SavePasswords { get; set; }
@@ -247,11 +287,19 @@ public sealed partial class AppSettings : ObservableObject
     /// <summary>Goes back to the defaults. Presets stay, as they are the user's own work.</summary>
     public void Reset() => Apply(new Values());
 
-    [MemberNotNull(nameof(Format), nameof(View))]
+    [MemberNotNull(nameof(Format), nameof(View), nameof(HiddenPlaces), nameof(AddedPlaces), nameof(PlaceOrder))]
     private void Apply(Values values)
     {
         ShowDetails = values.ShowDetails;
         ShowPlaces = values.ShowPlaces;
+        PlacesOpen = values.PlacesOpen;
+        RecentOpen = values.RecentOpen;
+        HiddenPlaces = [.. (values.HiddenPlaces ?? []).OfType<string>()];
+        AddedPlaces = [.. (values.AddedPlaces ?? []).OfType<string>().Where(Path.IsPathFullyQualified).Distinct()];
+        PlaceOrder = [.. (values.PlaceOrder ?? []).OfType<string>()];
+        PlacesWidth = values.PlacesWidth;
+        DetailsWidth = values.DetailsWidth;
+        PlacesHeight = values.PlacesHeight;
         ShowHidden = values.ShowHidden;
         Startup = Enum.IsDefined(values.Startup) ? values.Startup : StartupView.LastUsed;
         UsedExplorer = values.UsedExplorer;
@@ -270,6 +318,8 @@ public sealed partial class AppSettings : ObservableObject
         ExtractPaths = Enum.IsDefined(values.ExtractPaths) ? values.ExtractPaths : PathMode.Full;
         AvoidDuplicateRoot = values.AvoidDuplicateRoot;
         ShowProgressWindow = values.ShowProgressWindow;
+        KeepProgressWindow = values.KeepProgressWindow;
+        CompactProgress = values.CompactProgress;
         SavePasswords = values.SavePasswords;
         ShowStatusBar = values.ShowStatusBar;
         OpenFilesWith = Enum.IsDefined(values.OpenFilesWith) ? values.OpenFilesWith : FileAction.Preview;
@@ -285,6 +335,14 @@ public sealed partial class AppSettings : ObservableObject
     {
         ShowDetails = ShowDetails,
         ShowPlaces = ShowPlaces,
+        PlacesOpen = PlacesOpen,
+        RecentOpen = RecentOpen,
+        HiddenPlaces = HiddenPlaces,
+        AddedPlaces = AddedPlaces,
+        PlaceOrder = PlaceOrder,
+        PlacesWidth = PlacesWidth,
+        DetailsWidth = DetailsWidth,
+        PlacesHeight = PlacesHeight,
         ShowHidden = ShowHidden,
         Startup = Startup,
         UsedExplorer = UsedExplorer,
@@ -303,6 +361,8 @@ public sealed partial class AppSettings : ObservableObject
         ExtractPaths = ExtractPaths,
         AvoidDuplicateRoot = AvoidDuplicateRoot,
         ShowProgressWindow = ShowProgressWindow,
+        KeepProgressWindow = KeepProgressWindow,
+        CompactProgress = CompactProgress,
         SavePasswords = SavePasswords,
         ShowStatusBar = ShowStatusBar,
         OpenFilesWith = OpenFilesWith,
@@ -322,6 +382,22 @@ public sealed partial class AppSettings : ObservableObject
         public bool ShowDetails { get; set; } = true;
 
         public bool ShowPlaces { get; set; } = true;
+
+        public bool PlacesOpen { get; set; } = true;
+
+        public bool RecentOpen { get; set; } = true;
+
+        public IReadOnlyList<string?>? HiddenPlaces { get; set; }
+
+        public IReadOnlyList<string?>? AddedPlaces { get; set; }
+
+        public IReadOnlyList<string?>? PlaceOrder { get; set; }
+
+        public double PlacesWidth { get; set; } = 220;
+
+        public double DetailsWidth { get; set; } = 280;
+
+        public double? PlacesHeight { get; set; }
 
         public bool ShowHidden { get; set; }
 
@@ -358,6 +434,10 @@ public sealed partial class AppSettings : ObservableObject
         public bool AvoidDuplicateRoot { get; set; }
 
         public bool ShowProgressWindow { get; set; } = true;
+
+        public bool KeepProgressWindow { get; set; }
+
+        public bool CompactProgress { get; set; }
 
         public bool SavePasswords { get; set; }
 

@@ -1,0 +1,62 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Rasyidf.Localization"
+        xmlns:ui="using:FluentAvalonia.UI.Controls"
+        xmlns:views="using:PituZip.App.Views"
+        x:Class="PituZip.App.Views.ChecksumDialog"
+        Width="680"
+        Classes="dialog" WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="footer">
+      <StackPanel>
+        <Button x:Name="CopyAllButton" Content="{l:Tr dialogs.properties.buttons.copyAll}" Click="OnCopyAll" />
+        <Button Content="{l:Tr common.actions.close}" Classes="accent" IsDefault="True" IsCancel="True" Click="OnClose" />
+      </StackPanel>
+    </Border>
+    <StackPanel Margin="20" Spacing="14">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+        <views:ItemIcon x:Name="FileIcon" Size="36" VerticalAlignment="Center" />
+        <SelectableTextBlock x:Name="NameText" Grid.Column="1" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="3" VerticalAlignment="Center" />
+      </Grid>
+      <Border Classes="card">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Classes="tableHead">
+            <Grid ColumnDefinitions="90,*">
+              <TextBlock Classes="section" Text="{l:Tr dialogs.checksum.labels.algorithm}" />
+              <TextBlock Grid.Column="1" Classes="section" Text="{l:Tr common.labels.checksum}" />
+            </Grid>
+          </Border>
+          <ScrollViewer MaxHeight="360">
+            <ItemsControl x:Name="RowList">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="views:ChecksumRow">
+                  <Border Classes="tableRow" Classes.match="{Binding IsMatch}">
+                    <Grid ColumnDefinitions="90,*,Auto" ColumnSpacing="0">
+                      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Checksum.Name}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <ui:FASymbolIcon Symbol="Accept" FontSize="14" IsVisible="{Binding IsMatch}"
+                                         Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
+                      </StackPanel>
+                      <SelectableTextBlock Grid.Column="1" Classes="code" Text="{Binding Checksum.Value}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                      <Button Grid.Column="2" Classes="flat icon" Margin="8,0,0,0" Click="OnCopy" VerticalAlignment="Center"
+                              ToolTip.Tip="{l:Tr common.actions.copy}" AutomationProperties.Name="{l:Tr common.actions.copy}">
+                        <ui:FASymbolIcon Symbol="Copy" FontSize="14" />
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+      <StackPanel Classes="field">
+        <TextBlock Classes="section" Text="{l:Tr dialogs.checksum.labels.compare}" />
+        <TextBox x:Name="CompareBox" Classes="code" PlaceholderText="{l:Tr dialogs.checksum.comparePlaceholder}" TextChanged="OnCompare"
+                 AutomationProperties.Name="{l:Tr dialogs.checksum.labels.compare}" />
+        <!-- The space keeps the line, so that the window does not change its height. -->
+        <TextBlock x:Name="ResultText" Classes="caption" Text=" " TextWrapping="Wrap" />
+      </StackPanel>
+    </StackPanel>
+  </DockPanel>
+</Window>

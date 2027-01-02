@@ -133,6 +133,7 @@
       "unpackedSize": "Größe entpackt"
     },
     "panelError": "Dieser Bereich funktioniert nicht.",
+    "ratioTip": "Gepackte Größe im Vergleich zur ursprünglichen",
     "title": "Details",
     "values": {
       "bytes": "{0} ({1:N0} Bytes)",
@@ -182,14 +183,21 @@
         "someMatch": "{0}/{1} stimmen mit {2} überein. Probleme:",
         "title": "Dateien prüfen"
       },
+      "comparePlaceholder": "Veröffentlichte Prüfsumme einfügen",
       "create": {
         "selectSome": "Wählen Sie zuerst eine oder mehrere Dateien aus.",
         "title": "Prüfsummendatei erstellen"
       },
+      "labels": {
+        "algorithm": "Verfahren",
+        "compare": "Vergleichen mit"
+      },
       "results": {
         "different": "anderer Inhalt, also geändert oder beschädigt",
         "missing": "nicht gefunden",
+        "noneSame": "Keine davon ist gleich.",
         "outside": "in einem anderen Ordner, nicht geprüft",
+        "same": "Gleich wie {0}.",
         "unknown": "unbekannte Art von Prüfsumme, nicht geprüft"
       },
       "selectOne": "Wählen Sie zuerst eine Datei aus.",
@@ -756,6 +764,7 @@
     "view": {
       "details": "Seitenleiste „Details“",
       "dialogControls": "Optionen in Dialogen",
+      "goToFolder": "Gehe zum Ordner…",
       "hiddenFiles": "Versteckte Dateien",
       "places": "Seitenleiste „Orte“",
       "plugins": "Plugins…",
@@ -772,6 +781,12 @@
   },
   "pages": {
     "explorer": {
+      "address": {
+        "edit": "Pfad bearbeiten",
+        "hint": "Pfad eines Ordners, einer Datei oder eines Archivs",
+        "label": "Pfad",
+        "notFound": "Dort wurde nichts gefunden"
+      },
       "drop": {
         "addTo": "Zu {0} hinzufügen",
         "create": "Neues Archiv erstellen"
@@ -806,6 +821,7 @@
       },
       "tips": {
         "openProgress": "Fortschrittsfenster öffnen",
+        "resize": "Ziehen, um die Breite zu ändern. Doppelklick für die übliche.",
         "up": "Einen Ordner nach oben"
       }
     },
@@ -848,12 +864,24 @@
     }
   },
   "places": {
+    "actions": {
+      "add": "Ordner hinzufügen…",
+      "addThis": "Diesen Ordner hinzufügen",
+      "down": "Nach unten",
+      "hide": "Ausblenden",
+      "manage": "Orte verwalten…",
+      "up": "Nach oben"
+    },
     "computer": "Computer",
     "desktop": "Schreibtisch",
-    "disks": "Laufwerke",
     "documents": "Dokumente",
     "downloads": "Downloads",
     "home": "Benutzerordner",
+    "tips": {
+      "more": "Orte hinzufügen und verwalten",
+      "resize": "Ziehen, um die Höhe zu ändern. Doppelklick für die übliche.",
+      "show": "In der Seitenleiste anzeigen"
+    },
     "title": "Orte"
   },
   "presets": {
@@ -913,26 +941,32 @@
     "buttons": {
       "background": "Im Hintergrund ausführen",
       "continue": "Fortsetzen",
+      "less": "Weniger",
+      "more": "Mehr",
       "pause": "Pause",
       "tryAgain": "Erneut versuchen"
     },
     "labels": {
       "currentFile": "Aktuelle Datei",
       "elapsed": "Vergangen",
+      "keepOpen": "Dieses Fenster danach offen lassen",
       "kept": "Was fertig ist, bleibt erhalten. „Erneut versuchen“ macht dort weiter, wo es aufgehört hat.",
       "remaining": "Verbleibend, etwa",
       "speed": "Geschwindigkeit",
-      "total": "Gesamt"
+      "total": "Gesamt",
+      "work": "Arbeiten mit"
     },
     "remaining": {
       "fewSeconds": "wenige Sekunden",
       "hour": "1 Stunde",
       "hours": "{0} Stunden",
+      "left": "noch {0}",
       "minute": "1 Minute",
       "minutes": "{0:N0} Minuten",
       "seconds": "{0:N0} Sekunden"
     },
     "states": {
+      "done": "Fertig",
       "lost": "Verbindung verloren",
       "paused": "Pausiert",
       "pausedAt": "Pausiert bei {0}: {1}",
@@ -940,9 +974,15 @@
     },
     "tips": {
       "background": "PituZip ausblenden und weitermachen. Das Symbol in der Menüleiste zeigt, wie weit es ist.",
+      "full": "Die ganze Leistung des Computers nutzen",
+      "gentle": "Kurze Pausen machen, damit andere Apps schnell bleiben. Das dauert länger.",
       "pause": "Arbeit anhalten und den Prozessor freigeben. Was fertig ist, bleibt erhalten."
     },
-    "title": "Fortschritt"
+    "title": "Fortschritt",
+    "work": {
+      "full": "Voller Leistung",
+      "gentle": "Rücksicht"
+    }
   },
   "recent": {
     "buttons": {
@@ -1072,6 +1112,7 @@
       "hiddenFiles": {
         "description": "Auch versteckte Dateien in Ordnern auf dem Laufwerk auflisten."
       },
+      "placeList": "Wählen Sie, was die Seitenleiste zeigt und in welcher Reihenfolge. Neue Laufwerke kommen zuletzt.",
       "places": {
         "description": "Häufige Ordner und letzte Archive, links.",
         "title": "Seitenleiste „Orte“"
@@ -1101,6 +1142,10 @@
       "controls": {
         "description": "Wie viel Sie beim Erstellen und Entpacken einstellen können.",
         "title": "Optionen in Dialogen"
+      },
+      "keepProgress": {
+        "description": "Zeigt dort das Ergebnis, bis Sie es schließen.",
+        "title": "Fortschrittsfenster danach offen lassen"
       },
       "progressWindow": {
         "description": "Öffnet sich bei Arbeiten, die länger als eine Sekunde dauern. Ohne das Fenster zeigt die Statusleiste den Fortschritt.",

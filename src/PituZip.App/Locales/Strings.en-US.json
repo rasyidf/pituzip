@@ -133,6 +133,7 @@
       "unpackedSize": "Unpacked size"
     },
     "panelError": "This panel does not work.",
+    "ratioTip": "Packed size compared with the original size",
     "title": "Details",
     "values": {
       "bytes": "{0} ({1:N0} bytes)",
@@ -182,14 +183,21 @@
         "someMatch": "{0} of {1} match {2}. Problems:",
         "title": "Check files"
       },
+      "comparePlaceholder": "Paste a published checksum",
       "create": {
         "selectSome": "Select one or more files first.",
         "title": "Create checksum file"
       },
+      "labels": {
+        "algorithm": "Algorithm",
+        "compare": "Compare with"
+      },
       "results": {
         "different": "different content, so it was changed or is damaged",
         "missing": "not found",
+        "noneSame": "None of these is the same.",
         "outside": "in another folder, not checked",
+        "same": "The same as {0}.",
         "unknown": "unknown kind of checksum, not checked"
       },
       "selectOne": "Select one file first.",
@@ -756,6 +764,7 @@
     "view": {
       "details": "Details Sidebar",
       "dialogControls": "Dialog Controls",
+      "goToFolder": "Go to Folder…",
       "hiddenFiles": "Hidden Files",
       "places": "Places Sidebar",
       "plugins": "Plugins…",
@@ -772,6 +781,12 @@
   },
   "pages": {
     "explorer": {
+      "address": {
+        "edit": "Edit the path",
+        "hint": "Path of a folder, a file or an archive",
+        "label": "Path",
+        "notFound": "Nothing found there"
+      },
       "drop": {
         "addTo": "Add to {0}",
         "create": "Create a new archive"
@@ -806,6 +821,7 @@
       },
       "tips": {
         "openProgress": "Open the progress window",
+        "resize": "Drag to change the width. Double-click for the usual one.",
         "up": "Up one folder"
       }
     },
@@ -848,12 +864,24 @@
     }
   },
   "places": {
+    "actions": {
+      "add": "Add folder…",
+      "addThis": "Add this folder",
+      "down": "Move down",
+      "hide": "Hide",
+      "manage": "Manage places…",
+      "up": "Move up"
+    },
     "computer": "Computer",
     "desktop": "Desktop",
-    "disks": "Disks",
     "documents": "Documents",
     "downloads": "Downloads",
     "home": "Home",
+    "tips": {
+      "more": "Add and manage places",
+      "resize": "Drag to change the height. Double-click for the usual one.",
+      "show": "Show in the sidebar"
+    },
     "title": "Places"
   },
   "presets": {
@@ -913,26 +941,32 @@
     "buttons": {
       "background": "Run in background",
       "continue": "Continue",
+      "less": "Less",
+      "more": "More",
       "pause": "Pause",
       "tryAgain": "Try again"
     },
     "labels": {
       "currentFile": "Current file",
       "elapsed": "Elapsed",
+      "keepOpen": "Keep this window open when done",
       "kept": "What is finished is kept. Try again goes on where it stopped.",
       "remaining": "Remaining, about",
       "speed": "Speed",
-      "total": "Total"
+      "total": "Total",
+      "work": "Work at"
     },
     "remaining": {
       "fewSeconds": "a few seconds",
       "hour": "1 hour",
       "hours": "{0} hours",
+      "left": "{0} left",
       "minute": "1 minute",
       "minutes": "{0:N0} minutes",
       "seconds": "{0:N0} seconds"
     },
     "states": {
+      "done": "Done",
       "lost": "Connection lost",
       "paused": "Paused",
       "pausedAt": "Paused at {0}: {1}",
@@ -940,9 +974,15 @@
     },
     "tips": {
       "background": "Hide PituZip and go on. The icon in the menu bar shows how far it is.",
+      "full": "Use all the power of the computer",
+      "gentle": "Take short rests, so that other apps stay fast. This takes longer.",
       "pause": "Hold the work and free the processor. What is done so far is kept."
     },
-    "title": "Progress"
+    "title": "Progress",
+    "work": {
+      "full": "Full speed",
+      "gentle": "Gentle"
+    }
   },
   "recent": {
     "buttons": {
@@ -1072,6 +1112,7 @@
       "hiddenFiles": {
         "description": "Also list hidden files in folders on disk."
       },
+      "placeList": "Choose what the sidebar shows, and in what order. New disks come last.",
       "places": {
         "description": "Common folders and recent archives, on the left.",
         "title": "Places sidebar"
@@ -1101,6 +1142,10 @@
       "controls": {
         "description": "How much you can choose when you create and extract archives.",
         "title": "Controls in dialogs"
+      },
+      "keepProgress": {
+        "description": "Show the result there until you close it.",
+        "title": "Keep the progress window open when done"
       },
       "progressWindow": {
         "description": "Open it for work that takes longer than a second. Without it, the status bar shows the progress.",

@@ -29,6 +29,62 @@
     <Setter Property="ClipToBounds" Value="True" />
   </Style>
 
+  <!-- Tables with a heading and lines, inside a card. -->
+  <Style Selector="Border.tableHead">
+    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="14,7" />
+  </Style>
+  <Style Selector="Border.tableRow">
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="14,7" />
+  </Style>
+  <Style Selector="ContentPresenter:nth-last-child(1) > Border.tableRow">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Border.tableRow.match">
+    <Setter Property="Background" Value="{DynamicResource SystemFillColorSuccessBackgroundBrush}" />
+  </Style>
+  <Style Selector="SelectableTextBlock.code">
+    <Setter Property="FontFamily" Value="Menlo, Consolas, DejaVu Sans Mono, monospace" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="TextBox.code">
+    <Setter Property="FontFamily" Value="Menlo, Consolas, DejaVu Sans Mono, monospace" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <!-- The gap between two panels, which can be dragged. The line only shows under the pointer. -->
+  <Style Selector="GridSplitter.gap">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}">
+          <Border x:Name="Line" Background="{DynamicResource AccentFillColorDefaultBrush}" CornerRadius="1" Opacity="0" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="GridSplitter.gap:pointerover /template/ Border#Line, GridSplitter.gap:pressed /template/ Border#Line, GridSplitter.gap:focus-visible /template/ Border#Line">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="GridSplitter.gap.columns">
+    <Setter Property="ResizeDirection" Value="Columns" />
+    <Setter Property="Cursor" Value="SizeWestEast" />
+  </Style>
+  <Style Selector="GridSplitter.gap.columns /template/ Border#Line">
+    <Setter Property="Width" Value="2" />
+  </Style>
+  <Style Selector="GridSplitter.gap.rows">
+    <Setter Property="ResizeDirection" Value="Rows" />
+    <Setter Property="Cursor" Value="SizeNorthSouth" />
+  </Style>
+  <Style Selector="GridSplitter.gap.rows /template/ Border#Line">
+    <Setter Property="Height" Value="2" />
+  </Style>
+
   <!-- Compact controls. -->
   <Style Selector="Button, DropDownButton">
     <Setter Property="FontSize" Value="13" />
@@ -58,6 +114,20 @@
     <Setter Property="Width" Value="22" />
     <Setter Property="Height" Value="22" />
     <Setter Property="MinHeight" Value="22" />
+  </Style>
+  <!-- A heading that opens and closes what is below it -->
+  <Style Selector="Button.heading">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Padding" Value="4,2,8,2" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Button.heading ui|FASymbolIcon">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
   </Style>
   <Style Selector="Button.crumb">
     <Setter Property="Padding" Value="7,3" />
@@ -283,7 +353,22 @@
     <Setter Property="Padding" Value="4,0" />
     <Setter Property="ClipToBounds" Value="True" />
   </Style>
+  <Style Selector="Border.address:focus-within">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+  </Style>
+  <!-- The frame around it is that of the address. -->
+  <Style Selector="Border.address TextBox">
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="6,0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.address TextBox:focus /template/ Border#PART_BorderElement, Border.address TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
   <Style Selector="Button.tile">
+    <Setter Property="VerticalAlignment" Value="Stretch" />
     <Setter Property="Padding" Value="18,16" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />

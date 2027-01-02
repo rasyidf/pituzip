@@ -89,6 +89,9 @@
           <views:SettingRow Header="{l:Tr settings.general.progressWindow.title}" Description="{l:Tr settings.general.progressWindow.description}">
             <ToggleSwitch IsChecked="{Binding ShowProgressWindow}" />
           </views:SettingRow>
+          <views:SettingRow Header="{l:Tr settings.general.keepProgress.title}" Description="{l:Tr settings.general.keepProgress.description}">
+            <ToggleSwitch IsChecked="{Binding KeepProgressWindow}" />
+          </views:SettingRow>
           <views:SettingRow Header="{l:Tr settings.general.recent.title}" Description="{l:Tr settings.general.recent.description}">
             <ToggleSwitch x:Name="RecentSwitch" IsChecked="{Binding RememberRecent}" />
           </views:SettingRow>
@@ -128,6 +131,9 @@
           <views:SettingRow Header="{l:Tr common.labels.statusBar}" Description="{l:Tr settings.explorer.statusBar.description}">
             <ToggleSwitch x:Name="StatusSwitch" IsChecked="{Binding ShowStatusBar}" />
           </views:SettingRow>
+          <TextBlock Classes="section" Text="{l:Tr places.title}" Margin="0,10,0,2" />
+          <TextBlock Classes="caption" Text="{l:Tr settings.explorer.placeList}" TextWrapping="Wrap" Margin="0,0,0,2" />
+          <views:PlaceTable x:Name="PlaceView" />
           <TextBlock Classes="section" Text="{l:Tr settings.explorer.groups.list}" Margin="0,10,0,2" />
           <views:SettingRow Header="{l:Tr common.labels.hiddenFiles}" Description="{l:Tr settings.explorer.hiddenFiles.description}">
             <ToggleSwitch IsChecked="{Binding ShowHidden}" />

@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="using:Rasyidf.Localization"
+        xmlns:ui="using:FluentAvalonia.UI.Controls"
         xmlns:vm="using:PituZip.App.ViewModels"
         x:Class="PituZip.App.Views.ProgressWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -10,25 +11,33 @@
     <Border DockPanel.Dock="Bottom" Classes="footer">
       <StackPanel>
         <Button x:Name="BackgroundButton" Content="{l:Tr progress.buttons.background}" Click="OnBackground"
-                ToolTip.Tip="{l:Tr progress.tips.background}" />
+                ToolTip.Tip="{l:Tr progress.tips.background}" IsVisible="{Binding !Progress.IsDone}" />
         <Button x:Name="TryAgainButton" Content="{l:Tr progress.buttons.tryAgain}" Classes="accent" Command="{Binding TryAgainCommand}"
                 IsVisible="{Binding Progress.IsLost}" />
-        <Button x:Name="PauseButton" Content="{Binding Progress.PauseLabel}" Command="{Binding TogglePauseCommand}" IsVisible="{Binding !Progress.IsLost}"
+        <Button x:Name="PauseButton" Content="{Binding Progress.PauseLabel}" Command="{Binding TogglePauseCommand}" IsVisible="{Binding Progress.CanPause}"
                 ToolTip.Tip="{l:Tr progress.tips.pause}" />
-        <Button x:Name="CancelButton" Content="{l:Tr common.actions.cancel}" IsCancel="True" Command="{Binding CancelCommand}" />
+        <Button x:Name="CancelButton" Content="{l:Tr common.actions.cancel}" IsCancel="True" Command="{Binding CancelCommand}" IsVisible="{Binding !Progress.IsDone}" />
+        <Button x:Name="CloseButton" Content="{l:Tr common.actions.close}" Classes="accent" IsDefault="True" IsCancel="True" Click="OnClose"
+                IsVisible="{Binding Progress.IsDone}" />
       </StackPanel>
     </Border>
     <StackPanel Margin="20" Spacing="16">
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" MinHeight="28">
         <TextBlock x:Name="Heading" FontSize="15" FontWeight="SemiBold" Text="{Binding Progress.Heading}" ToolTip.Tip="{Binding Progress.Heading}"
-                   TextTrimming="CharacterEllipsis" />
+                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" IsVisible="{Binding !Progress.IsDone}" />
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Progress.IsDone}">
+          <ui:FASymbolIcon Symbol="Accept" FontSize="18" VerticalAlignment="Center" Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
+          <TextBlock Text="{l:Tr progress.states.done}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+        <Button x:Name="CompactButton" Grid.Column="2" Classes="flat slim" Click="OnCompact" IsVisible="{Binding !Progress.IsDone}" />
         <TextBlock x:Name="StateText" Grid.Column="1" Classes="caption" Text="{Binding Progress.StateText}" VerticalAlignment="Center" />
       </Grid>
       <StackPanel x:Name="Loss" Spacing="2" IsVisible="{Binding Progress.IsLost}">
         <TextBlock Classes="error" Text="{Binding Progress.LossReason}" TextWrapping="Wrap" />
         <TextBlock Classes="caption" Text="{l:Tr progress.labels.kept}" TextWrapping="Wrap" />
       </StackPanel>
-      <StackPanel Spacing="6">
+      <SelectableTextBlock x:Name="DoneText" Text="{Binding Progress.DoneText}" TextWrapping="Wrap" MaxLines="6" IsVisible="{Binding Progress.IsDone}" />
+      <StackPanel x:Name="FileRow" Spacing="6">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
           <!-- A space keeps the line as high as with a name. -->
           <TextBlock x:Name="FileName" Classes="caption" Text="{Binding Progress.FileName, TargetNullValue=' '}" ToolTip.Tip="{Binding Progress.FileName}"
@@ -47,7 +56,7 @@
         <ProgressBar x:Name="TotalBar" Value="{Binding Progress.TotalPercent}" IsIndeterminate="{Binding Progress.IsTotalUnknown}"
                      AutomationProperties.Name="{l:Tr progress.labels.total}" />
       </StackPanel>
-      <Grid ColumnDefinitions="*,*,*">
+      <Grid x:Name="Numbers" ColumnDefinitions="*,*,*">
         <StackPanel Spacing="2">
           <TextBlock Classes="caption" Text="{l:Tr progress.labels.elapsed}" />
           <TextBlock Text="{Binding Progress.ElapsedText}" />
@@ -61,6 +70,21 @@
           <TextBlock Text="{Binding Progress.SpeedText}" />
         </StackPanel>
       </Grid>
+      <!-- How the work goes on, and what happens after it. -->
+      <Border x:Name="Options" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Padding="0,12,0,0">
+        <StackPanel Spacing="8">
+          <StackPanel x:Name="SpeedRow" Orientation="Horizontal" Spacing="12">
+            <TextBlock Classes="caption" Text="{l:Tr progress.labels.work}" VerticalAlignment="Center" />
+            <StackPanel Classes="segments">
+              <RadioButton x:Name="FullButton" GroupName="Work" Content="{l:Tr progress.work.full}" IsChecked="{Binding !Progress.IsGentle, Mode=OneWay}"
+                           Click="OnFullSpeed" ToolTip.Tip="{l:Tr progress.tips.full}" />
+              <RadioButton x:Name="GentleButton" GroupName="Work" Content="{l:Tr progress.work.gentle}" IsChecked="{Binding Progress.IsGentle, Mode=OneWay}"
+                           Click="OnGentle" ToolTip.Tip="{l:Tr progress.tips.gentle}" />
+            </StackPanel>
+          </StackPanel>
+          <CheckBox x:Name="KeepBox" Content="{l:Tr progress.labels.keepOpen}" IsChecked="{Binding Settings.KeepProgressWindow}" />
+        </StackPanel>
+      </Border>
     </StackPanel>
   </DockPanel>
 </Window>

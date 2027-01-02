@@ -167,6 +167,7 @@ internal sealed class MainMenu
             Separator,
             new(Tr.Get("menu.view.startPage"), vm.ShowStartCommand, Gesture: new KeyGesture(Key.D1, command), IsChecked: !vm.IsExplorer),
             new(Tr.Get("common.labels.explorer"), vm.ShowExplorerCommand, Gesture: new KeyGesture(Key.D2, command), IsChecked: vm.IsExplorer),
+            new(Tr.Get("menu.view.goToFolder"), vm.EditAddressCommand, Gesture: new KeyGesture(Key.G, commandShift)),
             Separator,
             new(Tr.Get("menu.view.showItemsAs"), Children: [.. vm.Extensions.Views.Select(v => v.Id == "flat"
                 ? new Item(v.Title, vm.ToggleFlatCommand, Gesture: new KeyGesture(Key.B, command), IsChecked: vm.CurrentView == v)

@@ -150,6 +150,14 @@ public sealed class FakeDialogs : IDialogService
         return Task.CompletedTask;
     }
 
+    public ChecksumTable? Checksums { get; private set; }
+
+    public Task ShowChecksumsAsync(string title, ChecksumTable checksums)
+    {
+        Checksums = checksums;
+        return Task.CompletedTask;
+    }
+
     /// <summary>What the user does in the preview, before the window closes.</summary>
     public Func<PreviewSession, Task<PreviewAnswer?>>? UsePreview { get; set; }
 

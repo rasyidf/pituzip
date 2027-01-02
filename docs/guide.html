@@ -116,7 +116,8 @@
       <p>Right-click a file or folder in the explorer to see what you can do with it. For archives on your disk, Extract here puts the files next to the archive, and Extract to “name” puts them in a new folder with the name of the archive. Both start at once and ask before they replace a file. Right-click an empty part of the list for the folder or archive you are looking at.</p>
       <p>For other files, Compress to “name” makes an archive next to them at once, and Compress with preset uses choices you saved. Properties shows everything PituZip knows about a file, folder or archive, and Copy all copies it as text.</p>
       <h3>Progress and background</h3>
-      <p>If the work takes longer than a second, a window shows two bars: the current file and everything, with the speed and the time that is left. You can close it, and Details in the status bar opens it again. To do without it, turn off Progress window in the settings.</p>
+      <p>If the work takes longer than a second, a window shows two bars: the current file and everything, with the speed and the time that is left. You can close it, and a click on the bar in the status bar opens it again. To do without it, turn off Progress window in the settings.</p>
+      <p>Less shows only the total, and More brings the rest back. Gentle takes short rests, so that other apps stay fast. The work takes longer then, and the next work starts at full speed again. Turn on Keep this window open when done to see the result there.</p>
       <p>Pause holds the work and leaves the processor to other apps. Continue goes on where it stopped. Don’t quit PituZip in between, or you have to start again.</p>
       <p>Choose Run in background to hide PituZip while it works. An icon in the menu bar, or in the notification area on Windows, fills up like a ring. Its menu shows PituZip again, and pauses or cancels the work. PituZip comes back when it is done or has a question. On Linux the window is minimized instead, because not every desktop shows such icons.</p>
       <h3>Several archives at once</h3>
@@ -153,7 +154,11 @@
       <p>Analyze on the Home or Archive tab shows which types of files take the space, the largest files, and how well everything compresses. It looks at the selected items, or at the whole folder or archive. Click a column title in a table to sort by it.</p>
       <p>For a folder on your disk, the compressed size is an estimate for a zip file, made from samples of the files. For an archive it is the real size. Many 7z and rar archives compress files together, and then only the total is known.</p>
       <h3>Checksums</h3>
-      <p>File &gt; Checksum shows the checksum of the open archive or the selected file: CRC-32, MD5, SHA-1, SHA-256 or SHA-512, or all of them. Create SHA-256 File writes the checksums of all selected files to a <code>.sha256</code> file next to them. To check files later, double-click that file. Lists from <code>sha256sum</code>, <code>shasum</code> and <code>md5sum</code> work too. Use SHA-256 if you can choose: MD5 and SHA-1 still find damage, but not every change made on purpose.</p>
+      <p>File &gt; Checksum shows the checksum of the open archive or the selected file: CRC-32, MD5, SHA-1, SHA-256 or SHA-512, or all of them in a table. Paste a published checksum under Compare with, and PituZip marks the one that is the same. Create SHA-256 File writes the checksums of all selected files to a <code>.sha256</code> file next to them. To check files later, double-click that file. Lists from <code>sha256sum</code>, <code>shasum</code> and <code>md5sum</code> work too. Use SHA-256 if you can choose: MD5 and SHA-1 still find damage, but not every change made on purpose.</p>
+      <h3>Places and the path</h3>
+      <p>The sidebar on the left has common folders, your disks and the archives you opened last. Click a heading to close or open that part. The … button adds the folder you are looking at, or others. Right-click a place to hide or move it. Settings &gt; Explorer lists all places, also the hidden ones.</p>
+      <p>To type a path, click the empty part beside it or press <kbd>⇧⌘G</kbd>, then press Enter. The path can go on into an archive, such as <code>~/Downloads/photos.zip/beach</code>. Esc goes back.</p>
+      <p>Drag the gap between two panels to change their size. A double-click on it goes back to the usual size.</p>
       <h3>Columns and views</h3>
       <p>On the View tab, Columns adds the packed size, CRC-32, method, permissions and more to the list. Usual columns goes back to the ones PituZip starts with. Show items as lists the files of all folders together.</p>
     </section>
@@ -262,9 +267,9 @@
       <h2>Settings</h2>
       <p>Choose the gear at the top right, or press <kbd>⌘,</kbd>. Changes apply at once. The pages are:</p>
       <ul>
-        <li>General: the view PituZip starts with, how much the dialogs show, the progress window and the list of recent archives</li>
+        <li>General: the view PituZip starts with, how much the dialogs show, the progress window, if it stays open when the work is done, and the list of recent archives</li>
         <li>Appearance: the theme and the language. PituZip is in English, German, Indonesian, Japanese and Simplified Chinese. A new language applies the next time you start it</li>
-        <li>Explorer: what a double-click does with a file, the sidebars, the status bar, hidden files and columns</li>
+        <li>Explorer: what a double-click does with a file, the sidebars, the places, the status bar, hidden files and columns</li>
         <li>New archives and Extracting: what these dialogs start with, such as the folder to extract to and what happens to files that already exist. They also say what happens when it is done: show the folder or the archive, and move what you no longer need to the trash. Presets are there too</li>
         <li>Passwords, and Plugins, with the formats and other parts that are built in</li>
         <li>Integration: which archives open in PituZip, and when its icon shows in the menu bar or notification area. See <a href="#integration">below</a></li>
@@ -286,6 +291,7 @@
         <tr><th scope="row"><kbd>⌘N</kbd></th><td>New archive from files</td></tr>
         <tr><th scope="row"><kbd>⇧⌘N</kbd></th><td>New archive from folders</td></tr>
         <tr><th scope="row"><kbd>⌘F</kbd></th><td>Search</td></tr>
+        <tr><th scope="row"><kbd>⇧⌘G</kbd></th><td>Go to a folder by its path</td></tr>
         <tr><th scope="row"><kbd>⌘E</kbd></th><td>Extract</td></tr>
         <tr><th scope="row"><kbd>⌘T</kbd></th><td>Test</td></tr>
         <tr><th scope="row"><kbd>Space</kbd></th><td>Preview</td></tr>
@@ -368,7 +374,7 @@
     <section id="data">
       <h2>Your data</h2>
       <p>PituZip only connects to addresses you give it, when you open a <a href="#links">link</a>. It sends no statistics and doesn’t look for updates. The server sees what any server sees when you download from it, such as your internet address. The link isn’t written to the disk.</p>
-      <p>It keeps its files in <code>~/Library/Application Support/PituZip</code> on a Mac, <code>%APPDATA%\PituZip</code> on Windows and <code>~/.config/PituZip</code> on Linux: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and dialog choices and your presets. The <code>plugins</code> folder and <code>plugin-policy.json</code> are left from versions before 0.4, if you used plugins. <a href="#saved-passwords">Saved passwords</a> are in the password store of your system; on Windows that is the encrypted file <code>passwords.dat</code> in this folder. Clear above the recent archives empties the recent list.</p>
+      <p>It keeps its files in <code>~/Library/Application Support/PituZip</code> on a Mac, <code>%APPDATA%\PituZip</code> on Windows and <code>~/.config/PituZip</code> on Linux: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and dialog choices, your presets and the folders you added to the places. The <code>plugins</code> folder and <code>plugin-policy.json</code> are left from versions before 0.4, if you used plugins. <a href="#saved-passwords">Saved passwords</a> are in the password store of your system; on Windows that is the encrypted file <code>passwords.dat</code> in this folder. Clear above the recent archives empties the recent list.</p>
     </section>
 
     <section id="problems">

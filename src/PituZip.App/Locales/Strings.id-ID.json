@@ -125,6 +125,7 @@
       "unpackedSize": "Ukuran setelah diekstrak"
     },
     "panelError": "Panel ini tidak berfungsi.",
+    "ratioTip": "Ukuran terkompresi dibandingkan ukuran asli",
     "title": "Detail",
     "values": {
       "bytes": "{0} ({1:N0} byte)",
@@ -174,14 +175,21 @@
         "someMatch": "{0} dari {1} cocok dengan {2}. Masalah:",
         "title": "Periksa berkas"
       },
+      "comparePlaceholder": "Tempel checksum yang dipublikasikan",
       "create": {
         "selectSome": "Pilih satu atau beberapa berkas terlebih dahulu.",
         "title": "Buat berkas checksum"
       },
+      "labels": {
+        "algorithm": "Algoritma",
+        "compare": "Bandingkan dengan"
+      },
       "results": {
         "different": "isinya berbeda, jadi telah diubah atau rusak",
         "missing": "tidak ditemukan",
+        "noneSame": "Tidak ada yang sama.",
         "outside": "di folder lain, tidak diperiksa",
+        "same": "Sama dengan {0}.",
         "unknown": "jenis checksum tidak dikenal, tidak diperiksa"
       },
       "selectOne": "Pilih satu berkas terlebih dahulu.",
@@ -748,6 +756,7 @@
     "view": {
       "details": "Bilah Sisi Detail",
       "dialogControls": "Kontrol Dialog",
+      "goToFolder": "Buka Folder…",
       "hiddenFiles": "Berkas Tersembunyi",
       "places": "Bilah Sisi Tempat",
       "plugins": "Plugin…",
@@ -764,6 +773,12 @@
   },
   "pages": {
     "explorer": {
+      "address": {
+        "edit": "Ubah path",
+        "hint": "Path folder, berkas, atau arsip",
+        "label": "Path",
+        "notFound": "Tidak ada apa pun di sana"
+      },
       "drop": {
         "addTo": "Tambahkan ke {0}",
         "create": "Buat arsip baru"
@@ -798,6 +813,7 @@
       },
       "tips": {
         "openProgress": "Buka jendela kemajuan",
+        "resize": "Seret untuk mengubah lebar. Klik dua kali untuk lebar biasa.",
         "up": "Naik satu folder"
       }
     },
@@ -840,12 +856,24 @@
     }
   },
   "places": {
+    "actions": {
+      "add": "Tambah folder…",
+      "addThis": "Tambah folder ini",
+      "down": "Pindah ke bawah",
+      "hide": "Sembunyikan",
+      "manage": "Kelola tempat…",
+      "up": "Pindah ke atas"
+    },
     "computer": "Komputer",
     "desktop": "Desktop",
-    "disks": "Disk",
     "documents": "Dokumen",
     "downloads": "Unduhan",
     "home": "Folder pengguna",
+    "tips": {
+      "more": "Tambah dan kelola tempat",
+      "resize": "Seret untuk mengubah tinggi. Klik dua kali untuk tinggi biasa.",
+      "show": "Tampilkan di bilah sisi"
+    },
     "title": "Tempat"
   },
   "presets": {
@@ -905,26 +933,32 @@
     "buttons": {
       "background": "Jalankan di latar belakang",
       "continue": "Lanjutkan",
+      "less": "Ringkas",
+      "more": "Selengkapnya",
       "pause": "Jeda",
       "tryAgain": "Coba lagi"
     },
     "labels": {
       "currentFile": "Berkas saat ini",
       "elapsed": "Berlalu",
+      "keepOpen": "Biarkan jendela ini terbuka setelah selesai",
       "kept": "Yang sudah selesai tetap disimpan. Coba lagi melanjutkan dari tempat berhenti.",
       "remaining": "Tersisa, sekitar",
       "speed": "Kecepatan",
-      "total": "Total"
+      "total": "Total",
+      "work": "Bekerja dengan"
     },
     "remaining": {
       "fewSeconds": "beberapa detik",
       "hour": "1 jam",
       "hours": "{0} jam",
+      "left": "sisa {0}",
       "minute": "1 menit",
       "minutes": "{0:N0} menit",
       "seconds": "{0:N0} detik"
     },
     "states": {
+      "done": "Selesai",
       "lost": "Koneksi terputus",
       "paused": "Dijeda",
       "pausedAt": "Dijeda pada {0}: {1}",
@@ -932,9 +966,15 @@
     },
     "tips": {
       "background": "Sembunyikan PituZip dan lanjutkan. Ikon di bilah menu menunjukkan kemajuannya.",
+      "full": "Gunakan seluruh kemampuan komputer",
+      "gentle": "Beristirahat sebentar-sebentar agar aplikasi lain tetap cepat. Ini lebih lama.",
       "pause": "Tahan pekerjaan dan bebaskan prosesor. Yang sudah selesai tetap disimpan."
     },
-    "title": "Kemajuan"
+    "title": "Kemajuan",
+    "work": {
+      "full": "Kecepatan penuh",
+      "gentle": "Ringan"
+    }
   },
   "recent": {
     "buttons": {
@@ -1064,6 +1104,7 @@
       "hiddenFiles": {
         "description": "Tampilkan juga berkas tersembunyi dalam folder di disk."
       },
+      "placeList": "Pilih isi bilah sisi dan urutannya. Disk baru berada di akhir.",
       "places": {
         "description": "Folder umum dan arsip terbaru, di sebelah kiri.",
         "title": "Bilah sisi tempat"
@@ -1093,6 +1134,10 @@
       "controls": {
         "description": "Seberapa banyak yang dapat Anda atur saat membuat dan mengekstrak arsip.",
         "title": "Kontrol dalam dialog"
+      },
+      "keepProgress": {
+        "description": "Tampilkan hasilnya di sana sampai Anda menutupnya.",
+        "title": "Biarkan jendela kemajuan terbuka setelah selesai"
       },
       "progressWindow": {
         "description": "Buka untuk pekerjaan yang lebih dari satu detik. Tanpa jendela ini, bilah status menampilkan kemajuan.",

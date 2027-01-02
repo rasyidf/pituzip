@@ -46,7 +46,7 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
         new FilePickerOpenOptions { Title = Tr.Get("dialogs.pickers.files"), AllowMultiple = true }));
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<string>> PickFoldersAsync() => LocalPaths(await owner.StorageProvider.OpenFolderPickerAsync(
+    public async Task<IReadOnlyList<string>> PickFoldersAsync() => LocalPaths(await Owner.StorageProvider.OpenFolderPickerAsync(
         new FolderPickerOpenOptions { Title = Tr.Get("dialogs.pickers.folders"), AllowMultiple = true }));
 
     /// <inheritdoc />
@@ -148,6 +148,9 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
 
     /// <inheritdoc />
     public Task ShowPropertiesAsync(ItemProperties properties) => new PropertiesDialog(properties).ShowDialog(Owner);
+
+    /// <inheritdoc />
+    public Task ShowChecksumsAsync(string title, ChecksumTable checksums) => new ChecksumDialog(title, checksums).ShowDialog(Owner);
 
     /// <inheritdoc />
     public Task ShowAnalysisAsync(SizeAnalysis analysis) => new AnalysisDialog(analysis).ShowDialog(Owner);

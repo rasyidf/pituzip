@@ -12,7 +12,10 @@
       </StackPanel>
     </Border>
     <StackPanel Margin="20" Spacing="12">
-      <TextBox x:Name="NameBox" ClearSelectionOnLostFocus="False" AutomationProperties.Name="{l:Tr dialogs.rename.name}" />
+      <StackPanel Classes="field">
+        <TextBlock Text="{l:Tr dialogs.rename.name}" />
+        <TextBox x:Name="NameBox" ClearSelectionOnLostFocus="False" AutomationProperties.Name="{l:Tr dialogs.rename.name}" />
+      </StackPanel>
       <TextBlock x:Name="Problem" Classes="error" Text="{l:Tr dialogs.rename.rule}" TextWrapping="Wrap" IsVisible="False" />
     </StackPanel>
   </DockPanel>

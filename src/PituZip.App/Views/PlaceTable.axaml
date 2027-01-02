@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rasyidf.Localization"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:views="using:PituZip.App.Views"
+             x:Class="PituZip.App.Views.PlaceTable">
+  <StackPanel Spacing="8">
+    <Border Classes="card">
+      <ItemsControl x:Name="RowList" AutomationProperties.Name="{l:Tr places.title}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="views:PlaceRow">
+            <Border Classes="tableRow">
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+                <CheckBox IsChecked="{Binding IsShown, Mode=OneWay}" MinWidth="0" Click="OnShow" ToolTip.Tip="{l:Tr places.tips.show}"
+                          AutomationProperties.Name="{Binding Place.Name}" />
+                <ui:FASymbolIcon Grid.Column="1" Symbol="{Binding Place.Kind, Converter={x:Static views:PlacesPane.Icons}}" FontSize="15" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Place.Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="caption" FontSize="11" Text="{Binding Place.Path}" ToolTip.Tip="{Binding Place.Path}" TextTrimming="PathSegmentEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                  <Button Classes="flat icon small" IsVisible="{Binding Place.IsAdded}" Click="OnRemove"
+                          ToolTip.Tip="{l:Tr common.actions.remove}" AutomationProperties.Name="{l:Tr common.actions.remove}">
+                    <ui:FASymbolIcon Symbol="Dismiss" FontSize="11" />
+                  </Button>
+                  <Button Classes="flat icon small" IsEnabled="{Binding CanMoveUp}" Click="OnUp"
+                          ToolTip.Tip="{l:Tr places.actions.up}" AutomationProperties.Name="{l:Tr places.actions.up}">
+                    <ui:FASymbolIcon Symbol="ChevronUp" FontSize="11" />
+                  </Button>
+                  <Button Classes="flat icon small" IsEnabled="{Binding CanMoveDown}" Click="OnDown"
+                          ToolTip.Tip="{l:Tr places.actions.down}" AutomationProperties.Name="{l:Tr places.actions.down}">
+                    <ui:FASymbolIcon Symbol="ChevronDown" FontSize="11" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+    <Button x:Name="AddButton" Content="{l:Tr places.actions.add}" Click="OnAdd" />
+  </StackPanel>
+</UserControl>

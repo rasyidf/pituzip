@@ -204,6 +204,11 @@ public interface IDialogService
     /// <summary>Shows everything about an item, an archive or a selection.</summary>
     Task ShowPropertiesAsync(ItemProperties properties);
 
+    /// <summary>Shows the checksums of a file, to copy them or to compare them with a published one.</summary>
+    /// <param name="title">Title of the window.</param>
+    /// <param name="checksums">The checksums.</param>
+    Task ShowChecksumsAsync(string title, ChecksumTable checksums);
+
     /// <summary>Shows what takes the space in a folder or archive.</summary>
     Task ShowAnalysisAsync(SizeAnalysis analysis);
 

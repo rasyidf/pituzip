@@ -7,19 +7,31 @@
   <DockPanel>
     <Border DockPanel.Dock="Bottom" Classes="footer">
       <StackPanel>
+        <Button x:Name="CopyButton" Content="{l:Tr dialogs.properties.buttons.copyAll}" Click="OnCopy" />
         <Button x:Name="ActionButton" Click="OnAction" />
         <Button Content="OK" Classes="accent" IsDefault="True" IsCancel="True" Click="OnClose" />
       </StackPanel>
     </Border>
     <DockPanel Margin="20">
       <SelectableTextBlock x:Name="MessageText" DockPanel.Dock="Top" TextWrapping="Wrap" />
-      <ListBox x:Name="DetailList" Margin="0,12,0,0" MaxHeight="280" AutomationProperties.Name="{l:Tr details.title}">
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="x:String">
-            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+      <Border x:Name="DetailCard" Classes="card" Margin="0,14,0,0" MaxHeight="280">
+        <ScrollViewer>
+          <ItemsControl x:Name="DetailList" AutomationProperties.Name="{l:Tr details.title}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <VirtualizingStackPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Border Classes="tableRow">
+                  <SelectableTextBlock Text="{Binding}" FontSize="13" TextWrapping="Wrap" />
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Border>
     </DockPanel>
   </DockPanel>
 </Window>

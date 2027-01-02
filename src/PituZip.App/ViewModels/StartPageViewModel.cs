@@ -13,20 +13,23 @@ public sealed partial class StartPageViewModel : ObservableObject
     private readonly RecentFiles _recentFiles;
     private readonly AppSettings _settings;
     private readonly string _home;
+    private readonly PlaceBook _places;
     private TaskCompletionSource? _latestLoad;
 
     /// <summary>Creates the page. It is empty until <see cref="RefreshAsync"/> runs.</summary>
     /// <param name="recentFiles">The stored list of recent archives.</param>
     /// <param name="settings">Tells whether to show hidden files.</param>
     /// <param name="homeFolder">Folder to start in; the user's home folder by default.</param>
-    public StartPageViewModel(RecentFiles recentFiles, AppSettings settings, string? homeFolder = null)
+    /// <param name="places">The places of the sidebar; null for those of this computer.</param>
+    public StartPageViewModel(RecentFiles recentFiles, AppSettings settings, string? homeFolder = null, PlaceBook? places = null)
     {
         _recentFiles = recentFiles;
         _settings = settings;
         _home = homeFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         CurrentPath = _home;
-        Places = FindPlaces(_home);
-        SelectedPlace = Places[0];
+        _places = places ?? new PlaceBook(settings, _home);
+        Places = _places.Shown;
+        SelectedPlace = Places.FirstOrDefault(p => p.Path == _home);
         ShowRecent();
         settings.PropertyChanged += async (_, e) =>
         {
@@ -38,14 +41,22 @@ public sealed partial class StartPageViewModel : ObservableObject
             {
                 ClearRecent();
             }
+            else if (e.PropertyName is nameof(AppSettings.HiddenPlaces) or nameof(AppSettings.AddedPlaces) or nameof(AppSettings.PlaceOrder))
+            {
+                ShowPlaces();
+            }
         };
     }
 
     /// <summary>Extensions of the encryptions the app knows; files with them are marked as archives.</summary>
     internal IReadOnlyList<string> EncryptionExtensions { get; set; } = [];
 
-    /// <summary>Common folders for the sidebar.</summary>
-    public IReadOnlyList<FolderLink> Places { get; }
+    /// <summary>The user's home folder.</summary>
+    internal string HomeFolder => _home;
+
+    /// <summary>Common folders for the sidebar, without those that the user hides.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<Place> Places { get; private set; }
 
     /// <summary>Recently opened archives, newest first.</summary>
     [ObservableProperty]
@@ -69,7 +80,7 @@ public sealed partial class StartPageViewModel : ObservableObject
 
     /// <summary>The sidebar folder that is shown, or null while browsing elsewhere.</summary>
     [ObservableProperty]
-    public partial FolderLink? SelectedPlace { get; set; }
+    public partial Place? SelectedPlace { get; set; }
 
     /// <summary>Shown instead of the list when it is empty or cannot be read.</summary>
     [ObservableProperty]
@@ -135,7 +146,7 @@ public sealed partial class StartPageViewModel : ObservableObject
         for (string? path = folder; path is not null; path = Path.GetDirectoryName(path))
         {
             bool isHome = path == _home;
-            string name = isHome ? Places[0].Name : Path.GetFileName(path) is { Length: > 0 } last ? last : Tr.Get("places.computer");
+            string name = isHome ? Tr.Get("places.home") : Path.GetFileName(path) is { Length: > 0 } last ? last : Tr.Get("places.computer");
             bool isFirst = isHome || Path.GetDirectoryName(path) is null;
             links.Insert(0, new FolderLink(name, path, isFirst));
             if (isHome)
@@ -147,10 +158,10 @@ public sealed partial class StartPageViewModel : ObservableObject
         return links;
     }
 
-    /// <summary>True for a.7z.002 and the like. The first part has the extension of an archive itself.</summary>
     /// <summary>True for archives, encrypted ones and parts of them, going by the name.</summary>
     internal static bool LooksLikeArchive(DiskItem item) => item.IsArchive || (!item.IsDirectory && IsArchivePart(item.Path));
 
+    /// <summary>True for a.7z.002 and the like. The first part has the extension of an archive itself.</summary>
     private static bool IsArchivePart(string path) =>
         Path.ChangeExtension(path, null) is var whole && DiskItem.HasArchiveExtension(whole) && SplitFile.IsPartOf(path, whole);
 
@@ -210,7 +221,7 @@ public sealed partial class StartPageViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanGoUp))]
     private Task UpAsync() => NavigateAsync(Path.GetDirectoryName(CurrentPath)!);
 
-    partial void OnSelectedPlaceChanged(FolderLink? value)
+    partial void OnSelectedPlaceChanged(Place? value)
     {
         if (value is not null && value.Path != CurrentPath)
         {
@@ -279,22 +290,57 @@ public sealed partial class StartPageViewModel : ObservableObject
         folder == _home || folder.StartsWith(_home + Path.DirectorySeparatorChar, StringComparison.Ordinal) ? "~" + folder[_home.Length..] : folder;
 
     /// <summary>The user's folder for downloads, or the home folder if there is none.</summary>
-    internal string DownloadsFolder => Path.Combine(_home, "Downloads") is var folder && Directory.Exists(folder) ? folder : _home;
+    internal string DownloadsFolder => _places.System.FirstOrDefault(p => p.Kind == PlaceKind.Downloads)?.Path
+        ?? (Path.Combine(_home, "Downloads") is var usual && Directory.Exists(usual) ? usual : _home);
 
-    private static IReadOnlyList<FolderLink> FindPlaces(string home)
+    /// <summary>Looks for disks that came or went.</summary>
+    public async Task RefreshPlacesAsync()
     {
-        var places = new List<FolderLink> { new(Tr.Get("places.home"), home) };
-        places.AddRange(new[] { Tr.Get("places.desktop"), Tr.Get("places.documents"), Tr.Get("places.downloads") }
-            .Select(n => new FolderLink(n, Path.Combine(home, n))).Where(p => Directory.Exists(p.Path)));
-        if (OperatingSystem.IsMacOS())
+        await Task.Run(_places.Refresh);
+        ShowPlaces();
+    }
+
+    /// <summary>Adds the folder that is shown to the places.</summary>
+    [RelayCommand]
+    private void AddPlace() => AddPlaces([CurrentPath]);
+
+    /// <summary>Adds folders to the places.</summary>
+    internal void AddPlaces(IReadOnlyList<string> folders)
+    {
+        foreach (string folder in folders)
         {
-            places.Add(new FolderLink(Tr.Get("places.disks"), "/Volumes"));
+            _places.Add(folder);
         }
-        else if (OperatingSystem.IsWindows())
+    }
+
+    /// <summary>Hides a place, or forgets one that the user added. The folder is not touched.</summary>
+    [RelayCommand]
+    private void RemovePlace(Place place) => _places.Remove(place);
+
+    /// <summary>Moves a place up.</summary>
+    [RelayCommand(CanExecute = nameof(CanMovePlaceUp))]
+    private void MovePlaceUp(Place place) => _places.Move(place, -1, Places);
+
+    /// <summary>Moves a place down.</summary>
+    [RelayCommand(CanExecute = nameof(CanMovePlaceDown))]
+    private void MovePlaceDown(Place place) => _places.Move(place, 1, Places);
+
+    private bool CanMovePlaceUp(Place? place) => place is not null && Places.Count > 0 && place != Places[0];
+
+    private bool CanMovePlaceDown(Place? place) => place is not null && Places.Count > 0 && place != Places[^1];
+
+    private void ShowPlaces()
+    {
+        IReadOnlyList<Place> places = _places.Shown;
+        if (places.SequenceEqual(Places))
         {
-            places.AddRange(DriveInfo.GetDrives().Select(d => new FolderLink(d.Name, d.Name)));
+            return;
         }
 
-        return places;
+        // The list drops its selection when it gets other items. Without one before, there must be none after:
+        // choosing a place closes the open archive.
+        bool wasSelected = SelectedPlace is not null;
+        Places = places;
+        SelectedPlace = wasSelected ? Places.FirstOrDefault(p => p.Path == CurrentPath) : null;
     }
 }

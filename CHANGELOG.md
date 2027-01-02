@@ -3,6 +3,35 @@
 What changed in each version of PituZip, newest first. The files are on the
 [releases page](https://github.com/rasyidf/pituzip/releases).
 
+## 0.6.0 (not released yet)
+
+A clearer window: sidebars you can resize and arrange, a path you can type, and more control over long work.
+
+### New
+
+- Drag the gaps beside the list to change the width of the sidebars. Double-click a gap for the usual width
+- Places and Recent in the sidebar open and close with a click on their heading, and the line between them moves
+- Manage the places: hide them, change their order and add your own folders, with the … menu, a right-click or the settings.
+  Each system has its own: iCloud Drive and volumes on a Mac, OneDrive and drives with their names on Windows, and the folders
+  of the desktop and mounted disks on Linux
+- The path above the list can be typed. Click beside it, or press ⇧⌘G (Ctrl+Shift+G). It takes folders, files, archives and
+  folders inside archives
+- The status bar shows the percentage, the speed and the time left. Click the bar to open the progress window
+- In the progress window, Gentle takes short rests so that other apps stay fast, Less hides everything but the total, and the
+  window can stay open with the result when the work is done
+
+### Changed
+
+- Checksums are in a table, with a button to copy each one. Paste a published checksum below it to see if it is the same
+- The details sidebar has groups, a bar for the compression, and buttons to copy paths
+- The question before a file is replaced compares both files in a table, and lists of problems can be copied
+
+### Fixed
+
+- The buttons to remove recent archives no longer touch the scroll bar
+- The places find Desktop, Documents and Downloads in every language of PituZip
+- Some labels in Properties were always in English
+
 ## 0.5.0 (2 January 2027)
 
 Opens archives from links, looks for text inside archives, and saves what is whole in a damaged one.
