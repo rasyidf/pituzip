@@ -10,6 +10,12 @@ public static class EncryptedFile
     public static IArchiveEncryption? Find(string path, IReadOnlyList<IArchiveEncryption> encryptions)
     {
         using FileStream file = File.OpenRead(path);
+        return Find(file, encryptions);
+    }
+
+    /// <summary>Finds the encryption of a file that is open, or returns null if it has none that is known.</summary>
+    public static IArchiveEncryption? Find(Stream file, IReadOnlyList<IArchiveEncryption> encryptions)
+    {
         foreach (IArchiveEncryption encryption in encryptions)
         {
             var start = new byte[encryption.SignatureLength];

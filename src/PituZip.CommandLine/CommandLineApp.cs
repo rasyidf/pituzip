@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text;
 
 using PituZip.Engine;
+using PituZip.Links;
 using PituZip.Modules.Encryption;
 using PituZip.Plugins;
 
@@ -77,6 +78,9 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
           --large-memory         Allow archives that need more than 4 GB, or half of the memory
           --                     Everything after it is a name
 
+        For list, test, extract, inspect and search, an archive can also be a link that starts with https:// or http://.
+        Only what is needed is fetched, if the server can send parts.
+
         PituZip asks for passwords in the terminal, or takes them from the variable PITUZIP_PASSWORD. A new archive
         gets the one in PITUZIP_NEW_PASSWORD, if there is one.
         The exit code is 0 if all went well, 1 if something was left out or is damaged, and 2 if it failed.
@@ -122,6 +126,9 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
         return new CommandLineApp(Console.Out, Console.Error, PasswordSource.Terminal, !Console.IsOutputRedirected).Run(arguments, stop.Token);
     }
 
+    /// <summary>How long to wait for servers.</summary>
+    internal LinkOptions LinkOptions { get; init; } = new();
+
     /// <summary>Runs a command.</summary>
     /// <param name="arguments">The command, its options and names.</param>
     /// <param name="cancellationToken">Stops it.</param>
@@ -134,6 +141,11 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
             if (rest.TakeWhile(r => r != "--").Any(r => r is "--help" or "-h"))
             {
                 return ShowHelp();
+            }
+
+            if (arguments[0] is "create" or "add" or "delete" or "convert" or "rescue")
+            {
+                CheckNoLinks(rest);
             }
 
             return arguments[0] switch
@@ -234,7 +246,7 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
                 Overwrite = arguments.Has("--overwrite") ? OverwriteMode.Overwrite : arguments.Has("--rename") ? OverwriteMode.Rename : OverwriteMode.Skip,
                 AvoidDuplicateRoot = ownFolder,
             };
-            string target = ownFolder ? Unused(Path.Combine(output, _formats.FolderNameFor(path)), folders) : output;
+            string target = ownFolder ? Unused(Path.Combine(output, _formats.FolderNameFor(opened.Name)), folders) : output;
             OperationSummary summary = WithProgress(arguments, p => opened.Archive.Extract(target, options, entries, p, cancellationToken));
             Say(arguments, $"{Clean(path)}: extracted {Count(summary.SucceededCount)}");
             return Math.Max(Report(summary.Issues), CheckHeaders(opened.Archive, path));
@@ -664,8 +676,36 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
         { } other => throw new UsageException($"Unknown level: {other}"),
     };
 
-    private OpenedArchive Open(string path, Arguments arguments, CancellationToken cancellationToken, bool isRescue = false) =>
-        OpenedArchive.Open(_library.Value, path, _formats.Encryptions, passwords, arguments.Has("--large-memory"), isRescue, cancellationToken);
+    private OpenedArchive Open(string path, Arguments arguments, CancellationToken cancellationToken, bool isRescue = false)
+    {
+        if (!LinkSource.IsLink(path))
+        {
+            return OpenedArchive.Open(_library.Value, path, _formats.Encryptions, passwords, arguments.Has("--large-memory"), isRescue, cancellationToken);
+        }
+
+        LinkSource source = LinkSource.Connect(path, LinkOptions, cancellationToken);
+        if (!source.HasRanges && !arguments.Has("--quiet"))
+        {
+            // Not with the results, so that other programs get only those.
+            error.WriteLine($"{Clean(source.Name)}: The server cannot send parts of it, so all of it is fetched first{(source.Size is { } size ? $" ({Math.Max(1, size >> 20)} MB)" : "")}.");
+        }
+
+        return OpenedArchive.Open(_library.Value, source, _formats.Encryptions, passwords, arguments.Has("--large-memory"),
+            (link, file) => WithProgress(arguments, p =>
+            {
+                link.Download(file, p, cancellationToken);
+                return true;
+            }), cancellationToken);
+    }
+
+    /// <summary>Stops commands that only work with files before they take a link for the name of one.</summary>
+    private static void CheckNoLinks(IEnumerable<string> names)
+    {
+        if (names.FirstOrDefault(LinkSource.IsLink) is not null)
+        {
+            throw new UsageException("This command does not work with links. Download the archive first.");
+        }
+    }
 
     /// <summary>A pattern as <see cref="NameFilter"/> wants it: "docs/" is the folder docs.</summary>
     private static string Pattern(string typed) => (OperatingSystem.IsWindows() ? typed.Replace('\\', '/') : typed).TrimEnd('/');

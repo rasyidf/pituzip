@@ -1,4 +1,5 @@
 using PituZip.Engine;
+using PituZip.Links;
 using PituZip.Modules.Encryption;
 using PituZip.Plugins;
 
@@ -24,6 +25,9 @@ internal sealed class OpenedArchive : IDisposable
 
     /// <summary>The archive with the files.</summary>
     public SevenZipArchive Archive { get; private set; } = null!;
+
+    /// <summary>File name of the archive that was opened. For one from a link, the server can say it.</summary>
+    public string Name => Path.GetFileName(Files[0]);
 
     /// <summary>The files on the disk, several for an archive in parts.</summary>
     public IReadOnlyList<string> Files { get; private set; }
@@ -59,6 +63,54 @@ internal sealed class OpenedArchive : IDisposable
             opened.Dispose();
             throw;
         }
+    }
+
+    /// <summary>Opens an archive from a link. It is read from the server, or fetched first if that is not possible.</summary>
+    /// <param name="library">The engine.</param>
+    /// <param name="source">The file on the server.</param>
+    /// <param name="encryptions">What can be around it.</param>
+    /// <param name="passwords">Gives the password.</param>
+    /// <param name="largeMemory">True to allow any amount of memory.</param>
+    /// <param name="download">Fetches all of it into a file.</param>
+    /// <param name="cancellationToken">Stops opening.</param>
+    public static OpenedArchive Open(SevenZipLibrary library, LinkSource source, IReadOnlyList<IArchiveEncryption> encryptions, PasswordSource passwords,
+        bool largeMemory, Action<LinkSource, string> download, CancellationToken cancellationToken)
+    {
+        var opened = new OpenedArchive(source.Name, passwords, largeMemory);
+        HttpRangeStream? stream = null;
+        try
+        {
+            stream = source.HasRanges ? source.OpenStream() : null;
+            if (stream is null || IsEncrypted(stream, encryptions, cancellationToken))
+            {
+                // What is around an archive can only be taken off a file.
+                string file = Path.Combine(opened.CreateFolder(), source.Name);
+                download(source, file);
+                opened.Files = [file];
+                opened.Open(library, encryptions, isRescue: false, cancellationToken);
+                return opened;
+            }
+
+            opened.OpenArchive(password => library.Open(stream, source.Name, isDownloaded: true, password, cancellationToken));
+            stream = null;
+            opened.OpenTar(library, isRescue: false, cancellationToken);
+            return opened;
+        }
+        catch
+        {
+            opened.Dispose();
+            throw;
+        }
+        finally
+        {
+            stream?.Dispose();
+        }
+    }
+
+    private static bool IsEncrypted(HttpRangeStream stream, IReadOnlyList<IArchiveEncryption> encryptions, CancellationToken cancellationToken)
+    {
+        stream.CancellationToken = cancellationToken;
+        return EncryptedFile.Find(stream, encryptions) is not null;
     }
 
     /// <summary>Makes sure that items can be unpacked: there is a password if one of them needs it, and they do not need too much memory.</summary>
