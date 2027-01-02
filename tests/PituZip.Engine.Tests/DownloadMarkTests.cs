@@ -99,7 +99,7 @@ public sealed class DownloadMarkTests : ArchiveTestBase
 
     /// <summary>A test for the systems that have such a mark.</summary>
     [AttributeUsage(AttributeTargets.Method)]
-    private sealed class MarkFactAttribute : FactAttribute
+    internal sealed class MarkFactAttribute : FactAttribute
     {
         public MarkFactAttribute(bool onlyMac = false)
         {

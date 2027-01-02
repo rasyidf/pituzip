@@ -61,6 +61,21 @@ public sealed unsafe class SevenZipLibrary
     public SevenZipArchive Open(string path, string? password = null, CancellationToken cancellationToken = default) =>
         SevenZipArchive.Open(this, path, password, cancellationToken);
 
+    /// <summary>Opens an archive that is not a file on disk. It can only be read, and cannot consist of several parts.</summary>
+    /// <remarks>
+    /// The archive reads the stream from one thread at a time, also after this method is done, and closes it at the end. If this
+    /// method fails, the stream stays open, for example to try again with a password. What the stream throws is passed on.
+    /// </remarks>
+    /// <param name="stream">The whole archive, from its first byte. Has to support seeking.</param>
+    /// <param name="name">A file name for it. Its extension helps to find the format.</param>
+    /// <param name="isDownloaded">True if it comes from the internet. What is extracted is then marked; see <see cref="DownloadMark"/>.</param>
+    /// <param name="password">Password, if it is known.</param>
+    /// <param name="cancellationToken">Stops opening.</param>
+    /// <exception cref="UnsupportedArchiveException">No format accepts the stream.</exception>
+    /// <exception cref="ArchivePasswordException">The file list is encrypted and the password is missing or wrong.</exception>
+    public SevenZipArchive Open(Stream stream, string name, bool isDownloaded, string? password = null, CancellationToken cancellationToken = default) =>
+        SevenZipArchive.Open(this, stream, name, isDownloaded, password, cancellationToken);
+
     /// <summary>Creates a new archive. The file appears at <paramref name="path"/> only once it is complete.</summary>
     /// <param name="path">Where to write the archive.</param>
     /// <param name="items">What to put in it; see <see cref="SourceScan"/>.</param>

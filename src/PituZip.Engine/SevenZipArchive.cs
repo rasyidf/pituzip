@@ -28,6 +28,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
     private readonly IInArchive _archive;
     private readonly bool _namesEncrypted;
     private readonly (long Length, DateTime Modified) _fileState;
+    private string? _streamMark;
     private bool _disposed;
 
     private SevenZipArchive(SevenZipLibrary library, string path, ArchiveFormat format, Volumes volumes,
@@ -40,21 +41,27 @@ public sealed unsafe class SevenZipArchive : IDisposable
         Format = format;
         Password = password;
         _namesEncrypted = namesEncrypted;
-        _fileState = ReadFileState(path);
+        _fileState = volumes.IsStream ? default : ReadFileState(path);
         Entries = ReadEntries();
         FileSize = volumes.TotalLength;
         Comment = ReadComment();
         HasErrors = (ReadArchiveProperty(PropId.ErrorFlags, v => v.AsUInt64()) ?? 0) != 0;
-        CanEdit = format.CanEdit && !HasErrors && !volumes.AreSeveral && !volumes.IsJoined
+        IsSolid = ReadArchiveProperty(PropId.Solid, v => v.AsBool()) ?? false;
+        CanEdit = format.CanEdit && !volumes.IsStream && !HasErrors && !volumes.AreSeveral && !volumes.IsJoined
             && ReadArchiveProperty(PropId.ReadOnly, v => v.AsBool()) != true
             && (ReadArchiveProperty(PropId.Offset, v => v.AsUInt64()) ?? 0) == 0
             && !HasForeignTail(ReadArchiveProperty(PropId.PhySize, v => v.AsUInt64()));
     }
 
-    /// <summary>Full path of the archive file; for a split archive, of its first part.</summary>
+    /// <summary>True if the archive was opened from a stream, and is no file on disk.</summary>
+    public bool IsStream => _volumes.IsStream;
+
+    /// <summary>
+    /// Full path of the archive file; for a split archive, of its first part. Only a name if <see cref="IsStream"/>.
+    /// </summary>
     public string FilePath { get; }
 
-    /// <summary>All files on disk that belong to the archive: one, or every part of a split archive.</summary>
+    /// <summary>All files on disk that belong to the archive: one, or every part of a split archive. None if <see cref="IsStream"/>.</summary>
     public IReadOnlyList<string> FilePaths => _volumes.Paths;
 
     /// <summary>Size of the archive on disk; for a split archive, of all parts together.</summary>
@@ -68,6 +75,12 @@ public sealed unsafe class SevenZipArchive : IDisposable
 
     /// <summary>All items in the archive, ordered by index.</summary>
     public IReadOnlyList<ArchiveEntry> Entries { get; }
+
+    /// <summary>
+    /// True if items are compressed together, so that one of them may need most of the archive to be read. Known without
+    /// reading any item.
+    /// </summary>
+    public bool IsSolid { get; }
 
     /// <summary>True if the archive opened but is damaged, for example cut short.</summary>
     public bool HasErrors { get; }
@@ -129,7 +142,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
         IProgress<OperationProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         destination = Path.GetFullPath(destination);
-        DownloadMark.CreateDirectory(destination, DownloadMark.Read(FilePath));
+        DownloadMark.CreateDirectory(destination, ReadDownloadMark());
         return Run(destination, entries, options, progress, cancellationToken);
     }
 
@@ -291,6 +304,23 @@ public sealed unsafe class SevenZipArchive : IDisposable
         return TryFormats(library, path, new Volumes(path), password, cancellationToken) ?? throw new UnsupportedArchiveException(path);
     }
 
+    internal static SevenZipArchive Open(SevenZipLibrary library, Stream stream, string name, bool isDownloaded, string? password,
+        CancellationToken cancellationToken)
+    {
+        if (!stream.CanRead || !stream.CanSeek)
+        {
+            throw new ArgumentException("The stream has to support reading and seeking.", nameof(stream));
+        }
+
+        // The name can come from a server, and only the last part of it is of use.
+        name = Path.GetFileName(name);
+        var volumes = new Volumes(stream, name);
+        SevenZipArchive archive = TryFormats(library, name, volumes, password, cancellationToken) ?? throw new UnsupportedArchiveException(name);
+        volumes.OwnsFirst = true;
+        archive._streamMark = isDownloaded ? DownloadMark.New() : null;
+        return archive;
+    }
+
     /// <summary>Tries every format that may fit. Closes the files if none does.</summary>
     private static SevenZipArchive? TryFormats(SevenZipLibrary library, string path, Volumes volumes, string? password,
         CancellationToken cancellationToken)
@@ -360,6 +390,12 @@ public sealed unsafe class SevenZipArchive : IDisposable
             }
 
             var archive = new SevenZipArchive(library, path, format, volumes, native, password, context.PasswordRequested);
+            if (volumes.IsStream)
+            {
+                // A lost connection can look like a damaged archive to the engine.
+                context.ThrowIfStopped();
+            }
+
             volumes.Context = null;
             opened = true;
             return archive;
@@ -397,7 +433,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
             var placement = new ExtractPlacement(Entries, destination, options);
             ArchiveEntry[] items = indices is null ? [.. Entries] : [.. indices.Select(i => Entries[(int)i])];
             IReadOnlyList<ArchiveEntry>[] shares = ExtractShares.Divide(items, Format, Password is not null, destination, options, placement);
-            string? downloadMark = destination is null ? null : DownloadMark.Read(FilePath);
+            string? downloadMark = destination is null ? null : ReadDownloadMark();
             PendingLinks? links = destination is null ? null : new PendingLinks(destination, options);
             OperationSummary summary;
             if (shares.Length > 1 && TryOpenCopies(shares.Length - 1, cancellationToken) is { } copies)
@@ -493,7 +529,7 @@ public sealed unsafe class SevenZipArchive : IDisposable
     /// </summary>
     private List<Copy>? TryOpenCopies(int count, CancellationToken cancellationToken)
     {
-        if (_volumes.IsJoined || _volumes.AreSeveral)
+        if (_volumes.IsStream || _volumes.IsJoined || _volumes.AreSeveral)
         {
             return null;
         }
@@ -529,6 +565,8 @@ public sealed unsafe class SevenZipArchive : IDisposable
             }
         }
     }
+
+    private string? ReadDownloadMark() => IsStream ? _streamMark : DownloadMark.Read(FilePath);
 
     private void SetReadContext(OperationContext? context) => _volumes.Context = context;
 

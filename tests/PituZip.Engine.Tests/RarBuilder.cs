@@ -28,11 +28,12 @@ internal static class RarBuilder
     /// <summary>Writes an archive that only claims to be compressed. It can be listed, but not extracted.</summary>
     /// <param name="path">Where to write it.</param>
     /// <param name="compression">Version, method and size of the dictionary, as in the header of a file.</param>
-    public static void WriteClaim(string path, ulong compression)
+    /// <param name="isSolid">True to say that the files are compressed together.</param>
+    public static void WriteClaim(string path, ulong compression, bool isSolid = false)
     {
         using FileStream output = File.Create(path);
         output.Write(Signature);
-        WriteBlock(output, 1, 0, null, [0]);
+        WriteBlock(output, 1, 0, null, [isSolid ? (byte)4 : (byte)0]);
         WriteFile(output, "a.txt", [1], 1, 0, 0, compression);
         WriteBlock(output, 5, 0, null, [0]);
     }

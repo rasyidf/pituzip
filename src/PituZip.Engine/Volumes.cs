@@ -8,7 +8,7 @@ namespace PituZip.Engine;
 /// <summary>The files of an open archive: one, or several for an archive that was split into parts.</summary>
 internal sealed partial class Volumes : IDisposable
 {
-    private readonly string _folder;
+    private readonly string? _folder;
     private readonly List<(Stream Stream, InStreamAdapter Adapter)> _files = [];
     private readonly List<string> _paths;
 
@@ -31,6 +31,23 @@ internal sealed partial class Volumes : IDisposable
         _paths = [.. parts];
         First = Add(SplitFile.OpenRead(parts));
     }
+
+    /// <summary>Reads an archive that is not a file, and so has no other parts.</summary>
+    /// <param name="stream">The whole archive. It stays open until <see cref="OwnsFirst"/> is set.</param>
+    /// <param name="name">A file name for it, without a folder.</param>
+    public Volumes(Stream stream, string name)
+    {
+        FirstName = name;
+        _paths = [];
+        OwnsFirst = false;
+        First = Add(stream);
+    }
+
+    /// <summary>True if the archive does not come from a file.</summary>
+    public bool IsStream => _folder is null;
+
+    /// <summary>True if <see cref="First"/> is closed with this object.</summary>
+    public bool OwnsFirst { get; set; } = true;
 
     /// <summary>The file the archive was opened with.</summary>
     public Stream First { get; }
@@ -64,7 +81,7 @@ internal sealed partial class Volumes : IDisposable
     public InStreamAdapter? Open(string name)
     {
         // The engine derives the names from the first part's, so a path can only mean trouble.
-        if (name.Length == 0 || Path.GetFileName(name) != name)
+        if (_folder is null || name.Length == 0 || Path.GetFileName(name) != name)
         {
             return null;
         }
@@ -90,13 +107,19 @@ internal sealed partial class Volumes : IDisposable
         }
 
         _files.RemoveRange(1, _files.Count - 1);
-        if (!IsJoined)
+        if (!IsJoined && !IsStream)
         {
             _paths.RemoveRange(1, _paths.Count - 1);
         }
     }
 
-    public void Dispose() => _files.ForEach(f => f.Stream.Dispose());
+    public void Dispose()
+    {
+        foreach ((Stream stream, _) in _files.Skip(OwnsFirst ? 0 : 1))
+        {
+            stream.Dispose();
+        }
+    }
 
     /// <summary>
     /// For a later part of a split archive, returns the first part if it is there. Any other path is returned as it is.
