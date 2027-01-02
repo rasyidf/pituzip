@@ -5,6 +5,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Writes Zstandard, which the 7-Zip library can only read. -->
+    <PackageReference Include="ZstdSharp.Port" Version="0.9.1" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../PituZip.Plugins/PituZip.Plugins.csproj" />
   </ItemGroup>
 

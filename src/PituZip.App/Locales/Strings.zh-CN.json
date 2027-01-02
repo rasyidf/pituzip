@@ -647,9 +647,11 @@
     "tar": "tar（不压缩）",
     "tarGz": "tar.gz（Linux 常用）",
     "tarXz": "tar.xz（体积小，适合 Linux）",
+    "tarZst": "tar.zst（体积小、速度快）",
     "wim": "wim（Windows 映像）",
     "xz": "xz（单个文件）",
-    "zip": "zip（随处可打开）"
+    "zip": "zip（随处可打开）",
+    "zst": "zst（单个文件）"
   },
   "integration": {
     "explorerMenu": {

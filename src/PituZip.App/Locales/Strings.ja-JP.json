@@ -647,9 +647,11 @@
     "tar": "tar（圧縮なし）",
     "tarGz": "tar.gz（Linuxで一般的）",
     "tarXz": "tar.xz（小さい、Linux向け）",
+    "tarZst": "tar.zst（小さくて高速）",
     "wim": "wim（Windowsイメージ）",
     "xz": "xz（ファイル1つ）",
-    "zip": "zip（どこでも開ける）"
+    "zip": "zip（どこでも開ける）",
+    "zst": "zst（1ファイル）"
   },
   "integration": {
     "explorerMenu": {

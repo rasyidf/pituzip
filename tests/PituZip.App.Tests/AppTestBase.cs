@@ -240,7 +240,7 @@ public abstract class AppTestBase : IDisposable
 {
     protected const string Password = "test-password";
 
-    private static readonly Lazy<SevenZipLibrary> Library = new(() => SevenZipLibrary.Load());
+    protected static readonly Lazy<SevenZipLibrary> Library = new(() => SevenZipLibrary.Load());
 
     protected AppTestBase()
     {

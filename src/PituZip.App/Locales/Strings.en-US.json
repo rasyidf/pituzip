@@ -655,9 +655,11 @@
     "tar": "tar (no compression)",
     "tarGz": "tar.gz (common on Linux)",
     "tarXz": "tar.xz (small, for Linux)",
+    "tarZst": "tar.zst (small and fast)",
     "wim": "wim (Windows images)",
     "xz": "xz (one file)",
-    "zip": "zip (opens everywhere)"
+    "zip": "zip (opens everywhere)",
+    "zst": "zst (one file)"
   },
   "integration": {
     "explorerMenu": {

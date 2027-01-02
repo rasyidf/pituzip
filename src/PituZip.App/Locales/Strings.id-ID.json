@@ -647,9 +647,11 @@
     "tar": "tar (tanpa kompresi)",
     "tarGz": "tar.gz (umum di Linux)",
     "tarXz": "tar.xz (kecil, untuk Linux)",
+    "tarZst": "tar.zst (kecil dan cepat)",
     "wim": "wim (citra Windows)",
     "xz": "xz (satu berkas)",
-    "zip": "zip (terbuka di mana saja)"
+    "zip": "zip (terbuka di mana saja)",
+    "zst": "zst (satu berkas)"
   },
   "integration": {
     "explorerMenu": {

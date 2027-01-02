@@ -31,6 +31,8 @@ public sealed class CommandLineTests : AppTestBase
     [InlineData("a.tar.gz")]
     [InlineData("a.tgz")]
     [InlineData("a.tar.xz")]
+    [InlineData("a.tar.zst")]
+    [InlineData("a.tzst")]
     public void Creates_tests_lists_and_extracts(string name)
     {
         string archive = Path.Combine(Root, name);
