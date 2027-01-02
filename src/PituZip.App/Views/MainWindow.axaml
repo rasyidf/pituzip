@@ -18,7 +18,7 @@
 
     <Border DockPanel.Dock="Bottom" Padding="16,4" IsVisible="{Binding IsStatusVisible}"
             BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
-      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" MinHeight="22">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" MinHeight="22">
         <TextBlock x:Name="StatusText" Classes="caption" Text="{Binding StatusText}" ToolTip.Tip="{Binding StatusText}"
                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         <ProgressBar Grid.Column="1" Width="180" VerticalAlignment="Center" IsVisible="{Binding IsBusy}"
@@ -30,7 +30,9 @@
                 Command="{Binding TogglePauseCommand}" />
         <Button x:Name="CancelButton" Grid.Column="4" Content="{l:Tr common.actions.cancel}" Classes="slim" IsVisible="{Binding IsBusy}"
                 Command="{Binding CancelCommand}" />
-        <ItemsControl x:Name="StatusFacts" Grid.Column="5" ItemsSource="{Binding StatusFacts}" VerticalAlignment="Center">
+        <Button x:Name="StatusRescueButton" Grid.Column="5" Content="{l:Tr common.actions.rescue}" Classes="slim" IsVisible="{Binding IsDamaged}"
+                Command="{Binding RescueCommand}" ToolTip.Tip="{l:Tr ribbon.tips.rescue}" />
+        <ItemsControl x:Name="StatusFacts" Grid.Column="6" ItemsSource="{Binding StatusFacts}" VerticalAlignment="Center">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
               <StackPanel Orientation="Horizontal" />

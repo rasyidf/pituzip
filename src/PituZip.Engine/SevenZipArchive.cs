@@ -87,6 +87,9 @@ public sealed unsafe class SevenZipArchive : IDisposable
     /// <summary>True if any item, or the list of names, is encrypted. Added items are then encrypted too.</summary>
     public bool IsEncrypted => _namesEncrypted || Entries.Any(e => e.IsEncrypted);
 
+    /// <summary>True if the list of names is encrypted too.</summary>
+    public bool HasEncryptedNames => _namesEncrypted;
+
     /// <summary>Password used for encrypted items. Set it before extracting or testing.</summary>
     public string? Password { get; set; }
 
@@ -128,6 +131,44 @@ public sealed unsafe class SevenZipArchive : IDisposable
         destination = Path.GetFullPath(destination);
         DownloadMark.CreateDirectory(destination, DownloadMark.Read(FilePath));
         return Run(destination, entries, options, progress, cancellationToken);
+    }
+
+    /// <summary>
+    /// Extracts what is left of a damaged archive into an empty folder: only files that are complete and pass their check.
+    /// </summary>
+    /// <remarks>A tar archive has no checksums for content, so changed bytes inside a file cannot be found there.</remarks>
+    /// <param name="destination">An empty folder, or one that does not exist yet.</param>
+    /// <param name="progress">Optional progress receiver, called on engine threads.</param>
+    /// <param name="cancellationToken">Stops the run.</param>
+    /// <returns>How many items were saved, and those that were not. Files that the archive no longer lists are not known.</returns>
+    /// <exception cref="ArchivePasswordException">The password is missing, or fits none of the encrypted files.</exception>
+    /// <exception cref="OperationCanceledException">The run was cancelled.</exception>
+    public OperationSummary ExtractWhole(string destination, IProgress<OperationProgress>? progress = null, CancellationToken cancellationToken = default)
+    {
+        OperationSummary summary = Extract(destination, progress: progress, cancellationToken: cancellationToken);
+        int encrypted = Entries.Count(e => e is { IsEncrypted: true, IsDirectory: false });
+        if (encrypted > 0 && summary.Issues.Count(i => i.Status == EntryStatus.WrongPassword) >= encrypted)
+        {
+            throw new ArchivePasswordException(wasProvided: true);
+        }
+
+        // The password fits other files, so these are damaged.
+        List<EntryIssue> issues = [.. summary.Issues.Select(i => i.Status == EntryStatus.WrongPassword ? i with { Status = EntryStatus.DataError } : i)];
+        int succeeded = summary.SucceededCount;
+        HashSet<ArchiveEntry> failed = new(issues.Select(i => i.Entry).OfType<ArchiveEntry>(), ReferenceEqualityComparer.Instance);
+        foreach (ArchiveEntry entry in Entries.Where(e => !e.IsDirectory && !e.IsLink && e.Size is not null && !failed.Contains(e)))
+        {
+            // Without a checksum, the end of a file can be missing and nothing says so.
+            if (SafePath.Split(entry.Path, OperatingSystem.IsWindows()) is { } segments
+                && new FileInfo(Path.Combine([Path.GetFullPath(destination), .. segments])) is { Exists: true } file && file.Length < entry.Size)
+            {
+                file.Delete();
+                succeeded--;
+                issues.Add(new EntryIssue(entry.Path, EntryStatus.UnexpectedEnd, null, entry));
+            }
+        }
+
+        return new OperationSummary(succeeded, issues);
     }
 
     /// <summary>Unpacks items without writing them, to check that the data is intact.</summary>

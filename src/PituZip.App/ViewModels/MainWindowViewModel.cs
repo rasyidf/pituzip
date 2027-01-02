@@ -77,11 +77,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(HasArchive), nameof(Items), nameof(Breadcrumbs), nameof(IsFolderEmpty),
         nameof(IsSearching), nameof(EmptyText), nameof(IsNested), nameof(DropActionText), nameof(EditTip), nameof(CanEdit),
         nameof(IsStatusVisible), nameof(IsArchiveShown), nameof(IsDiskShown), nameof(Address), nameof(OpenArchiveText),
-        nameof(ExtractHereLabel), nameof(TestHereLabel))]
+        nameof(ExtractHereLabel), nameof(TestHereLabel), nameof(IsDamaged))]
     [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(UpCommand), nameof(GoUpCommand), nameof(ExtractHereCommand),
         nameof(TestHereCommand), nameof(ExtractCommand), nameof(TestCommand), nameof(AddFilesCommand),
         nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand), nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand),
-        nameof(ConvertCommand), nameof(EditCommentCommand))]
+        nameof(ConvertCommand), nameof(EditCommentCommand), nameof(RescueCommand))]
     public partial ArchiveNode? CurrentFolder { get; private set; }
 
     [ObservableProperty]
@@ -114,7 +114,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         nameof(TestCommand), nameof(CancelCommand), nameof(TogglePauseCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
         nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
         nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand), nameof(ShowPropertiesCommand),
-        nameof(CompressQuicklyCommand), nameof(CompressWithPresetCommand), nameof(ConvertCommand), nameof(EditCommentCommand))]
+        nameof(CompressQuicklyCommand), nameof(CompressWithPresetCommand), nameof(ConvertCommand), nameof(EditCommentCommand), nameof(RescueCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
@@ -622,6 +622,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             wasWrong = true;
         }
 
+        if (_batch is null)
+        {
+            NoteDamage(archive, issues, succeeded);
+        }
+
         await ShowResultAsync(done, succeeded, issues, success);
         return true;
     }
@@ -661,10 +666,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
 
         Status = $"{done(items)}, {Tr.Count("common.count.problems", issues.Count)}";
-        await ReportAsync(
-            Tr.Get("status.finishedWithProblems"),
-            Tr.Get("errors.items.message", items, CountItems(issues.Count)),
-            [.. issues.Select(i => i.Describe())]);
+        string message = Tr.Get("errors.items.message", items, CountItems(issues.Count));
+        string[] details = [.. issues.Select(i => i.Describe())];
+        if (_batch is not null || !CanRescue)
+        {
+            await ReportAsync(Tr.Get("status.finishedWithProblems"), message, details);
+        }
+        else if (await _dialogs.ShowDamageAsync(Tr.Get("status.finishedWithProblems"), message, details) && CanRescue)
+        {
+            await RescueAsync();
+        }
     }
 
     /// <summary>Runs work off the UI thread with progress and cancel. Returns false if it failed or was cancelled.</summary>

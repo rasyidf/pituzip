@@ -38,6 +38,7 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
           add <archive> <files>         Add files to a 7z, zip or tar archive, or replace them
           delete <archive> <patterns>   Delete files and folders from a 7z, zip or tar archive
           convert <archive> <new name>  Write an archive again in the format that the new name says. The old one stays
+          rescue <archive> <new name>   Save the whole files of a damaged archive to a new one. The old one stays
           help, --version
 
         list
@@ -50,11 +51,11 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
           --overwrite            Replace files that exist. Without it, they stay and are listed
           --rename               Keep both, with a number in the name of the new file
 
-        create, convert
+        create, convert, rescue
           -p, --password         Protect the new archive, with AES-256. For other formats than 7z and zip,
                                  add .age to the name, such as a.tar.gz.age
           --hide-names           Also hide the names of the files. Only for 7z
-          --no-password          convert: allow that the new archive has no password although the old one has
+          --no-password          convert, rescue: allow that the new archive has no password although the old one has
           --level <level>        store, fastest, fast, normal, maximum or ultra. Also for add
           --overwrite            Replace an archive that exists
 
@@ -84,7 +85,7 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
     /// <summary>True if the arguments are for this, and not for the window.</summary>
     /// <param name="arguments">The arguments of the program.</param>
     public static bool IsCommand(IReadOnlyList<string> arguments) =>
-        arguments.Count > 0 && arguments[0] is "list" or "test" or "extract" or "create" or "add" or "delete" or "convert" or "help" or "--help" or "-h" or "--version";
+        arguments.Count > 0 && arguments[0] is "list" or "test" or "extract" or "create" or "add" or "delete" or "convert" or "rescue" or "help" or "--help" or "-h" or "--version";
 
     /// <summary>Runs a command in the terminal that the program was started from, until it is done or Ctrl+C stops it.</summary>
     /// <param name="arguments">The arguments of the program.</param>
@@ -138,6 +139,7 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
                 "add" => Add(new Arguments(rest, ["--newer", .. Common], ["--level"]), cancellationToken),
                 "delete" => Delete(new Arguments(rest, ["--dry-run", .. Common], []), cancellationToken),
                 "convert" => Convert(new Arguments(rest, ["--password", "--hide-names", "--no-password", "--overwrite", .. Common], ["--level"]), cancellationToken),
+                "rescue" => Rescue(new Arguments(rest, ["--password", "--hide-names", "--no-password", "--overwrite", .. Common], ["--level"]), cancellationToken),
                 "--version" => ShowVersion(),
                 _ => ShowHelp(),
             };
@@ -294,17 +296,8 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
         using (OpenedArchive opened = Open(source, arguments, cancellationToken))
         {
             // It is the only copy until the new one is complete, and links may be missing in that.
-            if (opened.Files.Contains(target, StringComparer.OrdinalIgnoreCase))
-            {
-                throw new UsageException("The new archive needs another name than the old one.");
-            }
-
-            bool isProtected = arguments.Has("--password") || arguments.Has("--hide-names");
-            if (opened.IsProtected && !isProtected && !arguments.Has("--no-password") && _formats.FindEncryption(target) is null)
-            {
-                throw new UsageException("The old archive has a password, but the new one would have none. Add --password, or --no-password if you want that.");
-            }
-
+            CheckNewName(opened, target);
+            bool isProtected = CheckProtection(arguments, opened, target);
             SevenZipArchive archive = opened.Archive;
             if (archive.HasErrors)
             {
@@ -333,6 +326,55 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
 
         Say(arguments, $"Created {Clean(name)} with {Count(written.SucceededCount)}");
         return Report(missing);
+    }
+
+    private int Rescue(Arguments arguments, CancellationToken cancellationToken)
+    {
+        if (arguments.Names is not [var source, var name])
+        {
+            throw new UsageException("Name the damaged archive, then the new one.");
+        }
+
+        string target = Path.GetFullPath(name);
+        using OpenedArchive opened = Open(source, arguments, cancellationToken);
+        CheckNewName(opened, target);
+        bool isProtected = CheckProtection(arguments, opened, target);
+        SevenZipArchive archive = opened.Archive;
+        opened.Prepare(archive.Entries);
+        NewArchive created = Plan(arguments, target, isProtected, archive.Comment);
+        using var temporary = new TemporaryFolder();
+        string unpacked = temporary.CreateSubfolder();
+        OperationSummary read = WithProgress(arguments, p => archive.ExtractWhole(unpacked, p, cancellationToken));
+        SourceScan scan = SourceScan.Run(Directory.EnumerateFileSystemEntries(unpacked).Order(StringComparer.Ordinal), cancellationToken: cancellationToken);
+        if (scan.Items.All(i => i.IsDirectory))
+        {
+            Report(read.Issues);
+            throw new SevenZipException(Tr.Get("errors.rescue.nothing"));
+        }
+
+        CheckContent(created.Format, scan);
+        OperationSummary written = WithProgress(arguments, p => WriteBeside(created, scan.Items, opened.Files[0], p, cancellationToken));
+        Say(arguments, $"Created {Clean(name)} with {Count(written.SucceededCount)}");
+
+        // What a damaged list does not name any more is lost without a name.
+        return Math.Max(Report([.. read.Issues, .. scan.Issues]), CheckHeaders(archive, source));
+    }
+
+    private static void CheckNewName(OpenedArchive opened, string target)
+    {
+        if (opened.Files.Contains(target, StringComparer.OrdinalIgnoreCase))
+        {
+            throw new UsageException("The new archive needs another name than the old one.");
+        }
+    }
+
+    /// <summary>Tells if the new archive gets a password. Stops if the old one has one and the user may not know that it gets lost.</summary>
+    private bool CheckProtection(Arguments arguments, OpenedArchive opened, string target)
+    {
+        bool isProtected = arguments.Has("--password") || arguments.Has("--hide-names");
+        return !opened.IsProtected || isProtected || arguments.Has("--no-password") || _formats.FindEncryption(target) is not null
+            ? isProtected
+            : throw new UsageException("The old archive has a password, but the new one would have none. Add --password, or --no-password if you want that.");
     }
 
     /// <summary>Reads what a new archive will be from its name and the options, before any work is done.</summary>

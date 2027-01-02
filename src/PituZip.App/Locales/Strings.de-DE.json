@@ -33,6 +33,7 @@
       "rename": "Umbenennen",
       "renameAsk": "Umbenennen…",
       "replace": "Ersetzen",
+      "rescue": "Heile Dateien sichern",
       "save": "Speichern",
       "test": "Prüfen"
     },
@@ -482,6 +483,12 @@
       },
       "message": "{0} existiert bereits. Ersetzen?"
     },
+    "rescue": {
+      "lost": "Diese konnten nicht gesichert werden:",
+      "mayMissMore": "Auch die Liste im Archiv ist beschädigt. Daher können Dateien fehlen, die hier nicht genannt sind.",
+      "newName": "{0} (gerettet)",
+      "title": "Heile Dateien gesichert"
+    },
     "resetSettings": {
       "button": "Zurücksetzen",
       "message": "Alle Einstellungen werden zurückgesetzt. Vorlagen, Plugins und gespeicherte Passwörter bleiben. Das lässt sich nicht rückgängig machen.",
@@ -613,6 +620,9 @@
     "open": {
       "missing": "{0} existiert nicht.",
       "noApp": "Keine App auf diesem Computer öffnet {0}."
+    },
+    "rescue": {
+      "nothing": "Keine Datei im Archiv ist heil, daher gibt es nichts zu sichern."
     },
     "title": "Etwas ist schiefgegangen",
     "trash": {
@@ -923,6 +933,7 @@
       "places": "Orte und letzte Archive",
       "preview": "Ausgewählte Datei ohne andere App ansehen (Leertaste)",
       "rename": "Ausgewähltes Element umbenennen (F2)",
+      "rescue": "Die noch heilen Dateien dieses beschädigten Archivs in ein neues daneben schreiben. Das beschädigte bleibt",
       "showInFileManager": "Im Dateimanager anzeigen",
       "showItemsAs": "Wie Archive aufgelistet werden",
       "start": "Öffnen, komprimieren und letzte Archive",
@@ -1139,6 +1150,7 @@
       "reading": "{0} wird gelesen…",
       "readingFiles": "Dateien werden gelesen…",
       "renaming": "In {0} wird umbenannt…",
+      "rescuing": "Heile Dateien aus {0} werden gesichert…",
       "step": "{0} von {1}: ",
       "testing": "{0} wird geprüft…",
       "unpacking": "Aus {0} wird entpackt…"
@@ -1167,6 +1179,7 @@
       "partly": "{0}/{1} ohne Probleme",
       "pasted": "{0} eingefügt",
       "renamed": "{0} in {1} umbenannt",
+      "rescued": "{0} in {1} gesichert",
       "tested": "{0} geprüft",
       "testedOk": "{0} geprüft, keine Probleme gefunden",
       "unpacked": "{0} entpackt"

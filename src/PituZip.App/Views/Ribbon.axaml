@@ -182,6 +182,13 @@
               <TextBlock Text="{l:Tr common.actions.convert}" />
             </StackPanel>
           </Button>
+          <Button x:Name="RescueButton" AutomationProperties.Name="{l:Tr common.actions.rescue}" Classes="flat short" Command="{Binding RescueCommand}"
+                  IsVisible="{Binding IsDamaged}" ToolTip.Tip="{l:Tr ribbon.tips.rescue}">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Save" />
+              <TextBlock Text="{l:Tr common.actions.rescue}" />
+            </StackPanel>
+          </Button>
           <Border Classes="separator" />
           <Button x:Name="ArchiveAnalyzeButton" AutomationProperties.Name="{l:Tr ribbon.buttons.analyze}" Classes="flat short less" Command="{Binding AnalyzeCommand}"
                   ToolTip.Tip="{l:Tr ribbon.tips.analyze}">

@@ -231,4 +231,11 @@ public interface IDialogService
 
     /// <summary>Shows a message, with optional detail lines.</summary>
     Task ShowMessageAsync(string title, string message, IReadOnlyList<string>? details = null);
+
+    /// <summary>Shows problems with a damaged archive, and offers to save the files in it that are whole.</summary>
+    /// <param name="title">Title of the window.</param>
+    /// <param name="message">What happened.</param>
+    /// <param name="details">The problems.</param>
+    /// <returns>True if the user wants that.</returns>
+    Task<bool> ShowDamageAsync(string title, string message, IReadOnlyList<string> details);
 }

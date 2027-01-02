@@ -182,4 +182,8 @@ public sealed class DialogService(Window owner, AppSettings settings, PluginHost
     /// <inheritdoc />
     public Task ShowMessageAsync(string title, string message, IReadOnlyList<string>? details = null) =>
         new MessageDialog(title, message, details ?? []).ShowDialog(Owner);
+
+    /// <inheritdoc />
+    public Task<bool> ShowDamageAsync(string title, string message, IReadOnlyList<string> details) =>
+        new MessageDialog(title, message, details, Tr.Get("common.actions.rescue")).ShowDialog<bool>(Owner);
 }

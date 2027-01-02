@@ -33,6 +33,7 @@
       "rename": "Ganti nama",
       "renameAsk": "Ganti Nama…",
       "replace": "Ganti",
+      "rescue": "Selamatkan file utuh",
       "save": "Simpan",
       "test": "Uji"
     },
@@ -474,6 +475,12 @@
       },
       "message": "{0} sudah ada. Ganti?"
     },
+    "rescue": {
+      "lost": "Yang ini tidak bisa diselamatkan:",
+      "mayMissMore": "Daftar di dalam arsip juga rusak, jadi mungkin ada file hilang yang tidak disebut di sini.",
+      "newName": "{0} (diselamatkan)",
+      "title": "File utuh diselamatkan"
+    },
     "resetSettings": {
       "button": "Atur ulang",
       "message": "Semua pengaturan kembali ke bawaan. Preset, plugin, dan kata sandi yang tersimpan tetap ada. Tindakan ini tidak dapat dibatalkan.",
@@ -605,6 +612,9 @@
     "open": {
       "missing": "{0} tidak ada.",
       "noApp": "Tidak ada aplikasi di komputer ini yang dapat membuka {0}."
+    },
+    "rescue": {
+      "nothing": "Tidak ada file yang utuh di dalam arsip, jadi tidak ada yang bisa diselamatkan."
     },
     "title": "Terjadi kesalahan",
     "trash": {
@@ -915,6 +925,7 @@
       "places": "Tempat dan arsip terbaru",
       "preview": "Lihat berkas yang dipilih tanpa aplikasi lain (Spasi)",
       "rename": "Ganti nama item yang dipilih (F2)",
+      "rescue": "Tulis file yang masih utuh dari arsip rusak ini ke arsip baru di sebelahnya. Arsip yang rusak tetap ada",
       "showInFileManager": "Tampilkan di manajer berkas",
       "showItemsAs": "Cara menampilkan daftar arsip",
       "start": "Buka, kompres, dan arsip terbaru",
@@ -1131,6 +1142,7 @@
       "reading": "Membaca {0}…",
       "readingFiles": "Membaca berkas…",
       "renaming": "Mengganti nama di {0}…",
+      "rescuing": "Menyelamatkan file utuh dari {0}…",
       "step": "{0} dari {1}: ",
       "testing": "Menguji {0}…",
       "unpacking": "Mengekstrak dari {0}…"
@@ -1159,6 +1171,7 @@
       "partly": "{0} dari {1} tanpa masalah",
       "pasted": "{0} telah ditempel",
       "renamed": "{0} diganti nama menjadi {1}",
+      "rescued": "{0} diselamatkan ke {1}",
       "tested": "{0} telah diuji",
       "testedOk": "{0} telah diuji, tidak ada masalah",
       "unpacked": "{0} telah diekstrak"

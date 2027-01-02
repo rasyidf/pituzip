@@ -33,6 +33,7 @@
       "rename": "Rename",
       "renameAsk": "Rename…",
       "replace": "Replace",
+      "rescue": "Save whole files",
       "save": "Save",
       "test": "Test"
     },
@@ -482,6 +483,12 @@
       },
       "message": "{0} already exists. Replace it?"
     },
+    "rescue": {
+      "lost": "These could not be saved:",
+      "mayMissMore": "The list in the archive is damaged too, so files may be missing that are not named here.",
+      "newName": "{0} (rescued)",
+      "title": "Whole files saved"
+    },
     "resetSettings": {
       "button": "Reset",
       "message": "All settings go back to their defaults. Presets, plugins and saved passwords stay. This cannot be undone.",
@@ -613,6 +620,9 @@
     "open": {
       "missing": "{0} does not exist.",
       "noApp": "No app on this computer opens {0}."
+    },
+    "rescue": {
+      "nothing": "No file in the archive is whole, so there is nothing to save."
     },
     "title": "Something went wrong",
     "trash": {
@@ -923,6 +933,7 @@
       "places": "Places and recent archives",
       "preview": "Look into the selected file without another app (Space)",
       "rename": "Rename the selected item (F2)",
+      "rescue": "Write the files of this damaged archive that are still whole to a new one beside it. The damaged one stays",
       "showInFileManager": "Show in file manager",
       "showItemsAs": "How archives are listed",
       "start": "Open, compress and recent archives",
@@ -1139,6 +1150,7 @@
       "reading": "Reading {0}…",
       "readingFiles": "Reading files…",
       "renaming": "Renaming in {0}…",
+      "rescuing": "Saving whole files of {0}…",
       "step": "{0} of {1}: ",
       "testing": "Testing {0}…",
       "unpacking": "Unpacking from {0}…"
@@ -1167,6 +1179,7 @@
       "partly": "{0} of {1} without problems",
       "pasted": "Pasted {0}",
       "renamed": "Renamed {0} to {1}",
+      "rescued": "Saved {0} to {1}",
       "tested": "Tested {0}",
       "testedOk": "Tested {0}, no problems found",
       "unpacked": "Unpacked {0}"
