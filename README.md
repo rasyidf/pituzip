@@ -51,8 +51,10 @@ Opening links is new in 0.5, and has only been tried by hand on a Mac.
 | Computer | File in the [latest release](https://github.com/rasyidf/pituzip/releases/latest) |
 | --- | --- |
 | Mac, macOS 14 or later | `PituZip-macos-arm64.dmg` (Apple silicon) or `PituZip-macos-x64.dmg` (Intel) |
-| Windows 10 or 11, 64-bit | `PituZip-windows-x64.zip` |
-| Linux, glibc 2.35 or later | `PituZip-linux-x64.tar.gz` (Intel, AMD) or `PituZip-linux-arm64.tar.gz` |
+| Windows 10 or 11, 64-bit ([0.3.0](https://github.com/rasyidf/pituzip/releases/tag/v0.3.0)) | `PituZip-windows-x64.zip` |
+| Linux, glibc 2.35 or later ([0.3.0](https://github.com/rasyidf/pituzip/releases/tag/v0.3.0)) | `PituZip-linux-x64.tar.gz` (Intel, AMD) or `PituZip-linux-arm64.tar.gz` |
+
+Version 0.6.0 is for Mac only so far. For Windows and Linux, the newest files are those of 0.3.0.
 
 The app is not signed with a paid certificate, so macOS and Windows block or warn about the first start. The
 [guide](https://pituzip.rasyid.dev/guide.html#install) has the steps for each system.
