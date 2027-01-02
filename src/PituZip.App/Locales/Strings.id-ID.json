@@ -840,6 +840,34 @@
       "tested": "diuji"
     }
   },
+  "program": {
+    "broken": "Tanda tangan tidak cocok: file telah diubah atau rusak",
+    "buttons": {
+      "extract": "Ekstrak tanpa menjalankannya…",
+      "show": "Tampilkan"
+    },
+    "checking": "Memeriksa…",
+    "instructions": "Instruksi untuk program, yang dapat menjalankan file setelah ekstraksi",
+    "instructionsTitle": "Instruksi untuk program",
+    "known": "Sama seperti di {0}",
+    "labels": {
+      "archive": "Arsip",
+      "between": "Setelahnya",
+      "program": "Program",
+      "publisher": "Penerbit"
+    },
+    "noScan": "PituZip tidak mencari malware.",
+    "notSigned": "Tidak ditandatangani",
+    "notTested": "Belum diuji",
+    "otherData": "Data lain yang tidak dikenal PituZip",
+    "passed": "Lulus uji",
+    "signed": "Ditandatangani oleh {0}, dan tidak berubah sejak itu. PituZip tidak memeriksa secara online apakah sertifikatnya dicabut.",
+    "someone": "penerbit tidak dikenal",
+    "title": "File yang mengekstrak sendiri. PituZip membaca arsip di dalamnya dan tidak menjalankan programnya.",
+    "unchecked": "Ditandatangani, tetapi tidak dapat diperiksa di sini",
+    "unknown": "Tidak dikenal. Kebanyakan program memang begitu.",
+    "untrusted": "Ditandatangani oleh {0}, tetapi Windows tidak memercayai sertifikatnya"
+  },
   "progress": {
     "buttons": {
       "background": "Jalankan di latar belakang",

@@ -316,8 +316,10 @@ public sealed partial class MainWindowViewModel
         SevenZipArchive inner = _archive!;
         (_archive, ArchiveNode folder) = _outer[^1];
         _outer.RemoveAt(_outer.Count - 1);
+        StopInspecting();
         CloseTemporary(inner);
         ShowFolder(folder);
+        _ = InspectProgramAsync(_archive);
     }
 
     private void CloseOuter()

@@ -105,6 +105,37 @@
       </Grid>
     </Panel>
 
+    <!-- What is known about the program in a self-extracting file. Only problems have a colour, and nothing says that it is safe. -->
+    <Panel DockPanel.Dock="Top" IsVisible="{Binding IsExplorer}">
+      <Border x:Name="ProgramBar" Classes="card" Margin="12,0,12,8" Padding="14,10" IsVisible="{Binding IsProgramShown}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{l:Tr program.title}" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="3">
+            <TextBlock Classes="caption" Text="{l:Tr program.labels.program}" />
+            <TextBlock x:Name="ProgramNameText" Grid.Column="1" Text="{Binding ProgramName}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="1" Classes="caption" Text="{l:Tr program.labels.between}" VerticalAlignment="Center"
+                       IsVisible="{Binding ProgramBetween, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock x:Name="ProgramBetweenText" Grid.Row="1" Grid.Column="1" Text="{Binding ProgramBetween}" TextWrapping="Wrap" VerticalAlignment="Center"
+                       IsVisible="{Binding ProgramBetween, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Button x:Name="InstructionsButton" Grid.Row="1" Grid.Column="2" Classes="slim" Content="{l:Tr program.buttons.show}" HorizontalAlignment="Right"
+                    Command="{Binding ShowInstructionsCommand}" IsVisible="{Binding HasInstructions}" />
+            <TextBlock Grid.Row="2" Classes="caption" Text="{l:Tr program.labels.publisher}" />
+            <TextBlock x:Name="ProgramPublisherText" Grid.Row="2" Grid.Column="1" Text="{Binding ProgramPublisher}" TextWrapping="Wrap"
+                       Classes.error="{Binding IsSignatureBroken}" />
+            <TextBlock Grid.Row="3" Classes="caption" Text="{l:Tr program.labels.archive}" VerticalAlignment="Center" />
+            <TextBlock x:Name="ProgramArchiveText" Grid.Row="3" Grid.Column="1" Text="{Binding ProgramArchive}" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Classes.error="{Binding HasFailedTest}" />
+            <Button x:Name="TestProgramButton" Grid.Row="3" Grid.Column="2" Classes="slim" Content="{l:Tr common.actions.test}" HorizontalAlignment="Right"
+                    Command="{Binding TestProgramCommand}" />
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+            <TextBlock Classes="caption" Text="{l:Tr program.noScan}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button x:Name="ExtractProgramButton" Grid.Column="1" Content="{l:Tr program.buttons.extract}" Command="{Binding ExtractCommand}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Panel>
+
     <Panel>
       <Border Classes="card" Margin="12,0,12,12" IsVisible="{Binding IsExplorer}">
         <Panel>

@@ -34,6 +34,7 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
           list <archive>                Show what is in an archive
           test <archives>               Check that archives are not damaged
           extract <archives>            Extract archives
+          inspect <file>                Show what is known about a self-extracting file, without starting it
           search <archive> <text>       List the files in an archive that contain a text
           create <archive> <files>      Create an archive. Its name says the format, such as a.7z or a.tar.gz
           add <archive> <files>         Add files to a 7z, zip or tar archive, or replace them
@@ -90,7 +91,7 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
     /// <summary>True if the arguments are for this, and not for the window.</summary>
     /// <param name="arguments">The arguments of the program.</param>
     public static bool IsCommand(IReadOnlyList<string> arguments) =>
-        arguments.Count > 0 && arguments[0] is "list" or "test" or "extract" or "search" or "create" or "add" or "delete" or "convert" or "rescue" or "help" or "--help" or "-h" or "--version";
+        arguments.Count > 0 && arguments[0] is "list" or "test" or "extract" or "inspect" or "search" or "create" or "add" or "delete" or "convert" or "rescue" or "help" or "--help" or "-h" or "--version";
 
     /// <summary>Runs a command in the terminal that the program was started from, until it is done or Ctrl+C stops it.</summary>
     /// <param name="arguments">The arguments of the program.</param>
@@ -140,6 +141,7 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
                 "list" => List(new Arguments(rest, ["--names", .. Common], []), cancellationToken),
                 "test" => Test(new Arguments(rest, Common, []), cancellationToken),
                 "extract" => Extract(new Arguments(rest, ["--own-folder", "--overwrite", "--rename", .. Common], ["--output", "--only"]), cancellationToken),
+                "inspect" => Inspect(new Arguments(rest, Common, []), cancellationToken),
                 "search" => Search(new Arguments(rest, ["--case", .. Common], ["--only"]), cancellationToken),
                 "create" => Create(new Arguments(rest, ["--password", "--hide-names", "--overwrite", .. Common], ["--level"]), cancellationToken),
                 "add" => Add(new Arguments(rest, ["--newer", .. Common], ["--level"]), cancellationToken),
@@ -237,6 +239,31 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
             Say(arguments, $"{Clean(path)}: extracted {Count(summary.SucceededCount)}");
             return Math.Max(Report(summary.Issues), CheckHeaders(opened.Archive, path));
         });
+    }
+
+    private int Inspect(Arguments arguments, CancellationToken cancellationToken)
+    {
+        using OpenedArchive opened = Open(Single(arguments), arguments, cancellationToken);
+        if (opened.Archive.InspectProgram(cancellationToken) is not { } facts)
+        {
+            throw new SevenZipException("This is not a self-extracting file.");
+        }
+
+        output.WriteLine($"Program    {ProgramText.OfProgram(facts)}");
+        if (ProgramText.OfDataBetween(facts) is { } between)
+        {
+            output.WriteLine($"Between    {between}");
+        }
+
+        foreach (string line in (facts.Instructions ?? string.Empty).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            output.WriteLine($"           {Clean(line)}");
+        }
+
+        output.WriteLine($"Publisher  {Clean(ProgramText.OfSignature(facts))}");
+        output.WriteLine($"Archive    {opened.Archive.Format.Name}, not tested");
+        output.WriteLine(Tr.Get("program.noScan"));
+        return facts.Signature == SignatureState.Broken ? Incomplete : CheckHeaders(opened.Archive, arguments.Names[0]);
     }
 
     private int Search(Arguments arguments, CancellationToken cancellationToken)

@@ -840,6 +840,34 @@
       "tested": "テスト済み"
     }
   },
+  "program": {
+    "broken": "署名が一致しません。ファイルが変更されたか、壊れています",
+    "buttons": {
+      "extract": "起動せずに展開…",
+      "show": "表示"
+    },
+    "checking": "確認中…",
+    "instructions": "プログラムへの指示（展開後にファイルを起動することがあります）",
+    "instructionsTitle": "プログラムへの指示",
+    "known": "{0} のものと同じ",
+    "labels": {
+      "archive": "書庫",
+      "between": "その後ろ",
+      "program": "プログラム",
+      "publisher": "発行元"
+    },
+    "noScan": "PituZip はマルウェアの検査をしません。",
+    "notSigned": "署名なし",
+    "notTested": "未テスト",
+    "otherData": "PituZip が認識できないデータ",
+    "passed": "テストに合格",
+    "signed": "{0} による署名があり、その後変更されていません。証明書が失効していないかはオンラインで確認しません。",
+    "someone": "不明な発行元",
+    "title": "自己解凍ファイルです。PituZip は中の書庫を読み取り、プログラムは起動しません。",
+    "unchecked": "署名がありますが、ここでは確認できません",
+    "unknown": "不明（ほとんどのプログラムは不明です）",
+    "untrusted": "{0} による署名がありますが、Windows はこの証明書を信頼していません"
+  },
   "progress": {
     "buttons": {
       "background": "バックグラウンドで実行",

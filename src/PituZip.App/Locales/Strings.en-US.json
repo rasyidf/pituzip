@@ -848,6 +848,34 @@
       "tested": "tested"
     }
   },
+  "program": {
+    "broken": "The signature does not fit: the file was changed or damaged",
+    "buttons": {
+      "extract": "Extract without starting it…",
+      "show": "Show"
+    },
+    "checking": "Checking…",
+    "instructions": "Instructions for the program, which can start a file after extracting",
+    "instructionsTitle": "Instructions for the program",
+    "known": "Same as in {0}",
+    "labels": {
+      "archive": "Archive",
+      "between": "After it",
+      "program": "Program",
+      "publisher": "Publisher"
+    },
+    "noScan": "PituZip does not look for malware.",
+    "notSigned": "Not signed",
+    "notTested": "Not tested",
+    "otherData": "Other data that PituZip does not know",
+    "passed": "Passed the test",
+    "signed": "Signed by {0}, and unchanged since. PituZip does not ask online if the certificate was withdrawn.",
+    "someone": "an unknown publisher",
+    "title": "Self-extracting file. PituZip reads the archive in it and does not start the program.",
+    "unchecked": "Signed, but this cannot be checked here",
+    "unknown": "Not known. Most programs are not.",
+    "untrusted": "Signed by {0}, but Windows does not trust the certificate"
+  },
   "progress": {
     "buttons": {
       "background": "Run in background",

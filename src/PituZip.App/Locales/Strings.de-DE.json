@@ -848,6 +848,34 @@
       "tested": "geprüft"
     }
   },
+  "program": {
+    "broken": "Die Signatur passt nicht: Die Datei wurde geändert oder beschädigt",
+    "buttons": {
+      "extract": "Entpacken, ohne es zu starten…",
+      "show": "Anzeigen"
+    },
+    "checking": "Wird geprüft…",
+    "instructions": "Anweisungen für das Programm, das nach dem Entpacken eine Datei starten kann",
+    "instructionsTitle": "Anweisungen für das Programm",
+    "known": "Wie in {0}",
+    "labels": {
+      "archive": "Archiv",
+      "between": "Danach",
+      "program": "Programm",
+      "publisher": "Herausgeber"
+    },
+    "noScan": "PituZip sucht nicht nach Schadsoftware.",
+    "notSigned": "Nicht signiert",
+    "notTested": "Nicht getestet",
+    "otherData": "Andere Daten, die PituZip nicht kennt",
+    "passed": "Test bestanden",
+    "signed": "Signiert von {0} und seitdem unverändert. PituZip fragt nicht online nach, ob das Zertifikat zurückgezogen wurde.",
+    "someone": "einem unbekannten Herausgeber",
+    "title": "Selbstentpackende Datei. PituZip liest das Archiv darin und startet das Programm nicht.",
+    "unchecked": "Signiert, aber das lässt sich hier nicht prüfen",
+    "unknown": "Nicht bekannt. Das gilt für die meisten Programme.",
+    "untrusted": "Signiert von {0}, aber Windows vertraut dem Zertifikat nicht"
+  },
   "progress": {
     "buttons": {
       "background": "Im Hintergrund ausführen",

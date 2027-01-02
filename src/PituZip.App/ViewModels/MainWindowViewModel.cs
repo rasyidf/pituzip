@@ -77,8 +77,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(HasArchive), nameof(Items), nameof(Breadcrumbs), nameof(IsFolderEmpty),
         nameof(IsSearching), nameof(EmptyText), nameof(IsNested), nameof(DropActionText), nameof(EditTip), nameof(CanEdit),
         nameof(IsStatusVisible), nameof(IsArchiveShown), nameof(IsDiskShown), nameof(Address), nameof(OpenArchiveText),
-        nameof(ExtractHereLabel), nameof(TestHereLabel), nameof(IsDamaged))]
-    [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(UpCommand), nameof(GoUpCommand), nameof(ExtractHereCommand),
+        nameof(ExtractHereLabel), nameof(TestHereLabel), nameof(IsDamaged), nameof(IsProgramShown))]
+    [NotifyCanExecuteChangedFor(nameof(TestProgramCommand), nameof(CloseCommand), nameof(UpCommand), nameof(GoUpCommand), nameof(ExtractHereCommand),
         nameof(TestHereCommand), nameof(ExtractCommand), nameof(TestCommand), nameof(AddFilesCommand),
         nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand), nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand),
         nameof(ConvertCommand), nameof(EditCommentCommand), nameof(RescueCommand), nameof(SearchInFilesCommand))]
@@ -111,7 +111,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         nameof(ExtractHereCommand), nameof(TestHereCommand), nameof(CloseCommand), nameof(OpenRecentCommand), nameof(OpenDiskItemCommand),
         nameof(CompressSelectedCommand), nameof(ExtractSelectedCommand), nameof(TestSelectedCommand), nameof(OpenCommand), nameof(UpCommand), nameof(NavigateCommand), nameof(OpenItemCommand), nameof(OpenAsArchiveCommand),
         nameof(ChecksumCommand), nameof(AllChecksumsCommand), nameof(CreateChecksumFileCommand), nameof(CheckChecksumFileCommand), nameof(SetViewCommand), nameof(ToggleFlatCommand), nameof(ExtractCommand),
-        nameof(TestCommand), nameof(CancelCommand), nameof(TogglePauseCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
+        nameof(TestCommand), nameof(TestProgramCommand), nameof(CancelCommand), nameof(TogglePauseCommand), nameof(NewFromFilesCommand), nameof(NewFromFoldersCommand),
         nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
         nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand), nameof(ShowPropertiesCommand),
         nameof(CompressQuicklyCommand), nameof(CompressWithPresetCommand), nameof(ConvertCommand), nameof(EditCommentCommand), nameof(RescueCommand), nameof(SearchInFilesCommand))]
@@ -484,8 +484,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private Task TestAsync()
     {
         SevenZipArchive archive = _archive!;
-        return ProcessAsync(archive, SelectedEntries(archive), n => Tr.Get("status.busy.testing", n), n => Tr.Get("status.done.tested", n), archive.Test,
-            n => Tr.Get("status.done.testedOk", n));
+        return TestAsync(archive, SelectedEntries(archive));
     }
 
     [RelayCommand(CanExecute = nameof(IsBusy))]
@@ -524,6 +523,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         _disposed = true;
         _cancellation?.Cancel();
+        StopInspecting();
 
         // A decryption that is still running would keep its copy from being deleted.
         if (_copyLock.TryEnter(TimeSpan.FromSeconds(10)))
@@ -777,6 +777,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
         _archive = archive;
         ShowFolder(root.FindFolder(folder));
+        _ = InspectProgramAsync(archive);
         if (archive.HasErrors)
         {
             Status = Tr.Get("status.damagedArchive", Status);
@@ -800,6 +801,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>Closes the open archive and those around it.</summary>
     private void CloseCurrent()
     {
+        StopInspecting();
         if (_archive is { } archive)
         {
             if (HasOuter || IsDecrypted)

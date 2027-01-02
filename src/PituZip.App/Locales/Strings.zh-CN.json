@@ -840,6 +840,34 @@
       "tested": "测试"
     }
   },
+  "program": {
+    "broken": "签名不匹配：文件已被更改或损坏",
+    "buttons": {
+      "extract": "不启动，直接解压…",
+      "show": "显示"
+    },
+    "checking": "正在检查…",
+    "instructions": "给程序的指令，程序可能在解压后启动文件",
+    "instructionsTitle": "给程序的指令",
+    "known": "与 {0} 中的相同",
+    "labels": {
+      "archive": "压缩包",
+      "between": "其后",
+      "program": "程序",
+      "publisher": "发布者"
+    },
+    "noScan": "PituZip 不会查找恶意软件。",
+    "notSigned": "未签名",
+    "notTested": "未测试",
+    "otherData": "PituZip 无法识别的其他数据",
+    "passed": "测试通过",
+    "signed": "由 {0} 签名，此后未更改。PituZip 不会联网查询证书是否已被吊销。",
+    "someone": "未知发布者",
+    "title": "自解压文件。PituZip 只读取其中的压缩包，不会启动该程序。",
+    "unchecked": "已签名，但无法在此处验证",
+    "unknown": "未知。大多数程序都是如此。",
+    "untrusted": "由 {0} 签名，但 Windows 不信任该证书"
+  },
   "progress": {
     "buttons": {
       "background": "在后台运行",

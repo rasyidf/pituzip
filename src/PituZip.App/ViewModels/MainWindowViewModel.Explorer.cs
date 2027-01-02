@@ -11,9 +11,9 @@ public sealed partial class MainWindowViewModel
     /// <summary>True for the explorer, false for the start page. An open archive stays open on the start page.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsArchiveShown), nameof(IsDiskShown), nameof(CanEdit), nameof(EditTip), nameof(DropActionText),
-        nameof(ExtractHereLabel), nameof(TestHereLabel), nameof(IsStatusVisible), nameof(StatusText), nameof(StatusFacts), nameof(IsDamaged))]
+        nameof(ExtractHereLabel), nameof(TestHereLabel), nameof(IsStatusVisible), nameof(StatusText), nameof(StatusFacts), nameof(IsDamaged), nameof(IsProgramShown))]
     [NotifyCanExecuteChangedFor(nameof(GoUpCommand), nameof(ExtractHereCommand), nameof(TestHereCommand), nameof(ExtractCommand),
-        nameof(TestCommand), nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
+        nameof(TestCommand), nameof(TestProgramCommand), nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
         nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand),
         nameof(ConvertCommand), nameof(EditCommentCommand), nameof(RescueCommand), nameof(SearchInFilesCommand))]
     public partial bool IsExplorer { get; private set; }

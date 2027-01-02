@@ -16,6 +16,9 @@ public sealed unsafe class SevenZipArchive : IDisposable
     // Formats that hold one file. If that is a tar archive, the user wants to see what is in it.
     private static readonly string[] SingleFileFormats = ["gzip", "bzip2", "xz", "zstd", "lzma", "Z"];
 
+    // What self-extracting files have behind the program, the most likely first.
+    private static readonly string[] FormatsBehindPrograms = ["7z", "zip", "Rar5", "Rar"];
+
     // How far into the file a handler may look for the archive start. Same value as 7-Zip's own client sample.
     private const ulong MaxStartScan = 1 << 23;
 
@@ -50,9 +53,14 @@ public sealed unsafe class SevenZipArchive : IDisposable
         Comment = ReadComment();
         HasErrors = (ReadArchiveProperty(PropId.ErrorFlags, v => v.AsUInt64()) ?? 0) != 0;
         IsSolid = ReadArchiveProperty(PropId.Solid, v => v.AsBool()) ?? false;
+        long start = (long)(ReadArchiveProperty(PropId.Offset, v => v.AsUInt64()) ?? 0);
+
+        // Some zip files behind a program count their offsets from the start of the program.
+        ArchiveStart = start > 0 ? start : (long)(ReadArchiveProperty(PropId.EmbeddedStubSize, v => v.AsUInt64()) ?? 0);
+        IsBehindProgram = ArchiveStart > 0 && IsProgram(volumes.First);
         CanEdit = format.CanEdit && !volumes.IsStream && !HasErrors && !volumes.AreSeveral && !volumes.IsJoined
             && ReadArchiveProperty(PropId.ReadOnly, v => v.AsBool()) != true
-            && (ReadArchiveProperty(PropId.Offset, v => v.AsUInt64()) ?? 0) == 0
+            && start == 0 && !IsBehindProgram
             && !HasForeignTail(ReadArchiveProperty(PropId.PhySize, v => v.AsUInt64()));
     }
 
@@ -84,6 +92,12 @@ public sealed unsafe class SevenZipArchive : IDisposable
     /// reading any item.
     /// </summary>
     public bool IsSolid { get; }
+
+    /// <summary>Where the archive starts in the file. In a self-extracting file, there is a program before it.</summary>
+    public long ArchiveStart { get; }
+
+    /// <summary>True if this is a self-extracting file: a Windows program with the archive behind it. That program is never started here.</summary>
+    public bool IsBehindProgram { get; }
 
     /// <summary>The tar archive in a compressed file such as a tar.gz, if that is all there is in this one, or null.</summary>
     public ArchiveEntry? TarInside => Entries is [{ IsDirectory: false } entry] && SingleFileFormats.Contains(Format.Name)
@@ -295,6 +309,35 @@ public sealed unsafe class SevenZipArchive : IDisposable
         }
     }
 
+    /// <summary>Looks at the program before the archive, without starting it. Reads it again, and on Windows also checks its signature.</summary>
+    /// <param name="cancellationToken">Stops reading.</param>
+    /// <returns>What is known, or null if <see cref="IsBehindProgram"/> is false.</returns>
+    public ProgramFacts? InspectProgram(CancellationToken cancellationToken = default)
+    {
+        if (!IsBehindProgram)
+        {
+            return null;
+        }
+
+        ProgramFacts facts;
+        lock (_lock)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            _volumes.Context = new OperationContext(_library, Password, cancellationToken);
+            try
+            {
+                facts = ProgramFacts.Read(_volumes.First, ArchiveStart, cancellationToken);
+            }
+            finally
+            {
+                _volumes.Context = null;
+            }
+        }
+
+        // Reads the whole file, so others do not have to wait for it.
+        return facts.Signature == SignatureState.Unchecked && !IsStream ? facts.CheckSignature(FilePath) : facts;
+    }
+
     /// <summary>Closes the archive. Waits for a running operation; cancel it first to return quickly.</summary>
     public void Dispose()
     {
@@ -394,9 +437,10 @@ public sealed unsafe class SevenZipArchive : IDisposable
             .Select(c => c.Format)];
 
         // The archive in a self-extracting file is of more use than the parts of the program before it.
-        if (IsProgram(stream) && library.Formats.FirstOrDefault(f => f.Profile is { CanSelfExtract: true }) is { } inside && !candidates.Contains(inside))
+        if (IsProgram(stream))
         {
-            candidates.Insert(0, inside);
+            candidates.InsertRange(0, FormatsBehindPrograms
+                .Select(name => library.Formats.FirstOrDefault(f => f.Name == name)).OfType<ArchiveFormat>().Except(candidates));
         }
 
         return candidates;
@@ -428,6 +472,13 @@ public sealed unsafe class SevenZipArchive : IDisposable
             }
 
             var archive = new SevenZipArchive(library, path, format, volumes, native, password, context.PasswordRequested);
+
+            // Programs can also have small archives among their own data. Those are not what the user wants to see.
+            if (archive.IsBehindProgram && format.Name != "7z" && archive.ArchiveStart < ProgramFacts.FindEnd(volumes.First))
+            {
+                return null;
+            }
+
             if (volumes.IsStream)
             {
                 // A lost connection can look like a damaged archive to the engine.

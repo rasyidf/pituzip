@@ -24,6 +24,7 @@ internal enum PropId : uint
     SymLink = 54,
     IsAltStream = 63,
     ErrorFlags = 71,
+    EmbeddedStubSize = 88,
     HardLink = 90,
     ReadOnly = 93,
 }
