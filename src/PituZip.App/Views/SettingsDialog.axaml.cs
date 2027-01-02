@@ -53,6 +53,8 @@ public sealed partial class SettingsDialog : Window
         Connect(ExtractToBox, Enum.GetValues<ExtractTarget>(), () => settings.ExtractTo, v => settings.ExtractTo = v);
         Connect(OverwriteBox, [OverwriteMode.Skip, OverwriteMode.Overwrite, OverwriteMode.Rename, OverwriteMode.RenameExisting, OverwriteMode.Ask],
             () => settings.Overwrite, v => settings.Overwrite = v);
+        Connect(TrashArchivesBox, Enum.GetValues<TrashMode>(), () => settings.TrashArchives, v => settings.TrashArchives = v);
+        Connect(TrashOriginalsBox, Enum.GetValues<TrashMode>(), () => settings.TrashOriginals, v => settings.TrashOriginals = v);
         Connect(PathsBox, [PathMode.Full, PathMode.Relative, PathMode.None], () => settings.ExtractPaths, v => settings.ExtractPaths = v);
         Connect(IntegrationView.MenuBarBox, Enum.GetValues<MenuBarIcon>(), () => settings.MenuBarIcon, v => settings.MenuBarIcon = v);
         _refresh.Add(() => LevelBox.Level = settings.Level);

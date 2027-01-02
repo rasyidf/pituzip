@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="PituZip.Engine.Tests" />
+    <InternalsVisibleTo Include="PituZip.Links.Tests" />
   </ItemGroup>
 
   <!-- Built by scripts/build-engine.sh or build-engine.ps1. Kept as a separate, replaceable library (LGPL). -->

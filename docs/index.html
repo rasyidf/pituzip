@@ -34,7 +34,7 @@
   "downloadUrl": "https://github.com/rasyidf/pituzip/releases/latest",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "macOS 14 or later, Windows 10 or later, Linux",
-  "softwareVersion": "0.4.0",
+  "softwareVersion": "0.5.0",
   "license": "https://polyformproject.org/licenses/noncommercial/1.0.0",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -163,12 +163,22 @@
       <article>
         <div class="fig" aria-hidden="true"><div class="nest"><span>backup.zip</span><div><span>site.tar.gz</span><div><span>index.html</span></div></div></div></div>
         <h2>Look inside, and further inside</h2>
-        <p>Open an archive that sits in another archive, or go straight to the files in a <code>.tar.gz</code>. Double-click a document or picture to preview it, or open it with its usual app. Drag what you need to the desktop, or copy and paste it. Search finds a name in every folder at once, and patterns such as <code>*.jpg</code> work too.</p>
+        <p>Open an archive that sits in another archive, or go straight to the files in a <code>.tar.gz</code>. Double-click a document or picture to preview it, or open it with its usual app. Drag what you need to the desktop, or copy and paste it. Search finds a name in every folder at once, or text inside the files.</p>
       </article>
       <article>
         <div class="fig" aria-hidden="true"><ul class="rows"><li>backup-monday.7z <i>opens</i></li><li>backup-friday.7z <i>opens</i></li><li class="off">letters.zip <i>asks</i></li></ul></div>
         <h2>Open protected archives without typing</h2>
         <p>If you want, PituZip saves passwords in the password store of your system. Give each one a pattern, such as <code>backup-*.7z</code>, and PituZip tries it on the archives that fit before it asks you.</p>
+      </article>
+      <article>
+        <div class="fig" aria-hidden="true"><ul class="rows"><li>footage.zip <i>6.2 GB</i></li><li class="new">day-3.mov <i>fetched</i></li><li class="off">everything else <i>not fetched</i></li></ul></div>
+        <h2>Open an archive from a link</h2>
+        <p>Paste the link to an archive on a server, look inside, and take out the files you want. For most zip files PituZip fetches only those, if the server allows it, and not the whole archive.</p>
+      </article>
+      <article>
+        <div class="fig" aria-hidden="true"><ul class="rows"><li>letters.txt <i>saved</i></li><li>photo-1.jpg <i>saved</i></li><li class="off">photo-2.jpg <i>lost</i></li></ul></div>
+        <h2>Save what is left of a damaged archive</h2>
+        <p>An archive that was cut off or has errors often still has good files. PituZip writes those to a new archive and lists what was lost. It can’t bring back data that is gone.</p>
       </article>
     </section>
 
@@ -184,7 +194,7 @@
             <tr><th scope="row">Password for formats without one, such as tar.gz</th><td class="c0">Yes, with age</td><td class="c1">No</td><td class="c2">No</td><td class="c3">No</td></tr>
             <tr><th scope="row">Marks files from downloads, so the system can check them</th><td class="c0">Always</td><td class="c1">Option</td><td class="c2">All files, by default</td><td class="c3">Option</td></tr>
             <tr><th scope="row">RAR support</th><td class="c0">Read</td><td class="c1">Read</td><td class="c2">Read</td><td class="c3">Read and write</td></tr>
-            <tr><th scope="row">Repairs damaged archives</th><td class="c0">No</td><td class="c1">No, only by hand</td><td class="c2">No</td><td class="c3">Yes, with recovery data</td></tr>
+            <tr><th scope="row">Repairs damaged archives</th><td class="c0">No, but saves the files that are whole</td><td class="c1">No, only by hand</td><td class="c2">No</td><td class="c3">Yes, with recovery data</td></tr>
             <tr><th scope="row">Works without a window, from the command line</th><td class="c0">Yes</td><td class="c1">Yes</td><td class="c2">Yes</td><td class="c3">Yes</td></tr>
             <tr><th scope="row">Languages</th><td class="c0">5</td><td class="c1">87</td><td class="c2">Several</td><td class="c3">Many</td></tr>
           </tbody>
@@ -195,8 +205,8 @@
       <h2>What it opens</h2>
       <div class="scroll"><table>
         <tr><th scope="row">Open, create and edit</th><td>7z, zip, tar</td></tr>
-        <tr><th scope="row">Open and create</th><td>tar.gz, tar.xz, tar.bz2, gz, xz, bz2, wim</td></tr>
-        <tr><th scope="row">Open and extract</th><td>rar (also in several parts), zst, iso, dmg, pkg, cab, deb, rpm, vhd, vmdk and <a href="guide.html#formats">many more</a></td></tr>
+        <tr><th scope="row">Open and create</th><td>tar.gz, tar.xz, tar.bz2, tar.zst, gz, xz, bz2, zst, wim</td></tr>
+        <tr><th scope="row">Open and extract</th><td>rar (also in several parts), iso, dmg, pkg, cab, deb, rpm, vhd, vmdk and <a href="guide.html#formats">many more</a></td></tr>
       </table></div>
     </section>
 
@@ -208,7 +218,7 @@
         <li>The Windows and Linux versions are new. The Windows version has been tried by hand on one computer with Windows 11. On Linux, only automated tests have run so far. If something doesn’t work, please <a href="https://github.com/rasyidf/pituzip/issues">report it</a>.</li>
         <li>PituZip is in English, German, Indonesian, Japanese and Simplified Chinese. If a translation reads oddly, please report it.</li>
         <li>It can’t create rar files. It keeps symbolic links, but skips hard links and links that lead out of the folder.</li>
-        <li>It makes no network connections, so it doesn’t check for updates either.</li>
+        <li>It only connects to addresses you give it, when you open an archive from a link. It sends no statistics and doesn’t check for updates.</li>
       </ul>
     </section>
   </div>

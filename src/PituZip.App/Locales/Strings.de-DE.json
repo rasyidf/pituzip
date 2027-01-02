@@ -26,6 +26,7 @@
       "open": "Öffnen",
       "openAsk": "Öffnen…",
       "openInDefaultApp": "In Standard-App öffnen",
+      "openLinkAsk": "Von Link öffnen…",
       "paste": "Einfügen",
       "preview": "Vorschau",
       "properties": "Eigenschaften…",
@@ -33,6 +34,7 @@
       "rename": "Umbenennen",
       "renameAsk": "Umbenennen…",
       "replace": "Ersetzen",
+      "rescue": "Heile Dateien sichern",
       "save": "Speichern",
       "test": "Prüfen"
     },
@@ -238,6 +240,7 @@
       "options": {
         "hideNames": "Auch Dateinamen verbergen",
         "selfExtracting": "Selbstentpackend (.exe)",
+        "show": "Archiv danach anzeigen",
         "skipSystemFiles": "Systemdateien weglassen",
         "solid": "Solides Archiv",
         "sort": "Dateien nach Typ sortieren",
@@ -336,6 +339,19 @@
         "patterns": "Muster für Dateien oder Ordner, mit Semikolon getrennt"
       },
       "titleSeveral": "{0} jeweils in einen eigenen Ordner"
+    },
+    "fetch": {
+      "button": "Abrufen",
+      "title": "Alles abrufen?",
+      "together": "Die Dateien in {0} sind zusammen gepackt. Dafür müssen vielleicht bis zu {1} abgerufen werden.",
+      "unknown": "{0} kann nicht in Teilen gelesen werden. Zuerst muss alles abgerufen werden, und der Server nennt die Größe nicht.",
+      "whole": "{0} kann nicht in Teilen gelesen werden. Zuerst muss alles abgerufen werden: {1}."
+    },
+    "link": {
+      "label": "Link zu einem Archiv",
+      "note": "PituZip verbindet sich mit diesem Server und lädt, wenn er das erlaubt, nur das, was Sie verwenden. Der Link wird nicht gespeichert.",
+      "title": "Von einem Link öffnen",
+      "unprotected": "Dieser Link beginnt mit http://. Andere können unterwegs mitlesen und ändern, was gesendet wird."
     },
     "memory": {
       "button": "Fortfahren",
@@ -481,6 +497,15 @@
       },
       "message": "{0} existiert bereits. Ersetzen?"
     },
+    "rescue": {
+      "lost": "Diese konnten nicht gesichert werden:",
+      "mayBeWrong": "Bei dieser Art von Archiv ist nicht zu erkennen, welche Dateien beschädigt sind. Einige der gesicherten Dateien können fehlerhaft sein. Prüfen Sie daher die wichtigen.",
+      "mayMissMore": "Auch die Liste im Archiv ist beschädigt. Daher können Dateien fehlen, die hier nicht genannt sind.",
+      "newName": "{0} (gerettet)",
+      "saveAnyway": "Trotzdem sichern",
+      "title": "Heile Dateien gesichert",
+      "unsure": "Einige Dateien können fehlerhaft sein"
+    },
     "resetSettings": {
       "button": "Zurücksetzen",
       "message": "Alle Einstellungen werden zurückgesetzt. Vorlagen, Plugins und gespeicherte Passwörter bleiben. Das lässt sich nicht rückgängig machen.",
@@ -489,6 +514,12 @@
     "savePreset": {
       "replace": "Es gibt schon eine Vorlage namens {0}. Ersetzen?",
       "title": "Vorlage speichern"
+    },
+    "trash": {
+      "archive": "Alles wurde entpackt. {0} in den Papierkorb legen?",
+      "button": "In den Papierkorb",
+      "originals": "Alles ist in {0}. Die Originale in den Papierkorb legen, wenn das Archiv einen Test besteht?",
+      "title": "In den Papierkorb legen?"
     },
     "trustPlugin": {
       "button": "Vertrauen",
@@ -603,12 +634,33 @@
       "writeFailed": "konnte nicht geschrieben werden",
       "wrongPassword": "falsches Passwort oder beschädigte Daten"
     },
+    "links": {
+      "answer": "{0} kann diese Datei nicht senden. Die Antwort hatte den Code {1}.",
+      "changed": "Die Datei auf dem Server hat sich geändert, während sie gelesen wurde. Öffnen Sie den Link erneut.",
+      "code": "Der Server antwortete mit dem Code {0}.",
+      "empty": "Die Datei auf dem Server ist leer.",
+      "hasPassword": "Links, die einen Benutzernamen und ein Passwort enthalten, werden nicht unterstützt.",
+      "lost": "Die Verbindung zu {0} ist abgebrochen. {1}",
+      "noSpace": "Für {0} ist nicht genug Speicherplatz frei.",
+      "notALink": "Das ist kein Link. Er muss mit https:// oder http:// beginnen.",
+      "notFound": "Auf {0} gibt es diese Datei nicht.",
+      "notSecure": "Es gibt keine sichere Verbindung zu {0}. Das Zertifikat ist vielleicht falsch oder abgelaufen.",
+      "refused": "{0} erlaubt keinen Zugriff auf diese Datei. Vielleicht müssen Sie sich dort anmelden und sie im Browser herunterladen.",
+      "timeout": "Der Server hat nicht rechtzeitig geantwortet.",
+      "unreachable": "{0} ist nicht erreichbar. {1}",
+      "unusable": "{0} sendet die Datei in einer Form, die PituZip nicht lesen kann.",
+      "webPage": "Der Link führt zu einer Webseite, nicht zu einem Archiv."
+    },
     "open": {
       "missing": "{0} existiert nicht.",
       "noApp": "Keine App auf diesem Computer öffnet {0}."
     },
+    "rescue": {
+      "nothing": "Keine Datei im Archiv ist heil, daher gibt es nichts zu sichern."
+    },
     "title": "Etwas ist schiefgegangen",
     "trash": {
+      "archiveKept": "Das Archiv wurde behalten",
       "failed": "{0} konnte nicht in den Papierkorb gelegt werden. {1}",
       "incomplete": "Das neue Archiv enthält nicht alles oder hat den Test nicht bestanden.",
       "isInside": "Das neue Archiv liegt in einem der Ordner, die in den Papierkorb kämen.",
@@ -626,7 +678,9 @@
       "title": "Wenn eine Datei schon existiert"
     },
     "showFolder": "Ordner danach anzeigen",
-    "to": "Entpacken nach"
+    "to": "Entpacken nach",
+    "trash": "Archiv in den Papierkorb",
+    "trashTip": "Nur wenn alles darin ohne Probleme entpackt wurde."
   },
   "formats": {
     "bz2": "bz2 (eine Datei)",
@@ -635,9 +689,11 @@
     "tar": "tar (ohne Komprimierung)",
     "tarGz": "tar.gz (üblich unter Linux)",
     "tarXz": "tar.xz (klein, für Linux)",
+    "tarZst": "tar.zst (klein und schnell)",
     "wim": "wim (Windows-Abbilder)",
     "xz": "xz (eine Datei)",
-    "zip": "zip (öffnet sich überall)"
+    "zip": "zip (öffnet sich überall)",
+    "zst": "zst (eine Datei)"
   },
   "integration": {
     "explorerMenu": {
@@ -741,6 +797,10 @@
         "showHidden": "Versteckte Dateien anzeigen"
       },
       "search": {
+        "caseTip": "Groß- und Kleinschreibung beachten",
+        "inFiles": "In Dateien",
+        "inFilesHint": "Text, dann Enter",
+        "inFilesTip": "Den Text in den Dateien dieses Ordners und darunter suchen, statt in ihren Namen",
         "placeholder": "In diesem Ordner suchen",
         "tip": "Teil eines Namens oder ein Muster wie *.jpg. Ordner darunter werden mit durchsucht."
       },
@@ -752,11 +812,13 @@
     "start": {
       "buttons": {
         "create": "Neues Archiv",
+        "link": "Von einem Link",
         "open": "Archiv öffnen…",
         "showOpen": "Anzeigen"
       },
       "descriptions": {
         "create": "Dateien oder Ordner komprimieren",
+        "link": "In ein Archiv auf einem Server schauen",
         "open": "Ansehen, entpacken oder ändern"
       },
       "drop": "Archive zum Öffnen oder Dateien zum Komprimieren hier ablegen",
@@ -819,15 +881,45 @@
       "tested": "geprüft"
     }
   },
+  "program": {
+    "broken": "Die Signatur passt nicht: Die Datei wurde geändert oder beschädigt",
+    "buttons": {
+      "extract": "Entpacken, ohne es zu starten…",
+      "show": "Anzeigen"
+    },
+    "checking": "Wird geprüft…",
+    "instructions": "Anweisungen für das Programm, das nach dem Entpacken eine Datei starten kann",
+    "instructionsTitle": "Anweisungen für das Programm",
+    "known": "Wie in {0}",
+    "labels": {
+      "archive": "Archiv",
+      "between": "Danach",
+      "program": "Programm",
+      "publisher": "Herausgeber"
+    },
+    "noScan": "PituZip sucht nicht nach Schadsoftware.",
+    "notSigned": "Nicht signiert",
+    "notTested": "Nicht getestet",
+    "otherData": "Andere Daten, die PituZip nicht kennt",
+    "passed": "Test bestanden",
+    "signed": "Signiert von {0} und seitdem unverändert. PituZip fragt nicht online nach, ob das Zertifikat zurückgezogen wurde.",
+    "someone": "einem unbekannten Herausgeber",
+    "title": "Selbstentpackende Datei. PituZip liest das Archiv darin und startet das Programm nicht.",
+    "unchecked": "Signiert, aber das lässt sich hier nicht prüfen",
+    "unknown": "Nicht bekannt. Das gilt für die meisten Programme.",
+    "untrusted": "Signiert von {0}, aber Windows vertraut dem Zertifikat nicht"
+  },
   "progress": {
     "buttons": {
       "background": "Im Hintergrund ausführen",
       "continue": "Fortsetzen",
-      "pause": "Pause"
+      "pause": "Pause",
+      "tryAgain": "Erneut versuchen"
     },
     "labels": {
       "currentFile": "Aktuelle Datei",
       "elapsed": "Vergangen",
+      "kept": "Was fertig ist, bleibt erhalten. „Erneut versuchen“ macht dort weiter, wo es aufgehört hat.",
       "remaining": "Verbleibend, etwa",
       "speed": "Geschwindigkeit",
       "total": "Gesamt"
@@ -841,6 +933,7 @@
       "seconds": "{0:N0} Sekunden"
     },
     "states": {
+      "lost": "Verbindung verloren",
       "paused": "Pausiert",
       "pausedAt": "Pausiert bei {0}: {1}",
       "pausedWith": "Pausiert: {0}"
@@ -909,10 +1002,12 @@
       "hiddenFiles": "Versteckte Dateien in Ordnern auf dem Laufwerk",
       "lightMode": "Hell anzeigen",
       "menu": "Menü",
+      "notForLinks": "Mit einem Archiv von einem Link nicht möglich",
       "pasteFiles": "Dateien einfügen",
       "places": "Orte und letzte Archive",
       "preview": "Ausgewählte Datei ohne andere App ansehen (Leertaste)",
       "rename": "Ausgewähltes Element umbenennen (F2)",
+      "rescue": "Die noch heilen Dateien dieses beschädigten Archivs in ein neues daneben schreiben. Das beschädigte bleibt",
       "showInFileManager": "Im Dateimanager anzeigen",
       "showItemsAs": "Wie Archive aufgelistet werden",
       "start": "Öffnen, komprimieren und letzte Archive",
@@ -957,7 +1052,8 @@
       "skipSystemFiles": {
         "description": ".DS_Store, Thumbs.db und ähnliche Dateien."
       },
-      "title": "Neue Archive"
+      "title": "Neue Archive",
+      "trash": "Nur wenn das neue Archiv alles enthält und einen Test besteht."
     },
     "explorer": {
       "details": {
@@ -1103,24 +1199,35 @@
       }
     },
     "savedAtOnce": "Änderungen werden sofort gespeichert.",
-    "title": "Einstellungen"
+    "title": "Einstellungen",
+    "trash": {
+      "always": "Immer",
+      "ask": "Jedes Mal fragen",
+      "never": "Nie"
+    }
   },
   "status": {
+    "archiveInTrash": "{0}. Vollständig Entpacktes liegt im Papierkorb",
+    "archiveKept": "{0}. Das Archiv wurde behalten, weil nicht alles entpackt wurde",
     "busy": {
       "adding": "Zu {0} wird hinzugefügt…",
       "analyzing": "{0} wird analysiert…",
       "checking": "Dateien werden geprüft…",
       "commenting": "Kommentar von {0} wird geändert…",
+      "connecting": "Verbindung zu {0} wird hergestellt…",
       "converting": "{0} wird umgewandelt…",
       "copying": "{0} werden kopiert…",
       "creating": "{0} wird erstellt…",
       "deleting": "Aus {0} wird gelöscht…",
       "encrypting": "(wird verschlüsselt)",
       "extracting": "{0} wird entpackt…",
+      "fetching": "{0} wird abgerufen…",
       "opening": "{0} wird geöffnet…",
       "reading": "{0} wird gelesen…",
       "readingFiles": "Dateien werden gelesen…",
       "renaming": "In {0} wird umbenannt…",
+      "rescuing": "Heile Dateien aus {0} werden gesichert…",
+      "searching": "{0} wird durchsucht…",
       "step": "{0} von {1}: ",
       "testing": "{0} wird geprüft…",
       "unpacking": "Aus {0} wird entpackt…"
@@ -1149,6 +1256,8 @@
       "partly": "{0}/{1} ohne Probleme",
       "pasted": "{0} eingefügt",
       "renamed": "{0} in {1} umbenannt",
+      "rescued": "{0} in {1} gesichert",
+      "searched": "{0} durchsucht",
       "tested": "{0} geprüft",
       "testedOk": "{0} geprüft, keine Probleme gefunden",
       "unpacked": "{0} entpackt"
@@ -1156,11 +1265,13 @@
     "facts": {
       "ofOriginalSize": "{0} der Originalgröße",
       "selected": "{0:N0} ausgewählt",
-      "selectedWithSize": "{0:N0} ausgewählt, {1}"
+      "selectedWithSize": "{0:N0} ausgewählt, {1}",
+      "toFetch": "{0} abzurufen"
     },
     "failed": "Fehlgeschlagen",
     "finishedWithProblems": "Mit Problemen beendet",
     "found": "{0} in {1} gefunden",
+    "foundNotText": "{0}. {1} ausgelassen, da kein Text",
     "problemsFollow": "{0}. Probleme:",
     "readyToDrag": "Entpackt. Ziehen Sie die Elemente noch einmal, um sie abzulegen"
   },

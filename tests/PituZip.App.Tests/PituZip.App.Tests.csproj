@@ -24,6 +24,10 @@
     <ProjectReference Include="../../samples/PituZip.Sample.Plugin/PituZip.Sample.Plugin.csproj" ReferenceOutputAssembly="false" OutputItemType="SamplePlugin" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../PituZip.Links.Tests/TestServer.cs" />
+  </ItemGroup>
+
   <Target Name="CopySamplePlugin" AfterTargets="Build">
     <ItemGroup>
       <SamplePluginFile Include="@(SamplePlugin->'%(RootDir)%(Directory)PituZip.Sample.Plugin.dll');@(SamplePlugin->'%(RootDir)%(Directory)plugin.json')" />

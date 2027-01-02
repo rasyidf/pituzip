@@ -164,6 +164,16 @@
           <views:SettingRow Header="{l:Tr dialogs.compress.options.test}">
             <ToggleSwitch IsChecked="{Binding TestAfterCreate}" />
           </views:SettingRow>
+          <views:SettingRow Header="{l:Tr dialogs.compress.options.show}">
+            <ToggleSwitch IsChecked="{Binding ShowAfterCreate}" />
+          </views:SettingRow>
+          <views:SettingRow Header="{l:Tr dialogs.compress.options.trash}" Description="{l:Tr settings.create.trash}">
+            <ComboBox x:Name="TrashOriginalsBox">
+              <ComboBoxItem Content="{l:Tr settings.trash.never}" />
+              <ComboBoxItem Content="{l:Tr settings.trash.ask}" />
+              <ComboBoxItem Content="{l:Tr settings.trash.always}" />
+            </ComboBox>
+          </views:SettingRow>
           <TextBlock Classes="section" Text="{l:Tr presets.title}" Margin="0,10,0,2" />
           <views:PresetTable x:Name="PresetList" />
         </StackPanel>
@@ -199,6 +209,13 @@
           </views:SettingRow>
           <views:SettingRow Header="{l:Tr extracting.showFolder}">
             <ToggleSwitch IsChecked="{Binding OpenAfterExtract}" />
+          </views:SettingRow>
+          <views:SettingRow Header="{l:Tr extracting.trash}" Description="{l:Tr extracting.trashTip}">
+            <ComboBox x:Name="TrashArchivesBox">
+              <ComboBoxItem Content="{l:Tr settings.trash.never}" />
+              <ComboBoxItem Content="{l:Tr settings.trash.ask}" />
+              <ComboBoxItem Content="{l:Tr settings.trash.always}" />
+            </ComboBox>
           </views:SettingRow>
         </StackPanel>
       </ScrollViewer>

@@ -55,15 +55,15 @@ public sealed class TemporaryFolderTests : AppTestBase
             };
         }
 
-        Task later = Task.Run(
-            async () =>
-            {
-                await Task.Delay(150);
-                release();
-            },
-            TestContext.Current.CancellationToken);
+        // On its own thread: on a busy computer, the thread pool may only start a task after all attempts to delete are over.
+        var later = new Thread(() =>
+        {
+            Thread.Sleep(150);
+            release();
+        });
+        later.Start();
         folder.Dispose();
-        await later;
+        later.Join();
         Assert.False(Directory.Exists(folder.FullPath));
     }
 

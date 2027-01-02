@@ -66,6 +66,8 @@
         <TextBlock x:Name="OptionsHeader" Classes="section" Text="{l:Tr common.groups.options}" />
         <views:FieldGrid x:Name="OptionFields">
           <CheckBox x:Name="OpenFolderBox" Content="{l:Tr extracting.showFolder}" />
+          <CheckBox x:Name="TrashBox" Content="{l:Tr extracting.trash}" ToolTip.Tip="{l:Tr extracting.trashTip}"
+                    ToolTip.ShowOnDisabled="True" />
           <CheckBox x:Name="DuplicateRootBox" Content="{l:Tr dialogs.extract.options.avoidDouble}"
                     ToolTip.Tip="{l:Tr dialogs.extract.tips.avoidDouble}" />
         </views:FieldGrid>

@@ -59,6 +59,9 @@
               <TextBlock Text="{l:Tr common.actions.openAsk}" />
             </StackPanel>
           </Button>
+          <Button x:Name="LinkButton" Classes="flat icon" Command="{Binding OpenFromLinkCommand}" ToolTip.Tip="{l:Tr common.actions.openLinkAsk}" AutomationProperties.Name="{l:Tr common.actions.openLinkAsk}">
+            <ui:FASymbolIcon Symbol="Globe" />
+          </Button>
           <DropDownButton x:Name="NewButton" Classes="flat" IsEnabled="{Binding IsIdle}" ToolTip.Tip="{l:Tr ribbon.tips.create}">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="ZipFolder" />
@@ -161,14 +164,14 @@
             </DropDownButton.Flyout>
           </DropDownButton>
           <Button x:Name="RenameButton" AutomationProperties.Name="{l:Tr common.actions.rename}" Classes="flat short" Command="{Binding RenameCommand}"
-                  ToolTip.Tip="{l:Tr ribbon.tips.rename}">
+                  ToolTip.Tip="{Binding RenameTip}" ToolTip.ShowOnDisabled="True">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Rename" />
               <TextBlock Text="{l:Tr common.actions.renameAsk}" />
             </StackPanel>
           </Button>
           <Button x:Name="DeleteButton" AutomationProperties.Name="{l:Tr common.actions.delete}" Classes="flat short" Command="{Binding DeleteCommand}"
-                  ToolTip.Tip="{l:Tr ribbon.tips.delete}">
+                  ToolTip.Tip="{Binding DeleteTip}" ToolTip.ShowOnDisabled="True">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Delete" />
               <TextBlock Text="{l:Tr common.actions.deleteAsk}" />
@@ -176,10 +179,17 @@
           </Button>
           <Border Classes="separator" />
           <Button x:Name="ConvertButton" AutomationProperties.Name="{l:Tr common.actions.convert}" Classes="flat short" Command="{Binding ConvertCommand}"
-                  ToolTip.Tip="{l:Tr ribbon.tips.convert}">
+                  ToolTip.Tip="{Binding ConvertTip}" ToolTip.ShowOnDisabled="True">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Sync" />
               <TextBlock Text="{l:Tr common.actions.convert}" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="RescueButton" AutomationProperties.Name="{l:Tr common.actions.rescue}" Classes="flat short" Command="{Binding RescueCommand}"
+                  IsVisible="{Binding IsDamaged}" ToolTip.Tip="{Binding RescueTip}" ToolTip.ShowOnDisabled="True">
+            <StackPanel Classes="label">
+              <ui:FASymbolIcon Symbol="Save" />
+              <TextBlock Text="{l:Tr common.actions.rescue}" />
             </StackPanel>
           </Button>
           <Border Classes="separator" />
@@ -191,8 +201,8 @@
               <TextBlock Text="{l:Tr ribbon.buttons.analyze}" />
             </StackPanel>
           </Button>
-          <DropDownButton x:Name="ChecksumButton" Classes="flat short less" AutomationProperties.Name="{l:Tr common.labels.checksum}" IsEnabled="{Binding IsIdle}"
-                          ToolTip.Tip="{l:Tr ribbon.tips.checksum}">
+          <DropDownButton x:Name="ChecksumButton" Classes="flat short less" AutomationProperties.Name="{l:Tr common.labels.checksum}" IsEnabled="{Binding CanReadFile}"
+                          ToolTip.Tip="{Binding ChecksumTip}" ToolTip.ShowOnDisabled="True">
             <StackPanel Classes="label">
               <ui:FASymbolIcon Symbol="Calculator" />
               <TextBlock Text="{l:Tr common.labels.checksum}" />
@@ -202,7 +212,7 @@
           <Button Classes="flat icon" Command="{Binding CopyPathCommand}" ToolTip.Tip="{l:Tr common.actions.copyPath}" AutomationProperties.Name="{l:Tr common.actions.copyPath}">
             <ui:FASymbolIcon Symbol="Link" FontSize="15" />
           </Button>
-          <Button x:Name="RevealButton" Classes="flat icon" Command="{Binding RevealCommand}" ToolTip.Tip="{l:Tr ribbon.tips.showInFileManager}" AutomationProperties.Name="{l:Tr ribbon.tips.showInFileManager}">
+          <Button x:Name="RevealButton" Classes="flat icon" Command="{Binding RevealCommand}" ToolTip.Tip="{Binding RevealTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{l:Tr ribbon.tips.showInFileManager}">
             <ui:FASymbolIcon Symbol="OpenLocal" FontSize="15" />
           </Button>
           <Border Classes="separator" />

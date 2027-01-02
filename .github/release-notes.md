@@ -1,25 +1,19 @@
-PituZip now speaks five languages, is about a third of the size to download, and is easier to use from other apps.
+PituZip now opens archives from links, finds text inside archives, and saves what is whole in a damaged one.
 
-- New: German, Indonesian, Japanese and Simplified Chinese. PituZip follows your system, or choose a language in the settings
-- New: convert archives to another format, compression or password, also several at once
-- New: put the date in the name, add to an existing archive, and move the originals to the trash after a test
-- New: self-extracting 7z files for Windows, and comments for zip archives
-- New: symbolic links are kept in 7z, zip and tar archives
-- New: a command line without a window, to list, test, extract, create, change and convert archives. See the [guide](https://pituzip.rasyid.dev/guide.html#command-line)
-- New: Pause and Continue for long work
-- New: go to the previous and next file in the preview, and zoom pictures
-- New: open a file in its default app, or choose another app from the arrow beside it
-- New: Properties in the right-click menu, and commands that compress at once, also with a preset
-- New: a table to create, edit and remove presets
-- New: settings for the types of archives that open in PituZip, the icon in the menu bar or notification area, and the right-click menu of File Explorer on Windows
-- Changed: 7z, xz and tar.xz archives at Normal are created up to three times as fast, and are 1 to 5 % larger. Maximum and Ultra still make the smallest files
-- Changed: the app is compiled for each system, so it is much smaller. On a Mac with Apple silicon, the download is 24 MB
-- Changed: plugins made by others can no longer be installed or loaded. The settings list what is built in
-- Fixed: the buttons on the View tab work, and show whether they are on
+- New: open an archive from a link, look inside, and take out only the files you want. PituZip fetches only what is needed if the server can send parts. See the [guide](https://pituzip.rasyid.dev/guide.html#links)
+- New: find text in the files of an archive, with In files beside the search box
+- New: save the whole files of a damaged archive to a new one, with a list of what is lost. This is not a repair
+- New: create tar.zst archives, and zst for one file
+- New: show the folder or the new archive when done, and move the archive or the originals to the trash, never, after asking or always. An archive only goes if everything in it was extracted
+- New: self-extracting files show what is known about the program in them, and PituZip never starts it
+- New: an icon for each common type of archive
+- New on the command line: `search`, `rescue` and `inspect`, and links for most commands that read
+- Changed: PituZip can connect now, but **only to addresses you give it**. It sends no statistics and does not look for updates
+- Fixed: a 7z archive with a missing part now says so, instead of leaving out files without a warning
 
-PituZip is an early version around a proven core, the 7-Zip library. The Windows and Linux versions are new. The Windows version has been tried by hand on one computer with Windows 11, and the Linux version is untested by hand. Keep a copy of archives you can't replace before you edit them.
+PituZip is an early version around a proven core, the 7-Zip library. The Windows version has been tried by hand on one computer with Windows 11, and the Linux version is untested by hand. Opening links is new and has only been tried by hand on a Mac. Keep a copy of archives you can't replace before you edit them.
 
-**Coming from 0.3.0?** Replace the old app with the new one. Your settings, recent archives and saved passwords stay. A Mac may ask once whether PituZip can use the passwords in the Keychain.
+**Coming from 0.4.0?** Replace the old app with the new one. Your settings, presets, recent archives and saved passwords stay. A Mac may ask once whether PituZip can use the passwords in the Keychain.
 
 **Which file?**
 

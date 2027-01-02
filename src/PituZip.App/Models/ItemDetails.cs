@@ -70,10 +70,11 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
     /// <param name="container">The archive file it was unpacked from, if it was inside another one.</param>
     /// <param name="encryption">Name of the encryption around it, if it came out of an encrypted file.</param>
     /// <param name="encryptedFile">The encrypted file, if the archive is its decrypted copy.</param>
+    /// <param name="server">Name of the server, if it is from a link.</param>
     public static ItemDetails Of(SevenZipArchive archive, ArchiveNode root, IReadOnlyList<ArchiveNode> selection, string? container = null,
-        string? encryption = null, string? encryptedFile = null) => selection switch
+        string? encryption = null, string? encryptedFile = null, string? server = null) => selection switch
         {
-            [] => OfArchive(archive, root, container, encryption, encryptedFile),
+            [] => OfArchive(archive, root, container, encryption, encryptedFile, server),
             [var node] => OfNode(node, HasOwnPackedSizes(archive)),
             _ => new ItemDetails(Tr.Count("common.count.items", selection.Count), Tr.Get("details.kinds.selection"), DetailIcon.Several, CreateRows(
                 (Tr.Get("details.labels.contains"), Contents(selection)),
@@ -105,10 +106,10 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
     }
 
     private static ItemDetails OfArchive(SevenZipArchive archive, ArchiveNode root, string? container, string? encryption,
-        string? encryptedFile)
+        string? encryptedFile, string? server)
     {
         var file = new FileInfo(encryptedFile ?? archive.FilePath);
-        long? packed = !file.Exists ? null : encryptedFile is null ? archive.FileSize : file.Length;
+        long? packed = server is not null ? archive.FileSize : !file.Exists ? null : encryptedFile is null ? archive.FileSize : file.Length;
         string[] methods = [.. archive.Entries.Select(e => e.Method).OfType<string>()
             .Select(m => m.Split(' ')[0].Split(':')[0]).Where(m => m.Length > 0).Distinct().Take(4)];
         return new ItemDetails(root.Name, Tr.Get("details.kinds.archive", archive.Format.Name), DetailIcon.Archive, CreateRows(
@@ -118,10 +119,10 @@ public sealed record ItemDetails(string Name, string Kind, DetailIcon Icon, IRea
             (Tr.Get("details.labels.ratio"), Ratio(packed, root.Size)),
             (Tr.Get("common.labels.method"), string.Join(", ", methods)),
             (Tr.Get("common.labels.encryption"), encryption is not null ? Tr.Get("details.values.encryptedWith", encryption) : archive.IsEncrypted ? Tr.Get("common.states.encrypted") : Tr.Get("details.values.notEncrypted")),
-            (Tr.Get("common.labels.modified"), file.Exists && container is null ? Time(file.LastWriteTimeUtc) : null),
-            (Tr.Get("details.labels.editing"), archive.CanEdit && container is null && encryption is null ? null : archive.HasErrors ? Tr.Get("details.values.readOnlyDamaged") : Tr.Get("common.states.readOnly")),
+            (Tr.Get("common.labels.modified"), file.Exists && container is null && server is null ? Time(file.LastWriteTimeUtc) : null),
+            (Tr.Get("details.labels.editing"), archive.CanEdit && container is null && encryption is null && server is null ? null : archive.HasErrors ? Tr.Get("details.values.readOnlyDamaged") : Tr.Get("common.states.readOnly")),
             (Tr.Get("details.labels.inside"), container),
-            (Tr.Get("details.labels.location"), container is null ? Path.GetDirectoryName(file.FullName) : null)))
+            (Tr.Get("details.labels.location"), container is null ? server ?? Path.GetDirectoryName(file.FullName) : null)))
         {
             Comment = ShortComment(archive.Comment),
         };

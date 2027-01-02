@@ -82,7 +82,7 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
 
     /// <summary>True if the work takes long enough for a window and an icon in the menu bar.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanOpenWindow))]
+    [NotifyPropertyChangedFor(nameof(CanOpenWindow), nameof(CanPause))]
     public partial bool IsLong { get; private set; }
 
     /// <summary>True while the progress window should be shown. The user can close it without stopping the work.</summary>
@@ -98,11 +98,22 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
     [NotifyPropertyChangedFor(nameof(Summary), nameof(PauseLabel), nameof(StateText))]
     public partial bool IsPaused { get; private set; }
 
+    /// <summary>Why the connection to a server was lost, or null if it was not.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Summary), nameof(StateText), nameof(IsLost), nameof(CanPause))]
+    public partial string? LossReason { get; private set; }
+
+    /// <summary>True while the work waits for the user to try the connection again.</summary>
+    public bool IsLost => LossReason is not null;
+
+    /// <summary>True if the work can be held. Without a connection it is already.</summary>
+    public bool CanPause => IsLong && !IsLost;
+
     /// <summary>Label of the button that holds the work or goes on with it.</summary>
     public string PauseLabel => IsPaused ? Tr.Get("progress.buttons.continue") : Tr.Get("progress.buttons.pause");
 
-    /// <summary>Says that the work is held, or nothing.</summary>
-    public string StateText => IsPaused ? Tr.Get("progress.states.paused") : string.Empty;
+    /// <summary>Says that the work is held or has no connection, or nothing.</summary>
+    public string StateText => IsLost ? Tr.Get("progress.states.lost") : IsPaused ? Tr.Get("progress.states.paused") : string.Empty;
 
     /// <summary>True while the app is out of the way, with only the icon in the menu bar.</summary>
     [ObservableProperty]
@@ -115,7 +126,7 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
     public string TotalText => IsTotalUnknown ? string.Empty : Percent(TotalPercent);
 
     /// <summary>One line for the menu bar.</summary>
-    public string Summary => (IsPaused, IsTotalUnknown) switch
+    public string Summary => IsLost ? $"{StateText}  {Heading}" : (IsPaused, IsTotalUnknown) switch
     {
         (true, true) => Tr.Get("progress.states.pausedWith", Heading),
         (true, false) => Tr.Get("progress.states.pausedAt", Percent(TotalPercent), Heading),
@@ -216,6 +227,25 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
         IsPaused = paused;
     }
 
+    /// <summary>Shows that the connection was lost, or is back. The window opens for it, as the work cannot go on alone.</summary>
+    /// <param name="reason">Why, or null if it is back.</param>
+    /// <param name="openWindow">Whether to open the window.</param>
+    internal void ShowLoss(string? reason, bool openWindow)
+    {
+        if (reason == LossReason)
+        {
+            return;
+        }
+
+        LossReason = reason;
+        Restart(_lastBytes);
+        if (reason is not null)
+        {
+            IsLong = true;
+            IsWindowOpen |= openWindow;
+        }
+    }
+
     /// <summary>Says that the user stopped it, until it has.</summary>
     internal void ShowCancelling() => Heading = Tr.Get("status.cancelling");
 
@@ -233,6 +263,7 @@ public sealed partial class ProgressViewModel(TimeProvider time) : ObservableObj
     private void Finish()
     {
         IsPaused = false;
+        LossReason = null;
         IsWindowOpen = false;
         IsLong = false;
         IsActive = false;

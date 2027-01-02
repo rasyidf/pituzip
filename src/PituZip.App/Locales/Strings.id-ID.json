@@ -26,6 +26,7 @@
       "open": "Buka",
       "openAsk": "Buka…",
       "openInDefaultApp": "Buka di aplikasi bawaan",
+      "openLinkAsk": "Buka dari tautan…",
       "paste": "Tempel",
       "preview": "Pratinjau",
       "properties": "Properti…",
@@ -33,6 +34,7 @@
       "rename": "Ganti nama",
       "renameAsk": "Ganti Nama…",
       "replace": "Ganti",
+      "rescue": "Selamatkan file utuh",
       "save": "Simpan",
       "test": "Uji"
     },
@@ -230,6 +232,7 @@
       "options": {
         "hideNames": "Sembunyikan nama berkas",
         "selfExtracting": "Ekstrak sendiri (.exe)",
+        "show": "Tampilkan arsip setelah selesai",
         "skipSystemFiles": "Lewati berkas sistem",
         "solid": "Arsip solid",
         "sort": "Urutkan berkas menurut tipe",
@@ -328,6 +331,19 @@
         "patterns": "Pola untuk berkas atau folder, dipisahkan titik koma"
       },
       "titleSeveral": "{0}, masing-masing di foldernya sendiri,"
+    },
+    "fetch": {
+      "button": "Ambil",
+      "title": "Ambil semuanya?",
+      "together": "File di {0} dikemas menjadi satu. Untuk ini, hingga {1} mungkin harus diambil.",
+      "unknown": "{0} tidak dapat dibaca sebagian. Semuanya harus diambil dulu, dan server tidak menyebutkan ukurannya.",
+      "whole": "{0} tidak dapat dibaca sebagian. Semuanya harus diambil dulu: {1}."
+    },
+    "link": {
+      "label": "Tautan ke arsip",
+      "note": "PituZip terhubung ke server ini dan, jika diizinkan, hanya mengambil yang Anda pakai. Tautannya tidak disimpan.",
+      "title": "Buka dari tautan",
+      "unprotected": "Tautan ini diawali http://, jadi pihak lain di perjalanan dapat melihat dan mengubah yang dikirim."
     },
     "memory": {
       "button": "Lanjutkan",
@@ -473,6 +489,15 @@
       },
       "message": "{0} sudah ada. Ganti?"
     },
+    "rescue": {
+      "lost": "Yang ini tidak bisa diselamatkan:",
+      "mayBeWrong": "Pada jenis arsip ini, tidak terlihat file mana yang rusak. Beberapa file yang diselamatkan mungkin salah, jadi periksa file yang penting.",
+      "mayMissMore": "Daftar di dalam arsip juga rusak, jadi mungkin ada file hilang yang tidak disebut di sini.",
+      "newName": "{0} (diselamatkan)",
+      "saveAnyway": "Tetap selamatkan",
+      "title": "File utuh diselamatkan",
+      "unsure": "Beberapa file mungkin salah"
+    },
     "resetSettings": {
       "button": "Atur ulang",
       "message": "Semua pengaturan kembali ke bawaan. Preset, plugin, dan kata sandi yang tersimpan tetap ada. Tindakan ini tidak dapat dibatalkan.",
@@ -481,6 +506,12 @@
     "savePreset": {
       "replace": "Sudah ada preset bernama {0}. Ganti?",
       "title": "Simpan preset"
+    },
+    "trash": {
+      "archive": "Semuanya telah diekstrak. Pindahkan {0} ke tempat sampah?",
+      "button": "Pindahkan",
+      "originals": "Semuanya ada di {0}. Pindahkan file asli ke tempat sampah jika arsip lulus pengujian?",
+      "title": "Pindahkan ke tempat sampah?"
     },
     "trustPlugin": {
       "button": "Percayai",
@@ -595,12 +626,33 @@
       "writeFailed": "tidak dapat ditulis",
       "wrongPassword": "kata sandi salah atau data rusak"
     },
+    "links": {
+      "answer": "{0} tidak dapat mengirim file ini. Jawabannya berkode {1}.",
+      "changed": "File di server berubah saat sedang dibaca. Buka tautannya lagi.",
+      "code": "Server menjawab dengan kode {0}.",
+      "empty": "File di server kosong.",
+      "hasPassword": "Tautan yang berisi nama pengguna dan kata sandi tidak didukung.",
+      "lost": "Koneksi ke {0} terputus. {1}",
+      "noSpace": "Ruang kosong tidak cukup untuk {0}.",
+      "notALink": "Ini bukan tautan. Tautan harus diawali https:// atau http://.",
+      "notFound": "File ini tidak ada di {0}.",
+      "notSecure": "Tidak ada koneksi aman ke {0}. Sertifikatnya mungkin salah atau kedaluwarsa.",
+      "refused": "{0} tidak mengizinkan akses ke file ini. Anda mungkin harus masuk di sana dan mengunduhnya lewat browser.",
+      "timeout": "Server tidak menjawab tepat waktu.",
+      "unreachable": "{0} tidak dapat dihubungi. {1}",
+      "unusable": "{0} mengirim file dalam bentuk yang tidak dapat dibaca PituZip.",
+      "webPage": "Tautan ini mengarah ke halaman web, bukan ke arsip."
+    },
     "open": {
       "missing": "{0} tidak ada.",
       "noApp": "Tidak ada aplikasi di komputer ini yang dapat membuka {0}."
     },
+    "rescue": {
+      "nothing": "Tidak ada file yang utuh di dalam arsip, jadi tidak ada yang bisa diselamatkan."
+    },
     "title": "Terjadi kesalahan",
     "trash": {
+      "archiveKept": "Arsip tidak dipindahkan",
       "failed": "{0} tidak bisa dipindahkan ke tempat sampah. {1}",
       "incomplete": "Arsip baru tidak berisi semuanya, atau tidak lulus pengujian.",
       "isInside": "Arsip baru berada di dalam salah satu folder yang akan dipindahkan ke tempat sampah.",
@@ -618,7 +670,9 @@
       "title": "Jika berkas sudah ada"
     },
     "showFolder": "Tampilkan folder setelah selesai",
-    "to": "Ekstrak ke"
+    "to": "Ekstrak ke",
+    "trash": "Pindahkan arsip ke tempat sampah",
+    "trashTip": "Hanya jika semua isinya diekstrak tanpa masalah."
   },
   "formats": {
     "bz2": "bz2 (satu berkas)",
@@ -627,9 +681,11 @@
     "tar": "tar (tanpa kompresi)",
     "tarGz": "tar.gz (umum di Linux)",
     "tarXz": "tar.xz (kecil, untuk Linux)",
+    "tarZst": "tar.zst (kecil dan cepat)",
     "wim": "wim (citra Windows)",
     "xz": "xz (satu berkas)",
-    "zip": "zip (terbuka di mana saja)"
+    "zip": "zip (terbuka di mana saja)",
+    "zst": "zst (satu berkas)"
   },
   "integration": {
     "explorerMenu": {
@@ -733,6 +789,10 @@
         "showHidden": "Tampilkan berkas tersembunyi"
       },
       "search": {
+        "caseTip": "Bedakan huruf besar dan kecil",
+        "inFiles": "Isi file",
+        "inFilesHint": "Teks, lalu Enter",
+        "inFilesTip": "Cari teks di dalam file pada folder ini dan di bawahnya, bukan di namanya",
         "placeholder": "Cari di folder ini",
         "tip": "Bagian dari nama, atau pola seperti *.jpg. Folder di bawahnya ikut dicari."
       },
@@ -744,11 +804,13 @@
     "start": {
       "buttons": {
         "create": "Arsip baru",
+        "link": "Dari tautan",
         "open": "Buka arsip…",
         "showOpen": "Tampilkan"
       },
       "descriptions": {
         "create": "Kompres berkas atau folder",
+        "link": "Lihat isi arsip di server",
         "open": "Lihat isinya, ekstrak, atau ubah"
       },
       "drop": "Lepaskan arsip di sini untuk membukanya, atau berkas untuk mengompresnya",
@@ -811,15 +873,45 @@
       "tested": "diuji"
     }
   },
+  "program": {
+    "broken": "Tanda tangan tidak cocok: file telah diubah atau rusak",
+    "buttons": {
+      "extract": "Ekstrak tanpa menjalankannya…",
+      "show": "Tampilkan"
+    },
+    "checking": "Memeriksa…",
+    "instructions": "Instruksi untuk program, yang dapat menjalankan file setelah ekstraksi",
+    "instructionsTitle": "Instruksi untuk program",
+    "known": "Sama seperti di {0}",
+    "labels": {
+      "archive": "Arsip",
+      "between": "Setelahnya",
+      "program": "Program",
+      "publisher": "Penerbit"
+    },
+    "noScan": "PituZip tidak mencari malware.",
+    "notSigned": "Tidak ditandatangani",
+    "notTested": "Belum diuji",
+    "otherData": "Data lain yang tidak dikenal PituZip",
+    "passed": "Lulus uji",
+    "signed": "Ditandatangani oleh {0}, dan tidak berubah sejak itu. PituZip tidak memeriksa secara online apakah sertifikatnya dicabut.",
+    "someone": "penerbit tidak dikenal",
+    "title": "File yang mengekstrak sendiri. PituZip membaca arsip di dalamnya dan tidak menjalankan programnya.",
+    "unchecked": "Ditandatangani, tetapi tidak dapat diperiksa di sini",
+    "unknown": "Tidak dikenal. Kebanyakan program memang begitu.",
+    "untrusted": "Ditandatangani oleh {0}, tetapi Windows tidak memercayai sertifikatnya"
+  },
   "progress": {
     "buttons": {
       "background": "Jalankan di latar belakang",
       "continue": "Lanjutkan",
-      "pause": "Jeda"
+      "pause": "Jeda",
+      "tryAgain": "Coba lagi"
     },
     "labels": {
       "currentFile": "Berkas saat ini",
       "elapsed": "Berlalu",
+      "kept": "Yang sudah selesai tetap disimpan. Coba lagi melanjutkan dari tempat berhenti.",
       "remaining": "Tersisa, sekitar",
       "speed": "Kecepatan",
       "total": "Total"
@@ -833,6 +925,7 @@
       "seconds": "{0:N0} detik"
     },
     "states": {
+      "lost": "Koneksi terputus",
       "paused": "Dijeda",
       "pausedAt": "Dijeda pada {0}: {1}",
       "pausedWith": "Dijeda: {0}"
@@ -901,10 +994,12 @@
       "hiddenFiles": "Berkas tersembunyi dalam folder di disk",
       "lightMode": "Gunakan mode terang",
       "menu": "Menu",
+      "notForLinks": "Tidak dapat dilakukan pada arsip dari tautan",
       "pasteFiles": "Tempel berkas",
       "places": "Tempat dan arsip terbaru",
       "preview": "Lihat berkas yang dipilih tanpa aplikasi lain (Spasi)",
       "rename": "Ganti nama item yang dipilih (F2)",
+      "rescue": "Tulis file yang masih utuh dari arsip rusak ini ke arsip baru di sebelahnya. Arsip yang rusak tetap ada",
       "showInFileManager": "Tampilkan di manajer berkas",
       "showItemsAs": "Cara menampilkan daftar arsip",
       "start": "Buka, kompres, dan arsip terbaru",
@@ -949,7 +1044,8 @@
       "skipSystemFiles": {
         "description": ".DS_Store, Thumbs.db, dan berkas serupa."
       },
-      "title": "Arsip baru"
+      "title": "Arsip baru",
+      "trash": "Hanya jika arsip baru berisi semuanya dan lulus pengujian."
     },
     "explorer": {
       "details": {
@@ -1095,24 +1191,35 @@
       }
     },
     "savedAtOnce": "Perubahan langsung disimpan.",
-    "title": "Pengaturan"
+    "title": "Pengaturan",
+    "trash": {
+      "always": "Selalu",
+      "ask": "Tanya setiap kali",
+      "never": "Jangan pernah"
+    }
   },
   "status": {
+    "archiveInTrash": "{0}. Arsip yang diekstrak sepenuhnya ada di tempat sampah",
+    "archiveKept": "{0}. Arsip tidak dipindahkan, karena tidak semuanya diekstrak",
     "busy": {
       "adding": "Menambahkan ke {0}…",
       "analyzing": "Menganalisis {0}…",
       "checking": "Memeriksa berkas…",
       "commenting": "Mengubah komentar {0}…",
+      "connecting": "Menghubungi {0}…",
       "converting": "Mengonversi {0}…",
       "copying": "Menyalin {0}…",
       "creating": "Membuat {0}…",
       "deleting": "Menghapus dari {0}…",
       "encrypting": "(mengenkripsi)",
       "extracting": "Mengekstrak {0}…",
+      "fetching": "Mengambil {0}…",
       "opening": "Membuka {0}…",
       "reading": "Membaca {0}…",
       "readingFiles": "Membaca berkas…",
       "renaming": "Mengganti nama di {0}…",
+      "rescuing": "Menyelamatkan file utuh dari {0}…",
+      "searching": "Mencari di {0}…",
       "step": "{0} dari {1}: ",
       "testing": "Menguji {0}…",
       "unpacking": "Mengekstrak dari {0}…"
@@ -1141,6 +1248,8 @@
       "partly": "{0} dari {1} tanpa masalah",
       "pasted": "{0} telah ditempel",
       "renamed": "{0} diganti nama menjadi {1}",
+      "rescued": "{0} diselamatkan ke {1}",
+      "searched": "{0} telah dicari",
       "tested": "{0} telah diuji",
       "testedOk": "{0} telah diuji, tidak ada masalah",
       "unpacked": "{0} telah diekstrak"
@@ -1148,11 +1257,13 @@
     "facts": {
       "ofOriginalSize": "{0} dari ukuran asli",
       "selected": "{0:N0} dipilih",
-      "selectedWithSize": "{0:N0} dipilih, {1}"
+      "selectedWithSize": "{0:N0} dipilih, {1}",
+      "toFetch": "{0} perlu diambil"
     },
     "failed": "Gagal",
     "finishedWithProblems": "Selesai dengan masalah",
     "found": "{0} ditemukan di {1}",
+    "foundNotText": "{0}. {1} dilewati karena bukan teks",
     "problemsFollow": "{0}. Masalah:",
     "readyToDrag": "Sudah diekstrak. Seret lagi item untuk melepaskannya"
   },

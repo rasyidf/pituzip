@@ -146,8 +146,6 @@
                   <CheckBox x:Name="TestBox" Content="{l:Tr dialogs.compress.options.test}" />
                   <CheckBox x:Name="SelfExtractingBox" Content="{l:Tr dialogs.compress.options.selfExtracting}"
                             ToolTip.Tip="{l:Tr dialogs.compress.tips.selfExtracting}" />
-                  <CheckBox x:Name="TrashBox" Content="{l:Tr dialogs.compress.options.trash}"
-                            ToolTip.Tip="{l:Tr dialogs.compress.tips.trash}" ToolTip.ShowOnDisabled="True" />
                 </views:FieldGrid>
                 <StackPanel x:Name="ParametersField" Classes="field">
                   <TextBlock Text="{l:Tr dialogs.compress.labels.parameters}" />
@@ -167,6 +165,11 @@
             </Border>
           </Panel>
         </StackPanel>
+        <views:FieldGrid x:Name="DoneFields">
+          <CheckBox x:Name="ShowBox" Content="{l:Tr dialogs.compress.options.show}" />
+          <CheckBox x:Name="TrashBox" Content="{l:Tr dialogs.compress.options.trash}"
+                    ToolTip.Tip="{l:Tr dialogs.compress.tips.trash}" ToolTip.ShowOnDisabled="True" />
+        </views:FieldGrid>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

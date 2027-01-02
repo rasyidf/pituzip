@@ -207,4 +207,33 @@ public sealed class NestedAndSearchTests : AppTestBase
         Assert.Contains(expected, Assert.Single(Dialogs.Confirmations));
         Assert.Equal(expected, Dialogs.Copied);
     }
+
+    [Fact]
+    public async Task Looks_in_files_of_the_folder_and_below_when_asked()
+    {
+        await ViewModel.OpenPathAsync(CreateZip("a.zip", ("one.txt", "a Needle"u8.ToArray()), ("docs/two.txt", "needle"u8.ToArray()),
+            ("docs/needle.txt", "nothing"u8.ToArray()), ("docs/x.bin", [0, 1, 2, 0])));
+        ViewModel.SearchesInFiles = true;
+        ViewModel.SearchText = "needle";
+        Assert.False(ViewModel.IsSearching);
+        await ViewModel.SearchInFilesCommand.ExecuteAsync(null);
+        Assert.Equal(["one.txt", "two.txt"], ViewModel.Items.Select(i => i.Name).Order());
+        Assert.Equal("2 items found in a.zip. 1 file left out, as they are not text", ViewModel.Status);
+
+        ViewModel.MatchesCase = true;
+        await ViewModel.SearchInFilesCommand.ExecuteAsync(null);
+        Assert.Equal(["two.txt"], ViewModel.Items.Select(i => i.Name));
+
+        ViewModel.SearchesInFiles = false;
+        Assert.Equal(["needle.txt"], ViewModel.Items.Select(i => i.Name));
+        ViewModel.SearchText = string.Empty;
+        Assert.False(ViewModel.IsSearching);
+
+        ViewModel.SearchesInFiles = true;
+        ViewModel.NavigateCommand.Execute(ViewModel.Items.Single(i => i.Name == "docs"));
+        ViewModel.SearchText = "needle";
+        await ViewModel.SearchInFilesCommand.ExecuteAsync(null);
+        Assert.Equal(["two.txt"], ViewModel.Items.Select(i => i.Name));
+        Assert.Empty(Dialogs.Messages);
+    }
 }

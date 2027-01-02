@@ -26,6 +26,7 @@
       "open": "Open",
       "openAsk": "Open…",
       "openInDefaultApp": "Open in default app",
+      "openLinkAsk": "Open from link…",
       "paste": "Paste",
       "preview": "Preview",
       "properties": "Properties…",
@@ -33,6 +34,7 @@
       "rename": "Rename",
       "renameAsk": "Rename…",
       "replace": "Replace",
+      "rescue": "Save whole files",
       "save": "Save",
       "test": "Test"
     },
@@ -238,6 +240,7 @@
       "options": {
         "hideNames": "Hide file names too",
         "selfExtracting": "Self-extracting (.exe)",
+        "show": "Show the archive when done",
         "skipSystemFiles": "Leave out system files",
         "solid": "Compress files together",
         "sort": "Sort files by type",
@@ -336,6 +339,19 @@
         "patterns": "Patterns for files or folders, separated by semicolons"
       },
       "titleSeveral": "{0}, each in its own folder,"
+    },
+    "fetch": {
+      "button": "Fetch",
+      "title": "Fetch all of it?",
+      "together": "The files in {0} are packed together. For this, up to {1} may have to be fetched.",
+      "unknown": "{0} cannot be read in parts. All of it has to be fetched first, and the server does not say how large it is.",
+      "whole": "{0} cannot be read in parts. All of it has to be fetched first: {1}."
+    },
+    "link": {
+      "label": "Link to an archive",
+      "note": "PituZip connects to this server and, if it allows that, fetches only what you use. The link is not saved.",
+      "title": "Open from a link",
+      "unprotected": "This link starts with http://, so others on the way can see and change what is sent."
     },
     "memory": {
       "button": "Continue",
@@ -481,6 +497,15 @@
       },
       "message": "{0} already exists. Replace it?"
     },
+    "rescue": {
+      "lost": "These could not be saved:",
+      "mayBeWrong": "In this kind of archive, nothing shows which files are damaged. Some of the saved files may be wrong, so check those that matter.",
+      "mayMissMore": "The list in the archive is damaged too, so files may be missing that are not named here.",
+      "newName": "{0} (rescued)",
+      "saveAnyway": "Save anyway",
+      "title": "Whole files saved",
+      "unsure": "Some files may be wrong"
+    },
     "resetSettings": {
       "button": "Reset",
       "message": "All settings go back to their defaults. Presets, plugins and saved passwords stay. This cannot be undone.",
@@ -489,6 +514,12 @@
     "savePreset": {
       "replace": "There is a preset called {0} already. Replace it?",
       "title": "Save preset"
+    },
+    "trash": {
+      "archive": "Everything was extracted. Move {0} to the trash?",
+      "button": "Move to trash",
+      "originals": "Everything is in {0}. Move the originals to the trash, if the archive passes a test?",
+      "title": "Move to the trash?"
     },
     "trustPlugin": {
       "button": "Trust",
@@ -603,12 +634,33 @@
       "writeFailed": "could not be written",
       "wrongPassword": "wrong password or damaged data"
     },
+    "links": {
+      "answer": "{0} cannot send this file. It answered with the code {1}.",
+      "changed": "The file on the server changed while it was being read. Open the link again.",
+      "code": "The server answered with the code {0}.",
+      "empty": "The file on the server is empty.",
+      "hasPassword": "Links with a user name and password in them are not supported.",
+      "lost": "The connection to {0} was lost. {1}",
+      "noSpace": "There is not enough free space for {0}.",
+      "notALink": "This is not a link. It has to start with https:// or http://.",
+      "notFound": "There is no such file on {0}.",
+      "notSecure": "There is no secure connection to {0}. Its certificate may be wrong or out of date.",
+      "refused": "{0} does not allow access to this file. You may have to sign in there and download it in a browser.",
+      "timeout": "The server did not answer in time.",
+      "unreachable": "{0} cannot be reached. {1}",
+      "unusable": "{0} sends the file in a form that PituZip cannot read.",
+      "webPage": "The link leads to a web page, not to an archive."
+    },
     "open": {
       "missing": "{0} does not exist.",
       "noApp": "No app on this computer opens {0}."
     },
+    "rescue": {
+      "nothing": "No file in the archive is whole, so there is nothing to save."
+    },
     "title": "Something went wrong",
     "trash": {
+      "archiveKept": "The archive was kept",
       "failed": "{0} could not be moved to the trash. {1}",
       "incomplete": "The new archive does not have everything, or did not pass the test.",
       "isInside": "The new archive is in one of the folders that would go to the trash.",
@@ -626,7 +678,9 @@
       "title": "If a file already exists"
     },
     "showFolder": "Show the folder when done",
-    "to": "Extract to"
+    "to": "Extract to",
+    "trash": "Move the archive to the trash",
+    "trashTip": "Only if everything in it was extracted without problems."
   },
   "formats": {
     "bz2": "bz2 (one file)",
@@ -635,9 +689,11 @@
     "tar": "tar (no compression)",
     "tarGz": "tar.gz (common on Linux)",
     "tarXz": "tar.xz (small, for Linux)",
+    "tarZst": "tar.zst (small and fast)",
     "wim": "wim (Windows images)",
     "xz": "xz (one file)",
-    "zip": "zip (opens everywhere)"
+    "zip": "zip (opens everywhere)",
+    "zst": "zst (one file)"
   },
   "integration": {
     "explorerMenu": {
@@ -741,6 +797,10 @@
         "showHidden": "Show hidden files"
       },
       "search": {
+        "caseTip": "Capital and small letters are different",
+        "inFiles": "In files",
+        "inFilesHint": "Text, then Enter",
+        "inFilesTip": "Look for the text in the files of this folder and below, instead of in their names",
         "placeholder": "Search this folder",
         "tip": "Part of a name, or a pattern such as *.jpg. Folders below this one are included."
       },
@@ -752,11 +812,13 @@
     "start": {
       "buttons": {
         "create": "New archive",
+        "link": "From a link",
         "open": "Open archive…",
         "showOpen": "Show it"
       },
       "descriptions": {
         "create": "Compress files or folders",
+        "link": "Look into an archive on a server",
         "open": "Look inside, extract or change it"
       },
       "drop": "Drop archives here to open them, or files to compress them",
@@ -819,15 +881,45 @@
       "tested": "tested"
     }
   },
+  "program": {
+    "broken": "The signature does not fit: the file was changed or damaged",
+    "buttons": {
+      "extract": "Extract without starting it…",
+      "show": "Show"
+    },
+    "checking": "Checking…",
+    "instructions": "Instructions for the program, which can start a file after extracting",
+    "instructionsTitle": "Instructions for the program",
+    "known": "Same as in {0}",
+    "labels": {
+      "archive": "Archive",
+      "between": "After it",
+      "program": "Program",
+      "publisher": "Publisher"
+    },
+    "noScan": "PituZip does not look for malware.",
+    "notSigned": "Not signed",
+    "notTested": "Not tested",
+    "otherData": "Other data that PituZip does not know",
+    "passed": "Passed the test",
+    "signed": "Signed by {0}, and unchanged since. PituZip does not ask online if the certificate was withdrawn.",
+    "someone": "an unknown publisher",
+    "title": "Self-extracting file. PituZip reads the archive in it and does not start the program.",
+    "unchecked": "Signed, but this cannot be checked here",
+    "unknown": "Not known. Most programs are not.",
+    "untrusted": "Signed by {0}, but Windows does not trust the certificate"
+  },
   "progress": {
     "buttons": {
       "background": "Run in background",
       "continue": "Continue",
-      "pause": "Pause"
+      "pause": "Pause",
+      "tryAgain": "Try again"
     },
     "labels": {
       "currentFile": "Current file",
       "elapsed": "Elapsed",
+      "kept": "What is finished is kept. Try again goes on where it stopped.",
       "remaining": "Remaining, about",
       "speed": "Speed",
       "total": "Total"
@@ -841,6 +933,7 @@
       "seconds": "{0:N0} seconds"
     },
     "states": {
+      "lost": "Connection lost",
       "paused": "Paused",
       "pausedAt": "Paused at {0}: {1}",
       "pausedWith": "Paused: {0}"
@@ -909,10 +1002,12 @@
       "hiddenFiles": "Hidden files in folders on disk",
       "lightMode": "Use light mode",
       "menu": "Menu",
+      "notForLinks": "Not possible with an archive from a link",
       "pasteFiles": "Paste files",
       "places": "Places and recent archives",
       "preview": "Look into the selected file without another app (Space)",
       "rename": "Rename the selected item (F2)",
+      "rescue": "Write the files of this damaged archive that are still whole to a new one beside it. The damaged one stays",
       "showInFileManager": "Show in file manager",
       "showItemsAs": "How archives are listed",
       "start": "Open, compress and recent archives",
@@ -957,7 +1052,8 @@
       "skipSystemFiles": {
         "description": ".DS_Store, Thumbs.db and similar files."
       },
-      "title": "New archives"
+      "title": "New archives",
+      "trash": "Only if the new archive has everything and passes a test."
     },
     "explorer": {
       "details": {
@@ -1103,24 +1199,35 @@
       }
     },
     "savedAtOnce": "Changes are saved at once.",
-    "title": "Settings"
+    "title": "Settings",
+    "trash": {
+      "always": "Always",
+      "ask": "Ask each time",
+      "never": "Never"
+    }
   },
   "status": {
+    "archiveInTrash": "{0}. What was extracted completely is in the trash",
+    "archiveKept": "{0}. The archive was kept, as not everything was extracted",
     "busy": {
       "adding": "Adding to {0}…",
       "analyzing": "Analyzing {0}…",
       "checking": "Checking files…",
       "commenting": "Changing the comment of {0}…",
+      "connecting": "Connecting to {0}…",
       "converting": "Converting {0}…",
       "copying": "Copying {0}…",
       "creating": "Creating {0}…",
       "deleting": "Deleting from {0}…",
       "encrypting": "(encrypting)",
       "extracting": "Extracting {0}…",
+      "fetching": "Fetching {0}…",
       "opening": "Opening {0}…",
       "reading": "Reading {0}…",
       "readingFiles": "Reading files…",
       "renaming": "Renaming in {0}…",
+      "rescuing": "Saving whole files of {0}…",
+      "searching": "Searching in {0}…",
       "step": "{0} of {1}: ",
       "testing": "Testing {0}…",
       "unpacking": "Unpacking from {0}…"
@@ -1149,6 +1256,8 @@
       "partly": "{0} of {1} without problems",
       "pasted": "Pasted {0}",
       "renamed": "Renamed {0} to {1}",
+      "rescued": "Saved {0} to {1}",
+      "searched": "Searched {0}",
       "tested": "Tested {0}",
       "testedOk": "Tested {0}, no problems found",
       "unpacked": "Unpacked {0}"
@@ -1156,11 +1265,13 @@
     "facts": {
       "ofOriginalSize": "{0} of the original size",
       "selected": "{0:N0} selected",
-      "selectedWithSize": "{0:N0} selected, {1}"
+      "selectedWithSize": "{0:N0} selected, {1}",
+      "toFetch": "{0} to fetch"
     },
     "failed": "Failed",
     "finishedWithProblems": "Finished with problems",
     "found": "{0} found in {1}",
+    "foundNotText": "{0}. {1} left out, as they are not text",
     "problemsFollow": "{0}. Problems:",
     "readyToDrag": "Unpacked. Drag the items again to drop them"
   },

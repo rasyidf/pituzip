@@ -19,6 +19,21 @@ public static partial class DownloadMark
     /// <param name="target">An existing file, which has to be writable.</param>
     public static void Copy(string source, string target) => Write(target, Read(source));
 
+    /// <summary>Marks a file as coming from the internet. Replaces a mark it has.</summary>
+    /// <param name="path">An existing file, which has to be writable.</param>
+    public static void Add(string path) => Write(path, New());
+
+    /// <summary>
+    /// Makes the mark for something that comes from the internet now, or returns null if the system has none. It does not say
+    /// from where, because the address can be private.
+    /// </summary>
+    internal static string? New()
+    {
+        // The flags that browsers set, the time, and the program. The system asks before it opens such a file.
+        return OperatingSystem.IsMacOS() ? string.Create(CultureInfo.InvariantCulture, $"0081;{DateTimeOffset.UtcNow.ToUnixTimeSeconds():x8};PituZip;")
+            : OperatingSystem.IsWindows() ? ZoneOnly("ZoneId=3") : null;
+    }
+
     /// <summary>Reads the mark for files that come out of this one, or returns null if it has none.</summary>
     internal static string? Read(string path)
     {

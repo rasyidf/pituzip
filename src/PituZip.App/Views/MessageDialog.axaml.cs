@@ -10,14 +10,22 @@ public sealed partial class MessageDialog : Window
     public MessageDialog() : this(string.Empty, string.Empty, []) { }
 
     /// <summary>Creates the dialog.</summary>
-    public MessageDialog(string title, string message, IReadOnlyList<string> details)
+    /// <param name="title">Title of the window.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="details">A list below it, which can be empty.</param>
+    /// <param name="action">Label of a second button, or null for none. The result is true if that one was used.</param>
+    public MessageDialog(string title, string message, IReadOnlyList<string> details, string? action = null)
     {
         InitializeComponent();
         Title = title;
         MessageText.Text = message;
+        ActionButton.Content = action;
+        ActionButton.IsVisible = action is not null;
         DetailList.ItemsSource = details;
         DetailList.IsVisible = details.Count > 0;
     }
 
-    private void OnClose(object? sender, RoutedEventArgs e) => Close();
+    private void OnClose(object? sender, RoutedEventArgs e) => Close(false);
+
+    private void OnAction(object? sender, RoutedEventArgs e) => Close(true);
 }

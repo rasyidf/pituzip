@@ -56,6 +56,19 @@ public enum MenuBarIcon
     Never,
 }
 
+/// <summary>Whether files that are no longer needed go to the trash.</summary>
+public enum TrashMode
+{
+    /// <summary>They stay.</summary>
+    Never,
+
+    /// <summary>The user is asked when the work is done.</summary>
+    Ask,
+
+    /// <summary>They go, if nothing is missing.</summary>
+    Always,
+}
+
 /// <summary>Which folder the dialog for extracting suggests.</summary>
 public enum ExtractTarget
 {
@@ -133,6 +146,18 @@ public sealed partial class AppSettings : ObservableObject
     /// <summary>Show the folder after extracting.</summary>
     [ObservableProperty]
     public partial bool OpenAfterExtract { get; set; }
+
+    /// <summary>Whether an archive goes to the trash once everything in it was extracted.</summary>
+    [ObservableProperty]
+    public partial TrashMode TrashArchives { get; set; }
+
+    /// <summary>Show a new archive in the system's file manager.</summary>
+    [ObservableProperty]
+    public partial bool ShowAfterCreate { get; set; }
+
+    /// <summary>Whether the originals go to the trash once a new archive has everything and passed a test.</summary>
+    [ObservableProperty]
+    public partial TrashMode TrashOriginals { get; set; }
 
     /// <summary>How many controls the dialogs show.</summary>
     [ObservableProperty]
@@ -236,6 +261,9 @@ public sealed partial class AppSettings : ObservableObject
         SkipSystemFiles = values.SkipSystemFiles;
         TestAfterCreate = values.TestAfterCreate;
         OpenAfterExtract = values.OpenAfterExtract;
+        TrashArchives = Enum.IsDefined(values.TrashArchives) ? values.TrashArchives : TrashMode.Never;
+        ShowAfterCreate = values.ShowAfterCreate;
+        TrashOriginals = Enum.IsDefined(values.TrashOriginals) ? values.TrashOriginals : TrashMode.Never;
         Level = Enum.IsDefined(values.Level) ? values.Level : ControlLevel.Simple;
         View = values.View ?? string.Empty;
         Columns = values.Columns;
@@ -266,6 +294,9 @@ public sealed partial class AppSettings : ObservableObject
         SkipSystemFiles = SkipSystemFiles,
         TestAfterCreate = TestAfterCreate,
         OpenAfterExtract = OpenAfterExtract,
+        TrashArchives = TrashArchives,
+        ShowAfterCreate = ShowAfterCreate,
+        TrashOriginals = TrashOriginals,
         Level = Level,
         View = View,
         Columns = Columns,
@@ -309,6 +340,12 @@ public sealed partial class AppSettings : ObservableObject
         public bool TestAfterCreate { get; set; }
 
         public bool OpenAfterExtract { get; set; }
+
+        public TrashMode TrashArchives { get; set; }
+
+        public bool ShowAfterCreate { get; set; }
+
+        public TrashMode TrashOriginals { get; set; }
 
         public ControlLevel Level { get; set; }
 

@@ -33,6 +33,7 @@ public sealed class ControlTests : AppTestBase
     [InlineData("tar.gz")]
     [InlineData("tar.xz")]
     [InlineData("tar.bz2")]
+    [InlineData("tar.zst")]
     [InlineData("wim")]
     public async Task Creates_and_extracts_more_formats(string format)
     {
@@ -51,6 +52,7 @@ public sealed class ControlTests : AppTestBase
     [InlineData("gz")]
     [InlineData("xz")]
     [InlineData("bz2")]
+    [InlineData("zst")]
     public async Task Single_file_formats_take_one_file(string format)
     {
         string file = Write("notes.txt");

@@ -11,11 +11,11 @@ public sealed partial class MainWindowViewModel
     /// <summary>True for the explorer, false for the start page. An open archive stays open on the start page.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsArchiveShown), nameof(IsDiskShown), nameof(CanEdit), nameof(EditTip), nameof(DropActionText),
-        nameof(ExtractHereLabel), nameof(TestHereLabel), nameof(IsStatusVisible), nameof(StatusText), nameof(StatusFacts))]
+        nameof(ExtractHereLabel), nameof(TestHereLabel), nameof(IsStatusVisible), nameof(StatusText), nameof(StatusFacts), nameof(IsDamaged), nameof(IsProgramShown), nameof(RenameTip), nameof(DeleteTip), nameof(ConvertTip), nameof(RescueTip))]
     [NotifyCanExecuteChangedFor(nameof(GoUpCommand), nameof(ExtractHereCommand), nameof(TestHereCommand), nameof(ExtractCommand),
-        nameof(TestCommand), nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
+        nameof(TestCommand), nameof(TestProgramCommand), nameof(AddFilesCommand), nameof(AddFoldersCommand), nameof(RenameCommand), nameof(DeleteCommand),
         nameof(PreviewCommand), nameof(OpenInDefaultAppCommand), nameof(CopyCommand), nameof(PasteCommand), nameof(AnalyzeCommand),
-        nameof(ConvertCommand), nameof(EditCommentCommand))]
+        nameof(ConvertCommand), nameof(EditCommentCommand), nameof(RescueCommand), nameof(SearchInFilesCommand))]
     public partial bool IsExplorer { get; private set; }
 
     /// <summary>True while the explorer lists an archive.</summary>
@@ -25,12 +25,14 @@ public sealed partial class MainWindowViewModel
     public bool IsDiskShown => IsExplorer && !HasArchive;
 
     /// <summary>The path above the list: folders on disk, then the open archive and the folders in it.</summary>
-    public IReadOnlyList<AddressPart> Address => HasArchive && OutermostPath is { } archive
+    public IReadOnlyList<AddressPart> Address => HasArchive && Link is { } link
+        ? [new AddressPart(link.Address.Host, true, null, null), .. Breadcrumbs.Select(c => new AddressPart(c.Name, false, null, c.Node))]
+        : HasArchive && OutermostPath is { } archive
         ? [.. Start.LinksTo(Path.GetDirectoryName(archive)!).Select(ToPart), .. Breadcrumbs.Select(c => new AddressPart(c.Name, false, null, c.Node))]
         : [.. Start.Breadcrumbs.Select(ToPart)];
 
     /// <summary>Tells on the start page which archive is still open.</summary>
-    public string OpenArchiveText => OutermostPath is { } archive ? Tr.Get("pages.start.openArchive", Path.GetFileName(archive)) : string.Empty;
+    public string OpenArchiveText => Outermost is { } archive ? Tr.Get("pages.start.openArchive", NameOf(archive)) : string.Empty;
 
     /// <summary>Label of the extract button for what is shown.</summary>
     public string ExtractHereLabel => IsArchiveShown ? ExtractLabel : Start.ExtractLabel;

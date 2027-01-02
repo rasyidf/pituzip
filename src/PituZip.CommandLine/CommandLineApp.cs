@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text;
 
 using PituZip.Engine;
+using PituZip.Links;
 using PituZip.Modules.Encryption;
 using PituZip.Plugins;
 
@@ -34,10 +35,13 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
           list <archive>                Show what is in an archive
           test <archives>               Check that archives are not damaged
           extract <archives>            Extract archives
+          inspect <file>                Show what is known about a self-extracting file, without starting it
+          search <archive> <text>       List the files in an archive that contain a text
           create <archive> <files>      Create an archive. Its name says the format, such as a.7z or a.tar.gz
           add <archive> <files>         Add files to a 7z, zip or tar archive, or replace them
           delete <archive> <patterns>   Delete files and folders from a 7z, zip or tar archive
           convert <archive> <new name>  Write an archive again in the format that the new name says. The old one stays
+          rescue <archive> <new name>   Save the whole files of a damaged archive to a new one. The old one stays
           help, --version
 
         list
@@ -50,11 +54,15 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
           --overwrite            Replace files that exist. Without it, they stay and are listed
           --rename               Keep both, with a number in the name of the new file
 
-        create, convert
+        search
+          --case                 Capital and small letters are different
+          --only <pattern>       Only look in what fits, as for extract
+
+        create, convert, rescue
           -p, --password         Protect the new archive, with AES-256. For other formats than 7z and zip,
                                  add .age to the name, such as a.tar.gz.age
           --hide-names           Also hide the names of the files. Only for 7z
-          --no-password          convert: allow that the new archive has no password although the old one has
+          --no-password          convert, rescue: allow that the new archive has no password although the old one has
           --level <level>        store, fastest, fast, normal, maximum or ultra. Also for add
           --overwrite            Replace an archive that exists
 
@@ -70,6 +78,9 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
           --large-memory         Allow archives that need more than 4 GB, or half of the memory
           --                     Everything after it is a name
 
+        For list, test, extract, inspect and search, an archive can also be a link that starts with https:// or http://.
+        Only what is needed is fetched, if the server can send parts.
+
         PituZip asks for passwords in the terminal, or takes them from the variable PITUZIP_PASSWORD. A new archive
         gets the one in PITUZIP_NEW_PASSWORD, if there is one.
         The exit code is 0 if all went well, 1 if something was left out or is damaged, and 2 if it failed.
@@ -84,7 +95,7 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
     /// <summary>True if the arguments are for this, and not for the window.</summary>
     /// <param name="arguments">The arguments of the program.</param>
     public static bool IsCommand(IReadOnlyList<string> arguments) =>
-        arguments.Count > 0 && arguments[0] is "list" or "test" or "extract" or "create" or "add" or "delete" or "convert" or "help" or "--help" or "-h" or "--version";
+        arguments.Count > 0 && arguments[0] is "list" or "test" or "extract" or "inspect" or "search" or "create" or "add" or "delete" or "convert" or "rescue" or "help" or "--help" or "-h" or "--version";
 
     /// <summary>Runs a command in the terminal that the program was started from, until it is done or Ctrl+C stops it.</summary>
     /// <param name="arguments">The arguments of the program.</param>
@@ -115,6 +126,9 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
         return new CommandLineApp(Console.Out, Console.Error, PasswordSource.Terminal, !Console.IsOutputRedirected).Run(arguments, stop.Token);
     }
 
+    /// <summary>How long to wait for servers.</summary>
+    internal LinkOptions LinkOptions { get; init; } = new();
+
     /// <summary>Runs a command.</summary>
     /// <param name="arguments">The command, its options and names.</param>
     /// <param name="cancellationToken">Stops it.</param>
@@ -129,15 +143,23 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
                 return ShowHelp();
             }
 
+            if (arguments[0] is "create" or "add" or "delete" or "convert" or "rescue")
+            {
+                CheckNoLinks(rest);
+            }
+
             return arguments[0] switch
             {
                 "list" => List(new Arguments(rest, ["--names", .. Common], []), cancellationToken),
                 "test" => Test(new Arguments(rest, Common, []), cancellationToken),
                 "extract" => Extract(new Arguments(rest, ["--own-folder", "--overwrite", "--rename", .. Common], ["--output", "--only"]), cancellationToken),
+                "inspect" => Inspect(new Arguments(rest, Common, []), cancellationToken),
+                "search" => Search(new Arguments(rest, ["--case", .. Common], ["--only"]), cancellationToken),
                 "create" => Create(new Arguments(rest, ["--password", "--hide-names", "--overwrite", .. Common], ["--level"]), cancellationToken),
                 "add" => Add(new Arguments(rest, ["--newer", .. Common], ["--level"]), cancellationToken),
                 "delete" => Delete(new Arguments(rest, ["--dry-run", .. Common], []), cancellationToken),
                 "convert" => Convert(new Arguments(rest, ["--password", "--hide-names", "--no-password", "--overwrite", .. Common], ["--level"]), cancellationToken),
+                "rescue" => Rescue(new Arguments(rest, ["--password", "--hide-names", "--no-password", "--overwrite", .. Common], ["--level"]), cancellationToken),
                 "--version" => ShowVersion(),
                 _ => ShowHelp(),
             };
@@ -224,11 +246,67 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
                 Overwrite = arguments.Has("--overwrite") ? OverwriteMode.Overwrite : arguments.Has("--rename") ? OverwriteMode.Rename : OverwriteMode.Skip,
                 AvoidDuplicateRoot = ownFolder,
             };
-            string target = ownFolder ? Unused(Path.Combine(output, _formats.FolderNameFor(path)), folders) : output;
+            string target = ownFolder ? Unused(Path.Combine(output, _formats.FolderNameFor(opened.Name)), folders) : output;
             OperationSummary summary = WithProgress(arguments, p => opened.Archive.Extract(target, options, entries, p, cancellationToken));
             Say(arguments, $"{Clean(path)}: extracted {Count(summary.SucceededCount)}");
             return Math.Max(Report(summary.Issues), CheckHeaders(opened.Archive, path));
         });
+    }
+
+    private int Inspect(Arguments arguments, CancellationToken cancellationToken)
+    {
+        using OpenedArchive opened = Open(Single(arguments), arguments, cancellationToken);
+        if (opened.Archive.InspectProgram(cancellationToken) is not { } facts)
+        {
+            throw new SevenZipException("This is not a self-extracting file.");
+        }
+
+        output.WriteLine($"Program    {ProgramText.OfProgram(facts)}");
+        if (ProgramText.OfDataBetween(facts) is { } between)
+        {
+            output.WriteLine($"Between    {between}");
+        }
+
+        foreach (string line in (facts.Instructions ?? string.Empty).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            output.WriteLine($"           {Clean(line)}");
+        }
+
+        output.WriteLine($"Publisher  {Clean(ProgramText.OfSignature(facts))}");
+        output.WriteLine($"Archive    {opened.Archive.Format.Name}, not tested");
+        output.WriteLine(Tr.Get("program.noScan"));
+        return facts.Signature == SignatureState.Broken ? Incomplete : CheckHeaders(opened.Archive, arguments.Names[0]);
+    }
+
+    private int Search(Arguments arguments, CancellationToken cancellationToken)
+    {
+        if (arguments.Names is not [var path, { Length: > 0 } text])
+        {
+            throw new UsageException("Name the archive, then the text. Put a text with spaces in quotes.");
+        }
+
+        using OpenedArchive opened = Open(path, arguments, cancellationToken);
+        var filter = new NameFilter(arguments.Values("--only").Select(Pattern), []);
+        ArchiveEntry[] entries = [.. opened.Archive.Entries.Where(e => !e.IsDirectory && filter.Matches(e))];
+        if (entries.Length == 0 && !filter.IsEmpty)
+        {
+            throw new SevenZipException("Nothing in the archive fits.");
+        }
+
+        opened.Prepare(entries);
+        TextSearchResult result = WithProgress(arguments, p => TextSearch.Run(opened.Archive, entries, text, arguments.Has("--case"), p, cancellationToken));
+        foreach (ArchiveEntry entry in result.Found)
+        {
+            output.WriteLine(Show(PathOf(entry)));
+        }
+
+        if (result.NotText > 0 && !arguments.Has("--quiet"))
+        {
+            // Not with the results, so that other programs get only paths.
+            error.WriteLine($"Left out {Count(result.NotText)} without text.");
+        }
+
+        return Math.Max(Report(result.Summary.Issues), CheckHeaders(opened.Archive, path));
     }
 
     /// <summary>Returns the path, or one with a number if it was used before: a.zip and a.7z would otherwise be mixed.</summary>
@@ -294,17 +372,8 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
         using (OpenedArchive opened = Open(source, arguments, cancellationToken))
         {
             // It is the only copy until the new one is complete, and links may be missing in that.
-            if (opened.Files.Contains(target, StringComparer.OrdinalIgnoreCase))
-            {
-                throw new UsageException("The new archive needs another name than the old one.");
-            }
-
-            bool isProtected = arguments.Has("--password") || arguments.Has("--hide-names");
-            if (opened.IsProtected && !isProtected && !arguments.Has("--no-password") && _formats.FindEncryption(target) is null)
-            {
-                throw new UsageException("The old archive has a password, but the new one would have none. Add --password, or --no-password if you want that.");
-            }
-
+            CheckNewName(opened, target);
+            bool isProtected = CheckProtection(arguments, opened, target);
             SevenZipArchive archive = opened.Archive;
             if (archive.HasErrors)
             {
@@ -333,6 +402,62 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
 
         Say(arguments, $"Created {Clean(name)} with {Count(written.SucceededCount)}");
         return Report(missing);
+    }
+
+    private int Rescue(Arguments arguments, CancellationToken cancellationToken)
+    {
+        if (arguments.Names is not [var source, var name])
+        {
+            throw new UsageException("Name the damaged archive, then the new one.");
+        }
+
+        string target = Path.GetFullPath(name);
+        using OpenedArchive opened = Open(source, arguments, cancellationToken, isRescue: true);
+        CheckNewName(opened, target);
+        bool isProtected = CheckProtection(arguments, opened, target);
+        SevenZipArchive archive = opened.Archive;
+        opened.Prepare(archive.Entries);
+        NewArchive created = Plan(arguments, target, isProtected, archive.Comment);
+        using var temporary = new TemporaryFolder();
+        string unpacked = temporary.CreateSubfolder();
+        OperationSummary read = WithProgress(arguments, p => archive.ExtractWhole(unpacked, p, cancellationToken));
+        SourceScan scan = SourceScan.Run(Directory.EnumerateFileSystemEntries(unpacked).Order(StringComparer.Ordinal), cancellationToken: cancellationToken);
+        if (scan.Items.All(i => i.IsDirectory))
+        {
+            Report(read.Issues);
+            throw new SevenZipException(Tr.Get("errors.rescue.nothing"));
+        }
+
+        CheckContent(created.Format, scan);
+        OperationSummary written = WithProgress(arguments, p => WriteBeside(created, scan.Items, opened.Files[0], p, cancellationToken));
+        Say(arguments, $"Created {Clean(name)} with {Count(written.SucceededCount)}");
+
+        // What a damaged list does not name any more is lost without a name.
+        int code = Math.Max(Report([.. read.Issues, .. scan.Issues]), CheckHeaders(archive, source));
+        if (!opened.MayBeWrong)
+        {
+            return code;
+        }
+
+        error.WriteLine($"{Clean(name)}: {Tr.Get("dialogs.rescue.mayBeWrong")}");
+        return Incomplete;
+    }
+
+    private static void CheckNewName(OpenedArchive opened, string target)
+    {
+        if (opened.Files.Contains(target, StringComparer.OrdinalIgnoreCase))
+        {
+            throw new UsageException("The new archive needs another name than the old one.");
+        }
+    }
+
+    /// <summary>Tells if the new archive gets a password. Stops if the old one has one and the user may not know that it gets lost.</summary>
+    private bool CheckProtection(Arguments arguments, OpenedArchive opened, string target)
+    {
+        bool isProtected = arguments.Has("--password") || arguments.Has("--hide-names");
+        return !opened.IsProtected || isProtected || arguments.Has("--no-password") || _formats.FindEncryption(target) is not null
+            ? isProtected
+            : throw new UsageException("The old archive has a password, but the new one would have none. Add --password, or --no-password if you want that.");
     }
 
     /// <summary>Reads what a new archive will be from its name and the options, before any work is done.</summary>
@@ -551,8 +676,36 @@ public sealed class CommandLineApp(TextWriter output, TextWriter error, Password
         { } other => throw new UsageException($"Unknown level: {other}"),
     };
 
-    private OpenedArchive Open(string path, Arguments arguments, CancellationToken cancellationToken) =>
-        OpenedArchive.Open(_library.Value, path, _formats.Encryptions, passwords, arguments.Has("--large-memory"), cancellationToken);
+    private OpenedArchive Open(string path, Arguments arguments, CancellationToken cancellationToken, bool isRescue = false)
+    {
+        if (!LinkSource.IsLink(path))
+        {
+            return OpenedArchive.Open(_library.Value, path, _formats.Encryptions, passwords, arguments.Has("--large-memory"), isRescue, cancellationToken);
+        }
+
+        LinkSource source = LinkSource.Connect(path, LinkOptions, cancellationToken);
+        if (!source.HasRanges && !arguments.Has("--quiet"))
+        {
+            // Not with the results, so that other programs get only those.
+            error.WriteLine($"{Clean(source.Name)}: The server cannot send parts of it, so all of it is fetched first{(source.Size is { } size ? $" ({Math.Max(1, size >> 20)} MB)" : "")}.");
+        }
+
+        return OpenedArchive.Open(_library.Value, source, _formats.Encryptions, passwords, arguments.Has("--large-memory"),
+            (link, file) => WithProgress(arguments, p =>
+            {
+                link.Download(file, p, cancellationToken);
+                return true;
+            }), cancellationToken);
+    }
+
+    /// <summary>Stops commands that only work with files before they take a link for the name of one.</summary>
+    private static void CheckNoLinks(IEnumerable<string> names)
+    {
+        if (names.FirstOrDefault(LinkSource.IsLink) is not null)
+        {
+            throw new UsageException("This command does not work with links. Download the archive first.");
+        }
+    }
 
     /// <summary>A pattern as <see cref="NameFilter"/> wants it: "docs/" is the folder docs.</summary>
     private static string Pattern(string typed) => (OperatingSystem.IsWindows() ? typed.Replace('\\', '/') : typed).TrimEnd('/');

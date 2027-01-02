@@ -14,10 +14,10 @@ public sealed partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(CanClose))]
     private async Task CloseAsync()
     {
-        string file = OutermostPath!;
+        string? file = OutermostPath;
         CloseArchive();
         Status = string.Empty;
-        await Start.ShowFileAsync(file);
+        await (file is null ? Start.RefreshAsync() : Start.ShowFileAsync(file));
     }
 
     [RelayCommand(CanExecute = nameof(IsIdle))]

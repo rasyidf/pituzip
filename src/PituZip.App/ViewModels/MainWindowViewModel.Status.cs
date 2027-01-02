@@ -27,6 +27,8 @@ public sealed partial class MainWindowViewModel
 
         yield return SelectedItems.Count == 0 ? null
             : Tr.Get("status.facts.selectedWithSize", SelectedItems.Count, ArchiveNode.FormatSize(SelectedItems.Sum(n => n.Size ?? 0)));
+        yield return archive.IsStream && !archive.IsSolid && SelectedItems.Sum(n => n.CollectEntries().Sum(x => x.PackedSize ?? 0)) is > 0 and var packed
+            ? Tr.Get("status.facts.toFetch", ArchiveNode.FormatSize(packed)) : null;
         yield return archive.Format.Name;
         long unpacked = CurrentFolder.PathFromRoot()[0].Size ?? 0;
         yield return unpacked > 0 && archive.FileSize <= unpacked

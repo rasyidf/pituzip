@@ -278,6 +278,9 @@ public sealed partial class StartPageViewModel : ObservableObject
     private string Shorten(string folder) =>
         folder == _home || folder.StartsWith(_home + Path.DirectorySeparatorChar, StringComparison.Ordinal) ? "~" + folder[_home.Length..] : folder;
 
+    /// <summary>The user's folder for downloads, or the home folder if there is none.</summary>
+    internal string DownloadsFolder => Path.Combine(_home, "Downloads") is var folder && Directory.Exists(folder) ? folder : _home;
+
     private static IReadOnlyList<FolderLink> FindPlaces(string home)
     {
         var places = new List<FolderLink> { new(Tr.Get("places.home"), home) };

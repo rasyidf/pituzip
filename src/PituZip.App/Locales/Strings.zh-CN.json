@@ -26,6 +26,7 @@
       "open": "打开",
       "openAsk": "打开…",
       "openInDefaultApp": "用默认应用打开",
+      "openLinkAsk": "从链接打开…",
       "paste": "粘贴",
       "preview": "预览",
       "properties": "属性…",
@@ -33,6 +34,7 @@
       "rename": "重命名",
       "renameAsk": "重命名…",
       "replace": "替换",
+      "rescue": "保存完好文件",
       "save": "保存",
       "test": "测试"
     },
@@ -230,6 +232,7 @@
       "options": {
         "hideNames": "同时隐藏文件名",
         "selfExtracting": "自解压 (.exe)",
+        "show": "完成后显示压缩包",
         "skipSystemFiles": "排除系统文件",
         "solid": "将文件一起压缩",
         "sort": "按类型对文件排序",
@@ -328,6 +331,19 @@
         "patterns": "文件或文件夹的匹配模式，用分号分隔"
       },
       "titleSeveral": "{0}（各自放入单独的文件夹）"
+    },
+    "fetch": {
+      "button": "获取",
+      "title": "要获取全部内容吗？",
+      "together": "{0} 中的文件是一起压缩的。为此可能需要获取最多 {1}。",
+      "unknown": "{0} 无法分段读取，必须先获取全部内容，而服务器未说明其大小。",
+      "whole": "{0} 无法分段读取，必须先获取全部内容：{1}。"
+    },
+    "link": {
+      "label": "压缩包的链接",
+      "note": "PituZip 会连接到此服务器，并在服务器允许时只获取您用到的部分。链接不会被保存。",
+      "title": "从链接打开",
+      "unprotected": "此链接以 http:// 开头，传输内容可能在途中被他人查看或更改。"
     },
     "memory": {
       "button": "继续",
@@ -473,6 +489,15 @@
       },
       "message": "{0} 已存在。要替换吗？"
     },
+    "rescue": {
+      "lost": "以下项目无法保存：",
+      "mayBeWrong": "对于这种压缩包，无法看出哪些文件已损坏。保存的部分文件可能有误，请检查重要的文件。",
+      "mayMissMore": "压缩包中的列表也已损坏，因此可能还有此处未列出的文件丢失。",
+      "newName": "{0}（已抢救）",
+      "saveAnyway": "仍然保存",
+      "title": "已保存完好文件",
+      "unsure": "部分文件可能有误"
+    },
     "resetSettings": {
       "button": "重置",
       "message": "所有设置将恢复为默认值。预设、插件和已保存的密码会保留。此操作无法撤销。",
@@ -481,6 +506,12 @@
     "savePreset": {
       "replace": "已有名为 {0} 的预设。要替换吗？",
       "title": "保存预设"
+    },
+    "trash": {
+      "archive": "已全部解压。要将 {0}移到废纸篓吗？",
+      "button": "移到废纸篓",
+      "originals": "全部内容都在 {0} 中。压缩包通过测试后，要将原文件移到废纸篓吗？",
+      "title": "移到废纸篓？"
     },
     "trustPlugin": {
       "button": "信任",
@@ -595,12 +626,33 @@
       "writeFailed": "无法写入",
       "wrongPassword": "密码错误或数据已损坏"
     },
+    "links": {
+      "answer": "{0} 无法发送此文件。返回的代码为 {1}。",
+      "changed": "读取过程中服务器上的文件已更改。请重新打开链接。",
+      "code": "服务器返回的代码为 {0}。",
+      "empty": "服务器上的文件为空。",
+      "hasPassword": "不支持包含用户名和密码的链接。",
+      "lost": "与 {0} 的连接已断开。{1}",
+      "noSpace": "可用空间不足，无法存放 {0}。",
+      "notALink": "这不是链接。链接必须以 https:// 或 http:// 开头。",
+      "notFound": "{0} 上没有该文件。",
+      "notSecure": "无法与 {0} 建立安全连接。其证书可能有误或已过期。",
+      "refused": "{0} 不允许访问此文件。您可能需要在该网站登录，并用浏览器下载。",
+      "timeout": "服务器未及时响应。",
+      "unreachable": "无法连接到 {0}。{1}",
+      "unusable": "{0} 以 PituZip 无法读取的形式发送文件。",
+      "webPage": "该链接指向网页，而不是压缩包。"
+    },
     "open": {
       "missing": "{0} 不存在。",
       "noApp": "此计算机上没有可打开 {0} 的应用。"
     },
+    "rescue": {
+      "nothing": "压缩包中没有完好的文件，因此没有可保存的内容。"
+    },
     "title": "出了点问题",
     "trash": {
+      "archiveKept": "压缩包已保留",
       "failed": "无法将 {0} 移到废纸篓。{1}",
       "incomplete": "新压缩包未包含全部内容，或未通过测试。",
       "isInside": "新压缩包位于将要移到废纸篓的某个文件夹中。",
@@ -618,7 +670,9 @@
       "title": "如果文件已存在"
     },
     "showFolder": "完成后显示文件夹",
-    "to": "解压到"
+    "to": "解压到",
+    "trash": "将压缩包移到废纸篓",
+    "trashTip": "仅当其中的全部内容都顺利解压时。"
   },
   "formats": {
     "bz2": "bz2（单个文件）",
@@ -627,9 +681,11 @@
     "tar": "tar（不压缩）",
     "tarGz": "tar.gz（Linux 常用）",
     "tarXz": "tar.xz（体积小，适合 Linux）",
+    "tarZst": "tar.zst（体积小、速度快）",
     "wim": "wim（Windows 映像）",
     "xz": "xz（单个文件）",
-    "zip": "zip（随处可打开）"
+    "zip": "zip（随处可打开）",
+    "zst": "zst（单个文件）"
   },
   "integration": {
     "explorerMenu": {
@@ -733,6 +789,10 @@
         "showHidden": "显示隐藏文件"
       },
       "search": {
+        "caseTip": "区分大小写",
+        "inFiles": "文件内容",
+        "inFilesHint": "输入文字后按 Enter",
+        "inFilesTip": "在此文件夹及其子文件夹的文件内容中查找文字，而不是查找文件名",
         "placeholder": "搜索此文件夹",
         "tip": "名称的一部分，或 *.jpg 这样的模式。包含下级文件夹。"
       },
@@ -744,11 +804,13 @@
     "start": {
       "buttons": {
         "create": "新建压缩包",
+        "link": "从链接",
         "open": "打开压缩包…",
         "showOpen": "显示"
       },
       "descriptions": {
         "create": "压缩文件或文件夹",
+        "link": "查看服务器上的压缩包",
         "open": "查看、解压或修改"
       },
       "drop": "将压缩包拖到此处打开，或将文件拖到此处压缩",
@@ -811,15 +873,45 @@
       "tested": "测试"
     }
   },
+  "program": {
+    "broken": "签名不匹配：文件已被更改或损坏",
+    "buttons": {
+      "extract": "不启动，直接解压…",
+      "show": "显示"
+    },
+    "checking": "正在检查…",
+    "instructions": "给程序的指令，程序可能在解压后启动文件",
+    "instructionsTitle": "给程序的指令",
+    "known": "与 {0} 中的相同",
+    "labels": {
+      "archive": "压缩包",
+      "between": "其后",
+      "program": "程序",
+      "publisher": "发布者"
+    },
+    "noScan": "PituZip 不会查找恶意软件。",
+    "notSigned": "未签名",
+    "notTested": "未测试",
+    "otherData": "PituZip 无法识别的其他数据",
+    "passed": "测试通过",
+    "signed": "由 {0} 签名，此后未更改。PituZip 不会联网查询证书是否已被吊销。",
+    "someone": "未知发布者",
+    "title": "自解压文件。PituZip 只读取其中的压缩包，不会启动该程序。",
+    "unchecked": "已签名，但无法在此处验证",
+    "unknown": "未知。大多数程序都是如此。",
+    "untrusted": "由 {0} 签名，但 Windows 不信任该证书"
+  },
   "progress": {
     "buttons": {
       "background": "在后台运行",
       "continue": "继续",
-      "pause": "暂停"
+      "pause": "暂停",
+      "tryAgain": "重试"
     },
     "labels": {
       "currentFile": "当前文件",
       "elapsed": "已用时间",
+      "kept": "已完成的内容会保留。“重试”会从中断处继续。",
       "remaining": "剩余时间（约）",
       "speed": "速度",
       "total": "总计"
@@ -833,6 +925,7 @@
       "seconds": "{0:N0} 秒"
     },
     "states": {
+      "lost": "连接已断开",
       "paused": "已暂停",
       "pausedAt": "已暂停于 {0}：{1}",
       "pausedWith": "已暂停：{0}"
@@ -901,10 +994,12 @@
       "hiddenFiles": "磁盘文件夹中的隐藏文件",
       "lightMode": "使用浅色模式",
       "menu": "菜单",
+      "notForLinks": "从链接打开的压缩包不支持此操作",
       "pasteFiles": "粘贴文件",
       "places": "位置和最近的压缩包",
       "preview": "无需其他应用即可查看所选文件（空格键）",
       "rename": "重命名所选项目（F2）",
+      "rescue": "将此损坏压缩包中仍然完好的文件写入旁边的新压缩包。损坏的压缩包会保留",
       "showInFileManager": "在文件管理器中显示",
       "showItemsAs": "压缩包的列出方式",
       "start": "打开、压缩和最近的压缩包",
@@ -949,7 +1044,8 @@
       "skipSystemFiles": {
         "description": ".DS_Store、Thumbs.db 及类似文件。"
       },
-      "title": "新建压缩包"
+      "title": "新建压缩包",
+      "trash": "仅当新压缩包包含全部内容并通过测试时。"
     },
     "explorer": {
       "details": {
@@ -1095,24 +1191,35 @@
       }
     },
     "savedAtOnce": "更改会立即保存。",
-    "title": "设置"
+    "title": "设置",
+    "trash": {
+      "always": "始终",
+      "ask": "每次询问",
+      "never": "从不"
+    }
   },
   "status": {
+    "archiveInTrash": "{0}。已完整解压的压缩包已移到废纸篓",
+    "archiveKept": "{0}。由于未解压全部内容，压缩包已保留",
     "busy": {
       "adding": "正在添加到 {0}…",
       "analyzing": "正在分析 {0}…",
       "checking": "正在校验文件…",
       "commenting": "正在更改 {0} 的注释…",
+      "connecting": "正在连接到 {0}…",
       "converting": "正在转换 {0}…",
       "copying": "正在复制 {0}…",
       "creating": "正在创建 {0}…",
       "deleting": "正在从 {0} 中删除…",
       "encrypting": "（正在加密）",
       "extracting": "正在解压 {0}…",
+      "fetching": "正在获取 {0}…",
       "opening": "正在打开 {0}…",
       "reading": "正在读取 {0}…",
       "readingFiles": "正在读取文件…",
       "renaming": "正在 {0} 中重命名…",
+      "rescuing": "正在保存 {0} 中的完好文件…",
+      "searching": "正在搜索 {0}…",
       "step": "{0}/{1}：",
       "testing": "正在测试 {0}…",
       "unpacking": "正在从 {0} 解压…"
@@ -1141,6 +1248,8 @@
       "partly": "{1}中的 {0} 个（无问题）",
       "pasted": "已粘贴 {0}",
       "renamed": "已将 {0} 重命名为 {1}",
+      "rescued": "已将 {0}保存到 {1}",
+      "searched": "已搜索 {0}",
       "tested": "已测试 {0}",
       "testedOk": "已测试 {0}，未发现问题",
       "unpacked": "已解压 {0}"
@@ -1148,11 +1257,13 @@
     "facts": {
       "ofOriginalSize": "原大小的 {0}",
       "selected": "已选择 {0:N0} 项",
-      "selectedWithSize": "已选择 {0:N0} 项，{1}"
+      "selectedWithSize": "已选择 {0:N0} 项，{1}",
+      "toFetch": "需获取 {0}"
     },
     "failed": "失败",
     "finishedWithProblems": "已完成，但有问题",
     "found": "在 {1} 中找到 {0}",
+    "foundNotText": "{0}。已跳过 {1}，因为不是文本",
     "problemsFollow": "{0}。问题：",
     "readyToDrag": "已解压。请再次拖动项目以放下"
   },

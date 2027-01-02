@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Measures how much of a damaged archive comes out again. Not part of the app. See README.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PituZip.Prototypes.DamageBenchmark</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/PituZip.Engine/PituZip.Engine.csproj" />
+  </ItemGroup>
+
+</Project>

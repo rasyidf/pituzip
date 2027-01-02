@@ -10,7 +10,7 @@
     <ScrollViewer>
       <StackPanel Margin="16" Spacing="16">
         <StackPanel Spacing="6">
-          <views:ItemIcon Kind="{Binding FileKind}" Size="36" HorizontalAlignment="Left" />
+          <views:ItemIcon Kind="{Binding FileKind}" FileName="{Binding Name}" Size="36" HorizontalAlignment="Left" />
           <SelectableTextBlock x:Name="NameText" Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
           <TextBlock Classes="caption" Text="{Binding Kind}" />
         </StackPanel>

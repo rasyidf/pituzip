@@ -5,7 +5,7 @@ namespace PituZip.Modules.Formats;
 
 /// <summary>A tar archive in a compressed file, such as tar.gz. Written in two steps, with a temporary tar beside the result.</summary>
 /// <param name="outer">The format that compresses it. Its name is used for both.</param>
-internal sealed class CompressedTarFormat(EngineFormat outer) : IOutputFormat
+internal sealed class CompressedTarFormat(IOutputFormat outer) : IOutputFormat
 {
     public string Id => Extension;
 

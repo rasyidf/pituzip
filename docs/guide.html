@@ -35,6 +35,8 @@
     <li><a href="#install">Install</a></li>
     <li><a href="#tasks">Common tasks</a></li>
     <li><a href="#open">Open and extract</a></li>
+    <li><a href="#links">Links</a></li>
+    <li><a href="#rescue">Damaged archives</a></li>
     <li><a href="#create">Create</a></li>
     <li><a href="#convert">Convert</a></li>
     <li><a href="#edit">Edit</a></li>
@@ -89,6 +91,9 @@
         <tr><th scope="row">Keep a backup up to date</th><td>Compress the same folder to the same 7z, zip or tar file, and choose Add only new and newer files under If the archive exists. Files you deleted from the folder stay in the archive.</td></tr>
         <tr><th scope="row">Keep a backup for each day</th><td>Turn on Date in the name and save the choices as a preset. Then right-click the folder and choose Compress with preset.</td></tr>
         <tr><th scope="row">Turn a rar file into a zip file</th><td>Select it, choose Convert and take zip.</td></tr>
+        <tr><th scope="row">Get one file from a large zip on a website</th><td>Copy the link to the zip and choose From a link on the Start tab. PituZip fetches only the list and the files you take out.</td></tr>
+        <tr><th scope="row">Find the file that mentions a word</th><td>Open the archive, turn on In files beside the search field, type the word and press Enter.</td></tr>
+        <tr><th scope="row">Get rid of archives once they are unpacked</th><td>In the settings, choose Extracting &gt; Move the archive to the trash.</td></tr>
         <tr><th scope="row">See why a folder is large</th><td>Open it in the explorer and choose Analyze.</td></tr>
         <tr><th scope="row">Check a download</th><td>Put the file and its <code>.sha256</code> list in one folder, and double-click the list.</td></tr>
       </table></div>
@@ -101,6 +106,10 @@
       <p>Double-click an archive in the explorer, drop it on the window, or choose Open With &gt; PituZip in your file manager.</p>
       <p>Select the files and folders you want and choose Extract, or select nothing to extract everything. You choose the folder, and what happens to files that are already there: keep the existing file, replace it, keep both, or decide for each file. Keep both can give a new name to the new file or to the old one.</p>
       <p>More and Less at the top of the dialog change how much you can choose. Advanced lets you leave out folders, avoid a folder inside a folder of the same name, and enter the password at once. Professional adds name patterns, such as <code>*.jpg; *.png</code>, for what to extract and what to leave out. A pattern also fits the name of a folder.</p>
+      <h3>When it is done</h3>
+      <p>Show the folder when done opens the folder with the files in your file manager. Move the archive to the trash only happens if everything in it was extracted without problems. It stays if you chose some of the files, if a file or link was skipped, or if anything is damaged. An archive in parts goes with all its parts.</p>
+      <p>The settings say what both start with, also for Extract here and Extract to “name”. For the trash, choose Never, Ask each time or Always. With several archives, PituZip asks once at the end. On Linux the trash needs the program <code>gio</code>.</p>
+      <h3>Test</h3>
       <p>Test checks that an archive is undamaged without writing any files.</p>
       <p>Some archives need a lot of memory to unpack. PituZip asks first if one needs more than 4 GB, or more than half of the memory of your computer. It can’t tell for Zstandard, and for LZMA in zip files.</p>
       <h3>Right-click menu</h3>
@@ -126,10 +135,20 @@
       <p>Choose Open in default app in the preview or the right-click menu. In the preview, the arrow beside the button has the other apps that can open the file. For a file in an archive, PituZip unpacks a copy to a temporary folder and removes it when you quit, so save changes somewhere else. If the file looks like a program, PituZip asks first, and then unpacks the whole archive so that the program finds its files.</p>
       <h3>Archives in an archive</h3>
       <p>Double-click one to look inside. The path above the list takes you back. You can’t change an inner archive; extract it first. Files such as <code>.tar.gz</code> are a tar archive inside a second archive, and PituZip opens both at once.</p>
+      <h3>Self-extracting files</h3>
+      <p>These are Windows programs (<code>.exe</code>) with an archive behind them. PituZip opens the archive and never starts the program, so this also works on a Mac or on Linux. A bar above the list says what is known:</p>
+      <ul>
+        <li>Program: if it is the same as the one from 7-Zip. “Not known” is no warning, as most programs are not.</li>
+        <li>Publisher: who signed it, and if the file was changed since. Only Windows can check this. On other systems PituZip only says that there is a signature.</li>
+        <li>Instructions for the program, if it has some. They can start a file after extracting, when someone runs the program.</li>
+        <li>Archive: if it passed the test. Choose Test to run it.</li>
+      </ul>
+      <p>None of this means that a file is safe. PituZip does not look for malware, and a known program can have anything in the archive behind it.</p>
       <h3>Archives in several parts</h3>
       <p>Put all parts in one folder and open any of them. This works for rar (<code>.part1.rar</code>, <code>.r00</code>) and for files cut into numbered parts (<code>.001</code>).</p>
       <h3>Search</h3>
-      <p>Type part of a name to find it in the current folder and all folders below. Use <code>*</code> and <code>?</code> for patterns, such as <code>*.jpg</code>. Press Esc to empty the search field. PituZip searches names, not the text in files.</p>
+      <p>Type part of a name to find it in the current folder and all folders below. Use <code>*</code> and <code>?</code> for patterns, such as <code>*.jpg</code>. Press Esc to empty the search field.</p>
+      <p>To look for text inside the files of an open archive, turn on In files beside the field, type the text and press Enter. PituZip unpacks the files of this folder and those below in memory to read them, and writes nothing to the disk. It finds text in UTF-8 and UTF-16. Other files are left out, and the status bar says how many. That includes documents such as docx and pdf, and archives inside the archive.</p>
       <h3>Analyze</h3>
       <p>Analyze on the Home or Archive tab shows which types of files take the space, the largest files, and how well everything compresses. It looks at the selected items, or at the whole folder or archive. Click a column title in a table to sort by it.</p>
       <p>For a folder on your disk, the compressed size is an estimate for a zip file, made from samples of the files. For an archive it is the real size. Many 7z and rar archives compress files together, and then only the total is known.</p>
@@ -137,6 +156,34 @@
       <p>File &gt; Checksum shows the checksum of the open archive or the selected file: CRC-32, MD5, SHA-1, SHA-256 or SHA-512, or all of them. Create SHA-256 File writes the checksums of all selected files to a <code>.sha256</code> file next to them. To check files later, double-click that file. Lists from <code>sha256sum</code>, <code>shasum</code> and <code>md5sum</code> work too. Use SHA-256 if you can choose: MD5 and SHA-1 still find damage, but not every change made on purpose.</p>
       <h3>Columns and views</h3>
       <p>On the View tab, Columns adds the packed size, CRC-32, method, permissions and more to the list. Usual columns goes back to the ones PituZip starts with. Show items as lists the files of all folders together.</p>
+    </section>
+
+    <section id="links">
+      <h2>Archives from links</h2>
+      <p>Choose From a link on the Start tab, or press <kbd>⇧⌘O</kbd>, and enter the address of an archive. It has to lead to the archive itself, not to a web page with a download button. The archive opens like any other: browse, search, preview, extract, test, and drag files out. The dialog for extracting starts with your Downloads folder.</p>
+      <p>How much PituZip fetches depends on the server and the archive:</p>
+      <div class="scroll"><table>
+        <tr><th scope="row">zip, and 7z without solid blocks</th><td>The list, and then only the files you use.</td></tr>
+        <tr><th scope="row">Solid 7z and rar</th><td>The list. One file can need much of the archive, because files are packed together. If that can be more than 50 MB, PituZip says how much and asks first.</td></tr>
+        <tr><th scope="row">tar.gz, tar.zst and the like</th><td>All of it, into a temporary file that goes when you close the archive. Above 50 MB, PituZip asks first.</td></tr>
+        <tr><th scope="row">Servers that can’t send parts</th><td>All of it, in the same way.</td></tr>
+      </table></div>
+      <p>After a short loss of the connection, PituZip goes on by itself. After a long one, the progress window offers Try again. Files that are finished stay. If you have to start again, open the link again and keep the files that exist: for a zip, PituZip then doesn’t fetch those again.</p>
+      <p>You can’t change, convert or rescue an archive from a link. Links that need a sign-in and archives in several parts don’t work, so download those in your browser. Files from a link get the mark for <a href="#open">downloaded archives</a>.</p>
+      <p>PituZip doesn’t save the link, so keep it if you need it again. If a link starts with <code>http://</code>, others on the way can see and change what is sent. PituZip warns about that.</p>
+    </section>
+
+    <section id="rescue">
+      <h2>Damaged archives</h2>
+      <p>If an archive is damaged, choose Save whole files in the message about it or on the Archive tab. PituZip writes what is still whole to a new archive beside the old one, tests it, and lists what was lost. The damaged archive stays.</p>
+      <p>This is not a repair. Data that is gone can’t come back, so look for another copy first. What is left depends on the format:</p>
+      <div class="scroll"><table>
+        <tr><th scope="row">zip</th><td>Usually everything except the files that are damaged, also if the end is missing.</td></tr>
+        <tr><th scope="row">7z, wim</th><td>Everything except the damaged files and those packed together with them. If the start or the end is missing, nothing, because the list of files is at the end.</td></tr>
+        <tr><th scope="row">tar</th><td>The files before the place where it was cut off. A tar has no checksums for its files, so changed data is not noticed.</td></tr>
+        <tr><th scope="row">tar.gz, tar.zst and the like</th><td>What is left of the tar. Nothing shows which files are damaged, so some may be wrong. PituZip asks first, and reminds you afterwards.</td></tr>
+      </table></div>
+      <p>It isn’t offered for age files, or for an archive inside an encrypted one, so that nothing ends up on the disk without a password.</p>
     </section>
 
     <section id="create">
@@ -150,9 +197,12 @@
         <tr><th scope="row">tar</th><td>Bundles files without compressing them.</td></tr>
         <tr><th scope="row">tar.gz</th><td>A compressed tar, common on Linux.</td></tr>
         <tr><th scope="row">tar.xz, tar.bz2</th><td>Advanced. Like tar.gz, but smaller and slower.</td></tr>
-        <tr><th scope="row">gz, xz, bz2</th><td>Advanced. For one file only.</td></tr>
+        <tr><th scope="row">tar.zst</th><td>Advanced. Like tar.gz, but much faster and usually smaller. The other person needs a fairly new app, as older ones can’t open it. It can’t be split into parts.</td></tr>
+        <tr><th scope="row">gz, xz, bz2, zst</th><td>Advanced. For one file only.</td></tr>
         <tr><th scope="row">wim</th><td>Professional. The format of Windows disk images.</td></tr>
       </table></div>
+      <h3>When it is done</h3>
+      <p>At every level, Show the archive when done opens the folder with the new archive. Move the originals to the trash only happens if the new archive has everything and passes a test. It doesn’t work together with adding only newer files, and on Linux it needs the program <code>gio</code>. The settings say what both start with; for the trash, choose Never, Ask each time or Always.</p>
       <h3>Advanced</h3>
       <p>From here on, the dialog has tabs: General, Protection, Options and Comment. Comments are for zip archives only.</p>
       <div class="scroll"><table>
@@ -165,7 +215,6 @@
         <tr><th scope="row">If the archive exists</th><td>7z, zip and tar. Replace it, add the files to it, or add only files that are new or newer than those in the archive. Files that are only in the archive stay. To add files with a password, the archive must have one already.</td></tr>
         <tr><th scope="row">Date in the name</th><td>Adds the date, or the date and time, such as “Photos 2026-12-31.zip”. In a preset, every new archive gets the date of its day.</td></tr>
         <tr><th scope="row">Self-extracting (.exe)</th><td>7z only. Makes a Windows program that unpacks itself, for people without an app for archives. It doesn’t run on a Mac or on Linux. Windows may warn about it, and some mail services block such files. It can’t be larger than 4 GB or split into parts.</td></tr>
-        <tr><th scope="row">Move the originals to the trash</th><td>Only happens if the new archive has everything and passes a test. It doesn’t work together with adding only newer files. PituZip never remembers this choice. On Linux it needs the program <code>gio</code>.</td></tr>
         <tr><th scope="row">Leave out system files</th><td>Skips <code>.DS_Store</code>, <code>Thumbs.db</code> and similar files.</td></tr>
         <tr><th scope="row">Test the archive when done</th><td>Reads the new archive again to check that nothing is damaged. Takes a little longer.</td></tr>
         <tr><th scope="row">Sort files by type</th><td>7z only. Puts files of the same type next to each other. Try it for folders with several versions of the same files, where it can save a lot. For other folders it can make the archive a little larger.</td></tr>
@@ -216,7 +265,7 @@
         <li>General: the view PituZip starts with, how much the dialogs show, the progress window and the list of recent archives</li>
         <li>Appearance: the theme and the language. PituZip is in English, German, Indonesian, Japanese and Simplified Chinese. A new language applies the next time you start it</li>
         <li>Explorer: what a double-click does with a file, the sidebars, the status bar, hidden files and columns</li>
-        <li>New archives and Extracting: what these dialogs start with, such as the folder to extract to and what happens to files that already exist. Presets are there too</li>
+        <li>New archives and Extracting: what these dialogs start with, such as the folder to extract to and what happens to files that already exist. They also say what happens when it is done: show the folder or the archive, and move what you no longer need to the trash. Presets are there too</li>
         <li>Passwords, and Plugins, with the formats and other parts that are built in</li>
         <li>Integration: which archives open in PituZip, and when its icon shows in the menu bar or notification area. See <a href="#integration">below</a></li>
         <li>About: the version, the folder with your settings, and a button that resets all settings</li>
@@ -233,6 +282,7 @@
       <p>On Windows and Linux, use Ctrl in place of ⌘.</p>
       <div class="scroll"><table>
         <tr><th scope="row"><kbd>⌘O</kbd></th><td>Open an archive</td></tr>
+        <tr><th scope="row"><kbd>⇧⌘O</kbd></th><td>Open an archive from a link</td></tr>
         <tr><th scope="row"><kbd>⌘N</kbd></th><td>New archive from files</td></tr>
         <tr><th scope="row"><kbd>⇧⌘N</kbd></th><td>New archive from folders</td></tr>
         <tr><th scope="row"><kbd>⌘F</kbd></th><td>Search</td></tr>
@@ -261,16 +311,20 @@
 
     <section id="command-line">
       <h2>Command line</h2>
-      <p>These commands work in a terminal or a script, without a window. They are new in version 0.4, and always in English.</p>
+      <p>These commands work in a terminal or a script, without a window. They are always in English.</p>
       <ul>
         <li><code>pituzip list photos.7z</code><br>Shows what is in the archive. With <code class="option">--names</code>, only the paths.</li>
         <li><code>pituzip test photos.7z backup.zip</code><br>Checks that the archives aren’t damaged.</li>
         <li><code>pituzip extract photos.7z backup.zip -o out</code><br>Extracts one or more archives to the folder <code>out</code>, or without <code class="option">-o</code> into the current folder. <code class="option">--own-folder</code> gives each archive a folder with its name. <code>--only "*.jpg"</code> extracts only the pictures. Files that exist stay, unless you add <code class="option">--overwrite</code> or <code class="option">--rename</code>.</li>
+        <li><code>pituzip search docs.zip "summer party"</code><br>Lists the files that contain this text. <code class="option">--case</code> tells capital and small letters apart, and <code>--only "*.md"</code> looks only in these files.</li>
+        <li><code>pituzip inspect setup.exe</code><br>Shows what is known about a <a href="#open">self-extracting file</a>, without starting it. The exit code says if something doesn’t fit, not if the file is safe.</li>
         <li><code>pituzip create photos.7z photos notes.txt</code><br>Creates an archive. Its name says the format, such as <code>.zip</code> or <code>.tar.gz</code>. <code class="option">--level</code> takes store, fastest, fast, normal, maximum or ultra.</li>
         <li><code>pituzip add photos.7z new.jpg</code><br>Adds files to a 7z, zip or tar archive. With <code class="option">--newer</code>, only new and newer files.</li>
         <li><code>pituzip delete photos.7z old "*.tmp"</code><br>Deletes files and folders from a 7z, zip or tar archive. You can’t undo this, so look first with <code class="option">--dry-run</code>. If one of the names fits nothing, PituZip deletes nothing.</li>
         <li><code>pituzip convert photos.zip photos.7z</code><br>Writes the archive again in another format, and tests the new one. The old one stays. If the old one has a password, add <code class="option">--password</code> for the new one, or <code class="option">--no-password</code> to go without.</li>
+        <li><code>pituzip rescue broken.zip whole.zip</code><br>Saves the whole files of a <a href="#rescue">damaged archive</a> to a new one. The exit code is 1 if something was lost.</li>
       </ul>
+      <p>For <code>list</code>, <code>test</code>, <code>extract</code>, <code>inspect</code> and <code>search</code>, an archive can also be a <a href="#links">link</a>, such as <code>pituzip list https://example.com/photos.zip</code>. Put quotes around links with <code>?</code> or <code>&amp;</code> in them.</p>
       <p><code>pituzip help</code> lists all options.</p>
       <h3>Passwords</h3>
       <p>PituZip asks for a password when it needs one. To protect a new archive, add <code class="option">--password</code>, or end its name with <code>.age</code> to encrypt any format as a whole. In a script, put the password in the variable <code>PITUZIP_PASSWORD</code>. If a converted archive gets another password, put that in <code>PITUZIP_NEW_PASSWORD</code>. A password can’t be part of the command, where other users of the computer could see it.</p>
@@ -313,7 +367,8 @@
 
     <section id="data">
       <h2>Your data</h2>
-      <p>PituZip makes no network connections. It keeps its files in <code>~/Library/Application Support/PituZip</code> on a Mac, <code>%APPDATA%\PituZip</code> on Windows and <code>~/.config/PituZip</code> on Linux: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and dialog choices and your presets. The <code>plugins</code> folder and <code>plugin-policy.json</code> are left from versions before 0.4, if you used plugins. <a href="#saved-passwords">Saved passwords</a> are in the password store of your system; on Windows that is the encrypted file <code>passwords.dat</code> in this folder. Clear above the recent archives empties the recent list.</p>
+      <p>PituZip only connects to addresses you give it, when you open a <a href="#links">link</a>. It sends no statistics and doesn’t look for updates. The server sees what any server sees when you download from it, such as your internet address. The link isn’t written to the disk.</p>
+      <p>It keeps its files in <code>~/Library/Application Support/PituZip</code> on a Mac, <code>%APPDATA%\PituZip</code> on Windows and <code>~/.config/PituZip</code> on Linux: <code>recent.json</code>, with the paths of the last 8 archives you opened, and <code>settings.json</code>, with your view and dialog choices and your presets. The <code>plugins</code> folder and <code>plugin-policy.json</code> are left from versions before 0.4, if you used plugins. <a href="#saved-passwords">Saved passwords</a> are in the password store of your system; on Windows that is the encrypted file <code>passwords.dat</code> in this folder. Clear above the recent archives empties the recent list.</p>
     </section>
 
     <section id="problems">
@@ -322,6 +377,16 @@
       <p>Allow it as described under <a href="#install">Install</a>.</p>
       <h3>The right password doesn’t work, or an archive seems damaged</h3>
       <p>For some 7z archives a wrong password looks the same as damaged data. Try the password again, and check the keyboard layout.</p>
+      <h3>An archive is damaged</h3>
+      <p>Download or copy it again if you can. If not, <a href="#rescue">save the files that are whole</a>.</p>
+      <h3>A link doesn’t open</h3>
+      <ul>
+        <li>“The link leads to a web page”: open the page in your browser, and copy the link of the download itself.</li>
+        <li>“You may have to sign in there”: PituZip can’t sign in to servers. Download the file in your browser.</li>
+        <li>“There is no secure connection”: the certificate of the server is wrong or out of date. Check the date of your computer, too.</li>
+        <li>“The file on the server changed”: open the link again. PituZip never mixes two versions of a file.</li>
+      </ul>
+      <p>Some download links only work for a short time. Get a new one from the page.</p>
       <h3>Some files weren’t extracted</h3>
       <p>PituZip skips files whose path would put them outside the folder you chose, symbolic links that lead out of it, and hard links. It lists what it skipped. Windows only creates symbolic links for administrators, or with Developer Mode on.</p>
       <h3>A link in an archive leads nowhere</h3>
@@ -330,8 +395,8 @@
       <p>Photos, videos, music and other archives are compressed already. <a href="#open">Analyze</a> shows which files get smaller.</p>
       <h3>It needs too much memory</h3>
       <p>A 7z archive with a large dictionary needs much memory to create, and some to extract. Choose fewer CPU threads, a smaller dictionary or a lower compression. The Professional level shows how much each choice needs.</p>
-      <h3>The originals weren’t moved to the trash</h3>
-      <p>PituZip keeps them if a file was skipped, if the test found a problem, or if the new archive is in a folder that would go to the trash. On Linux it also needs the program <code>gio</code>.</p>
+      <h3>The archive or the originals weren’t moved to the trash</h3>
+      <p>An archive stays if anything in it was not extracted, for example because a file existed already. PituZip keeps the originals if a file was skipped, if the test found a problem, or if the new archive is in a folder that would go to the trash. On Linux it also needs the program <code>gio</code>.</p>
       <h3>A folder on a Mac looks empty or can’t be read</h3>
       <p>Allow PituZip to read it in System Settings &gt; Privacy &amp; Security &gt; Files and Folders.</p>
       <h3>Passwords can’t be saved on Linux</h3>

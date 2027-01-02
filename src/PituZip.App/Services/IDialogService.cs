@@ -12,6 +12,9 @@ public sealed record ExtractRequest(string Destination, OverwriteMode Overwrite)
     /// <summary>Show the folder in the system's file manager when done.</summary>
     public bool OpenFolder { get; init; }
 
+    /// <summary>Whether the archive goes to the trash, which only happens if everything in it was extracted.</summary>
+    public TrashMode TrashArchive { get; init; }
+
     /// <summary>Which folders to create.</summary>
     public PathMode Paths { get; init; }
 
@@ -82,6 +85,12 @@ public sealed record CompressRequest : CompressionSettings
 
     /// <summary>Move what was compressed or converted to the trash, but only if the new archive has everything and passes a test.</summary>
     public bool DeleteOriginals { get; init; }
+
+    /// <summary>Ask about that when the new archive is done. Has no effect with <see cref="DeleteOriginals"/>.</summary>
+    public bool AskAboutOriginals { get; init; }
+
+    /// <summary>Show the new archive in the system's file manager when done.</summary>
+    public bool ShowWhenDone { get; init; }
 }
 
 /// <summary>The pages of the settings.</summary>
@@ -134,6 +143,9 @@ public interface IDialogService
 {
     /// <summary>Asks for an archive file to open.</summary>
     Task<string?> PickArchiveAsync();
+
+    /// <summary>Asks for a link to an archive.</summary>
+    Task<string?> AskLinkAsync();
 
     /// <summary>Asks for files to put in an archive. Empty if cancelled.</summary>
     Task<IReadOnlyList<string>> PickFilesAsync();
@@ -205,7 +217,8 @@ public interface IDialogService
     /// <param name="suggestedDestination">Suggested folder.</param>
     /// <param name="itemsText">What will be extracted.</param>
     /// <param name="needsPassword">True if a password will be needed that is not known yet.</param>
-    Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText, bool needsPassword);
+    /// <param name="fromLink">True if the archive is on a server, so it cannot go to the trash.</param>
+    Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText, bool needsPassword, bool fromLink = false);
 
     /// <summary>Asks what to do with a file that already exists. Null stops extracting.</summary>
     Task<OverwriteAnswer?> AskOverwriteAsync(OverwriteQuestion question);
@@ -222,4 +235,11 @@ public interface IDialogService
 
     /// <summary>Shows a message, with optional detail lines.</summary>
     Task ShowMessageAsync(string title, string message, IReadOnlyList<string>? details = null);
+
+    /// <summary>Shows problems with a damaged archive, and offers to save the files in it that are whole.</summary>
+    /// <param name="title">Title of the window.</param>
+    /// <param name="message">What happened.</param>
+    /// <param name="details">The problems.</param>
+    /// <returns>True if the user wants that.</returns>
+    Task<bool> ShowDamageAsync(string title, string message, IReadOnlyList<string> details);
 }

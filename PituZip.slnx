@@ -6,12 +6,14 @@
     <Project Path="src/PituZip.CommandLine/PituZip.CommandLine.csproj" />
     <Project Path="src/PituZip.Console/PituZip.Console.csproj" />
     <Project Path="src/PituZip.Engine/PituZip.Engine.csproj" />
+    <Project Path="src/PituZip.Links/PituZip.Links.csproj" />
     <Project Path="src/PituZip.Modules.Encryption/PituZip.Modules.Encryption.csproj" />
     <Project Path="src/PituZip.Modules.Formats/PituZip.Modules.Formats.csproj" />
     <Project Path="src/PituZip.Modules.Views/PituZip.Modules.Views.csproj" />
     <Project Path="src/PituZip.Plugins/PituZip.Plugins.csproj" />
   </Folder>
   <Folder Name="/prototypes/">
+    <Project Path="prototypes/DamageBenchmark/DamageBenchmark.csproj" />
     <Project Path="prototypes/ParallelZip/ParallelZip.csproj" />
   </Folder>
   <Folder Name="/samples/">
@@ -21,5 +23,6 @@
     <Project Path="tests/ParallelZip.Tests/ParallelZip.Tests.csproj" />
     <Project Path="tests/PituZip.App.Tests/PituZip.App.Tests.csproj" />
     <Project Path="tests/PituZip.Engine.Tests/PituZip.Engine.Tests.csproj" />
+    <Project Path="tests/PituZip.Links.Tests/PituZip.Links.Tests.csproj" />
   </Folder>
 </Solution>

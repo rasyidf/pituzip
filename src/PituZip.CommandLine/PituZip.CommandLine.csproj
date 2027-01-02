@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../PituZip.Links/PituZip.Links.csproj" />
     <ProjectReference Include="../PituZip.Modules.Encryption/PituZip.Modules.Encryption.csproj" />
     <ProjectReference Include="../PituZip.Modules.Formats/PituZip.Modules.Formats.csproj" />
   </ItemGroup>

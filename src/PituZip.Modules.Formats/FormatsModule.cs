@@ -33,8 +33,10 @@ public sealed class FormatsModule : IPituZipPlugin
             Options = Common | FormatOptions.Threads,
             Level = ControlLevel.Advanced,
         }));
+        context.AddFormat(new CompressedTarFormat(new ZstdFormat(Tr.Get("formats.tarZst"))));
         context.AddFormat(new EngineFormat("gzip", "gz", Tr.Get("formats.gz")) { Options = Common, Level = ControlLevel.Advanced });
         context.AddFormat(new EngineFormat("xz", "xz", Tr.Get("formats.xz")) { Options = Common | FormatOptions.Threads, Level = ControlLevel.Advanced });
+        context.AddFormat(new ZstdFormat(Tr.Get("formats.zst")));
         context.AddFormat(new EngineFormat("bzip2", "bz2", Tr.Get("formats.bz2")) { Options = Common | FormatOptions.Threads, Level = ControlLevel.Advanced });
         context.AddFormat(new EngineFormat("wim", "wim", Tr.Get("formats.wim")) { Options = Common, Level = ControlLevel.Professional });
     }

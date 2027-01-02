@@ -127,10 +127,10 @@ public sealed class CreatorTests : AppTestBase
         request = RequestOf(dialog);
         Assert.Equal(("hello", false), (request.Comment, request.SelfExtracting));
 
-        // What the simplest level hides does not count.
+        // What the simplest level hides does not count. The trash is at every level.
         Find<LevelSwitch>(dialog, "LevelBox").Level = ControlLevel.Simple;
         request = RequestOf(dialog);
-        Assert.Equal((ExistingArchive.Replace, false, null), (request.Existing, request.DeleteOriginals, request.Comment));
+        Assert.Equal((ExistingArchive.Replace, true, null), (request.Existing, request.DeleteOriginals, request.Comment));
         dialog.Close();
     }
 

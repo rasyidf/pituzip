@@ -175,6 +175,10 @@ public sealed class FakeDialogs : IDialogService
         return Task.CompletedTask;
     }
 
+    public string? Link { get; set; }
+
+    public Task<string?> AskLinkAsync() => Task.FromResult(Link);
+
     public Task<string?> AskNameAsync(string currentName) => Task.FromResult(NewName);
 
     public Task<bool> ConfirmAsync(string title, string message, string action)
@@ -183,14 +187,17 @@ public sealed class FakeDialogs : IDialogService
         return Task.FromResult(Confirm);
     }
 
-    public Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText, bool needsPassword)
+    public Task<ExtractRequest?> AskExtractAsync(string suggestedDestination, string itemsText, bool needsPassword, bool fromLink = false)
     {
         OfferedPassword = needsPassword;
+        ExtractedFromLink = fromLink;
         SuggestedDestination = suggestedDestination;
         return Task.FromResult(Extract);
     }
 
     public bool OfferedPassword { get; private set; }
+
+    public bool ExtractedFromLink { get; private set; }
 
     public Queue<OverwriteAnswer?> OverwriteAnswers { get; } = new();
 
@@ -215,6 +222,18 @@ public sealed class FakeDialogs : IDialogService
         return Task.FromResult(Passwords.Dequeue() is { } password ? new PasswordAnswer(password, RememberFor) : null);
     }
 
+    /// <summary>The answer when the whole files of a damaged archive can be saved.</summary>
+    public bool Rescue { get; set; }
+
+    public int RescueOffers { get; private set; }
+
+    public Task<bool> ShowDamageAsync(string title, string message, IReadOnlyList<string> details)
+    {
+        RescueOffers++;
+        ShowMessageAsync(title, message, details);
+        return Task.FromResult(Rescue);
+    }
+
     public Task ShowMessageAsync(string title, string message, IReadOnlyList<string>? details = null)
     {
         Messages.Add(message);
@@ -228,7 +247,7 @@ public abstract class AppTestBase : IDisposable
 {
     protected const string Password = "test-password";
 
-    private static readonly Lazy<SevenZipLibrary> Library = new(() => SevenZipLibrary.Load());
+    protected static readonly Lazy<SevenZipLibrary> Library = new(() => SevenZipLibrary.Load());
 
     protected AppTestBase()
     {

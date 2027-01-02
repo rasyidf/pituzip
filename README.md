@@ -8,17 +8,21 @@ An archive manager for macOS, Windows and Linux, free for noncommercial use. Bro
 
 - Opens 7z, zip, rar, tar, gz, xz, zst, iso, dmg, cab and [about 40 more formats](https://pituzip.rasyid.dev/guide.html#formats)
 - Opens rar archives in several parts, and archives inside other archives
-- Creates 7z, zip, tar, tar.gz, tar.xz, tar.bz2, gz, xz, bz2 and wim archives, with AES-256 passwords for 7z and zip
+- Opens archives from [links](https://pituzip.rasyid.dev/guide.html#links), and fetches only what you use if the server allows it
+- Creates 7z, zip, tar, tar.gz, tar.xz, tar.bz2, tar.zst, gz, xz, bz2, zst and wim archives, with AES-256 passwords for 7z and zip
 - Compresses on several processor cores, at Normal also for one large zip, 7z or xz file
 - Adds the date to the name, adds only new and newer files to an archive, and moves the originals to the trash after a test
+- Shows the folder after extracting, and moves the archive to the trash if everything came out and you want that
 - Encrypts any of these as a whole with [age](https://age-encryption.org), such as `photos.tar.gz.age`, and opens such files
 - Splits archives into parts
 - Makes 7z archives that unpack themselves on Windows
+- Opens self-extracting files without starting them, and shows what is known about the program in them
+- Saves the files that are still whole in a damaged archive to a new one
 - Converts archives to another format, compression or password
 - Extracts, tests or converts several archives at once
-- Lists, tests, extracts, creates, changes and converts archives from the [command line](https://pituzip.rasyid.dev/guide.html#command-line), without a window
+- Lists, tests, extracts, searches, creates, changes, converts and rescues archives from the [command line](https://pituzip.rasyid.dev/guide.html#command-line), without a window
 - Adds, renames and deletes files inside 7z, zip and tar archives
-- Searches names in all folders of an archive, and shows CRC-32, MD5, SHA-1, SHA-256 and SHA-512 checksums
+- Searches names in all folders of an archive and text inside its files, and shows CRC-32, MD5, SHA-1, SHA-256 and SHA-512 checksums
 - Creates and checks `.sha256` files
 - Keeps symbolic links in 7z, zip and tar archives, and skips those that lead out of the folder
 - Keeps the mark of downloaded archives on extracted files, so macOS and Windows can check programs
@@ -29,7 +33,7 @@ An archive manager for macOS, Windows and Linux, free for noncommercial use. Bro
 - Shows the progress of each file and of everything, can be paused, and can work in the background
 - Is in English, German, Indonesian, Japanese and Simplified Chinese
 - Saves passwords if you want, in the password store of your system, and uses the one that fits the name of an archive
-- Makes no network connections
+- Only connects to addresses you give it, when you open a link. It sends no statistics and does not look for updates
 
 "Pitu" is Javanese for seven.
 
@@ -37,8 +41,10 @@ An archive manager for macOS, Windows and Linux, free for noncommercial use. Bro
 
 PituZip is an early version of an app around an old and proven core. The 7-Zip library by Igor Pavlov reads all formats, and
 packs and encrypts nearly everything. PituZip adds the window around it, and writes ordinary zip files itself, on all processor cores.
+New zst files come from ZstdSharp, a version of Zstandard in C#.
 The Windows and Linux versions are new. The Windows version has been tried by hand on one computer with Windows 11. The Linux
 version is untested by hand; so far only automated tests have run there.
+Opening links is new in 0.5, and has only been tried by hand on a Mac.
 
 ## Install
 

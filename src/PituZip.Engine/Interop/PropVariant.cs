@@ -12,6 +12,7 @@ internal enum PropId : uint
     PackSize = 8,
     Attrib = 9,
     MTime = 12,
+    Solid = 13,
     Encrypted = 15,
     Crc = 19,
     IsAnti = 21,
@@ -23,6 +24,7 @@ internal enum PropId : uint
     SymLink = 54,
     IsAltStream = 63,
     ErrorFlags = 71,
+    EmbeddedStubSize = 88,
     HardLink = 90,
     ReadOnly = 93,
 }

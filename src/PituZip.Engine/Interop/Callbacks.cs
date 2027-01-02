@@ -13,6 +13,8 @@ internal sealed class OperationContext(SevenZipLibrary library, string? password
 
     public bool PasswordRequested { get; private set; }
 
+    public CancellationToken CancellationToken => cancellationToken;
+
     public bool HasPassword => password is not null;
 
     public bool IsCancelled => cancellationToken.IsCancellationRequested;
@@ -69,7 +71,18 @@ internal sealed class OperationContext(SevenZipLibrary library, string? password
 internal sealed unsafe partial class InStreamAdapter(Stream stream) : IInStream
 {
     /// <summary>Set for the duration of an operation, so its cancellation and errors are seen here.</summary>
-    public OperationContext? Context { get; set; }
+    public OperationContext? Context
+    {
+        get;
+        set
+        {
+            field = value;
+            if (stream is ICancellableStream slow)
+            {
+                slow.CancellationToken = value?.CancellationToken ?? CancellationToken.None;
+            }
+        }
+    }
 
     public int Read(byte* data, uint size, uint* processedSize)
     {

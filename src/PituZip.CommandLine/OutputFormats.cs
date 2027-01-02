@@ -13,6 +13,7 @@ internal sealed class OutputFormats : IPluginContext
         [".tgz"] = "tar.gz",
         [".txz"] = "tar.xz",
         [".tbz2"] = "tar.bz2",
+        [".tzst"] = "tar.zst",
     };
 
     private readonly List<IOutputFormat> _formats = [];

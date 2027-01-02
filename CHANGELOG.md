@@ -3,6 +3,51 @@
 What changed in each version of PituZip, newest first. The files are on the
 [releases page](https://github.com/rasyidf/pituzip/releases).
 
+## 0.5.0 (2 January 2027)
+
+Opens archives from links, looks for text inside archives, and saves what is whole in a damaged one.
+
+### New
+
+- Archives from links: Open from link… shows what is in an archive on a server, and extracts all or some of its files, without
+  downloading it first. If the server can send parts, PituZip fetches only what is needed. It goes on by itself after a short
+  loss of the connection, and offers Try again after a long one. The link is not saved. Archives from links are read-only, and
+  links to archives in several parts or behind a sign-in do not work
+- In files, beside the search box, finds text in the files of an archive. It reads UTF-8 and UTF-16, and writes nothing to the disk
+- Save whole files writes what is still whole in a damaged archive to a new one, and lists what is lost. The damaged one stays.
+  This is not a repair: data that is gone stays gone. In tar.gz, tar.zst and the like, nothing shows which files are damaged,
+  so PituZip asks first and warns that some may be wrong
+- New tar.zst archives, and zst for one file, both at the level Advanced. They are made on several processor cores
+- Show the folder when done works for every way of extracting, also for the commands in the right-click menu. Show the archive
+  when done does the same after compressing
+- The archive can go to the trash after extracting: Never, Ask each time or Always. This only happens if everything in it was
+  extracted without problems. The same choice is there for the originals after compressing, now at every level. Both start with Never
+- Self-extracting files open with a bar that says what is known about the program in front: if it is the one from 7-Zip, who
+  signed it, and if it has instructions to start something. PituZip does not start it. Only Windows can check a signature.
+  Programs with a zip or rar archive behind them open too, not only those with 7z
+- An icon with its own colour and label for each common type of archive
+- On the command line, `search` lists the files that contain a text, `rescue` saves the whole files of a damaged archive, and
+  `inspect` shows what is known about a self-extracting file. `list`, `test`, `extract`, `inspect` and `search` also take links
+
+### Changed
+
+- **PituZip can connect now, but only to addresses you give it.** Until you open a link, nothing connects. It sends no statistics
+  and does not look for updates
+- On a Mac with Apple silicon, the app is 4 MB larger and the download 2 MB
+
+### Fixed
+
+- If the middle or last part of a 7z archive in parts was missing, its files were missing without a warning. PituZip now says
+  that the archive is damaged or not supported
+
+### For developers
+
+- `src/PituZip.Links` reads files from servers. It is the only project that may connect, and a test checks that
+- `SevenZipLibrary.Open` also takes a stream. Such an archive cannot be changed
+- New tar.zst and zst files are made with [ZstdSharp](https://github.com/oleg-st/ZstdSharp). Opening them stays with the 7-Zip library
+- `prototypes/DamageBenchmark` measures what PituZip and 7-Zip save from damaged archives. The
+  [results](specs/damage-benchmark.md) are in `specs`
+
 ## 0.4.0 (30 December 2026)
 
 In five languages, about a third of the download size, and easier to use from other apps.
