@@ -121,7 +121,11 @@ internal sealed partial class TestServer : IDisposable
 
             if (text.Length == 0 && one[0] == 0x16)
             {
-                // The start of a secure connection, which this server does not have.
+                // The start of a secure connection, which this server does not have. All of it is read first, as Windows
+                // resets a connection that is closed with something unread, and the client never sees the answer.
+                var rest = new byte[4];
+                await stream.ReadExactlyAsync(rest, _stop.Token);
+                await stream.ReadExactlyAsync(new byte[(rest[2] << 8) | rest[3]], _stop.Token);
                 await WriteAsync(stream, "HTTP/1.1 400 No\r\n\r\n");
                 return null;
             }

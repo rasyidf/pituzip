@@ -31,7 +31,7 @@ public sealed class TextSearchTests : ArchiveTestBase
         return TextSearch.Run(archive, archive.Entries, text, matchCase);
     }
 
-    private static string[] Names(TextSearchResult result) => [.. result.Found.Select(e => e.Path).Order(StringComparer.Ordinal)];
+    private static string[] Names(TextSearchResult result) => [.. result.Found.Select(e => e.Path.Replace('\\', '/')).Order(StringComparer.Ordinal)];
 
     [Theory]
     [InlineData("zip", null)]
