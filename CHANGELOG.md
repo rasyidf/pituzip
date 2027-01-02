@@ -3,9 +3,10 @@
 What changed in each version of PituZip, newest first. The files are on the
 [releases page](https://github.com/rasyidf/pituzip/releases).
 
-## 0.6.0 (not released yet)
+## 0.6.0 (2 January 2027)
 
 A clearer window: sidebars you can resize and arrange, a path you can type, and more control over long work.
+This is the first release after 0.3.0. It includes 0.4.0 and 0.5.0, which had no files of their own.
 
 ### New
 

@@ -2,7 +2,7 @@
 
 How PituZip compares with 7-Zip, NanaZip and WinRAR, what it takes from each, and how far that is.
 
-Last checked on 30 December 2026: 7-Zip 26.06, NanaZip 7.0.1935, WinRAR 7.30. The column of PituZip is for 0.5.0.
+Last checked on 30 December 2026: 7-Zip 26.06, NanaZip 7.0.1935, WinRAR 7.30. The column of PituZip is for 0.6.0.
 
 ## The best of each
 
@@ -120,10 +120,10 @@ Everything here is in 0.2.0, except the rows marked 0.3, 0.4 or 0.5, which came 
 | 0.5: Shows the folder or archive when done, and moves archives to the trash after extracting | |
 | 0.5: Says what is known about the program in a self-extracting file, without starting it | |
 | 0.5: An icon for each common type of archive | |
-| 0.6 (not released yet): Sidebars that can be resized, and places you can arrange | |
-| 0.6 (not released yet): A path that can be typed, also into archives | |
-| 0.6 (not released yet): Checksums in a table that compares them with a published one | |
-| 0.6 (not released yet): Gentle work that leaves room for other apps, and a compact progress window | |
+| 0.6: Sidebars that can be resized, and places you can arrange | |
+| 0.6: A path that can be typed, also into archives | |
+| 0.6: Checksums in a table that compares them with a published one | |
+| 0.6: Gentle work that leaves room for other apps, and a compact progress window | |
 
 ### Before the release
 
