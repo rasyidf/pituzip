@@ -349,21 +349,28 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         // The folder for this archive is of no use for the next one, but the one around it is.
         Settings.LastExtractFolder = Path.GetFileName(request.Destination) == Path.GetFileName(suggested)
             ? Path.GetDirectoryName(request.Destination) : request.Destination;
-        if (await ExtractToAsync(entries, request, new OverwriteQuestions(_dialogs)) && request.OpenFolder)
+        Extraction outcome = await ExtractToAsync(entries, request, new OverwriteQuestions(_dialogs));
+        if (outcome == Extraction.Stopped)
+        {
+            return;
+        }
+
+        await TrashShownArchiveAsync(request.TrashArchive, outcome);
+        if (request.OpenFolder && !_disposed)
         {
             await _dialogs.OpenFolderAsync(request.Destination);
         }
     }
 
-    /// <summary>Extracts items of the open archive as the user chose. Returns false if there was nothing to do or it was stopped.</summary>
-    private async Task<bool> ExtractToAsync(ArchiveEntry[] entries, ExtractRequest request, OverwriteQuestions questions)
+    /// <summary>Extracts items of the open archive as the user chose.</summary>
+    private async Task<Extraction> ExtractToAsync(ArchiveEntry[] entries, ExtractRequest request, OverwriteQuestions questions)
     {
         SevenZipArchive archive = _archive!;
         var filter = new NameFilter(request.Include, request.Exclude);
         if (!filter.IsEmpty && (entries = [.. entries.Where(filter.Matches)]).Length == 0)
         {
             await ReportAsync(Tr.Get("errors.extract.nothing.title"), Tr.Get("errors.extract.nothing.message"));
-            return false;
+            return Extraction.Stopped;
         }
 
         archive.Password = request.Password ?? archive.Password;
@@ -374,9 +381,103 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             BaseFolder = CurrentFolder!.FullPath,
             AvoidDuplicateRoot = request.AvoidDuplicateRoot,
         };
-        return await ProcessAsync(archive, entries, n => Tr.Get("status.busy.extracting", n), n => Tr.Get("status.done.extracted", n),
-            (batch, progress, token) => archive.Extract(request.Destination, options with { Ask = q => questions.Ask(q, token) }, batch, progress, token),
+        int problems = 0, wrongPasswords = 0;
+        bool finished = await ProcessAsync(archive, entries, n => Tr.Get("status.busy.extracting", n), n => Tr.Get("status.done.extracted", n),
+            (batch, progress, token) =>
+            {
+                OperationSummary summary = archive.Extract(request.Destination, options with { Ask = q => questions.Ask(q, token) }, batch, progress, token);
+
+                // Items with a wrong password are tried again, and only then count as problems.
+                problems += summary.Issues.Count(i => i.Status != EntryStatus.WrongPassword);
+                wrongPasswords = summary.Issues.Count(i => i.Status == EntryStatus.WrongPassword);
+                return summary;
+            },
             n => Tr.Get("status.done.extractedTo", n, request.Destination));
+        return !finished ? Extraction.Stopped
+            : problems + wrongPasswords == 0 && entries.Length == archive.Entries.Count && request.Paths == PathMode.Full && !HasClashingNames(entries)
+                ? Extraction.Complete : Extraction.Partial;
+    }
+
+    /// <summary>True if two files have names that are the same for some disks, so that one may have replaced the other.</summary>
+    private static bool HasClashingNames(IReadOnlyCollection<ArchiveEntry> entries)
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        return entries.Any(e => !e.IsDirectory && !names.Add(e.Path));
+    }
+
+    /// <summary>
+    /// The files on disk of the open archive, if what was extracted from it is all that is in them. For a tar.gz, the shown archive
+    /// is the only thing inside the one on disk. Null if there is more around it, if it is damaged, or if it may have been replaced.
+    /// </summary>
+    private IReadOnlyList<string>? WholeFilesOnDisk()
+    {
+        if (_archive is not { HasErrors: false } shown || _outer.Any(o => o.Archive is not { HasErrors: false, Entries.Count: 1 }))
+        {
+            return null;
+        }
+
+        SevenZipArchive outermost = HasOuter ? _outer[0].Archive : shown;
+        IReadOnlyList<string> files = SourceOf(outermost) is { } source ? [source.Path] : outermost.FilePaths;
+
+        // A file with the name of the archive may have taken its place.
+        return shown.Entries.Any(e => files.Any(f => Path.GetFileName(e.Path).Equals(Path.GetFileName(f), StringComparison.OrdinalIgnoreCase))) ? null : files;
+    }
+
+    /// <summary>Moves the open archive to the trash after extracting, if the user wants that and nothing is missing.</summary>
+    private async Task TrashShownArchiveAsync(TrashMode mode, Extraction outcome)
+    {
+        if (mode == TrashMode.Never || _disposed)
+        {
+            return;
+        }
+
+        IReadOnlyList<string>? files = outcome == Extraction.Complete ? WholeFilesOnDisk() : null;
+        if (files is null)
+        {
+            Status = mode == TrashMode.Always ? Tr.Get("status.archiveKept", Status) : Status;
+            return;
+        }
+
+        if (!await MayTrashAsync(mode, Path.GetFileName(OutermostPath!)))
+        {
+            return;
+        }
+
+        // Windows does not move a file that is in use.
+        string folder = Path.GetDirectoryName(OutermostPath!)!;
+        string status = Status;
+        CloseArchive();
+        Status = status;
+        await MoveArchivesToTrashAsync(files);
+        await Start.NavigateAsync(folder);
+    }
+
+    private async Task<bool> MayTrashAsync(TrashMode mode, string what) => mode == TrashMode.Always
+        || await _dialogs.ConfirmAsync(Tr.Get("dialogs.trash.title"), Tr.Get("dialogs.trash.archive", what), Tr.Get("dialogs.trash.button"));
+
+    private async Task MoveArchivesToTrashAsync(IReadOnlyList<string> files)
+    {
+        if (await _dialogs.MoveToTrashAsync(files) is { } problem)
+        {
+            await _dialogs.ShowMessageAsync(Tr.Get("errors.trash.archiveKept"), problem);
+        }
+        else
+        {
+            Status = Tr.Get("status.archiveInTrash", Status);
+        }
+    }
+
+    /// <summary>How extracting ended.</summary>
+    private enum Extraction
+    {
+        /// <summary>It did not start, or the user stopped it.</summary>
+        Stopped,
+
+        /// <summary>It ended, but not everything that the archive has is on the disk.</summary>
+        Partial,
+
+        /// <summary>Everything that the archive has is on the disk.</summary>
+        Complete,
     }
 
     [RelayCommand(CanExecute = nameof(CanWorkOnArchive))]

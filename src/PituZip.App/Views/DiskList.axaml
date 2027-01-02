@@ -55,7 +55,7 @@
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="m:DiskItem">
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="12,0">
-                <views:ItemIcon Kind="{Binding Kind}" />
+                <views:ItemIcon Kind="{Binding Kind}" FileName="{Binding Name}" />
                 <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip.Tip="{Binding Name}"
                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
               </Grid>

@@ -230,6 +230,7 @@
       "options": {
         "hideNames": "Sembunyikan nama berkas",
         "selfExtracting": "Ekstrak sendiri (.exe)",
+        "show": "Tampilkan arsip setelah selesai",
         "skipSystemFiles": "Lewati berkas sistem",
         "solid": "Arsip solid",
         "sort": "Urutkan berkas menurut tipe",
@@ -482,6 +483,12 @@
       "replace": "Sudah ada preset bernama {0}. Ganti?",
       "title": "Simpan preset"
     },
+    "trash": {
+      "archive": "Semuanya telah diekstrak. Pindahkan {0} ke tempat sampah?",
+      "button": "Pindahkan",
+      "originals": "Semuanya ada di {0}. Pindahkan file asli ke tempat sampah jika arsip lulus pengujian?",
+      "title": "Pindahkan ke tempat sampah?"
+    },
     "trustPlugin": {
       "button": "Percayai",
       "madeByOthers": "Plugin dibuat oleh pihak lain.",
@@ -601,6 +608,7 @@
     },
     "title": "Terjadi kesalahan",
     "trash": {
+      "archiveKept": "Arsip tidak dipindahkan",
       "failed": "{0} tidak bisa dipindahkan ke tempat sampah. {1}",
       "incomplete": "Arsip baru tidak berisi semuanya, atau tidak lulus pengujian.",
       "isInside": "Arsip baru berada di dalam salah satu folder yang akan dipindahkan ke tempat sampah.",
@@ -618,7 +626,9 @@
       "title": "Jika berkas sudah ada"
     },
     "showFolder": "Tampilkan folder setelah selesai",
-    "to": "Ekstrak ke"
+    "to": "Ekstrak ke",
+    "trash": "Pindahkan arsip ke tempat sampah",
+    "trashTip": "Hanya jika semua isinya diekstrak tanpa masalah."
   },
   "formats": {
     "bz2": "bz2 (satu berkas)",
@@ -949,7 +959,8 @@
       "skipSystemFiles": {
         "description": ".DS_Store, Thumbs.db, dan berkas serupa."
       },
-      "title": "Arsip baru"
+      "title": "Arsip baru",
+      "trash": "Hanya jika arsip baru berisi semuanya dan lulus pengujian."
     },
     "explorer": {
       "details": {
@@ -1095,9 +1106,16 @@
       }
     },
     "savedAtOnce": "Perubahan langsung disimpan.",
-    "title": "Pengaturan"
+    "title": "Pengaturan",
+    "trash": {
+      "always": "Selalu",
+      "ask": "Tanya setiap kali",
+      "never": "Jangan pernah"
+    }
   },
   "status": {
+    "archiveInTrash": "{0}. Arsip yang diekstrak sepenuhnya ada di tempat sampah",
+    "archiveKept": "{0}. Arsip tidak dipindahkan, karena tidak semuanya diekstrak",
     "busy": {
       "adding": "Menambahkan ke {0}…",
       "analyzing": "Menganalisis {0}…",

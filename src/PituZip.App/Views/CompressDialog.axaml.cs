@@ -89,6 +89,10 @@ public sealed partial class CompressDialog : Window
             StrengthBox.SelectedIndex = Math.Max(0, Array.IndexOf(Strengths, settings.Strength));
             SkipSystemFilesBox.IsChecked = settings.SkipSystemFiles;
             TestBox.IsChecked = settings.TestAfterCreate;
+            ShowBox.IsChecked = settings.ShowAfterCreate;
+
+            // The setting is about new archives. To replace an archive by another one is a choice for each time.
+            TrashBox.IsChecked = settings.TrashOriginals == TrashMode.Always && !isForPreset && converted is null;
         }
 
         Fill(DictionaryBox, DictionarySizes, Megabytes);
@@ -561,7 +565,9 @@ public sealed partial class CompressDialog : Window
         VolumeField.IsEnabled = !IsSelfExtracting && Existing == ExistingArchive.Replace;
 
         // An older file on disk is not the one in the archive then, so it must not go.
-        TrashBox.IsVisible = advanced && !_isForPreset && _format.CanOpen;
+        DoneFields.IsVisible = !_isForPreset;
+        ShowBox.IsVisible = !converts;
+        TrashBox.IsVisible = !_isForPreset && _format.CanOpen;
         TrashBox.IsEnabled = Existing != ExistingArchive.AddNewer;
         TestBox.IsEnabled = !IsTrashing;
         CommentTab.IsVisible = !_isForPreset && !converts;
@@ -697,6 +703,8 @@ public sealed partial class CompressDialog : Window
             TestAfterCreate = _format.CanOpen && (TestBox.IsChecked == true || IsTrashing),
             Existing = Existing,
             DeleteOriginals = IsTrashing,
+            AskAboutOriginals = _settings?.TrashOriginals == TrashMode.Ask && _converted is null && !IsTrashing && TrashBox is { IsVisible: true, IsEnabled: true },
+            ShowWhenDone = ShowBox is { IsVisible: true, IsChecked: true },
             SelfExtracting = IsSelfExtracting,
             Comment = IsAdvanced && CommentTab.IsVisible && CommentBox.IsEnabled && !string.IsNullOrWhiteSpace(CommentBox.Text) ? CommentBox.Text : null,
         };

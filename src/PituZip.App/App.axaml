@@ -56,6 +56,15 @@
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
       <SolidColorBrush x:Key="ArchiveIconBrush" Color="#E0902A" />
+      <!-- Behind the white name of a format. Each is light enough for the dark theme and dark enough for the light one. -->
+      <SolidColorBrush x:Key="ZipIconBrush" Color="#B85B09" />
+      <SolidColorBrush x:Key="SevenZipIconBrush" Color="#5C769A" />
+      <SolidColorBrush x:Key="RarIconBrush" Color="#AA49CA" />
+      <SolidColorBrush x:Key="TarIconBrush" Color="#9F6747" />
+      <SolidColorBrush x:Key="GzipIconBrush" Color="#178633" />
+      <SolidColorBrush x:Key="XzIconBrush" Color="#0E8282" />
+      <SolidColorBrush x:Key="Bzip2IconBrush" Color="#D53A47" />
+      <SolidColorBrush x:Key="ZstdIconBrush" Color="#296FE7" />
     </ResourceDictionary>
   </Application.Resources>
 </Application>

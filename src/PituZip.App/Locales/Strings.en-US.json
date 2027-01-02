@@ -238,6 +238,7 @@
       "options": {
         "hideNames": "Hide file names too",
         "selfExtracting": "Self-extracting (.exe)",
+        "show": "Show the archive when done",
         "skipSystemFiles": "Leave out system files",
         "solid": "Compress files together",
         "sort": "Sort files by type",
@@ -490,6 +491,12 @@
       "replace": "There is a preset called {0} already. Replace it?",
       "title": "Save preset"
     },
+    "trash": {
+      "archive": "Everything was extracted. Move {0} to the trash?",
+      "button": "Move to trash",
+      "originals": "Everything is in {0}. Move the originals to the trash, if the archive passes a test?",
+      "title": "Move to the trash?"
+    },
     "trustPlugin": {
       "button": "Trust",
       "madeByOthers": "Plugins are made by others.",
@@ -609,6 +616,7 @@
     },
     "title": "Something went wrong",
     "trash": {
+      "archiveKept": "The archive was kept",
       "failed": "{0} could not be moved to the trash. {1}",
       "incomplete": "The new archive does not have everything, or did not pass the test.",
       "isInside": "The new archive is in one of the folders that would go to the trash.",
@@ -626,7 +634,9 @@
       "title": "If a file already exists"
     },
     "showFolder": "Show the folder when done",
-    "to": "Extract to"
+    "to": "Extract to",
+    "trash": "Move the archive to the trash",
+    "trashTip": "Only if everything in it was extracted without problems."
   },
   "formats": {
     "bz2": "bz2 (one file)",
@@ -957,7 +967,8 @@
       "skipSystemFiles": {
         "description": ".DS_Store, Thumbs.db and similar files."
       },
-      "title": "New archives"
+      "title": "New archives",
+      "trash": "Only if the new archive has everything and passes a test."
     },
     "explorer": {
       "details": {
@@ -1103,9 +1114,16 @@
       }
     },
     "savedAtOnce": "Changes are saved at once.",
-    "title": "Settings"
+    "title": "Settings",
+    "trash": {
+      "always": "Always",
+      "ask": "Ask each time",
+      "never": "Never"
+    }
   },
   "status": {
+    "archiveInTrash": "{0}. What was extracted completely is in the trash",
+    "archiveKept": "{0}. The archive was kept, as not everything was extracted",
     "busy": {
       "adding": "Adding to {0}…",
       "analyzing": "Analyzing {0}…",

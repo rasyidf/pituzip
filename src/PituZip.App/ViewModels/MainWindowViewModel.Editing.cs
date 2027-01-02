@@ -131,6 +131,9 @@ public sealed partial class MainWindowViewModel
             var request = new CompressRequest(QuickTarget(paths), QuickFormat.Id, Settings.Strength, password: null, encryptNames: false)
             {
                 SkipSystemFiles = Settings.SkipSystemFiles,
+                DeleteOriginals = Settings.TrashOriginals == TrashMode.Always,
+                AskAboutOriginals = Settings.TrashOriginals == TrashMode.Ask,
+                ShowWhenDone = Settings.ShowAfterCreate,
             };
             await CreateAsync(paths, request, show: false);
         }
@@ -258,7 +261,7 @@ public sealed partial class MainWindowViewModel
 
         await ShowResultAsync(n => Tr.Get("status.done.compressed", n), summary!.SucceededCount, [.. scan.Issues, .. summary.Issues],
             n => Tr.Get("status.done.compressedInto", n, name));
-        await FinishAsync(paths, request, target, hasEverything: scan.Issues.Count + summary.Issues.Count == 0);
+        await FinishAsync(paths, request, target, hasEverything: scan.Issues.Count + summary.Issues.Count == 0, isShown: show);
     }
 
     /// <summary>Opens an archive that is there already, and adds files to it instead of replacing it.</summary>
@@ -297,18 +300,39 @@ public sealed partial class MainWindowViewModel
         if (await EditAsync(n => Tr.Get("status.busy.adding", n), edit) is { } summary)
         {
             await ShowResultAsync(n => Tr.Get("status.done.added", n), summary.SucceededCount, [.. scan.Issues, .. summary.Issues]);
-            await FinishAsync(paths, request, target, hasEverything: scan.Issues.Count + summary.Issues.Count == 0);
+            await FinishAsync(paths, request, target, hasEverything: scan.Issues.Count + summary.Issues.Count == 0, isShown: true);
         }
     }
 
-    /// <summary>Tests the new archive that is shown now, and moves the originals to the trash if the user wants that.</summary>
+    /// <summary>Does what the user wants to happen after an archive was written.</summary>
     /// <param name="paths">The originals.</param>
     /// <param name="request">The choices.</param>
     /// <param name="target">The new archive.</param>
     /// <param name="hasEverything">False if something could not be added.</param>
-    private async Task FinishAsync(IReadOnlyList<string> paths, CompressRequest request, string target, bool hasEverything)
+    /// <param name="isShown">True if the archive was opened after it was written.</param>
+    private async Task FinishAsync(IReadOnlyList<string> paths, CompressRequest request, string target, bool hasEverything, bool isShown)
     {
-        if (!request.DeleteOriginals)
+        await TestAndCleanUpAsync(paths, request, target, hasEverything, isShown);
+        if (request.ShowWhenDone && !_disposed)
+        {
+            await _dialogs.RevealAsync(target);
+        }
+    }
+
+    /// <summary>Tests the new archive, and moves the originals to the trash if the user wants that.</summary>
+    /// <param name="paths">The originals.</param>
+    /// <param name="request">The choices.</param>
+    /// <param name="target">The new archive.</param>
+    /// <param name="hasEverything">False if something could not be added.</param>
+    /// <param name="isShown">True if the archive was opened after it was written.</param>
+    private async Task TestAndCleanUpAsync(IReadOnlyList<string> paths, CompressRequest request, string target, bool hasEverything, bool isShown)
+    {
+        // An archive inside one of the folders would go to the trash with it.
+        bool isInside = paths.Any(p => target.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(p)) + Path.DirectorySeparatorChar,
+            StringComparison.OrdinalIgnoreCase));
+        bool mayDelete = hasEverything && !isInside && request.Existing != ExistingArchive.AddNewer;
+        if (!request.DeleteOriginals && !(request.AskAboutOriginals && mayDelete && !_disposed && await _dialogs.ConfirmAsync(
+            Tr.Get("dialogs.trash.title"), Tr.Get("dialogs.trash.originals", Path.GetFileName(target)), Tr.Get("dialogs.trash.button"))))
         {
             if (request.TestAfterCreate && OutermostPath == target)
             {
@@ -318,10 +342,7 @@ public sealed partial class MainWindowViewModel
             return;
         }
 
-        // An archive inside one of the folders would go to the trash with it.
-        bool isInside = paths.Any(p => target.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(p)) + Path.DirectorySeparatorChar,
-            StringComparison.OrdinalIgnoreCase));
-        if (!hasEverything || isInside || OutermostPath != target || !await PassesTestAsync(_archive!))
+        if (!hasEverything || isInside || !await (isShown ? ShownPassesTestAsync(target) : PassesTestAsync(target)))
         {
             if (!_disposed)
             {
@@ -342,6 +363,19 @@ public sealed partial class MainWindowViewModel
         }
 
         await Start.RefreshAsync();
+    }
+
+    private async Task<bool> ShownPassesTestAsync(string path) => OutermostPath == path && await PassesTestAsync(_archive!);
+
+    /// <summary>Tests a new archive without a password that is not shown.</summary>
+    private async Task<bool> PassesTestAsync(string path)
+    {
+        bool passed = false;
+        return await RunAsync(Tr.Get("status.busy.testing", Path.GetFileName(path)), (progress, token) =>
+        {
+            using SevenZipArchive archive = _library.Value.Open(path, null, token);
+            passed = !archive.HasErrors && archive.Test(null, progress, token).IsSuccess;
+        }) && passed && !_disposed;
     }
 
     /// <summary>Unpacks everything without writing it. Returns false if anything is wrong, or if the user stopped it.</summary>

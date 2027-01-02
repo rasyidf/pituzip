@@ -12,6 +12,9 @@ public sealed record ExtractRequest(string Destination, OverwriteMode Overwrite)
     /// <summary>Show the folder in the system's file manager when done.</summary>
     public bool OpenFolder { get; init; }
 
+    /// <summary>Whether the archive goes to the trash, which only happens if everything in it was extracted.</summary>
+    public TrashMode TrashArchive { get; init; }
+
     /// <summary>Which folders to create.</summary>
     public PathMode Paths { get; init; }
 
@@ -82,6 +85,12 @@ public sealed record CompressRequest : CompressionSettings
 
     /// <summary>Move what was compressed or converted to the trash, but only if the new archive has everything and passes a test.</summary>
     public bool DeleteOriginals { get; init; }
+
+    /// <summary>Ask about that when the new archive is done. Has no effect with <see cref="DeleteOriginals"/>.</summary>
+    public bool AskAboutOriginals { get; init; }
+
+    /// <summary>Show the new archive in the system's file manager when done.</summary>
+    public bool ShowWhenDone { get; init; }
 }
 
 /// <summary>The pages of the settings.</summary>

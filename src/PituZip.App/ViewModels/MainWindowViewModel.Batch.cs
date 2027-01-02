@@ -128,17 +128,67 @@ public sealed partial class MainWindowViewModel
         Func<string, string> success = !ownFolder ? n => Tr.Get("status.done.extractedHere", n)
             : paths is [var only] ? n => Tr.Get("status.done.extractedTo", n, FolderNameFor(only))
             : n => Tr.Get("status.done.extractedToSeparate", n);
+        var whole = new List<string>();
         bool completed = await RunBatchAsync(paths, password: null, n => Tr.Get("status.done.extracted", n), success, () =>
         {
             string archive = OutermostPath!;
             string folder = Path.GetDirectoryName(archive)!;
             target = ownFolder ? Unused(Path.Combine(folder, FolderNameFor(archive)), folders) : folder;
             var request = new ExtractRequest(target, OverwriteMode.Ask) { AvoidDuplicateRoot = ownFolder && Settings.AvoidDuplicateRoot };
-            return ExtractToAsync([.. _archive!.Entries], request, questions);
+            return ExtractAllAsync(request, questions, whole);
         });
-        if (completed && ownFolder && paths.Count == 1 && Directory.Exists(target))
+        if (!completed || _disposed)
+        {
+            return;
+        }
+
+        await TrashArchivesAsync(Settings.TrashArchives, whole, paths);
+        if (ownFolder && paths.Count == 1 && Directory.Exists(target))
         {
             await Start.ShowFileAsync(target);
+        }
+
+        // Several folders are all in the one that the archives are in.
+        if (Settings.OpenAfterExtract && !_disposed && (paths.Count == 1 ? target : Path.GetDirectoryName(paths[0])!) is var shown && Directory.Exists(shown))
+        {
+            await _dialogs.OpenFolderAsync(shown);
+        }
+    }
+
+    /// <summary>Extracts everything from the open archive of a batch, and remembers its files if nothing is missing.</summary>
+    /// <param name="request">The choices.</param>
+    /// <param name="questions">Asks about existing files.</param>
+    /// <param name="whole">Gets the files of the archive.</param>
+    /// <returns>False if it was stopped.</returns>
+    private async Task<bool> ExtractAllAsync(ExtractRequest request, OverwriteQuestions questions, List<string> whole)
+    {
+        Extraction outcome = await ExtractToAsync([.. _archive!.Entries], request, questions);
+        if (outcome == Extraction.Complete && WholeFilesOnDisk() is { } files)
+        {
+            whole.AddRange(files);
+        }
+
+        return outcome != Extraction.Stopped;
+    }
+
+    /// <summary>Moves the archives of a batch to the trash if the user wants that. Asks once for all of them.</summary>
+    /// <param name="mode">What the user wants.</param>
+    /// <param name="whole">Files of the archives from which nothing is missing.</param>
+    /// <param name="paths">All archives.</param>
+    private async Task TrashArchivesAsync(TrashMode mode, List<string> whole, IReadOnlyList<string> paths)
+    {
+        int count = paths.Count(whole.Contains);
+        if (mode != TrashMode.Never && count > 0 && !_disposed
+            && await MayTrashAsync(mode, count == 1 ? Path.GetFileName(paths.First(whole.Contains)) : CountArchives(count)))
+        {
+            await MoveArchivesToTrashAsync([.. whole.Distinct()]);
+            await Start.RefreshAsync();
+        }
+
+        // Problems were listed already, but not why the archive is still there.
+        if (mode == TrashMode.Always && count < paths.Count && !_disposed)
+        {
+            Status = Tr.Get("status.archiveKept", Status);
         }
     }
 
@@ -182,14 +232,21 @@ public sealed partial class MainWindowViewModel
 
         var questions = new OverwriteQuestions(_dialogs);
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var whole = new List<string>();
         Settings.LastExtractFolder = request.Destination;
         bool completed = await RunBatchAsync(paths, request.Password, n => Tr.Get("status.done.extracted", n),
             n => Tr.Get("status.done.extractedTo", n, request.Destination), () =>
         {
             string folder = Unused(Path.Combine(request.Destination, Path.GetFileName(SuggestDestination())), folders);
-            return ExtractToAsync([.. _archive!.Entries], request with { Destination = folder }, questions);
+            return ExtractAllAsync(request with { Destination = folder }, questions, whole);
         });
-        if (completed && request.OpenFolder)
+        if (!completed || _disposed)
+        {
+            return;
+        }
+
+        await TrashArchivesAsync(request.TrashArchive, whole, paths);
+        if (request.OpenFolder && !_disposed)
         {
             await _dialogs.OpenFolderAsync(request.Destination);
         }

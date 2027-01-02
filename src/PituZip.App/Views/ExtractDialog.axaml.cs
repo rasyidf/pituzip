@@ -38,6 +38,7 @@ public sealed partial class ExtractDialog : Window
         {
             LevelBox.Level = settings.Level;
             OpenFolderBox.IsChecked = settings.OpenAfterExtract;
+            TrashBox.IsChecked = settings.TrashArchives == TrashMode.Always;
             OverwriteBox.SelectedIndex = Array.IndexOf(Modes, settings.Overwrite);
             PathsBox.SelectedIndex = Array.IndexOf(PathModes, settings.ExtractPaths);
             DuplicateRootBox.IsChecked = settings.AvoidDuplicateRoot;
@@ -105,6 +106,7 @@ public sealed partial class ExtractDialog : Window
         Close(new ExtractRequest(DestinationBox.Text!, Modes[OverwriteBox.SelectedIndex])
         {
             OpenFolder = openFolder,
+            TrashArchive = TrashBox.IsChecked == true ? TrashMode.Always : _settings?.TrashArchives == TrashMode.Ask ? TrashMode.Ask : TrashMode.Never,
             Paths = advanced ? PathModes[PathsBox.SelectedIndex] : PathMode.Full,
             AvoidDuplicateRoot = advanced && DuplicateRootBox is { IsEnabled: true, IsChecked: true },
             Password = PasswordField.IsVisible && !string.IsNullOrEmpty(PasswordBox.Text) ? PasswordBox.Text : null,

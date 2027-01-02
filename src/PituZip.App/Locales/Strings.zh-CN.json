@@ -230,6 +230,7 @@
       "options": {
         "hideNames": "同时隐藏文件名",
         "selfExtracting": "自解压 (.exe)",
+        "show": "完成后显示压缩包",
         "skipSystemFiles": "排除系统文件",
         "solid": "将文件一起压缩",
         "sort": "按类型对文件排序",
@@ -482,6 +483,12 @@
       "replace": "已有名为 {0} 的预设。要替换吗？",
       "title": "保存预设"
     },
+    "trash": {
+      "archive": "已全部解压。要将 {0}移到废纸篓吗？",
+      "button": "移到废纸篓",
+      "originals": "全部内容都在 {0} 中。压缩包通过测试后，要将原文件移到废纸篓吗？",
+      "title": "移到废纸篓？"
+    },
     "trustPlugin": {
       "button": "信任",
       "madeByOthers": "插件由他人制作。",
@@ -601,6 +608,7 @@
     },
     "title": "出了点问题",
     "trash": {
+      "archiveKept": "压缩包已保留",
       "failed": "无法将 {0} 移到废纸篓。{1}",
       "incomplete": "新压缩包未包含全部内容，或未通过测试。",
       "isInside": "新压缩包位于将要移到废纸篓的某个文件夹中。",
@@ -618,7 +626,9 @@
       "title": "如果文件已存在"
     },
     "showFolder": "完成后显示文件夹",
-    "to": "解压到"
+    "to": "解压到",
+    "trash": "将压缩包移到废纸篓",
+    "trashTip": "仅当其中的全部内容都顺利解压时。"
   },
   "formats": {
     "bz2": "bz2（单个文件）",
@@ -949,7 +959,8 @@
       "skipSystemFiles": {
         "description": ".DS_Store、Thumbs.db 及类似文件。"
       },
-      "title": "新建压缩包"
+      "title": "新建压缩包",
+      "trash": "仅当新压缩包包含全部内容并通过测试时。"
     },
     "explorer": {
       "details": {
@@ -1095,9 +1106,16 @@
       }
     },
     "savedAtOnce": "更改会立即保存。",
-    "title": "设置"
+    "title": "设置",
+    "trash": {
+      "always": "始终",
+      "ask": "每次询问",
+      "never": "从不"
+    }
   },
   "status": {
+    "archiveInTrash": "{0}。已完整解压的压缩包已移到废纸篓",
+    "archiveKept": "{0}。由于未解压全部内容，压缩包已保留",
     "busy": {
       "adding": "正在添加到 {0}…",
       "analyzing": "正在分析 {0}…",

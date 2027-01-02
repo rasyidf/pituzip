@@ -238,6 +238,7 @@
       "options": {
         "hideNames": "Auch Dateinamen verbergen",
         "selfExtracting": "Selbstentpackend (.exe)",
+        "show": "Archiv danach anzeigen",
         "skipSystemFiles": "Systemdateien weglassen",
         "solid": "Solides Archiv",
         "sort": "Dateien nach Typ sortieren",
@@ -490,6 +491,12 @@
       "replace": "Es gibt schon eine Vorlage namens {0}. Ersetzen?",
       "title": "Vorlage speichern"
     },
+    "trash": {
+      "archive": "Alles wurde entpackt. {0} in den Papierkorb legen?",
+      "button": "In den Papierkorb",
+      "originals": "Alles ist in {0}. Die Originale in den Papierkorb legen, wenn das Archiv einen Test besteht?",
+      "title": "In den Papierkorb legen?"
+    },
     "trustPlugin": {
       "button": "Vertrauen",
       "madeByOthers": "Plugins stammen von anderen.",
@@ -609,6 +616,7 @@
     },
     "title": "Etwas ist schiefgegangen",
     "trash": {
+      "archiveKept": "Das Archiv wurde behalten",
       "failed": "{0} konnte nicht in den Papierkorb gelegt werden. {1}",
       "incomplete": "Das neue Archiv enthält nicht alles oder hat den Test nicht bestanden.",
       "isInside": "Das neue Archiv liegt in einem der Ordner, die in den Papierkorb kämen.",
@@ -626,7 +634,9 @@
       "title": "Wenn eine Datei schon existiert"
     },
     "showFolder": "Ordner danach anzeigen",
-    "to": "Entpacken nach"
+    "to": "Entpacken nach",
+    "trash": "Archiv in den Papierkorb",
+    "trashTip": "Nur wenn alles darin ohne Probleme entpackt wurde."
   },
   "formats": {
     "bz2": "bz2 (eine Datei)",
@@ -957,7 +967,8 @@
       "skipSystemFiles": {
         "description": ".DS_Store, Thumbs.db und ähnliche Dateien."
       },
-      "title": "Neue Archive"
+      "title": "Neue Archive",
+      "trash": "Nur wenn das neue Archiv alles enthält und einen Test besteht."
     },
     "explorer": {
       "details": {
@@ -1103,9 +1114,16 @@
       }
     },
     "savedAtOnce": "Änderungen werden sofort gespeichert.",
-    "title": "Einstellungen"
+    "title": "Einstellungen",
+    "trash": {
+      "always": "Immer",
+      "ask": "Jedes Mal fragen",
+      "never": "Nie"
+    }
   },
   "status": {
+    "archiveInTrash": "{0}. Vollständig Entpacktes liegt im Papierkorb",
+    "archiveKept": "{0}. Das Archiv wurde behalten, weil nicht alles entpackt wurde",
     "busy": {
       "adding": "Zu {0} wird hinzugefügt…",
       "analyzing": "{0} wird analysiert…",
